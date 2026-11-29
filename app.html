@@ -2760,6 +2760,12 @@
       area.background=background;
       studioDirty();
     },
+    setBackgroundState(background){
+      studioEnsure();
+      const area=studioProject.areas[studioProject.active];
+      area.background=background;
+      studioDirty();
+    },
     encodeCanvas:studioEncode,
     encodeFile:studioDataURL,
     decodeImage:studioImage
@@ -17371,7 +17377,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       paintSequence.checked=false;soloLayer.checked=true;hiddenBaseFill.value='transparent';
       studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
       setPngMode(true);showPngRows();renderPngStack();fit();
-      say('Farbe als transparente Ebene übernommen. „Nur diese Ebene“ zeigt sie allein. Übernehmen & zum Projekt sichert die Ebenen.');
+      bridge.setBackgroundState?.(await capturePngStack());
+      say('Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
     }finally{busy=false;ui();}
   };
   async function takeMotifToLayers(){
