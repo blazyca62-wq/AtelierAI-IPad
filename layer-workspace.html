@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.58</title>
+  <title>AtelierAI iPad 5.59</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -74,7 +74,7 @@
 
 </script>
   <script>
-/* AtelierAI 5.58: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.59: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.58</div>
+    <div class="title">AtelierAI 5.59</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1701,6 +1701,8 @@
           <button id="pickerShowOnlyBtn" class="secondary">Nur diese Farbe zeigen</button>
           <button id="pickerShowAllBtn" class="secondary">Alle Farben zeigen</button>
         </div>
+        <button id="pickerApplyTemplateBtn" type="button" disabled style="width:100%;min-height:44px;margin:8px 0">Als Malvorlage übernehmen</button>
+        <p id="pickerApplyTemplateStatus" class="tiny" role="status">Zuerst „Nur diese Farbe zeigen“ wählen.</p>
         <button id="isolationGrayBtn" class="secondary" aria-pressed="false" style="width:100%;margin-top:8px;">Mittelgrauer Hintergrund: Aus</button>
 
 
@@ -1883,6 +1885,8 @@
           <button id="surfaceClearMarkBtn" class="secondary">Alle Farben zeigen</button>
           <button id="surfaceResetBtn" class="secondary">Flächenanalyse löschen</button>
         </div>
+        <button id="surfaceApplyTemplateBtn" type="button" disabled style="width:100%;min-height:44px;margin:8px 0">Als Malvorlage übernehmen</button>
+        <p id="surfaceApplyTemplateStatus" class="tiny" role="status">Zuerst „Nur diese Farbe zeigen“ wählen.</p>
         <button id="surfaceIsolationGrayBtn" class="secondary" aria-pressed="false" style="width:100%;margin-top:8px;">Mittelgrauer Hintergrund: Aus</button>
 
 
@@ -8729,7 +8733,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let multiIsolatedIds=[]; // Farbnummern, die in der Mehrfachansicht sichtbar sind
   let isolationGray=false;
   const isolationBackgroundColor=[247,247,247];
-  let isolationRevision=0, isolationSerial=0;
+  let isolationRevision=0, isolationSerial=0, isolationCompletedId=0;
   let isolationRequest=null, isolationBusy=false, isolationSentKey=null;
   let isolationWorker=null, isolationFallback=null, isolationFailed=false;
 
@@ -8847,7 +8851,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const frame=oc.createImageData(result.width,result.height);
       frame.data.set(new Uint8ClampedArray(result.pixels));
       oc.putImageData(frame,0,0);
-      surfaceMarkCanvas=out;
+      surfaceMarkCanvas=out;isolationCompletedId=result.id;
       hint.textContent=multiIsolatedIds.length>1
         ? (multiIsolatedIds.length===2
           ? `2 Farben sichtbar · ${(result.overlapPixels||0)} gemeinsame Pixel pink markiert · Legende beim Ähnlichkeitsregler`
@@ -8858,6 +8862,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       // At most one task is in flight. Skip intermediate slider positions.
       dispatchIsolation();
     }
+    syncIsolationTemplateControls();
   }
 
   function dispatchIsolation(){
@@ -8882,7 +8887,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const frame=request.context.getImageData(0,0,c.width,c.height);
     Object.assign(message,{width:c.width,height:c.height,pixels:frame.data.buffer});
     isolationSentKey=request.key;
-    isolationBusy=true;
+    isolationBusy=true;syncIsolationTemplateControls();
     if(isolationWorker){
       try{isolationWorker.postMessage(message,message.pixels?[message.pixels]:[]);}
       catch(e){
@@ -8899,7 +8904,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     isolationRequest=null;
     activeIsolatedColor=null;
     multiIsolatedIds=[];
-    surfaceMarkCanvas=null;
+    surfaceMarkCanvas=null;isolationCompletedId=0;syncIsolationTemplateControls();
   }
 
   function isolateColorAcrossImage(target,label='Farbe'){
@@ -9873,23 +9878,42 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // 3.69: Gemeinsame Arbeitsvorlage aus jeder aktiven Bildansicht.
   // renderCurrentArtwork ist auch die Basis des Bildexports; Rasterlinien bleiben aus.
   const applyAllModulesBtn=document.getElementById('applyAllModulesBtn');
-  function syncApplyAllModules(){applyAllModulesBtn.disabled=!loaded||applyAllModulesBtn.dataset.busy==='true';}
-  applyAllModulesBtn.addEventListener('click',async()=>{
-    if(!loaded||applyAllModulesBtn.dataset.busy==='true')return;
+  function syncIsolationTemplateControls(){
+    const busy=document.getElementById('applyAllModulesBtn')?.dataset.busy==='true';
+    for(const prefix of ['picker','surface']){
+      const button=document.getElementById(prefix+'ApplyTemplateBtn'),status=document.getElementById(prefix+'ApplyTemplateStatus');
+      button.disabled=!loaded||!activeIsolatedColor||busy;
+      status.textContent=busy?'Bild wird übernommen …':!activeIsolatedColor?'Zuerst „Nur diese Farbe zeigen“ wählen.':isolationBusy||isolationRequest?.id!==isolationCompletedId?'Farbauswahl wird berechnet …':'Sichtbare Farbe und Hintergrund als Malvorlage übernehmen.';
+    }
+  }
+  async function captureCurrentTemplate(requireIsolation=false){
+    const revision=photoLoadRevision,isolated=!!activeIsolatedColor,deadline=performance.now()+30000;
+    if(requireIsolation&&!isolated)throw Error('Bitte zuerst „Nur diese Farbe zeigen“ wählen.');
+    flushToneImage();
+    while(isolated){
+      if(revision!==photoLoadRevision)throw Error('Inzwischen wurde ein anderes Bild geöffnet.');
+      if(!activeIsolatedColor)throw Error('Die Farbauswahl wurde inzwischen aufgehoben. Bitte erneut wählen.');
+      if(!isolationRAF&&!isolationBusy&&isolationRequest&&isolationCompletedId===isolationRequest.id&&surfaceMarkCanvas)break;
+      if(performance.now()>deadline)throw Error('Die Farbauswahl ist noch nicht fertig. Bitte erneut übernehmen.');
+      await new Promise(resolve=>setTimeout(resolve,16));
+    }
+    if(revision!==photoLoadRevision)throw Error('Inzwischen wurde ein anderes Bild geöffnet.');
+    const snapshot=document.createElement('canvas');snapshot.width=sourceCanvas.width;snapshot.height=sourceCanvas.height;
+    if(!snapshot.width||!snapshot.height)throw Error('Kein Bild vorhanden.');
+    const context=snapshot.getContext('2d');if(!context)throw Error('Bildspeicher nicht verfügbar.');
+    renderCurrentArtwork(context,false);
+    return snapshot;
+  }
+  function syncApplyAllModules(){applyAllModulesBtn.disabled=!loaded||applyAllModulesBtn.dataset.busy==='true';syncIsolationTemplateControls();}
+  async function applyCurrentTemplate(requireIsolation=false){
+    if(!loaded||applyAllModulesBtn.dataset.busy==='true'||(requireIsolation&&!activeIsolatedColor))return;
     const revision=photoLoadRevision;
     applyAllModulesBtn.dataset.busy='true';syncApplyAllModules();
     const previousLabel=applyAllModulesBtn.textContent;
     applyAllModulesBtn.textContent='Bild wird übernommen …';
-    let snapshot=null;
+    let snapshot=null,message='';
     try{
-      // Abgeschlossene Bildberechnung vor dem Snapshot abwarten.
-      flushToneImage();
-      snapshot=document.createElement('canvas');
-      snapshot.width=sourceCanvas.width;snapshot.height=sourceCanvas.height;
-      if(!snapshot.width||!snapshot.height)throw Error('Kein Bild vorhanden.');
-      const context=snapshot.getContext('2d');
-      if(!context)throw Error('Bildspeicher nicht verfügbar.');
-      renderCurrentArtwork(context,false);
+      snapshot=await captureCurrentTemplate(requireIsolation);
       const blob=await new Promise((resolve,reject)=>{
         const timer=setTimeout(()=>reject(Error('Die Bildübernahme dauert zu lange.')),30000);
         snapshot.toBlob(result=>{clearTimeout(timer);result?resolve(result):reject(Error('Bild konnte nicht erstellt werden.'));},'image/png');
@@ -9897,13 +9921,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(revision!==photoLoadRevision)throw Error('Inzwischen wurde ein anderes Bild geöffnet.');
       await new Promise((resolve,reject)=>loadPhoto(blob,true,error=>error?reject(error):resolve()));
       setMode('move');
-      hint.textContent='Aktuelle Bilddarstellung für alle Module übernommen (ohne Raster). Das ursprüngliche Foto bleibt erhalten.';
-    }catch(error){hint.textContent='Nicht übernommen: '+error.message;}
+      message=requireIsolation?'Einzelfarbenansicht als Malvorlage übernommen. Du kannst jetzt in allen Modulen weiterarbeiten.':'Aktuelle Bilddarstellung für alle Module übernommen (ohne Raster). Das ursprüngliche Foto bleibt erhalten.';
+      hint.textContent=message;
+    }catch(error){message='Nicht übernommen: '+error.message;hint.textContent=message;}
     finally{
       if(snapshot)snapshot.width=snapshot.height=1;
       applyAllModulesBtn.dataset.busy='false';applyAllModulesBtn.textContent=previousLabel;syncApplyAllModules();
+      for(const prefix of ['picker','surface'])document.getElementById(prefix+'ApplyTemplateStatus').textContent=message;
     }
-  });
+  }
+  applyAllModulesBtn.addEventListener('click',()=>applyCurrentTemplate(false));
+  for(const prefix of ['picker','surface'])document.getElementById(prefix+'ApplyTemplateBtn').addEventListener('click',()=>applyCurrentTemplate(true));
 
   function toggleFormsOriginal(){
     if(!loaded)return;
@@ -11721,9 +11749,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const cell=selectedGridCropBounds([...gridCropSelection.values()]);
     if(!cell)return;
     const count=gridCropSelection.size;
-    const formsSnapshot=captureCroppedForms(cell);
+    const formsSnapshot=activeIsolatedColor?null:captureCroppedForms(cell);
     const crop=document.createElement('canvas');crop.width=cell.w;crop.height=cell.h;
-    crop.getContext('2d').drawImage(sourceCanvas,cell.x,cell.y,cell.w,cell.h,0,0,cell.w,cell.h);
+    const isolationSnapshot=activeIsolatedColor?await captureCurrentTemplate(true):null;
+    crop.getContext('2d').drawImage(isolationSnapshot||sourceCanvas,cell.x,cell.y,cell.w,cell.h,0,0,cell.w,cell.h);
+    if(isolationSnapshot)isolationSnapshot.width=isolationSnapshot.height=1;
     const area=await studioBeginCrop('Rasterbereich',cell);if(!area)return;
     rememberCropWhole();
     gridCellCropArmed=false;
@@ -11759,9 +11789,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!box){hint.textContent='Bitte den gewünschten Bildbereich in die Ansicht schieben.';return;}
     if(box.width===sourceCanvas.width&&box.height===sourceCanvas.height){hint.textContent='Bitte zuerst heranzoomen, bis nur der gewünschte Ausschnitt sichtbar ist.';return;}
     if(box.width<2||box.height<2){hint.textContent='Der sichtbare Bildbereich ist zu klein. Bitte etwas herauszoomen.';return;}
-    // Copy source pixels 1:1, never the screen, quantized view or grid.
+    // Keep original crop pixels normally; an active isolation crops its completed grid-free view.
     const crop=document.createElement('canvas');crop.width=box.width;crop.height=box.height;
-    crop.getContext('2d').drawImage(sourceCanvas,box.x,box.y,box.width,box.height,0,0,box.width,box.height);
+    const isolatedCrop=!!activeIsolatedColor,isolationSnapshot=isolatedCrop?await captureCurrentTemplate(true):null;
+    crop.getContext('2d').drawImage(isolationSnapshot||sourceCanvas,box.x,box.y,box.width,box.height,0,0,box.width,box.height);
+    if(isolationSnapshot)isolationSnapshot.width=isolationSnapshot.height=1;
     const area=await studioBeginCrop('Ausschnitt',{x:box.x,y:box.y,w:box.width,h:box.height});if(!area)return;
     rememberCropWhole();
     const ref=gridReference||{width:sourceCanvas.width,height:sourceCanvas.height,x:0,y:0,viewWidth:sourceCanvas.width,viewHeight:sourceCanvas.height};
@@ -11772,7 +11804,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     resetPhotoFilters();installPhoto(crop);
     document.dispatchEvent(new Event('atelier-reset-photo'));
     setMode('move');
-    hint.textContent='Originalausschnitt übernommen · '+box.width+' × '+box.height+' Bildpixel. Das Raster bleibt am Gesamtbild ausgerichtet. Wähle jetzt das gewünschte Modul.';
+    hint.textContent=(isolatedCrop?'Ausschnitt der Einzelfarbenansicht übernommen · ':'Originalausschnitt übernommen · ')+box.width+' × '+box.height+' Bildpixel. Das Raster bleibt am Gesamtbild ausgerichtet. Wähle jetzt das gewünschte Modul.';
     await studioFinishCrop(area);
   }));
   document.getElementById('visibleCropBack').addEventListener('click',()=>studioRun(async()=>{
@@ -14686,7 +14718,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.58</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.59</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16962,7 +16994,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.58_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.58_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.58_Motiv_Transparent.png':'AtelierAI_5.58_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.59_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.59_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.59_Motiv_Transparent.png':'AtelierAI_5.59_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17466,7 +17498,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 
 </script>
 <script>
-/* AtelierAI 5.58: inspect and continue existing recipes without a new recipe search. */
+/* AtelierAI 5.59: inspect and continue existing recipes without a new recipe search. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';

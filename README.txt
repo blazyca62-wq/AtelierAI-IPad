@@ -1,3 +1,12 @@
+AtelierAI iPad 5.59 – Einzelfarbenansicht als Malvorlage übernehmen
+
+In Farbmischung und Flächenberater steht bei der Einzelfarbenansicht jetzt direkt „Als Malvorlage übernehmen“. Erst „Nur diese Farbe zeigen“ wählen; danach kann die sichtbare Farbe mit ihrem eingestellten Hintergrund übernommen werden.
+Die Übernahme wartet auch nach Änderungen an Ähnlichkeit, Helligkeitsbereich oder Hintergrund auf die neueste abgeschlossene Auswahl. Veraltete Zwischenstände werden nicht übernommen.
+Die neue Arbeitsvorlage enthält die sichtbare Einzelfarbenansicht ohne Rasterlinien und Markierungen, in voller Bildgröße. Sie lässt sich anschließend in den anderen Modulen bearbeiten. Das ursprüngliche Foto bleibt über die bisherige Original-Wiederherstellung erreichbar.
+Auch „Für alle Module übernehmen“, der sichtbare Ausschnitt und ausgewählte Rasterkästchen verwenden bei einer aktiven Farbauswahl die angezeigte Auswahl statt stillschweigend das ungefilterte Foto zu kopieren. Ohne Farbauswahl behalten die Ausschnittfunktionen ihre bisherige Original-Pixel-Arbeitsweise.
+
+Alle Dateien wie bisher gemeinsam ersetzen.
+
 AtelierAI iPad 5.58 – Stufenloser Übergang bei kleinsten Farbzugaben
 
 Der Farbmischkreis verwendet jetzt auch bei übernommenen Rezepten die stufenlose Pigmentberechnung. Beim Übergang von 0 zu einer kleinsten Zugabe wird die Helligkeitskorrektur sanft aufgebaut, statt schlagartig vollständig aktiviert zu werden.
