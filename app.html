@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.62</title>
+  <title>AtelierAI iPad 5.63</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -74,7 +74,7 @@
 
 </script>
   <script>
-/* AtelierAI 5.62: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.63: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.62</div>
+    <div class="title">AtelierAI 5.63</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1729,6 +1729,11 @@
         </div>
         <button id="pickerApplyTemplateBtn" type="button" disabled style="width:100%;min-height:44px;margin:8px 0">Als Malvorlage übernehmen</button>
         <button id="pickerApplyLayerBtn" type="button" disabled class="secondary" style="width:100%;min-height:44px;margin:4px 0">Als transparente Ebene übernehmen</button>
+        <details style="margin:10px 0" open><summary><strong>Automatische Farbebenen</strong></summary>
+        <label for="autoFamilyCount">Aufteilung</label><select id="autoFamilyCount" style="width:100%;min-height:44px"><option value="8" selected>8 · Farbfamilien</option><option value="16">16 · Familien, hell/dunkel</option><option value="32">32 · Familien, 4 Tonwertstufen</option></select>
+        <button id="autoFamilyLayers" type="button" style="width:100%;min-height:44px;margin:6px 0">Alle Farbfamilien als Ebenen erstellen</button>
+        <p id="autoFamilyStatus" class="tiny" role="status">Jeder Bildpixel gehört genau einer Farbebene. Leere Ebenen entfallen.</p></details>
+
         <p id="pickerApplyTemplateStatus" class="tiny" role="status">Zuerst „Nur diese Farbe zeigen“ wählen.</p>
         <button id="isolationGrayBtn" class="secondary" aria-pressed="false" style="width:100%;margin-top:8px;">Mittelgrauer Hintergrund: Aus</button>
 
@@ -2743,6 +2748,7 @@
   let sourceCtx = sourceCanvas.getContext('2d', { colorSpace:'srgb', willReadFrequently: true });
   window.__atelierArtBridge = {
     photo:()=>({loaded,canvas:sourceCanvas}),
+    classifyFamily:rgb=>build32FamilyOf(rgb),
     layerMainCanvas:()=>{
       if(formsApplyBusy||sketchBusy||isolationBusy||applyAllModulesBtn.dataset.busy==='true')throw Error('Bitte die laufende Berechnung abwarten.');
       flushToneImage();
@@ -15125,7 +15131,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.62</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.63</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -17358,6 +17364,65 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.drawImage(original,0,0);ctx.drawImage(fill,0,0);return out;
     }finally{$('bgInvertSelection').checked=inverted;}
   }
+  // 5.63: mutually exclusive original-pixel color-family layers.
+  const familyButton=$('autoFamilyLayers'),familyStatus=$('autoFamilyStatus');
+  familyButton.addEventListener('click',async()=>{
+    if(busy||moduleWorkspace||familyButton.disabled)return;
+    const current=bridge.photo(),saved=bridge.background();
+    if(!current?.loaded||!current.canvas.width){familyStatus.textContent='Bitte zuerst ein Bild öffnen.';return;}
+    if(saved&&!(saved.version===2&&saved.mode==='pngLayers')){familyStatus.textContent='Bitte vorhandene Freistellung zuerst als PNG-Ebenen übernehmen.';return;}
+    const source=current.canvas,w=source.width,h=source.height,n=w*h,steps=Number($('autoFamilyCount').value)/8;
+    const names=['Rot / Rosa','Orange / Ocker','Braun','Gelb','Grün','Blau / Türkis','Violett','Neutral'];
+    const map={red:0,orange:1,ochre:1,brown:2,yellow:3,green:4,blue:5,turquoise:5,violet:6,neutral:7};
+    const toneNames=steps===2?['Dunkel','Hell']:['Sehr dunkel','Dunkel','Hell','Sehr hell'];
+    familyButton.disabled=true;
+    let previous=null;
+    try{
+      familyStatus.textContent='Farbfamilien werden analysiert …';
+      const src=source.getContext('2d').getImageData(0,0,w,h),d=src.data;
+      const owner=new Uint8Array(n),counts=new Uint32Array(8*steps),cache=new Map();owner.fill(255);
+      for(let p=0;p<n;p++){
+        const i=p*4;if(!d[i+3])continue;
+        const r=d[i],g=d[i+1],b=d[i+2],key=(r<<16)|(g<<8)|b;
+        let family=cache.get(key);
+        if(family===undefined){family=map[bridge.classifyFamily([r,g,b])]??7;if(cache.size<65536)cache.set(key,family);}
+        const l=(.2126*r+.7152*g+.0722*b)/256;
+        const k=family*steps+Math.min(steps-1,Math.floor(l*steps));owner[p]=k;counts[k]++;
+        if(p%262144===0)await new Promise(resolve=>setTimeout(resolve,0));
+      }
+      if(!counts.some(v=>v))throw Error('Keine sichtbaren Bildpixel.');
+      if(bridge.photo().canvas!==source||bridge.background()!==saved)throw Error('Bild oder Projekt wurde geändert.');
+      await start();if(overlay.hidden)throw Error('Ebenen konnten nicht geöffnet werden.');
+      busy=true;ui();
+      previous={base:pngBase,layers:pngLayers.slice(),visibility:pngLayers.map(e=>e.visible),index:studyIndex,baseVisible:pngBase?.visible,solo:soloLayer.checked,sequence:paintSequence.checked,fill:hiddenBaseFill.value};
+      if(pngBase&&(pngBase.image.width!==w||pngBase.image.height!==h))throw Error('Vorhandene Ebenen haben eine andere Bildgröße.');
+      const makeEntry=(name,image,data,visible=true)=>({name,image,data,visible,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()});
+      const entries=[],total=counts.filter(v=>v>0).length;
+      for(let k=0;k<counts.length;k++){
+        if(!counts[k])continue;
+        say('Farbebene '+(entries.length+1)+' von '+total+' wird erstellt …');
+        const out=canvas(w,h),ctx=out.getContext('2d'),im=ctx.createImageData(w,h);
+        for(let p=0;p<n;p++)if(owner[p]===k){const i=p*4;im.data[i]=d[i];im.data[i+1]=d[i+1];im.data[i+2]=d[i+2];im.data[i+3]=d[i+3];}
+        ctx.putImageData(im,0,0);
+        const data=await bridge.encodeCanvas(out);out.width=out.height=1;
+        const image=await bridge.decodeImage(data);
+        entries.push(makeEntry('Farbfamilie · '+names[Math.floor(k/steps)]+(steps>1?' · '+toneNames[k%steps]:''),image,data));
+      }
+      if(!pngBase){const data=await bridge.encodeCanvas(source);pngBase=makeEntry('Originalbild · Referenz',await bridge.decodeImage(data),data,false);}
+      rememberPngScene();pngLayers.push(...entries);studyIndex=pngLayers.length-1;
+      // Preserve existing layers, but show only the newly generated set initially.
+      for(let i=0;i<pngLayers.length-entries.length;i++)pngLayers[i].visible=false;
+      pngBase.visible=false;paintSequence.checked=soloLayer.checked=false;hiddenBaseFill.value='transparent';
+      studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
+      setPngMode(true);showPngRows();renderPngStack();fit();
+      bridge.setBackgroundState(await capturePngStack());
+      familyStatus.textContent=total+' transparente Farbebenen erstellt.';
+      say(total+' Farbebenen erstellt. Original und vorhandene Ebenen bleiben erhalten und sind zunächst ausgeblendet.');
+    }catch(error){
+      if(previous){pngBase=previous.base;pngLayers=previous.layers;pngLayers.forEach((e,i)=>e.visible=previous.visibility[i]);studyIndex=previous.index;if(pngBase)pngBase.visible=previous.baseVisible;soloLayer.checked=previous.solo;paintSequence.checked=previous.sequence;hiddenBaseFill.value=previous.fill;showPngRows();renderPngStack();}
+      familyStatus.textContent='Nicht erstellt: '+error.message;if(!overlay.hidden)say(familyStatus.textContent);
+    }finally{busy=false;familyButton.disabled=false;ui();}
+  });
   bridge.addIsolationLayer=async(image,label)=>{
     if(busy||moduleWorkspace)throw Error('Ebenen werden gerade bearbeitet.');
     const current=bridge.photo(),saved=bridge.background();
@@ -17424,7 +17489,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.62_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.62_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.62_Motiv_Transparent.png':'AtelierAI_5.62_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.63_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.63_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.63_Motiv_Transparent.png':'AtelierAI_5.63_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17928,7 +17993,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 
 </script>
 <script>
-/* AtelierAI 5.62: inspect and continue existing recipes without a new recipe search. */
+/* AtelierAI 5.63: inspect and continue existing recipes without a new recipe search. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';
