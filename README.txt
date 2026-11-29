@@ -1,3 +1,14 @@
+AtelierAI iPad 5.57 – Sichtbarer Knopf für Mischrezepte im Farbkreis
+
+In „Farben → Farbmischung“ steht oben dauerhaft der Knopf „Mischung im Farbkreis ansehen“. Nach Aufnahme oder Berechnung einer Studio-Mischung ist er aktiv. Beim Scrollen bleibt er sichtbar.
+Zusätzlich steht direkt über den Farbfeldern jedes Vorschlags „Im Farbkreis ansehen“. Der jeweilige Knopf übernimmt genau dieses Rezept.
+Ohne berechnetes Rezept bleibt der obere Knopf sichtbar und erklärt, dass zunächst eine Farbe aufgenommen werden muss. Bei einem neuen Ziel oder Palettenwechsel wird ein altes Rezept nicht versehentlich weiterverwendet.
+
+Die Rezeptübernahme und der Farbmischkreis sind jetzt vollständig in app.html und layer-workspace.html enthalten. Sie benötigen keine zusätzlich nachgeladenen JavaScript-Dateien. Die separaten JS-Dateien bleiben als lesbare Quellen im Paket.
+index.html, START.html und der Startbildschirm-Eintrag zeigen jetzt auf die aktuelle Version 5.57.
+
+Alle Dateien wie bisher gemeinsam ersetzen.
+
 AtelierAI iPad 5.56 – Mischrezepte im Farbkreis ansehen
 
 Bei Mischrezepten öffnet „Im Farbkreis ansehen“ die tatsächlichen Farben und Mengen im Kreis. Es wird kein anderes Rezept gesucht. Die übernommenen Farben erhalten sofort ihre eigenen Mengenregler.
