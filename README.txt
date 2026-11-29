@@ -1,3 +1,8 @@
+AtelierAI 5.68 – Tonwerte als wirklich transparente Ebene
+- Ausgeblendete Tonwerte werden in der Vorschau neutral dargestellt; keine fest eingemischten Originalreste.
+- Ebenenübernahme verwendet eine echte Tonwertmaske mit Alpha 0 für ausgeblendete Pixel; Originaleinblendung ist nur Vorschau.
+- Auch im Ebenen-Arbeitsbereich bleibt die neue Alpha-Maske erhalten. Vorhandene Ebenen bleiben erhalten. Alte Tonwertebenen bitte neu erstellen.
+
 AtelierAI 5.67 – Tonwertansicht als zusätzliche Ebene (Basis 5.66)
 - Form & Licht → Tonwerte → Aktuelle Tonwertansicht als Ebene hinzufügen. Die komplette Ansicht einschließlich Originaleinblendung wird ohne Raster in Bildauflösung übernommen.
 - Schließen kehrt zur bisherigen Vorlage zurück; weitere Einstellungen lassen sich nacheinander hinzufügen. Die bisherigen Ebenen bleiben erhalten.
