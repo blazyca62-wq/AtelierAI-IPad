@@ -1,3 +1,17 @@
+AtelierAI iPad 5.52 – Farbmischkreis
+
+Öffnen: Farben → Farbmischkreis. Funktioniert auch ohne geladenes Bild und in der Ebenenbearbeitung.
+
+• Eigene ausgewählte Tubenfarben der gewählten Palette, angeordnet nach Farbton im malerischen Farbkreis; Weiß, Schwarz und neutrale Farben daneben. Ohne gespeicherte Auswahl wird die vorhandene Standardpalette angezeigt.
+• Kurz antippen fügt eine Farbe mit einem Teil hinzu. Erneut antippen entfernt sie.
+• Lange drücken (etwa eine halbe Sekunde): Mengenregler. Alternativ den Namen unter „Ausgewählte Farben“ antippen.
+• Regler bewegen: Die große Mischfläche in der Mitte aktualisiert sich während des Schiebens. Mengen sind zusätzlich als Zahl veränderbar.
+• Beliebig weitere Farben und Weiß hinzufügen; Mengen in Teilen stehen unter dem Kreis.
+• „Neu mischen“ leert die Mischung. Mischungen bleiben beim Schließen und beim Wechsel der Palette für die laufende Sitzung erhalten.
+• Nutzt die vorhandene Pigment-Mischsimulation; keine Rezeptsuche bei jeder Reglerbewegung. Sehr umfangreiche Standardpaletten können im Kreisbereich gescrollt werden, damit Farbtasten groß genug bleiben.
+
+Alle Dateien gemeinsam ersetzen, einschließlich mix-wheel.js und sw.js. Start wie bisher über index.html oder app.html.
+
 AtelierAI iPad 5.51 – Verschiebbare Komplementärfarben und Mischrezepte
 
 Das Komplementärfarbenfenster lässt sich an der Titelzeile mit Finger, Pencil oder Maus verschieben. Es verdeckt nicht mehr die Bedienung des Bildes.
