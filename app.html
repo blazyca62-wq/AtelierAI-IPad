@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.63</title>
+  <title>AtelierAI iPad 5.64</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -74,7 +74,7 @@
 
 </script>
   <script>
-/* AtelierAI 5.63: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.64: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.63</div>
+    <div class="title">AtelierAI 5.64</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -7616,45 +7616,43 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // werden, ohne die Regler erneut einstellen zu müssen.
   let build32RememberedLight=0, build32RememberedDark=0;
   const build32FamilyStates=new Map();
-  function build32IsNeutral(rgb){
-    const lab=rgbToLabFast(rgb);
-    // Require both near-equal channels and very little perceptual color.
-    return Math.max(...rgb)-Math.min(...rgb)<=5&&Math.hypot(lab[1],lab[2])<=3.5;
-  }
-  function build32TintedGrayFamily(rgb){
-    const [h]=rgbToHsv(rgb),[L,a,b]=rgbToLabFast(rgb);
-    if(h>=335||h<22)return h<22&&L<65&&b>0?'brown':'red';
-    if(h<45)return L<60?'brown':'ochre';
-    if(h<=68)return rgb[1]>rgb[0]*1.04?'green':'yellow';
-    if(h<165)return 'green';
-    if(h<195)return 'turquoise';
-    if(h<265)return 'blue';
-    return 'violet';
-  }
+  // 5.64: perceived color family (OKLab lightness and chroma, RGB hue).
+  // Classify the visible color, not the nominal hue of a near-black pixel.
   function build32FamilyOf(rgb){
-    const [h,s]=rgbToHsv(rgb),[L,a,b]=rgbToLabFast(rgb);
-    const chroma=Math.hypot(a,b),[r,g]=rgb;
-    // One owner per swatch, shared by every family filter and palette size.
-    // White belongs to Neutral; it is no longer repeated in every family.
-    if(build32IsNeutral(rgb))return 'neutral';
-    // 2.46: olive can have nearly equal red and green channels. Its dark
-    // yellow hue still has a perceptual green bias; brightness separates it
-    // from luminous yellow. Apply before both gray and earth-tone branches.
-    const olive=h>=50&&h<=68&&L<78&&a<=-2;
-    const greenBias=h>=45&&h<=68&&(g>r*1.04||a<-.34*Math.max(1,b)||olive);
-    if(greenBias)return 'green';
-    if(chroma<14||s<.12)return build32TintedGrayFamily(rgb);
-    // Dark, muted warm reds read as red-brown; saturated crimson stays Red.
-    if(h<25&&L<42&&s<.82&&b>8)return 'brown';
-    if(h>=335||h<8)return 'red';
-    if(h<=68){
-      // Red/pink bias takes priority over neighboring orange/earth colors.
-      if(h<=24&&a>Math.max(4,1.05*b))return 'red';
-      // Strong rust/orange keeps its orange identity at medium lightness.
-      if(h>=12&&h<43&&L>=42&&s>=.72&&chroma>=45)return 'orange';
-      const earthy=L<58||(L<72&&s<.85)||(h<48&&L<90&&s<.55);
-      if(earthy)return L<52||h<25?'brown':'ochre';
-      return h<43?'orange':'yellow';
+    const [r,g,b]=rgb;
+    const max=Math.max(r,g,b),min=Math.min(r,g,b),d=max-min;
+    if(d===0)return 'neutral';
+    const lin=v=>{v=v/255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};
+    const R=lin(r),G=lin(g),B=lin(b);
+    const l=Math.cbrt(.4122214708*R+.5363325363*G+.0514459929*B);
+    const m=Math.cbrt(.2119034982*R+.6806995451*G+.1073969566*B);
+    const s=Math.cbrt(.0883024619*R+.2817188376*G+.6299787005*B);
+    const L=.2104542553*l+.793617785*m-.0040720468*s;
+    const a=1.9779984951*l-2.428592205*m+.4505937099*s;
+    const bb=.0259040371*l+.7827717662*m-.808675766*s;
+    const C=Math.hypot(a,bb);
+    // Near-black, near-gray and almost-white colors with imperceptible tint.
+    if(L<.235||C<.014||(L<.34&&C<.033)||(L>.94&&C<.018))return 'neutral';
+    const h=60*(max===r?((g-b)/d+6)%6:max===g?(b-r)/d+2:(r-g)/d+4);
+    const sat=d/max;
+    // Pink/magenta through red; dark warm reddish earth is brown.
+    if(h>=330||h<15){
+      if(h<15&&L<.55&&bb>.025&&C<.135)return 'brown';
+      return 'red';
+    }
+    // Warm colors: distinguish yellow/orange from ochre, earth and olive.
+    if(h<75){
+      if(h>=53&&h<75&&g>=r*.94&&(h>=65||L<.69))return 'green';
+      if(h>=15&&h<26&&L>=.64&&a>bb*.95)return 'red';
+      if(L<.53)return 'brown';
+      if(h<43){
+        if(h>=30&&L>=.55&&L<.86&&C<.145)return 'ochre';
+        if(L<.65&&(C<.15||sat<.68))return 'brown';
+        if(C<.10&&L<.86)return 'ochre';
+        return 'orange';
+      }
+      if(L<.73||(L<.87&&C<.105))return 'ochre';
+      return 'yellow';
     }
     if(h<165)return 'green';
     if(h<195)return 'turquoise';
@@ -15131,7 +15129,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.63</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.64</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -17364,7 +17362,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.drawImage(original,0,0);ctx.drawImage(fill,0,0);return out;
     }finally{$('bgInvertSelection').checked=inverted;}
   }
-  // 5.63: mutually exclusive original-pixel color-family layers.
+  // 5.64: mutually exclusive original-pixel color-family layers.
   const familyButton=$('autoFamilyLayers'),familyStatus=$('autoFamilyStatus');
   familyButton.addEventListener('click',async()=>{
     if(busy||moduleWorkspace||familyButton.disabled)return;
@@ -17489,7 +17487,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.63_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.63_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.63_Motiv_Transparent.png':'AtelierAI_5.63_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.64_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.64_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.64_Motiv_Transparent.png':'AtelierAI_5.64_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17993,7 +17991,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 
 </script>
 <script>
-/* AtelierAI 5.63: inspect and continue existing recipes without a new recipe search. */
+/* AtelierAI 5.64: inspect and continue existing recipes without a new recipe search. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';

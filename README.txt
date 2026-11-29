@@ -1,3 +1,5 @@
+5.64 – Farbfamilien: OKLab-Helligkeit und Farbstärke berücksichtigen. Nahezu schwarze und schwach getönte neutrale Pixel werden nicht nach ihrem nominellen Farbwinkel als Gelb etc. eingeordnet. Gelb, Orange, Ocker, Braun und Oliv differenzierter; gemeinsame Klassifizierung in Farbfiltern und automatischen Farbebenen, auch im Ebenen-Arbeitsbereich. Originalpixel, Transparenz, vorhandene Ebenen und bisherige Bedienung bleiben unverändert. Bereits erzeugte Farbebenen müssen neu erstellt werden.
+
 5.63 – Farbmischung: Alle Farbfamilien automatisch als transparente Ebenen. 8 Familien, optional 2 oder 4 Helligkeitsstufen. Leere Gruppen entfallen. Originalpixel bleiben erhalten; vorhandene Ebenen werden ausgeblendet, nicht gelöscht.
 
 AtelierAI iPad 5.63 – Mehrere transparente Farbebenen nacheinander übernehmen
