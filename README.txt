@@ -1,7 +1,9 @@
-AtelierAI iPad 5.60 – Einzelfarbe als transparente Ebene
+AtelierAI iPad 5.62 – Mehrere transparente Farbebenen nacheinander übernehmen
+
+AtelierAI iPad 5.62 – Einzelfarbe als transparente Ebene
 Farbmischung / Flächenberater: Nur diese Farbe zeigen, dann Als transparente Ebene übernehmen. Die echte Farbmaske erhält Originalposition und Transparenz; die Vorschauhintergrundfarbe wird nicht exportiert. Im Ebeneneditor ist Nur diese Ebene aktiv. Übernehmen & zum Projekt sichert den Aufbau.
 
-AtelierAI iPad 5.60 – Einzelfarbenansicht als Malvorlage übernehmen
+AtelierAI iPad 5.62 – Einzelfarbenansicht als Malvorlage übernehmen
 
 In Farbmischung und Flächenberater steht bei der Einzelfarbenansicht jetzt direkt „Als Malvorlage übernehmen“. Erst „Nur diese Farbe zeigen“ wählen; danach kann die sichtbare Farbe mit ihrem eingestellten Hintergrund übernommen werden.
 Die Übernahme wartet auch nach Änderungen an Ähnlichkeit, Helligkeitsbereich oder Hintergrund auf die neueste abgeschlossene Auswahl. Veraltete Zwischenstände werden nicht übernommen.
