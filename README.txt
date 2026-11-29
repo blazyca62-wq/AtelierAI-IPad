@@ -1,3 +1,14 @@
+AtelierAI iPad 5.54 – Farbmischkreis auf einer Arbeitsfläche
+
+• Farbkreis und große Mischfläche links, ausgewählte Farben und feine Mengenregler rechts. Die Mischfläche bleibt beim Regeln sichtbar.
+• Einfach antippen genügt: Der eigene Regler jeder Farbe erscheint sofort rechts, mit vollständigem Tubennamen und Mengenangabe. Langes Drücken entfällt. Erneutes Antippen entfernt die Farbe.
+• Die Feinregelung aus 5.53 bleibt erhalten, einschließlich kleiner Anfangszugaben und sanftem Übergang nahe null.
+• Der Kreis passt sich dem verfügbaren Platz an; bei kleinerer Ansicht werden gebräuchliche Abkürzungen auf den Farbfeldern verwendet. Rechts stehen die vollständigen Namen.
+• Bei vielen ausgewählten Farben scrollt nur die Reglerliste; die große Mischung links bleibt stehen. Bei sehr umfangreichen Standardpaletten lässt sich der Kreis separat verschieben; die Mischfläche bleibt fest sichtbar.
+• Auf schmalen Telefonbildschirmen liegen die beiden Bereiche innerhalb derselben Arbeitsfläche übereinander und bleiben unabhängig bedienbar.
+
+Alle Dateien gemeinsam ersetzen.
+
 AtelierAI iPad 5.53 – Größere Regler, fein dosieren, Farbnamen
 
 • Jede ausgewählte Farbe hat einen eigenen, dauerhaft sichtbaren Mengenregler über die volle Breite des Mischbereichs. Größere Griffe und dickere Reglerbahn.
