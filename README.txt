@@ -1,3 +1,8 @@
+AtelierAI 5.67 – Tonwertansicht als zusätzliche Ebene (Basis 5.66)
+- Form & Licht → Tonwerte → Aktuelle Tonwertansicht als Ebene hinzufügen. Die komplette Ansicht einschließlich Originaleinblendung wird ohne Raster in Bildauflösung übernommen.
+- Schließen kehrt zur bisherigen Vorlage zurück; weitere Einstellungen lassen sich nacheinander hinzufügen. Die bisherigen Ebenen bleiben erhalten.
+- Auch innerhalb der Ebenenbearbeitung wird eine zusätzliche Ebene erzeugt, ohne die Ausgangsebene zu ersetzen; ihre Transparenz bleibt erhalten.
+
 AtelierAI 5.66 – Kreative Ebenen (auf Basis 5.65)
 - Deckkraft und sieben Überlagerungsarten je Ebene; gespeichert im Projekt und berücksichtigt beim PNG-Export.
 - Motiv duplizieren, Farbe oder Bildtextur in Alpha-Maske einsetzen, Tonwertanteil wählbar; Original ausgeblendet erhalten.
