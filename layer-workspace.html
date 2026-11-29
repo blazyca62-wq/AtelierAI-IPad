@@ -10,9 +10,9 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.52</title>
+  <title>AtelierAI iPad 5.53</title>
   <script>
-/* AtelierAI 5.52: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.53: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -1230,7 +1230,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.52</div>
+    <div class="title">AtelierAI 5.53</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1535,7 +1535,7 @@
       </div>
 
       
-      <div class="section" id="mixWheelPanel"><h3>Farbmischkreis</h3><p>Deine Tubenfarben im Kreis. Antippen mischt Farben; langes Drücken öffnet den Mengenregler.</p><button type="button" id="mixWheelLaunch">Farbmischkreis öffnen</button></div>
+      <div class="section" id="mixWheelPanel"><h3>Farbmischkreis</h3><p>Deine Tubenfarben mit Namen im Kreis. Jede ausgewählte Farbe hat einen eigenen großen Regler mit feiner Dosierung.</p><button type="button" id="mixWheelLaunch">Farbmischkreis öffnen</button></div>
       <div class="section" id="paintMixPanel">
         <div class="tiny" style="margin-bottom:7px;">Bild oben: jederzeit zoomen und verschieben.</div>
         <h3>Malfarben & Mischungen</h3>
@@ -3549,7 +3549,7 @@
     return linear.map(v=>linearToSrgb8(v*factor));
   }
 
-  function pigmentMix(colors,parts,key){
+  function pigmentMix(colors,parts,key,smoothCalibration=false){
     const total=parts.reduce((a,b)=>a+Math.max(0,b),0);
     if(!total)return [255,255,255];
     const water=key==='watercolor'||key==='horadam'||key==='akademie';
@@ -3557,7 +3557,14 @@
       const active=colors.map((rgb,i)=>[oilSpectralColor(rgb),Math.max(0,parts[i]||0)]).filter(x=>x[1]>0);
       if(active.length===1)return active[0][0].sRGB.slice();
       const mixed=spectral.mix(...active).sRGB.map(v=>Math.max(0,Math.min(255,Math.round(v))));
-      return key==='artisan' ? calibrateOilMixedMidtone(mixed) : mixed;
+      if(key!=='artisan')return mixed;
+      const calibrated=calibrateOilMixedMidtone(mixed);
+      if(!smoothCalibration)return calibrated;
+      // The creative wheel must approach a single paint continuously at zero addition.
+      // Fade in the existing midtone correction over the first 15% minority pigment.
+      const minority=1-Math.max(...active.map(x=>x[1]))/total;
+      const t=Math.max(0,Math.min(1,minority/.15)),blend=t*t*(3-2*t);
+      return mixed.map((v,i)=>Math.round(v+(calibrated[i]-v)*blend));
     }
     // Three-channel approximation: absorption for transparent washes,
     // K/S proxy for opaque paint. No measured spectra or tinting strengths.
@@ -11949,6 +11956,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       return selectedPaletteColors(k)||[];
     },
     mixRgb:(colors,parts,key)=>pigmentMix(colors,parts,key||paintPalette.value),
+    mixWheelRgb:(colors,parts,key)=>pigmentMix(colors,parts,key||paintPalette.value,true),
     washRgb,
     mixes:(target,key)=>chooseMixes(target,key||paintPalette.value)
   };
@@ -14542,7 +14550,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.52</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.53</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16818,7 +16826,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.52_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.52_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.52_Motiv_Transparent.png':'AtelierAI_5.52_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.53_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.53_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.53_Motiv_Transparent.png':'AtelierAI_5.53_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }

@@ -1,3 +1,15 @@
+AtelierAI iPad 5.53 – Größere Regler, fein dosieren, Farbnamen
+
+• Jede ausgewählte Farbe hat einen eigenen, dauerhaft sichtbaren Mengenregler über die volle Breite des Mischbereichs. Größere Griffe und dickere Reglerbahn.
+• Die Regler dosieren nahe null besonders fein; Mengen bis 0,0001 Teilen sind möglich. Zahlen lassen sich auch direkt eingeben.
+• Die erste Farbe startet mit einem Teil, jede weitere mit einer kleinen Zugabe von 0,01 Teilen. Danach lassen sich alle Mengen unabhängig verändern.
+• Alle Farbfelder im Kreis zeigen ihre Tubennamen; die Farbfelder sind dafür größer. Umfangreiche Paletten benötigen gegebenenfalls Scrollen im Kreis.
+• Zusätzlich zur großen Mischung in der Mitte bleibt die aktuelle Mischfarbe beim Scrollen oben sichtbar.
+• Der Helligkeitsausgleich für Öl geht im Farbmischkreis bei kleinsten Zugaben sanft in die Mischung über, damit bei null kein Helligkeitssprung entsteht. Die bisherigen Rezeptberechnungen verwenden weiterhin ihre gewohnte Simulation.
+• Langes Drücken führt zum Regler der entsprechenden Farbe.
+
+Alle Dateien gemeinsam ersetzen, einschließlich mix-wheel.js und sw.js.
+
 AtelierAI iPad 5.52 – Farbmischkreis
 
 Öffnen: Farben → Farbmischkreis. Funktioniert auch ohne geladenes Bild und in der Ebenenbearbeitung.
