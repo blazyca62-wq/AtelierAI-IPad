@@ -1,3 +1,10 @@
+AtelierAI iPad 5.51 – Verschiebbare Komplementärfarben und Mischrezepte
+
+Das Komplementärfarbenfenster lässt sich an der Titelzeile mit Finger, Pencil oder Maus verschieben. Es verdeckt nicht mehr die Bedienung des Bildes.
+Die Komplementärfarbe antippen: Das beste Mischrezept der zugehörigen Palette erscheint direkt im Fenster, mit Tubenfarben, Mengen in Teilen, simulierter Mischfarbe und Bildschirmnähe. Die bisherige Mischung bleibt erhalten.
+Weiß/Grau/Schwarz: Keine eindeutige Komplementärfarbe, deshalb kein Rezeptknopf.
+Alle Dateien gemeinsam ersetzen; Start über index.html oder app.html.
+
 AtelierAI iPad 5.50 – Komplementärfarben
 
 Neu: Bei Mischvorschlägen, gespeicherten Mischungen, Bildfarben (8–64), im Flächenberater, Mischberater und bei der Farbkorrektur öffnet „Komplementärfarbe“ zwei große Farbfelder zum Vergleich. Im Modus ungemischter Farben gilt die Anzeige für die ausgewählte Bildfarbe.

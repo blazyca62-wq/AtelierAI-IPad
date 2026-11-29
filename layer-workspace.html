@@ -10,9 +10,9 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.50</title>
+  <title>AtelierAI iPad 5.51</title>
   <script>
-/* AtelierAI 5.50: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.51: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -33,47 +33,101 @@
     return v.map(n=>Math.round((n+m)*255));
   }
   const hex=rgb=>'#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
-  let dialog,restore;
+  let dialog,restore,drag=null,activeColor=null,activePalette=null,recipeRevision=0;
   function ensureDialog(){
     if(dialog)return;
     const style=document.createElement('style');style.textContent=`
-      #atelierComplement{width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);color:var(--text)}
+      #atelierComplement{position:fixed;margin:0;z-index:2147483000;width:min(620px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:1px solid var(--line);border-radius:12px;padding:18px;background:var(--panel);color:var(--text)}
       #atelierComplement::backdrop{background:rgba(0,0,0,.42)}
-      #atelierComplement .complement-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px}
+      #atelierComplement .complement-head{display:flex;justify-content:space-between;gap:12px;align-items:center;margin-bottom:14px;touch-action:none;cursor:move;user-select:none}
       #atelierComplement .complement-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;background:#808080;padding:14px;color:#fff}
       #atelierComplement .complement-field{height:clamp(100px,28vw,220px);margin:8px 0}
+      #atelierComplement #atelierComplementOpposite{display:block;width:100%;padding:0;border:1px solid rgba(255,255,255,.4);border-radius:0;cursor:pointer}
+      #atelierComplement #atelierComplementOpposite:disabled{cursor:default;opacity:1}
+      #atelierComplement #atelierComplementRecipe{margin-top:12px;line-height:1.5}
       #atelierComplement .complement-code{font-variant-numeric:tabular-nums}
       #atelierComplement button{min-height:44px}
       .atelier-complement-button{margin:8px 6px 0 0;min-height:44px}
     `;document.head.appendChild(style);
-    dialog=document.createElement('dialog');dialog.id='atelierComplement';dialog.setAttribute('aria-labelledby','atelierComplementTitle');
-    dialog.innerHTML='<div class="complement-head"><strong id="atelierComplementTitle">Komplementärfarbe</strong><button type="button" class="secondary">Schließen</button></div><div class="complement-pair"><div><div id="atelierComplementSourceLabel">Mischfarbe</div><div class="complement-field" id="atelierComplementSource" role="img"></div><div class="complement-code" id="atelierComplementSourceCode"></div></div><div><div>Komplementärfarbe</div><div class="complement-field" id="atelierComplementOpposite" role="img"></div><div class="complement-code" id="atelierComplementOppositeCode"></div></div></div><p id="atelierComplementNote" class="tiny"></p>';
+    dialog=document.createElement('dialog');dialog.id='atelierComplement';dialog.setAttribute('aria-modal','false');dialog.setAttribute('aria-labelledby','atelierComplementTitle');
+    dialog.innerHTML='<div class="complement-head"><strong id="atelierComplementTitle">Komplementärfarbe · verschieben ↔</strong><button type="button" class="secondary">Schließen</button></div><div class="complement-pair"><div><div id="atelierComplementSourceLabel">Mischfarbe</div><div class="complement-field" id="atelierComplementSource" role="img"></div><div class="complement-code" id="atelierComplementSourceCode"></div></div><div><div>Komplementärfarbe</div><button type="button" class="complement-field" id="atelierComplementOpposite" aria-label="Mischrezept der Komplementärfarbe anzeigen" aria-controls="atelierComplementRecipe"></button><div class="complement-code" id="atelierComplementOppositeCode"></div></div></div><p id="atelierComplementNote" class="tiny"></p><div id="atelierComplementRecipe" role="status" aria-live="polite" hidden></div>';
     document.body.appendChild(dialog);
     dialog.querySelector('button').onclick=()=>dialog.close();
-    dialog.addEventListener('close',()=>{if(restore?.isConnected)restore.focus({preventScroll:true});});
+    dialog.addEventListener('close',()=>{recipeRevision++;drag=null;if(restore?.isConnected)restore.focus({preventScroll:true});});
+    document.getElementById('atelierComplementOpposite').onclick=showComplementRecipe;
+    const head=dialog.querySelector('.complement-head');
+    head.addEventListener('pointerdown',e=>{
+      if(e.target.closest('button')||e.button!==0)return;
+      if(drag){drag=null;return;}
+      const r=dialog.getBoundingClientRect();
+      drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top};
+      head.setPointerCapture(e.pointerId);e.preventDefault();e.stopPropagation();
+    });
+    head.addEventListener('pointermove',e=>{
+      if(!drag||drag.id!==e.pointerId)return;
+      dialog.style.left=(drag.left+e.clientX-drag.x)+'px';
+      dialog.style.top=(drag.top+e.clientY-drag.y)+'px';
+      clampPosition();e.preventDefault();e.stopPropagation();
+    });
+    for(const event of ['pointerup','pointercancel','lostpointercapture'])head.addEventListener(event,e=>{if(drag?.id===e.pointerId)drag=null;});
+    window.addEventListener('resize',()=>{if(dialog.open)clampPosition();});
+    document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dialog.open){e.preventDefault();e.stopImmediatePropagation();dialog.close();}},true);
     dialog.addEventListener('click',e=>{if(e.target===dialog){const r=dialog.getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)dialog.close();}});
   }
-  function open(rgb,label='Mischfarbe',trigger){
+  function clampPosition(){
+    const r=dialog.getBoundingClientRect();
+    dialog.style.left=Math.max(8,Math.min(r.left,innerWidth-r.width-8))+'px';
+    dialog.style.top=Math.max(8,Math.min(r.top,innerHeight-r.height-8))+'px';
+  }
+  function showComplementRecipe(){
+    if(!activeColor)return;
+    const rgb=activeColor.slice(),key=activePalette,revision=++recipeRevision;
+    const box=document.getElementById('atelierComplementRecipe');box.hidden=false;
+    box.textContent='Mischrezept wird berechnet …';box.setAttribute('aria-busy','true');clampPosition();
+    setTimeout(()=>{
+      if(revision!==recipeRevision||!dialog.open)return;
+      try{
+        const api=window.AtelierPaletteAPI;
+        if(!api)throw new Error('Mischen ist noch nicht bereit. Bitte erneut antippen.');
+        const mix=api.mixes(rgb,key)[0];
+        if(!mix){box.textContent='Keine passende Mischung. Bitte vorhandene Tubenfarben in der Palette auswählen.';return;}
+        const title=document.createElement('b');title.textContent='Mischrezept · '+({artisan:'Artisan · Öl',system3:'System3 · Acryl',horadam:'Horadam · Aquarell',akademie:'Akademie · Aquarell',watercolor:'Eigene Aquarellpalette'}[key]||key);
+        const recipe=document.createElement('div');recipe.textContent=mix.names.map((name,i)=>mix.parts[i].toLocaleString('de-DE')+' Teil'+(mix.parts[i]===1?'':'e')+' '+name).join(' + ');
+        const preview=document.createElement('div');preview.style.cssText='height:44px;margin:8px 0';preview.style.background=hex(mix.rgb);preview.setAttribute('role','img');preview.setAttribute('aria-label','Berechnete Mischfarbe '+hex(mix.rgb));
+        const note=document.createElement('div');note.className='tiny';
+        note.textContent='Berechnete Mischung '+hex(mix.rgb)+(Number.isFinite(mix.score)?' · '+mix.score+'/100 Bildschirmnähe':'')+'. '+(mix.watercolor?Math.round(mix.coverage*100)+' % Farbauftrag auf Weiß (kein Wasserverhältnis). ':'')+'Startrezept – auf der Palette prüfen.';
+        box.replaceChildren(title,recipe,preview,note);
+      }catch(error){box.textContent='Mischrezept konnte nicht berechnet werden. '+error.message;}
+      finally{if(revision===recipeRevision){box.setAttribute('aria-busy','false');clampPosition();}}
+    },40);
+  }
+  function open(rgb,label='Mischfarbe',trigger,paletteKey){
     if(!Array.isArray(rgb)||rgb.length!==3||!rgb.every(Number.isFinite))return;
     ensureDialog();restore=trigger||document.activeElement;
     rgb=rgb.map(v=>Math.round(Math.max(0,Math.min(255,v))));
-    const comp=opposite(rgb);
+    const comp=opposite(rgb);activeColor=comp;
+    activePalette=paletteKey||window.AtelierPaletteAPI?.currentKey()||document.getElementById('paintPalette')?.value||'artisan';
+    recipeRevision++;
+    const recipeBox=document.getElementById('atelierComplementRecipe');recipeBox.hidden=true;recipeBox.replaceChildren();recipeBox.setAttribute('aria-busy','false');
+    document.getElementById('atelierComplementOpposite').disabled=!comp;
     document.getElementById('atelierComplementSourceLabel').textContent=label;
     for(const [name,color] of [['Source',rgb],['Opposite',comp]]){
       const sw=document.getElementById('atelierComplement'+name),code=document.getElementById('atelierComplement'+name+'Code');
       sw.style.background=color?hex(color):'transparent';
-      sw.setAttribute('aria-label',color?hex(color):'Keine eindeutige Komplementärfarbe');
+      sw.setAttribute('aria-label',color?(name==='Opposite'?'Mischrezept anzeigen für Komplementärfarbe ':'')+hex(color):'Keine eindeutige Komplementärfarbe');
       code.textContent=color?hex(color):'Keine eindeutige Gegenfarbe';
     }
-    document.getElementById('atelierComplementNote').textContent=comp?'Malerischer Farbkreis (RYB) · Bildschirmnäherung mit gleicher HSL-Helligkeit und -Sättigung. Die Wirkung echter Pigmente kann abweichen.':'Weiß, Grau und Schwarz haben keinen Farbton und deshalb keine eindeutige Komplementärfarbe.';
-    if(!dialog.open)dialog.showModal();
+    document.getElementById('atelierComplementNote').textContent=comp?'Malerischer Farbkreis (RYB) · Bildschirmnäherung mit gleicher HSL-Helligkeit und -Sättigung. Komplementärfarbe antippen: Mischrezept. Die Wirkung echter Pigmente kann abweichen.':'Weiß, Grau und Schwarz haben keinen Farbton und deshalb keine eindeutige Komplementärfarbe.';
+    if(!dialog.style.left){dialog.style.left=Math.max(8,innerWidth-Math.min(620,innerWidth-24)-20)+'px';dialog.style.top='70px';}
+    if(!dialog.open)dialog.show();
+    clampPosition();dialog.querySelector('.complement-head button').focus({preventScroll:true});
   }
-  function append(box,rgb,label='Mischfarbe'){
+  function append(box,rgb,label='Mischfarbe',paletteKey){
     if(!Array.isArray(rgb)||rgb.length!==3)return;
     const snapshot=rgb.slice(),button=document.createElement('button');
     button.type='button';button.className='secondary atelier-complement-button';
     button.textContent='Komplementärfarbe';button.setAttribute('aria-label','Komplementärfarbe zu '+label+' anzeigen');
-    button.onclick=e=>{e.stopPropagation();open(snapshot,label,button);};box.appendChild(button);
+    button.onclick=e=>{e.stopPropagation();open(snapshot,label,button,paletteKey);};box.appendChild(button);
     return button;
   }
   window.atelierComplement={opposite,open,append};
@@ -82,7 +136,7 @@
     for(const id of ['advisorResultSwatch','corrResult']){
       const sw=document.getElementById(id);if(!sw)continue;
       const b=document.createElement('button');b.type='button';b.className='secondary atelier-complement-button';b.textContent='Komplementärfarbe';
-      b.onclick=e=>{e.stopPropagation();const c=getComputedStyle(sw).backgroundColor.match(/[\d.]+/g);if(c?.length>=3)open(c.slice(0,3).map(Number),'Mischfarbe',b);};
+      b.onclick=e=>{e.stopPropagation();const c=getComputedStyle(sw).backgroundColor.match(/[\d.]+/g);if(c?.length>=3)open(c.slice(0,3).map(Number),'Mischfarbe',b,id==='advisorResultSwatch'?document.getElementById('advisorOwnPalette')?.value:window.AtelierPaletteAPI?.correctionKey());};
       sw.insertAdjacentElement('afterend',b);
     }
   }
@@ -1176,7 +1230,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.50</div>
+    <div class="title">AtelierAI 5.51</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -4499,7 +4553,7 @@
       cell.append(name,swatch);pair.appendChild(cell);
     }
     card.appendChild(pair);
-    window.atelierComplement.append(card,recipe.rgb,'Gespeicherte Mischung');
+    window.atelierComplement.append(card,recipe.rgb,'Gespeicherte Mischung',sample.key||paintPalette.value);
     const lines=document.createElement('p');lines.className='mix-lines';
     lines.textContent=recipe.names.map((name,i)=>recipe.parts[i]+' Teile '+name).join(' + ');
     card.appendChild(lines);
@@ -5115,7 +5169,7 @@
   }
 
   function appendPictureUseButton(box,m,key,target){
-    window.atelierComplement.append(box,m.rgb,'Mischfarbe');
+    window.atelierComplement.append(box,m.rgb,'Mischfarbe',key);
     if(target&&m.rgb){
       const mixRgb=m.rgb.slice(), reference=target.slice();
       const correct=document.createElement('button');correct.type='button';correct.className='secondary';
@@ -7959,7 +8013,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const rgb=palette&&palette[index],key=document.getElementById('build32MixPalette').value;
     if(!rgb)return;
     const box=document.getElementById('build32Recipe');
-    if(build32DetailCell?.pure||(!build32DetailCell&&build32Data.pure)){const info=(build32DetailCell?.paintInfo||build32Data.paintInfo)[index];box.textContent=info.recipe?info.recipe+' · Öl · Farbanteile als Startrezept (Simulation)':info.name+' · '+(info.watercolor?(info.coverage===0?'Papierweiß erhalten':Math.round(info.coverage*100)+' % Farbauftrag auf Weiß (Simulation, kein Wasserverhältnis)'):'Reine Tubenfarbe · ohne Mischung');window.atelierComplement.append(box,rgb,'Bildfarbe');return;}
+    if(build32DetailCell?.pure||(!build32DetailCell&&build32Data.pure)){const info=(build32DetailCell?.paintInfo||build32Data.paintInfo)[index];box.textContent=info.recipe?info.recipe+' · Öl · Farbanteile als Startrezept (Simulation)':info.name+' · '+(info.watercolor?(info.coverage===0?'Papierweiß erhalten':Math.round(info.coverage*100)+' % Farbauftrag auf Weiß (Simulation, kein Wasserverhältnis)'):'Reine Tubenfarbe · ohne Mischung');window.atelierComplement.append(box,rgb,'Bildfarbe',key);return;}
     box.textContent='Mischung für Farbe '+(index+1)+' wird berechnet …';
     setTimeout(()=>{
       if(request!==build32MixRequest)return;
@@ -11883,6 +11937,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // 1.19: kontrollierter Zugriff des Farbmischpults auf die echten internen Paletten.
   window.AtelierPaletteAPI={
     currentKey:()=>paintPalette.value,
+    correctionKey:()=>correctionOriginalRecipe?.paletteKey||paintPalette.value,
     fullPalette:(key)=>{
       const k=key||paintPalette.value;
       return effectivePaletteColors(k).map(x=>[x[0],x[1],x[2]]);
@@ -14485,7 +14540,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.50</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.51</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16761,7 +16816,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.50_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.50_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.50_Motiv_Transparent.png':'AtelierAI_5.50_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.51_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.51_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.51_Motiv_Transparent.png':'AtelierAI_5.51_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
