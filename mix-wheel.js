@@ -1,4 +1,4 @@
-/* AtelierAI 5.56: inspect and continue existing recipes without a new recipe search. */
+/* AtelierAI 5.58: inspect and continue existing recipes without a new recipe search. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';
@@ -7,7 +7,7 @@
   <div class="mw-toolbar"><label for="mwPalette">Palette <select id="mwPalette"></select></label><button type="button" class="secondary" id="mwClear">Neu mischen</button></div>
   <p class="tiny" id="mwPaletteInfo"></p>
   <p class="mw-help">Farbe antippen: rechts mischen und dosieren · Erneut antippen: entfernen</p>
-  <p id="mwImportInfo" class="tiny" role="status" hidden></p>
+  <p id="mwImportInfo" class="tiny" role="status" hidden></p><div id="mwOriginalPreview" class="tiny" hidden><span>Originalvorschau</span><span id="mwOriginalSwatch" role="img" aria-label="Originalvorschau des übernommenen Rezepts"></span></div>
   <div class="mw-layout"><div class="mw-visual"><div class="mw-scroll"><div class="mw-wheel-scroll"><div id="mwCircle" aria-label="Tubenfarben nach Farbton im malerischen Farbkreis"></div></div><div id="mwPreview" role="img" aria-label="Noch keine Farben gemischt"><span id="mwEmpty">Farben antippen</span></div></div>
   <div class="mw-result"><strong id="mwResultTitle">Deine Mischung</strong><span id="mwHex"></span></div>
   <div class="tiny mw-orientation">Gelb oben · Rot rechts unten · Blau links unten</div><div id="mwNeutralLabel" class="tiny">Weiß, Schwarz und neutrale Farben</div><div id="mwNeutrals"></div></div>
@@ -29,6 +29,9 @@
     #mixWheelDialog .mw-help{font-size:13px;margin:0;flex:none}
     #mixWheelDialog #mwPaletteInfo{margin:0;flex:none}
     #mixWheelDialog #mwImportInfo{margin:0;flex:none}
+    #mwOriginalPreview{display:flex;align-items:center;gap:8px;margin:4px 0 8px}
+    #mwOriginalPreview[hidden]{display:none}
+    #mwOriginalSwatch{display:block;width:52px;height:30px;border:1px solid var(--line);border-radius:4px}
     #mixWheelDialog .mw-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,32%);gap:12px;align-items:stretch;min-height:0;flex:1;overflow:hidden}
     #mixWheelDialog .mw-visual{width:100%;margin:0;min-height:0;display:flex;flex-direction:column;gap:5px}
     #mixWheelDialog .mw-controls{width:100%;margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px 8px 0;border-left:1px solid var(--line);padding-left:12px}
@@ -72,6 +75,7 @@
   document.head.appendChild(style);document.body.appendChild(sheet);
   sheet.querySelector('.mw-head').insertBefore(sheet.querySelector('.mw-toolbar'),$('mwClose'));
   sheet.querySelector('.mw-controls').insertBefore($('mwImportInfo'),sheet.querySelector('.mw-controls > p'));
+  $('mwImportInfo').after($('mwOriginalPreview'));
   const palette=$('mwPalette'),circle=$('mwCircle'),preview=$('mwPreview');
   const states=new Map(),imports=new Map();let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
   const buttons=new Map(),rows=new Map();
@@ -123,7 +127,7 @@
     selected=states.get(key)||new Map();states.set(key,selected);
     if(context?.pending){
       selected.clear();for(const part of context.components){const existing=selected.get(part.wheelId);if(existing)existing.parts+=part.parts;else selected.set(part.wheelId,{color:colors.find(c=>c.id===part.wheelId),parts:part.parts});}
-      context.pending=false;context.signature=signature();
+      context.pending=false;
     }else for(const [id,item] of selected){const c=colors.find(c=>c.id===id);if(c)item.color=c;}
     const valid=new Set(colors.map(c=>c.id));for(const id of selected.keys())if(!valid.has(id))selected.delete(id);
     const own=api.selectedPalette(key).length;
@@ -133,6 +137,7 @@
     else source.textContent='Pigmentvorschau · Reale Mischungen auf der Palette prüfen.';
     const info=$('mwImportInfo');info.hidden=!context;info.textContent=context?'Übernommen: '+context.label+(context.coverage<1?' · '+Math.round(context.coverage*100)+' % Farbauftrag auf Weiß':'')+(context.note?' · '+context.note:''):'';
     if(context)source.append(' Rezeptvorschau und Herstellermuster können abweichen.');
+    const original=$('mwOriginalPreview');original.hidden=!context?.rgb;if(context?.rgb){$('mwOriginalSwatch').style.background=hex(context.rgb);$('mwOriginalSwatch').setAttribute('aria-label','Originalvorschau '+hex(context.rgb));}
     buildWheel();renderSelected();renderMix();
   }
   function slotsFor(width,size){
@@ -243,16 +248,16 @@
     controls.count.textContent=fmt(item.parts)+' Teile';controls.range.setAttribute('aria-valuetext',fmt(item.parts)+' Teile');syncButtons();scheduleMix();
   }
   function scheduleMix(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderMix();});}
-  function signature(){return JSON.stringify([...selected].map(([id,item])=>[id,item.parts]).sort((a,b)=>a[0].localeCompare(b[0])));}
   function renderMix(){
     const active=[...selected.values()].filter(x=>x.parts>0),total=active.reduce((sum,x)=>sum+x.parts,0);
     if(!total){lastRGB=null;preview.style.background='#808080';$('mwLivePreview').hidden=true;$('mwEmpty').hidden=false;$('mwEmpty').textContent=selected.size?'Mengen stehen auf 0':'Farben antippen';$('mwHex').textContent='';$('mwRecipe').textContent=selected.size?'Mindestens einer Farbe eine Menge größer als 0 geben.':'Noch keine Farben ausgewählt.';preview.setAttribute('aria-label','Noch keine Mischung');return;}
     try{
       const api=window.AtelierPaletteAPI;
       const context=imports.get(key);
-      if(context?.rgb&&context.signature===signature())lastRGB=context.rgb.slice();
-      else if(context){
-        lastRGB=api.mixRgb(active.map(x=>x.color.mixRGB||x.color.rgb),active.map(x=>x.parts),key);
+      if(context){
+        // Always use the same continuous model, including at zero and the original amounts.
+        // A saved preview is a reference, not a special-case output at one exact slider position.
+        lastRGB=(api.mixWheelRgb||api.mixRgb)(active.map(x=>x.color.mixRGB||x.color.rgb),active.map(x=>x.parts),key);
         lastRGB=api.washRgb(lastRGB,context.coverage);
         if(context.brightnessMode==='advisor')lastRGB=api.previewBrightness(lastRGB,context.brightness);
         else if(context.brightnessMode==='linear'){const t=Math.max(-1,Math.min(1,context.brightness/100));lastRGB=lastRGB.map(v=>Math.round(t>=0?v+(255-v)*t:v*(1+t)));}

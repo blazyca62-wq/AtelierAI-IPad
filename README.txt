@@ -1,3 +1,12 @@
+AtelierAI iPad 5.58 – Stufenloser Übergang bei kleinsten Farbzugaben
+
+Der Farbmischkreis verwendet jetzt auch bei übernommenen Rezepten die stufenlose Pigmentberechnung. Beim Übergang von 0 zu einer kleinsten Zugabe wird die Helligkeitskorrektur sanft aufgebaut, statt schlagartig vollständig aktiviert zu werden.
+Auch das Zurückkehren zu den ursprünglichen Mengen löst keinen Sonderfall der Vorschau mehr aus.
+Die gespeicherte Originalvorschau bleibt im rechten Bereich als kleines Vergleichsfeld erhalten. Die große Mitte zeigt durchgehend die aktuelle stufenlose Simulation. Rezeptzutaten, Mengen, Farbauftrag und gegebenenfalls Helligkeitsvorschau werden wie zuvor übernommen. Das ursprüngliche Rezept wird nicht verändert.
+Alle Funktionen bleiben in den HTML-Dateien eingebettet.
+
+Alle Dateien wie bisher gemeinsam ersetzen.
+
 AtelierAI iPad 5.57 – Sichtbarer Knopf für Mischrezepte im Farbkreis
 
 In „Farben → Farbmischung“ steht oben dauerhaft der Knopf „Mischung im Farbkreis ansehen“. Nach Aufnahme oder Berechnung einer Studio-Mischung ist er aktiv. Beim Scrollen bleibt er sichtbar.
