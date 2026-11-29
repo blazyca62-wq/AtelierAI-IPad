@@ -1,3 +1,19 @@
+AtelierAI iPad 5.55 – Artisan-Herstellerfarben und Einordnung im Kreis
+
+• Die 40 Winsor & Newton Artisan-Farbreferenzen stammen aus den flächigen Farbfeldern der offiziellen Hersteller-Farbkarte. Die Farbfelder im Kreis, die Punkte bei den Mengenreglern und die Einzel-Farbvorschau verwenden dieselben Werte.
+• Die Kreisposition wird aus dem Farbton dieser Referenz berechnet und im traditionellen RYB-Farbkreis eingeordnet: Gelb oben, Rot rechts unten, Blau links unten. Rot, Orange, Gelb, Grün, Blau und Violett bleiben in ihrem jeweiligen Sektor. Platzmangel verschiebt Farben nicht mehr in eine fremde Farbfamilie.
+• Innerhalb eines Sektors liegen weniger gesättigte bzw. dunklere Farben eher weiter innen; Weiß, Schwarz und neutrale Farben bleiben unterhalb des Kreises.
+• Bei einer umfangreichen Standardpalette kann der Kreisbereich scrollen. Die große Mischung bleibt fest sichtbar, die Mengenregler bleiben rechts.
+• Die RGB-Werte sind Bildschirmreferenzen der Herstellerkarte, keine gemessenen Pigmentspektren. Bildschirm, Malgrund, Schichtdicke und Licht können die reale Farbwirkung beeinflussen.
+• Diese Anpassung betrifft den kreativen Farbmischkreis. Die bisherigen Pipetten-/Rezeptfunktionen behalten ihre bisherigen Farbkalibrierungen.
+
+Quelle (abgerufen 29.11.2026):
+https://eu.winsornewton.com/pages/colour-charts
+Offiziell verlinkte Artisan-Farbkarte:
+https://colart.s3.amazonaws.com/assetfiles/a29be16e-62a2-40c0-b195-8325fcecd7ac.pdf
+
+Alle Dateien gemeinsam ersetzen, einschließlich artisan-swatches.js, mix-wheel.js und sw.js.
+
 AtelierAI iPad 5.54 – Farbmischkreis auf einer Arbeitsfläche
 
 • Farbkreis und große Mischfläche links, ausgewählte Farben und feine Mengenregler rechts. Die Mischfläche bleibt beim Regeln sichtbar.

@@ -1,4 +1,4 @@
-/* AtelierAI 5.54: one work surface, immediate individual sliders. */
+/* AtelierAI 5.55: manufacturer chart swatches and strict hue-family placement. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';
@@ -9,8 +9,8 @@
   <p class="mw-help">Farbe antippen: rechts mischen und dosieren · Erneut antippen: entfernen</p>
   <div class="mw-layout"><div class="mw-visual"><div class="mw-scroll"><div class="mw-wheel-scroll"><div id="mwCircle" aria-label="Tubenfarben nach Farbton im malerischen Farbkreis"></div></div><div id="mwPreview" role="img" aria-label="Noch keine Farben gemischt"><span id="mwEmpty">Farben antippen</span></div></div>
   <div class="mw-result"><strong id="mwResultTitle">Deine Mischung</strong><span id="mwHex"></span></div>
-  <div id="mwNeutralLabel" class="tiny">Weiß, Schwarz und neutrale Farben</div><div id="mwNeutrals"></div></div>
-  <section class="mw-controls" aria-label="Mengen und Mischrezept"><strong>Deine Farben · Mengen in Teilen</strong><p class="tiny">Links feinste Zugaben, rechts größere Mengen. Neue Farben starten mit 0,01 Teilen.</p><div id="mwSelected"></div><p id="mwRecipe" aria-live="polite" aria-atomic="true">Noch keine Farben ausgewählt.</p><p class="tiny">Pigmentvorschau · Reale Mischungen auf der Palette prüfen.</p></section></div>`;
+  <div class="tiny mw-orientation">Gelb oben · Rot rechts unten · Blau links unten</div><div id="mwNeutralLabel" class="tiny">Weiß, Schwarz und neutrale Farben</div><div id="mwNeutrals"></div></div>
+  <section class="mw-controls" aria-label="Mengen und Mischrezept"><strong>Deine Farben · Mengen in Teilen</strong><p class="tiny">Links feinste Zugaben, rechts größere Mengen. Neue Farben starten mit 0,01 Teilen.</p><div id="mwSelected"></div><p id="mwRecipe" aria-live="polite" aria-atomic="true">Noch keine Farben ausgewählt.</p><p class="tiny" id="mwColorSource">Pigmentvorschau · Reale Mischungen auf der Palette prüfen.</p></section></div>`;
   const style=document.createElement('style');style.textContent=`
     #mixWheelDialog{position:fixed;inset:8px;margin:auto;width:calc(100% - 16px);max-width:1600px;height:calc(100% - 16px);max-height:calc(100dvh - 16px);padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);color:var(--text);overflow:hidden;box-sizing:border-box}
     #mixWheelDialog[open]{display:flex;flex-direction:column;gap:5px}
@@ -22,11 +22,12 @@
     #mwLivePreview[hidden]{display:none}
     #mixWheelDialog button,#mixWheelDialog select{min-height:44px;touch-action:manipulation}
     #mixWheelDialog .mw-toolbar{flex:none;gap:8px}
+    #mixWheelDialog .mw-head .mw-toolbar{flex:1;min-width:0;flex-wrap:nowrap;justify-content:center;margin:0 8px}
     #mixWheelDialog .mw-toolbar label{display:flex;gap:8px;align-items:center;max-width:100%;flex:1;min-width:0}
-    #mwPalette{max-width:100%;min-width:0;width:min(360px,100%)}
+    #mwPalette{max-width:100%;min-width:0;width:clamp(150px,24vw,320px)}
     #mixWheelDialog .mw-help{font-size:13px;margin:0;flex:none}
     #mixWheelDialog #mwPaletteInfo{margin:0;flex:none}
-    #mixWheelDialog .mw-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,40%);gap:16px;align-items:stretch;min-height:0;flex:1;overflow:hidden}
+    #mixWheelDialog .mw-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,32%);gap:12px;align-items:stretch;min-height:0;flex:1;overflow:hidden}
     #mixWheelDialog .mw-visual{width:100%;margin:0;min-height:0;display:flex;flex-direction:column;gap:5px}
     #mixWheelDialog .mw-controls{width:100%;margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px 8px 0;border-left:1px solid var(--line);padding-left:12px}
     #mixWheelDialog .mw-visual,#mixWheelDialog .mw-controls{min-width:0}
@@ -53,7 +54,7 @@
     #mixWheelDialog .mw-ingredient-heading{display:flex;align-items:center;gap:6px;margin-bottom:2px}
     #mixWheelDialog .mw-ingredient-label{display:flex;align-items:center;gap:6px;flex:1;min-width:0;font-size:14px;font-weight:700}
     #mixWheelDialog .mw-amount-line{display:flex;align-items:center;gap:10px}
-    #mixWheelDialog .mw-amount-number{width:90px;min-height:44px;font-size:16px;flex:none}
+    #mixWheelDialog .mw-amount-number{width:80px;min-height:44px;font-size:16px;flex:none}
     #mixWheelDialog .mw-amount-range{width:100%;min-width:0;height:64px;margin:0;touch-action:pan-y;appearance:none;-webkit-appearance:none;background:transparent}
     #mixWheelDialog .mw-amount-range::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:var(--line)}
     #mixWheelDialog .mw-amount-range::-webkit-slider-thumb{-webkit-appearance:none;width:40px;height:40px;border-radius:50%;margin-top:-12px;background:var(--text);border:3px solid var(--panel);box-shadow:0 0 0 1px var(--text)}
@@ -64,9 +65,10 @@
     #mixWheelDialog .mw-ingredient-amount{display:none;font-size:15px;font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
     #mixWheelDialog .mw-remove{width:44px;padding:0;flex:none}
     #mwRecipe{line-height:1.4;font-size:13px;overflow-wrap:anywhere}
-    @media(max-width:650px){#mixWheelDialog{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-height:calc(100dvh - 8px);padding:8px}#mixWheelDialog .mw-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px}#mixWheelDialog .mw-controls{border-left:0;border-top:1px solid var(--line);padding-left:0}#mixWheelDialog .mw-head{font-size:17px}#mwPalette{flex:1;width:100%}#mixWheelDialog .mw-help{font-size:12px}}
+    @media(max-width:650px){#mixWheelDialog{inset:4px;width:calc(100% - 8px);height:calc(100% - 8px);max-height:calc(100dvh - 8px);padding:8px}#mixWheelDialog .mw-layout{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr);gap:8px}#mixWheelDialog .mw-controls{border-left:0;border-top:1px solid var(--line);padding-left:0}#mixWheelDialog .mw-head{font-size:17px}#mixWheelDialog .mw-head .mw-toolbar{order:3;flex-basis:100%;margin:0}#mwPalette{flex:1;width:100%}#mixWheelDialog .mw-help{font-size:12px}}
   `;
   document.head.appendChild(style);document.body.appendChild(sheet);
+  sheet.querySelector('.mw-head').insertBefore(sheet.querySelector('.mw-toolbar'),$('mwClose'));
   const palette=$('mwPalette'),circle=$('mwCircle'),preview=$('mwPreview');
   const states=new Map();let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
   const buttons=new Map(),rows=new Map();
@@ -76,23 +78,18 @@
   const toPosition=(parts,max)=>1000*Math.log1p(parts/dose)/Math.log1p(max/dose);
   const hex=rgb=>'#'+rgb.map(v=>Math.round(v).toString(16).padStart(2,'0')).join('').toUpperCase();
   const nameOf=c=>c.name+(c.brand?' ('+c.brand+')':'');
+  const hueFamily=h=>Math.floor(((h+30)%360)/60);
+  const familyNames=['Rot','Orange','Gelb','Grün','Blau','Violett'];
   function compactName(c){
     if(paintSize>=64)return nameOf(c);
-    return c.name.replace(/\s*\(Yellow Shade\)/g,' Y.S.').replace(/Cadmium/g,'Cd.').replace(/Permanent/g,'Perm.').replace(/Alizarin/g,'Aliz.').replace(/Crimson/g,'Crim.').replace(/Ultramarine/g,'Ultr.').replace(/Dioxazine/g,'Diox.').replace(/Cerulean/g,'Cerul.').replace(/Phthalo/g,'Phth.').replace(/Cobalt/g,'Cob.').replace(/Yellow/g,'Yell.').replace(/French/g,'Fr.').replace(/Light/g,'Lt.').replace(/Medium/g,'Med.').replace(/\s*\(Red Shade\)/g,' R.S.').replace(/\s*\(Blue Shade\)/g,' B.S.').replace(/\s+Hue/g,'');
+    return c.name.replace(/\s*\(Yellow Shade\)/g,' Y.S.').replace(/Cadmium/g,'Cd.').replace(/Permanent/g,'Perm.').replace(/Alizarin/g,'Aliz.').replace(/Crimson/g,'Crim.').replace(/Ultramarine/g,'Ultr.').replace(/Dioxazine/g,'Diox.').replace(/Cerulean/g,'Cerul.').replace(/Phthalo/g,'Phth.').replace(/Cobalt/g,'Cob.').replace(/Magenta/g,'Mag.').replace(/Yellow/g,'Yell.').replace(/French/g,'Fr.').replace(/Light/g,'Lt.').replace(/Medium/g,'Med.').replace(/\s*\(Red Shade\)/g,' R.S.').replace(/\s*\(Blue Shade\)/g,' B.S.').replace(/\s+Hue/g,'');
   }
   function hueInfo(rgb,name){
     const v=rgb.map(n=>n/255),hi=Math.max(...v),lo=Math.min(...v),d=hi-lo;
     let h=d===0?0:hi===v[0]?60*((v[1]-v[2])/d%6):hi===v[1]?60*((v[2]-v[0])/d+2):60*((v[0]-v[1])/d+4);h=(h+360)%360;
     const namedChromatic=/blue|blau|ultramarin|indigo|green|grün|gruen|viridian|red|rot|crimson|karmin|magenta|rose|yellow|gelb|orange|violet|purple|umber|umbra|sienna|siena|brown|braun|sepia/i.test(name);
     const neutral=/white|weiß|weiss|schwarz|black|grau|gr[ae]y|neutraltinte|silber|silver/i.test(name)||(d<.035&&!namedChromatic);
-    // Very dark measured tube colours can lose their hue on screen; keep their pigment family.
-    if(!neutral&&hi<.25){
-      if(/blue|blau|ultramarin|indigo/i.test(name))h=/cerulean|coelin|cyan/i.test(name)?195:230;
-      else if(/green|grün|gruen|viridian/i.test(name))h=/phthalo.*blue/i.test(name)?160:130;
-      else if(/umber|umbra|sienna|siena|brown|braun|sepia/i.test(name))h=28;
-      else if(/red|rot|crimson|karmin|magenta|rose/i.test(name))h=350;
-    }
-    return {h,s:hi?d/hi:0,l:(hi+lo)/2,neutral};
+    return {h,s:hi?d/hi:0,l:(hi+lo)/2,neutral,family:hueFamily(wheelHue(h))};
   }
   function wheelHue(h){
     const from=[0,30,60,120,240,270,360],to=[0,60,120,180,240,300,360];
@@ -103,26 +100,37 @@
     if(frame){cancelAnimationFrame(frame);frame=0;}
     const api=window.AtelierPaletteAPI;if(!api)return;
     key=palette.value||api.currentKey();palette.value=key;
-    colors=api.fullPalette(key).map(c=>({id:JSON.stringify([key,c[0],c[2]||'',c[1]]),name:c[0],rgb:c[1].slice(),brand:c[2]||'',...hueInfo(c[1],c[0])}));
+    const chart=key==='artisan'?window.AtelierArtisanSwatches?.colors:null;
+    colors=api.fullPalette(key).map(c=>{
+      const ref=chart?.[c[0]],rgb=(ref?.rgb||c[1]).slice();
+      return {id:JSON.stringify([key,c[0],c[2]||'',rgb]),name:c[0],rgb,brand:c[2]||'',code:ref?.code||null,...hueInfo(rgb,c[0])};
+    });
     selected=states.get(key)||new Map();states.set(key,selected);
     const valid=new Set(colors.map(c=>c.id));for(const id of selected.keys())if(!valid.has(id))selected.delete(id);
     const own=api.selectedPalette(key).length;
     $('mwPaletteInfo').textContent=(own?'Deine ausgewählten Tubenfarben':'Standardpalette – eigene Tubenfarben unter „Palette“ auswählen')+' · '+colors.length+' Farben';
+    const source=$('mwColorSource');source.replaceChildren();
+    if(chart){const link=document.createElement('a');link.href=window.AtelierArtisanSwatches.source_page;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Winsor & Newton Artisan-Farbkarte';source.append('Farbfelder nach ',link,'. Bildschirmnäherung; Mischungen auf der Palette prüfen.');}
+    else source.textContent='Pigmentvorschau · Reale Mischungen auf der Palette prüfen.';
     buildWheel();renderSelected();renderMix();
   }
   function slotsFor(width,size){
     const slots=[],middle=width/2,inner=width*.17+size/2+8,gap=size+6;
     for(let r=width/2-size/2-6,ring=0;r>=inner;r-=gap,ring++){
       const count=Math.floor(2*Math.PI*r/gap);
-      for(let i=0;i<count;i++){const angle=(i+(ring%2)*.5)*2*Math.PI/count;slots.push({angle,ring,x:middle+r*Math.sin(angle),y:middle-r*Math.cos(angle),r});}
+      for(let i=0;i<count;i++){const angle=(i+(ring%2)*.5)*2*Math.PI/count,h=(120-angle*180/Math.PI+720)%360;slots.push({angle,ring,x:middle+r*Math.sin(angle),y:middle-r*Math.cos(angle),r,family:hueFamily(h)});}
     }
     return slots;
+  }
+  function enoughSlots(paints,slots){
+    const need=Array(6).fill(0),have=Array(6).fill(0);for(const p of paints)need[p.family]++;for(const s of slots)have[s.family]++;
+    return need.every((n,i)=>n<=have[i]);
   }
   // Assign all paints together so that crowded hue families share the nearby slots.
   // A greedy pass could leave the last earth colour stranded beside an unrelated blue.
   function assignSlots(paints,slots,rings){
     const n=paints.length,m=slots.length,u=new Float64Array(n+1),v=new Float64Array(m+1),match=new Int32Array(m+1),way=new Int32Array(m+1);
-    const costs=paints.map(c=>{const ideal=(120-wheelHue(c.h))*Math.PI/180,preferred=c.l<.22||c.s<.35?Math.max(0,rings-1):0;return slots.map(s=>{const d=Math.atan2(Math.sin(s.angle-ideal),Math.cos(s.angle-ideal));return d*d+d*d*d*d*.25+Math.abs(s.ring-preferred)*.025;});});
+    const costs=paints.map(c=>{const ideal=(120-wheelHue(c.h))*Math.PI/180,preferred=c.l<.22||c.s<.35?Math.max(0,rings-1):0;return slots.map(s=>{if(s.family!==c.family)return 1e9;const d=Math.atan2(Math.sin(s.angle-ideal),Math.cos(s.angle-ideal));return d*d+d*d*d*d*.25+Math.abs(s.ring-preferred)*.025;});});
     for(let i=1;i<=n;i++){
       match[0]=i;let j0=0;const min=new Float64Array(m+1).fill(Infinity),used=new Uint8Array(m+1);
       do{
@@ -143,10 +151,12 @@
     const area=circle.parentElement;
     let width=Math.max(180,Math.floor(Math.min(area.clientWidth||600,area.clientHeight||600))-8),slots;
     paintSize=76;
-    while(paintSize>44&&slotsFor(width,paintSize).length<chromatic.length)paintSize-=2;
+    while(paintSize>44&&!enoughSlots(chromatic,slotsFor(width,paintSize)))paintSize-=2;
     slots=slotsFor(width,paintSize);
+    // Ring counts change in discrete steps. Try nearby smaller diameters before growing.
+    if(!enoughSlots(chromatic,slots))for(let w=width-1;w>=Math.max(180,width-30);w--){const candidate=slotsFor(w,paintSize);if(enoughSlots(chromatic,candidate)){width=w;slots=candidate;break;}}
     // Very extensive catalogues may scroll inside the palette; the mixture remains fixed.
-    while(slots.length<chromatic.length&&width<1800){width+=10;slots=slotsFor(width,paintSize);}
+    while(!enoughSlots(chromatic,slots)&&width<2400){width+=1;slots=slotsFor(width,paintSize);}
     circle.style.setProperty('--mw-paint-size',paintSize+'px');
     circle.style.width=width+'px';circle.style.height=width+'px';
     const previewSize=Math.max(100,Math.floor(Math.min(area.clientWidth*.45,area.clientHeight*.45,(Math.min(...slots.map(s=>s.r))-paintSize/2-6)*2)));
@@ -156,12 +166,13 @@
     const positions=assignSlots(chromatic,slots,radii.length);
     for(let i=0;i<chromatic.length;i++){
       const c=chromatic[i],slot=positions[i];if(!slot)continue;
-      const b=makePaint(c,false);b.style.left=slot.x+'px';b.style.top=slot.y+'px';circle.appendChild(b);
+      const b=makePaint(c,false);b.style.left=slot.x+'px';b.style.top=slot.y+'px';b.dataset.hueFamily=familyNames[c.family];b.dataset.slotFamily=familyNames[slot.family];circle.appendChild(b);
     }
+    area.scrollLeft=Math.max(0,(width-area.clientWidth)/2);area.scrollTop=Math.max(0,(width-area.clientHeight)/2);
     syncButtons();
   }
   function makePaint(c,neutral){
-    const b=document.createElement('button');b.type='button';b.className='mw-paint'+(neutral?' mw-neutral secondary':'');b.dataset.colorId=c.id;b.title=nameOf(c)+' · Antippen: hinzufügen oder entfernen';
+    const b=document.createElement('button');b.type='button';b.className='mw-paint'+(neutral?' mw-neutral secondary':'');b.dataset.colorId=c.id;b.title=nameOf(c)+(c.code?' · W&N '+c.code:'')+' · Antippen: hinzufügen oder entfernen';
     const label=document.createElement('span');label.className='mw-paint-name';label.textContent=neutral?nameOf(c):compactName(c);
     if(neutral){const dot=document.createElement('i');dot.style.background=hex(c.rgb);b.append(dot,label);}else{b.style.background=hex(c.rgb);b.style.color=(.299*c.rgb[0]+.587*c.rgb[1]+.114*c.rgb[2])>145?'#111':'#fff';b.appendChild(label);}
     const qty=document.createElement('span');qty.className='mw-paint-quantity';qty.hidden=true;b.appendChild(qty);
