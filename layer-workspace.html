@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.64</title>
+  <title>AtelierAI iPad 5.65</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.64</div>
+    <div class="title">AtelierAI 5.65</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14722,7 +14722,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.64</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.65</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14967,6 +14967,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     forms:[1,2,3].includes(settings?.forms)?settings.forms:0,
     colors:[8,16,32,48,64].includes(settings?.colors)?settings.colors:0
   });
+  // 5.65: project frame is independent of the native background bitmap.
+  const pngFrame=()=>pngBase.frame??pngBase.image;
+  const pngFit=(entry,index)=>{
+    const {width,height}=pngFrame();
+    const x=width/entry.image.width,y=height/entry.image.height;
+    return index<0?Math.max(x,y):Math.min(x,y);
+  };
   const selectedStudyLayer=()=>studyIndex<0?pngBase:pngLayers[studyIndex];
   const savedControls=[
     'bgKind','bgColor','bgTolerance','bgClean','bgFeather','bgIntegrate','bgLightMix','bgColorMix',
@@ -15079,7 +15086,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   function renderPngStack(){
     if(pngBase){
-      const {width,height}=pngBase.image;
+      const {width,height}=pngFrame();
       const scale=Math.min(1,1700/Math.max(width,height));
       pngPreview=composePngLayers(Math.round(width*scale),Math.round(height*scale),true);
     }else{
@@ -15153,8 +15160,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function analyzePngHarmony(entry,index){
     if(!pngBase)throw Error('Zuerst einen Hintergrund öffnen.');
-    const factor=Math.min(1,192/Math.max(pngBase.image.width,pngBase.image.height));
-    const w=Math.max(1,Math.round(pngBase.image.width*factor)),h=Math.max(1,Math.round(pngBase.image.height*factor));
+    const factor=Math.min(1,192/Math.max(pngFrame().width,pngFrame().height));
+    const w=Math.max(1,Math.round(pngFrame().width*factor)),h=Math.max(1,Math.round(pngFrame().height*factor));
     const subject=canvas(w,h),environment=canvas(w,h);
     drawPlacedStudyLayer(subject.getContext('2d'),entry,index,w,h,false,false,true);
     const ec=environment.getContext('2d',{willReadFrequently:true});
@@ -15213,7 +15220,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function replacementPngEntry(previous,entry){
     const oldGeometry=layerGeometry(previous,pngLayers.indexOf(previous));
-    const fit=Math.min(pngBase.image.width/entry.image.width,pngBase.image.height/entry.image.height);
+    const fit=Math.min(pngFrame().width/entry.image.width,pngFrame().height/entry.image.height);
     const scale=Math.min(previous.image.width*oldGeometry.scale/entry.image.width,previous.image.height*oldGeometry.scale/entry.image.height)/fit;
     return {...entry,visible:previous.visible,position:{...normalizePosition(previous.position)},
       transform:normalizeTransform({...normalizeTransform(previous.transform),scale})};
@@ -15234,8 +15241,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const image=await bridge.decodeImage(url);
       let entry={name:file.name,image,file,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
       if(isBase){
-        if(pngBase)rememberPngScene();
-        pngBase=entry;studyIndex=-1;fit();
+        if(pngBase){
+          const {width,height}=pngFrame();
+          rememberPngScene();
+          entry.frame={width,height};
+        }
+        pngBase=entry;studyIndex=-1;
       }else if(intent?.kind==='replace'){
         const index=pngLayers.indexOf(intent.anchor);
         if(index<0)throw Error('Die zu ersetzende Ebene ist nicht mehr vorhanden.');
@@ -15250,8 +15261,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         catch(error){harmonyMessage=' Automatische Anpassung: '+error.message;}
       }
       paintSequence.checked=soloLayer.checked=false;studyCompare.checked=harmonyCompare.checked=false;
-      showPngRows();renderPngStack();
-      say((isBase?'Hintergrundbild geladen. Jetzt kannst du PNG-Ebenen hinzufügen.':intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
+      showPngRows();renderPngStack();if(isBase)fit();
+      say((isBase?'Hintergrundbild geladen und an die Projektfläche angepasst. Die Ebenen bleiben unverändert.':intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
     }catch(error){
       say('Bild konnte nicht importiert werden. '+error.message);
     }finally{
@@ -15265,7 +15276,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony)
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
-    return {version:2,mode:'pngLayers',base,layers,studyIndex,
+    return {version:2,mode:'pngLayers',base,layers,studyIndex,frame:{width:pngFrame().width,height:pngFrame().height},
       paintSequence:paintSequence.checked,hiddenBaseFill:hiddenBaseFill.value,soloLayer:soloLayer.checked,focus:focusControl.value,pick:$('bgLayerPick').checked,autoHarmony:$('bgAutoHarmony').checked};
   }
 
@@ -15278,6 +15289,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     });
     const [base,...layers]=await Promise.all([saved.base,...saved.layers].map(decode));
     if(bridge.background()!==saved)return false;
+    const frame=saved.frame;
+    if(Number.isSafeInteger(frame?.width)&&Number.isSafeInteger(frame?.height)&&frame.width>0&&frame.height>0&&frame.width<=32767&&frame.height<=32767&&frame.width*frame.height<=100000000)base.frame={width:frame.width,height:frame.height};
     pngBase=base;pngLayers=layers;pngMode=true;pngMoveMode=false;pngSceneHistory.length=0;
     studyIndex=Number.isInteger(saved.studyIndex)&&saved.studyIndex>=0&&saved.studyIndex<layers.length?saved.studyIndex:-1;
     paintSequence.checked=saved.paintSequence===true;
@@ -16769,7 +16782,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function beginPngPinch(mid,distance){
     const layer=selectedStudyLayer();if(!layer)return false;
     viewport();
-    const q=toImage(mid),ratio=pngBase.image.width/pngPreview.width;
+    const q=toImage(mid),ratio=pngFrame().width/pngPreview.width;
     const world={x:q.x*ratio,y:q.y*ratio};
     const geometry=layerGeometry(layer,studyIndex);
     gest={type:'pngPinch',layer,dist:distance,transform:normalizeTransform(layer.transform),
@@ -16779,12 +16792,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function updatePngPinch(mid,distance){
     const g=gest,layer=g.layer;
     const next=normalizeTransform({...g.transform,scale:g.transform.scale*distance/g.dist});
-    const fit=layer===pngBase?1:Math.min(pngBase.image.width/layer.image.width,pngBase.image.height/layer.image.height);
-    viewport();const q=toImage(mid),ratio=pngBase.image.width/pngPreview.width;
+    const fit=pngFit(layer,layer===pngBase?-1:studyIndex);
+    viewport();const q=toImage(mid),ratio=pngFrame().width/pngPreview.width;
     layer.transform=next;
     layer.position=normalizePosition({
-      x:q.x*ratio-pngBase.image.width/2-(g.anchor.x-layer.image.width/2)*fit*next.scale,
-      y:q.y*ratio-pngBase.image.height/2-(g.anchor.y-layer.image.height/2)*fit*next.scale
+      x:q.x*ratio-pngFrame().width/2-(g.anchor.x-layer.image.width/2)*fit*next.scale,
+      y:q.y*ratio-pngFrame().height/2-(g.anchor.y-layer.image.height/2)*fit*next.scale
     });
     queuePngMove();
   }
@@ -16795,7 +16808,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const layer=selectedStudyLayer();
       if(pngMoveMode&&layer){
         rememberPngScene();const pos=normalizePosition(layer.position);
-        gest={type:'pngLayer',start:p,layer,x:pos.x,y:pos.y,ratio:pngBase.image.width/pngPreview.width,scale:drawScale};
+        gest={type:'pngLayer',start:p,layer,x:pos.x,y:pos.y,ratio:pngFrame().width/pngPreview.width,scale:drawScale};
       }else gest={type:$('bgLayerPick').checked?'pngTap':'pan',start:p,panX,panY};
     }else if(bgMoveMode&&kind.value==='photo'&&photo){gest={type:'background',start:p,bgX:bgShiftX,bgY:bgShiftY};}else if(motifMoveMode&&working()){gest={type:'motif',start:p,x:motifX,y:motifY};}else if(brushMode){
       const magnetic=brushMode==='magnetAdd'||brushMode==='magnetRemove';
@@ -16845,7 +16858,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   });
   function pickPngLayer(q){
     if(!pngBase||q.x<0||q.y<0||q.x>=pngPreview.width||q.y>=pngPreview.height)return;
-    const x=q.x*pngBase.image.width/pngPreview.width,y=q.y*pngBase.image.height/pngPreview.height;
+    const x=q.x*pngFrame().width/pngPreview.width,y=q.y*pngFrame().height/pngPreview.height;
     const hit=(entry,isBase)=>{
       const g=layerGeometry(entry,isBase?-1:pngLayers.indexOf(entry));
       const lx=(x-g.x)/g.scale,ly=(y-g.y)/g.scale;
@@ -16863,7 +16876,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }else if(was==='lasso'){if(e.type==='pointerup')appendLassoPoint(p,true);say('Kontur bleibt offen. Mit zwei Fingern verschieben oder zoomen, am Linienende weiterzeichnen. Zum Abschluss „Auswahl schließen“.');}else if(e.type==='pointerup'&&was==='tap'&&tool==='tap'){viewport();selectTap(toImage(p));}gest=null;ui();render();}
     else if(gestures.size===1){
       const q=[...gestures.values()][0],layer=selectedStudyLayer();
-      if(pngMode&&pngMoveMode&&layer){viewport();const pos=normalizePosition(layer.position);gest={type:'pngLayer',start:q,layer,x:pos.x,y:pos.y,ratio:pngBase.image.width/pngPreview.width,scale:drawScale};}
+      if(pngMode&&pngMoveMode&&layer){viewport();const pos=normalizePosition(layer.position);gest={type:'pngLayer',start:q,layer,x:pos.x,y:pos.y,ratio:pngFrame().width/pngPreview.width,scale:drawScale};}
       else gest={type:'pan',start:q,panX,panY};
     }else if(gestures.size>=2&&pngMode&&pngMoveMode){const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};beginPngPinch(mid,Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)));}
     else gest=null;syncLassoActions();e.preventDefault();
@@ -16989,7 +17002,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(busy||brushStroke||(pngMode?!pngBase:!working()))return;
     busy=true;ui();say('Bild wird in Originalauflösung erstellt …');
     try{
-      const composite=motifOnly?exportSelectedMotif():pngMode?composePngLayers(pngBase.image.width,pngBase.image.height):exportCanvas();
+      const composite=motifOnly?exportSelectedMotif():pngMode?composePngLayers(pngFrame().width,pngFrame().height):exportCanvas();
       const blobJob=blobOf(composite);
       if(apply){
         const [blob,background]=await Promise.all([blobJob,pngMode?capturePngStack():captureBackground()]);
@@ -16998,7 +17011,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.64_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.64_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.64_Motiv_Transparent.png':'AtelierAI_5.64_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.65_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.65_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.65_Motiv_Transparent.png':'AtelierAI_5.65_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17044,24 +17057,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function layerGeometry(entry,index){
     const transform=normalizeTransform(entry.transform);
-    const scale=(index<0?1:Math.min(pngBase.image.width/entry.image.width,pngBase.image.height/entry.image.height))*transform.scale;
+    const scale=pngFit(entry,index)*transform.scale;
     const pos=normalizePosition(entry.position);
-    return {scale,x:(pngBase.image.width-entry.image.width*scale)/2+pos.x,
-      y:(pngBase.image.height-entry.image.height*scale)/2+pos.y,flipX:transform.flipX,flipY:transform.flipY};
+    return {scale,x:(pngFrame().width-entry.image.width*scale)/2+pos.x,
+      y:(pngFrame().height-entry.image.height*scale)/2+pos.y,flipX:transform.flipX,flipY:transform.flipY};
   }
   function drawPlacedStudyLayer(ctx,entry,index,w,h,context=false,view=false,skipHarmony=false){
-    const g=layerGeometry(entry,index),rx=w/pngBase.image.width,ry=h/pngBase.image.height;
+    const g=layerGeometry(entry,index),rx=w/pngFrame().width,ry=h/pngFrame().height;
     const width=entry.image.width*g.scale,height=entry.image.height*g.scale;
     ctx.save();ctx.translate((g.x+(g.flipX?width:0))*rx,(g.y+(g.flipY?height:0))*ry);
     ctx.scale((g.flipX?-1:1)*g.scale*rx,(g.flipY?-1:1)*g.scale*ry);
     drawStudyLayer(ctx,entry,0,0,entry.image.width,entry.image.height,context,view,skipHarmony);ctx.restore();
   }
   function fullStudyLayer(entry,index){
-    const out=canvas(pngBase.image.width,pngBase.image.height);
+    const out=canvas(pngFrame().width,pngFrame().height);
     drawPlacedStudyLayer(out.getContext('2d'),entry,index,out.width,out.height);return out;
   }
   function moduleContext(index){
-    const below=canvas(pngBase.image.width,pngBase.image.height),above=canvas(below.width,below.height);
+    const below=canvas(pngFrame().width,pngFrame().height),above=canvas(below.width,below.height);
     if(hiddenBaseFill.value==='white'){const bc=below.getContext('2d');bc.fillStyle='#fff';bc.fillRect(0,0,below.width,below.height);}
     for(let i=-1;i<pngLayers.length;i++){
       if(i===index)continue;
@@ -17132,7 +17145,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
         const edited=await bridge.decodeImage(data.image);
         if(moduleWorkspace!==state)return;
-        if(edited.width!==pngBase.image.width||edited.height!==pngBase.image.height)throw Error('Die Bildgröße wurde verändert. Bitte im Modul zur ursprünglichen Vorlage zurückkehren.');
+        if(edited.width!==pngFrame().width||edited.height!==pngFrame().height)throw Error('Die Bildgröße wurde verändert. Bitte im Modul zur ursprünglichen Vorlage zurückkehren.');
         const result=mergeModuleResult(state.entry,state.index,edited,data.allowAlpha===true),encoded=await bridge.encodeCanvas(result);
         if(moduleWorkspace!==state)return;
         const e=state.entry;e.moduleUndo={image:e.image,data:e.data,file:e.file,study:{...e.study},harmony:{...normalizeHarmony(e.harmony)}};
