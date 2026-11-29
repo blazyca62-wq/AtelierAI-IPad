@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.65</title>
+  <title>AtelierAI iPad 5.66</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.65</div>
+    <div class="title">AtelierAI 5.66</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14722,7 +14722,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.65</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.66</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14784,6 +14784,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <label>Motivgröße <input id="bgLayerScale" type="range" min="5" max="500" step="1" value="100"><output id="bgLayerScaleVal">100 %</output></label>
             <div class="bg-choice"><button id="bgLayerFlipX" class="secondary" type="button" aria-pressed="false">Links ↔ rechts</button><button id="bgLayerFlipY" class="secondary" type="button" aria-pressed="false">Oben ↔ unten</button></div>
             <button id="bgLayerResetTransform" class="secondary" type="button">Größe &amp; Spiegelung zurücksetzen</button>
+            <details id="bgCreativeLayer"><summary>Kreative Ebenen</summary>
+            <label>Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label>
+            <label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option></select></label>
+            <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
+            <p>Deckkraft und Überlagerung bleiben unabhängig vom Original. In Einzelansicht und in den Bearbeitungsmodulen kann der Effekt anders wirken, da dort der Untergrund fehlt oder vereinfacht ist.</p>
+            <button id="bgCreativeDuplicate" class="secondary" type="button">Ebene duplizieren</button>
+            <label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
+            <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
+            <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
+            <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
+            <input id="bgCreativeTextureInput" type="file" accept="image/*" hidden>
+            <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p>
+            </details>
             <details open><summary>Automatisch integrieren</summary>
             <button id="bgLayerHarmonize" type="button">Ebene an Umgebung anpassen</button>
             <label>Stärke <input id="bgHarmonyAmount" type="range" min="0" max="100" value="0" disabled><output id="bgHarmonyAmountVal">0 %</output></label>
@@ -14920,7 +14933,67 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   const normalizeTransform=(t={})=>({scale:Number.isFinite(t?.scale)?Math.max(.05,Math.min(5,t.scale)):1,flipX:t?.flipX===true,flipY:t?.flipY===true});
   const normalizePosition=(p={})=>({x:Number.isFinite(p?.x)?Math.max(-100000,Math.min(100000,p.x)):0,y:Number.isFinite(p?.y)?Math.max(-100000,Math.min(100000,p.y)):0});
+  const creativeModes=['source-over','multiply','screen','soft-light','overlay','color','luminosity'];
+  const normalizeCreative=(c={})=>({opacity:Number.isFinite(c?.opacity)?Math.max(0,Math.min(100,c.opacity)):100,blend:creativeModes.includes(c?.blend)?c.blend:'source-over'});
+  const creativeOpacity=$('bgCreativeOpacity'),creativeBlend=$('bgCreativeBlend'),creativeTones=$('bgCreativeTones');
+  let creativeOpacityHistory=false;
+  function syncCreative(){
+    const e=selectedStudyLayer(),c=normalizeCreative(e?.creative);
+    creativeOpacity.value=String(c.opacity);$('bgCreativeOpacityVal').textContent=Math.round(c.opacity)+' %';creativeBlend.value=c.blend;
+    for(const id of ['bgCreativeOpacity','bgCreativeBlend','bgCreativeReset'])$(id).disabled=!e||busy;
+    for(const id of ['bgCreativeDuplicate','bgCreativeRecolor','bgCreativeTexture'])$(id).disabled=!e||studyIndex<0||busy;
+  }
+  function drawCreativePlaced(ctx,e,index,w,h,context=false,view=false){
+    const c=normalizeCreative(e.creative);ctx.save();ctx.globalAlpha=c.opacity/100;
+    ctx.globalCompositeOperation=soloLayer.checked?'source-over':c.blend;
+    drawPlacedStudyLayer(ctx,e,index,w,h,context,view);ctx.restore();
+  }
+  function creativeCopy(e,name){
+    const copy=snapshotPngEntry(e);copy.name=name;copy.visible=true;copy.moduleUndo=null;return copy;
+  }
+  function insertCreativeCopy(e,copy,hideOriginal){
+    const index=pngLayers.indexOf(e);if(index<0)throw Error('Bitte eine Motivebene wählen.');
+    rememberPngScene();if(hideOriginal)e.visible=false;
+    pngLayers.splice(index+1,0,copy);studyIndex=index+1;
+    soloLayer.checked=paintSequence.checked=false;studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
+    showPngRows();renderPngStack();
+  }
+  // Transfer a target brightness without clipping color channels independently.
+  function creativeTint(r,g,b,target){
+    const y=.2126*r+.7152*g+.0722*b,dr=r-y,dg=g-y,db=b-y;
+    let k=1;for(const d of [dr,dg,db]){if(d>0)k=Math.min(k,(255-target)/d);else if(d<0)k=Math.min(k,-target/d);}
+    return [target+k*dr,target+k*dg,target+k*db];
+  }
+  async function makeCreativeVariant(file=null){
+    const e=selectedStudyLayer();if(!e||studyIndex<0||busy)return;
+    const tone=Number(creativeTones.value)/100,hex=$('bgCreativeColor').value;
+    const solid=[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    busy=true;ui();say('Kreative Ebene wird erstellt …');let url=null;
+    try{
+      const w=e.image.width,h=e.image.height,out=canvas(w,h),ctx=out.getContext('2d',{willReadFrequently:true});
+      drawStudyLayer(ctx,e,0,0,w,h);
+      let textureCtx=null;
+      if(file){url=URL.createObjectURL(file);const image=await bridge.decodeImage(url),texture=canvas(w,h);textureCtx=texture.getContext('2d',{willReadFrequently:true});
+        const scale=Math.max(w/image.width,h/image.height);textureCtx.drawImage(image,(w-image.width*scale)/2,(h-image.height*scale)/2,image.width*scale,image.height*scale);}
+      const step=Math.max(1,Math.floor(200000/w));
+      for(let top=0;top<h;top+=step){const rows=Math.min(step,h-top),pixels=ctx.getImageData(0,top,w,rows),d=pixels.data,t=textureCtx?.getImageData(0,top,w,rows).data;
+        for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;
+          const a=t?t[i+3]/255:1;if(!a)continue;
+          const r=t?t[i]:solid[0],g=t?t[i+1]:solid[1],b=t?t[i+2]:solid[2];
+          const y=.2126*r+.7152*g+.0722*b,original=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2];
+          const c=creativeTint(r,g,b,y+(original-y)*tone);
+          for(let j=0;j<3;j++)d[i+j]=d[i+j]*(1-a)+c[j]*a;
+        }ctx.putImageData(pixels,0,top);
+      }
+      const data=await bridge.encodeCanvas(out);
+      const copy=creativeCopy(e,e.name+(file?' · Bildstruktur':' · '+hex));
+      Object.assign(copy,{image:out,data,file:null,study:normalizeStudy(),harmony:normalizeHarmony(),studyCanvas:null,focusCanvas:null,hitCanvas:null,harmonyCanvas:null,harmonySource:null});
+      insertCreativeCopy(e,copy,true);say('Neue Variante erstellt. Original bleibt als ausgeblendete Ebene erhalten.');
+    }catch(error){say('Kreative Ebene nicht erstellt: '+error.message);}
+    finally{if(url)URL.revokeObjectURL(url);busy=false;ui();syncCreative();}
+  }
   function syncPngPosition(){
+    syncCreative();
     const layer=selectedStudyLayer(),pos=normalizePosition(layer?.position);
     const move=$('bgLayerMove');
     move.disabled=!layer||busy;
@@ -14967,7 +15040,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     forms:[1,2,3].includes(settings?.forms)?settings.forms:0,
     colors:[8,16,32,48,64].includes(settings?.colors)?settings.colors:0
   });
-  // 5.65: project frame is independent of the native background bitmap.
+  // 5.66: project frame is independent of the native background bitmap.
   const pngFrame=()=>pngBase.frame??pngBase.image;
   const pngFit=(entry,index)=>{
     const {width,height}=pngFrame();
@@ -15046,12 +15119,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function composePngLayers(w,h,view=false){
     const result=canvas(w,h),ctx=result.getContext('2d');ctx.imageSmoothingQuality='high';
     if(hiddenBaseFill.value==='white'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
-    if(showPngBase())drawPlacedStudyLayer(ctx,pngBase,-1,w,h,view&&studyIndex!==-1,view);
+    if(showPngBase())drawCreativePlaced(ctx,pngBase,-1,w,h,view&&studyIndex!==-1,view);
     const start=soloLayer.checked?Math.max(0,studyIndex):0;
     const end=soloLayer.checked||paintSequence.checked?studyIndex+1:pngLayers.length;
     for(let i=start;i<end;i++){
       const layer=pngLayers[i];if(!soloLayer.checked&&!layer.visible)continue;
-      drawPlacedStudyLayer(ctx,layer,i,w,h,view&&studyIndex!==i,view);
+      drawCreativePlaced(ctx,layer,i,w,h,view&&studyIndex!==i,view);
     }
     return result;
   }
@@ -15078,7 +15151,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function selectStudyLayer(index){
-    studyIndex=index;studyCompare.checked=harmonyCompare.checked=false;scaleHistorySaved=harmonyHistorySaved=false;
+    studyIndex=index;studyCompare.checked=harmonyCompare.checked=false;scaleHistorySaved=harmonyHistorySaved=creativeOpacityHistory=false;
     if(pngMoveMode){const layer=selectedStudyLayer();if(layer)layer.visible=true;showPngRows();}
     syncStudyControls();
     renderPngStack();
@@ -15167,7 +15240,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const ec=environment.getContext('2d',{willReadFrequently:true});
     for(let i=-1;i<pngLayers.length;i++){
       const other=i<0?pngBase:pngLayers[i];
-      if(i!==index&&other.visible)drawPlacedStudyLayer(ec,other,i,w,h);
+      if(i!==index&&other.visible)drawCreativePlaced(ec,other,i,w,h);
     }
     const own=subject.getContext('2d').getImageData(0,0,w,h).data,env=ec.getImageData(0,0,w,h).data;
     const mask=new Uint8ClampedArray(own.length);let ownWeight=0,ownY=0,ownChroma=0,minX=w,minY=h,maxX=-1,maxY=-1;
@@ -15196,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       tintR:1.85*(r-ambientY),tintB:1.85*(b-ambientY),saturation,lift:clamp((ambientY-ownY)*.055,-9,9)});
   }
   function snapshotPngEntry(entry){
-    return entry&&{...entry,position:{...normalizePosition(entry.position)},transform:{...normalizeTransform(entry.transform)},study:{...entry.study},harmony:{...normalizeHarmony(entry.harmony)}};
+    return entry&&{...entry,position:{...normalizePosition(entry.position)},transform:{...normalizeTransform(entry.transform)},study:{...entry.study},harmony:{...normalizeHarmony(entry.harmony)},creative:normalizeCreative(entry.creative)};
   }
   function rememberPngScene(){
     if(!pngBase)return;
@@ -15223,7 +15296,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const fit=Math.min(pngFrame().width/entry.image.width,pngFrame().height/entry.image.height);
     const scale=Math.min(previous.image.width*oldGeometry.scale/entry.image.width,previous.image.height*oldGeometry.scale/entry.image.height)/fit;
     return {...entry,visible:previous.visible,position:{...normalizePosition(previous.position)},
-      transform:normalizeTransform({...normalizeTransform(previous.transform),scale})};
+      transform:normalizeTransform({...normalizeTransform(previous.transform),scale}),creative:normalizeCreative(previous.creative)};
   }
   async function importPngStackFile(input,isBase,intent=null){
     const file=input.files?.[0];
@@ -15272,8 +15345,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   async function capturePngStack(){
-    const encode=async ({file,data,name,study,visible,position,transform,harmony})=>({
-      name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony)
+    const encode=async ({file,data,name,study,visible,position,transform,harmony,creative})=>({
+      name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
     return {version:2,mode:'pngLayers',base,layers,studyIndex,frame:{width:pngFrame().width,height:pngFrame().height},
@@ -15284,8 +15357,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const valid=entry=>typeof entry?.name==='string'&&isImageData(entry.data);
     if(!valid(saved.base)||!Array.isArray(saved.layers)||!saved.layers.every(valid))
       throw Error('Die PNG-Ebenen im Projekt sind ungültig.');
-    const decode=async ({name,data,visible,study,position,transform,harmony})=>({
-      name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony)
+    const decode=async ({name,data,visible,study,position,transform,harmony,creative})=>({
+      name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
     });
     const [base,...layers]=await Promise.all([saved.base,...saved.layers].map(decode));
     if(bridge.background()!==saved)return false;
@@ -16576,12 +16649,21 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgLayerReplace').addEventListener('click',()=>{
     if(studyIndex<0||busy)return;pendingLayerImport={kind:'replace',anchor:selectedStudyLayer()};layerInput.click();
   });
+  creativeOpacity.addEventListener('input',()=>{const e=selectedStudyLayer();if(!e||busy)return;if(!creativeOpacityHistory){rememberPngScene();creativeOpacityHistory=true;}e.creative=normalizeCreative({...e.creative,opacity:Number(creativeOpacity.value)});renderPngStack();});
+  creativeOpacity.addEventListener('change',()=>{creativeOpacityHistory=false;});
+  creativeBlend.addEventListener('change',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.creative=normalizeCreative({...e.creative,blend:creativeBlend.value});renderPngStack();});
+  $('bgCreativeReset').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.creative=normalizeCreative();renderPngStack();});
+  $('bgCreativeDuplicate').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||studyIndex<0||busy)return;insertCreativeCopy(e,creativeCopy(e,e.name+' · Kopie'),false);say('Ebene dupliziert. Beide Ebenen können getrennt bearbeitet werden.');});
+  creativeTones.addEventListener('input',()=>{$('bgCreativeTonesVal').textContent=creativeTones.value+' %';});
+  $('bgCreativeRecolor').addEventListener('click',()=>makeCreativeVariant());
+  $('bgCreativeTexture').addEventListener('click',()=>{if(!busy&&studyIndex>=0)$('bgCreativeTextureInput').click();});
+  $('bgCreativeTextureInput').addEventListener('change',()=>{const input=$('bgCreativeTextureInput'),file=input.files?.[0];input.value='';if(file)makeCreativeVariant(file);});
   $('bgLayerBackward').addEventListener('click',()=>reorderPngLayer(studyIndex,studyIndex-1));
   $('bgLayerForward').addEventListener('click',()=>reorderPngLayer(studyIndex,studyIndex+1));
   $('bgLayerOrder').addEventListener('change',()=>reorderPngLayer(studyIndex,Number($('bgLayerOrder').value)));
   $('bgLayerUndoScene').addEventListener('click',()=>{
     if(busy||moduleWorkspace)return;const saved=pngSceneHistory.pop();if(!saved)return;
-    pngBase=saved.base;pngLayers=saved.layers;studyIndex=saved.studyIndex;pngMoveMode=false;
+    pngBase=saved.base;pngLayers=saved.layers;studyIndex=saved.studyIndex;pngMoveMode=false;creativeOpacityHistory=false;
     showPngRows();renderPngStack();say('Letzten Aufbau-Schritt rückgängig gemacht.');
   });
   const layerScale=$('bgLayerScale');
@@ -17011,7 +17093,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.65_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.65_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.65_Motiv_Transparent.png':'AtelierAI_5.65_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.66_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.66_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.66_Motiv_Transparent.png':'AtelierAI_5.66_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17080,7 +17162,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(i===index)continue;
       const entry=i<0?pngBase:pngLayers[i],target=i<index?below:above;
       if(i<0?!showPngBase():(soloLayer.checked?i!==studyIndex:!entry.visible)||(paintSequence.checked&&i>studyIndex))continue;
-      target.getContext('2d').drawImage(fullStudyLayer(entry,i),0,0);
+      drawCreativePlaced(target.getContext('2d'),entry,i,below.width,below.height);
     }
     return {below,above};
   }

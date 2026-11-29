@@ -1,3 +1,9 @@
+AtelierAI 5.66 – Kreative Ebenen (auf Basis 5.65)
+- Deckkraft und sieben Überlagerungsarten je Ebene; gespeichert im Projekt und berücksichtigt beim PNG-Export.
+- Motiv duplizieren, Farbe oder Bildtextur in Alpha-Maske einsetzen, Tonwertanteil wählbar; Original ausgeblendet erhalten.
+- In Bearbeitungsmodulen bleiben Rohpixel bearbeitbar; die zusammengesetzte Vorschau mit Überlagerungsmodi kann abweichen.
+- Alte Projekte erhalten Standardwerte (100 % / Normal).
+
 5.65 – PNG-Ebenen: Ein neuer Hintergrund wird proportional und mittig auf die bestehende Projektfläche eingepasst (flächenfüllend, Überstand wird ausgeblendet). Die Originaldatei bleibt erhalten. Verschieben und Skalieren funktionieren weiter; Projektgröße, Motivpositionen und Exportgröße bleiben unverändert. Die Projektfläche wird im Projekt gespeichert und beim Öffnen wiederhergestellt. Ältere Projekte ohne gespeicherte Projektfläche verwenden wie bisher die Maße ihres Hintergrundes.
 
 5.64 – Farbfamilien: OKLab-Helligkeit und Farbstärke berücksichtigen. Nahezu schwarze und schwach getönte neutrale Pixel werden nicht nach ihrem nominellen Farbwinkel als Gelb etc. eingeordnet. Gelb, Orange, Ocker, Braun und Oliv differenzierter; gemeinsame Klassifizierung in Farbfiltern und automatischen Farbebenen, auch im Ebenen-Arbeitsbereich. Originalpixel, Transparenz, vorhandene Ebenen und bisherige Bedienung bleiben unverändert. Bereits erzeugte Farbebenen müssen neu erstellt werden.
