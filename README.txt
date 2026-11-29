@@ -1,3 +1,18 @@
+AtelierAI iPad 5.56 – Mischrezepte im Farbkreis ansehen
+
+Bei Mischrezepten öffnet „Im Farbkreis ansehen“ die tatsächlichen Farben und Mengen im Kreis. Es wird kein anderes Rezept gesucht. Die übernommenen Farben erhalten sofort ihre eigenen Mengenregler.
+
+Verknüpft sind Studio-Mischungen/Pipette, gemerkte Mischungen und Palettenpläne, erkannte Bildfarben einschließlich Tubenübersicht und Grundmischungen, Flächenberater/Nuancen, Korrekturzugaben, Farbreise, Zweiermischungen, das manuelle Farbmischpult und Komplementärfarbenrezepte. Lasuren werden pro einzelner Lasurfarbe übertragen; eine Schichtenfolge wird nicht als homogene Mischung dargestellt.
+
+• Ursprüngliche Pigmentanteile und die angezeigte Ausgangsvorschau bleiben erhalten. Der Farbauftrag auf Weiß sowie reine Helligkeitsvorschauen werden bei Bedarf mit übernommen.
+• Hersteller-Farbfelder im Kreis bleiben erhalten. Übernommene Rezepte verwenden zum Weiter-Mischen die Farbwerte ihrer ursprünglichen Rezeptsimulation. Deshalb können Rezeptvorschau und Hersteller-Farbfelder voneinander abweichen.
+• Bereits fertig angemischte Farben bleiben eigene Bestandteile, statt unbemerkt in eine andere Rezeptur zerlegt zu werden.
+• Fehlende gespeicherte Tubenfarben werden für diese Ansicht aus dem Katalog ergänzt; deine persönliche Tubenauswahl wird nicht geändert. Nicht eindeutig zuordenbare Zutaten werden gemeldet und nicht stillschweigend ersetzt oder ausgelassen.
+• „Neu mischen“ beendet die Rezeptübernahme und beginnt einen freien Mischkreis.
+• Mengenänderungen im Farbkreis bearbeiten nur die Kopie. Das ursprüngliche Rezept bleibt erhalten.
+
+Alle Dateien gemeinsam ersetzen, einschließlich wheel-recipes.js.
+
 AtelierAI iPad 5.55 – Artisan-Herstellerfarben und Einordnung im Kreis
 
 • Die 40 Winsor & Newton Artisan-Farbreferenzen stammen aus den flächigen Farbfeldern der offiziellen Hersteller-Farbkarte. Die Farbfelder im Kreis, die Punkte bei den Mengenreglern und die Einzel-Farbvorschau verwenden dieselben Werte.

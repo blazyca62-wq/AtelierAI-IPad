@@ -1,4 +1,4 @@
-/* AtelierAI 5.55: manufacturer chart swatches and strict hue-family placement. */
+/* AtelierAI 5.56: inspect and continue existing recipes without a new recipe search. */
 (() => {
   const $=id=>document.getElementById(id);
   const sheet=document.createElement('dialog');sheet.id='mixWheelDialog';
@@ -7,6 +7,7 @@
   <div class="mw-toolbar"><label for="mwPalette">Palette <select id="mwPalette"></select></label><button type="button" class="secondary" id="mwClear">Neu mischen</button></div>
   <p class="tiny" id="mwPaletteInfo"></p>
   <p class="mw-help">Farbe antippen: rechts mischen und dosieren · Erneut antippen: entfernen</p>
+  <p id="mwImportInfo" class="tiny" role="status" hidden></p>
   <div class="mw-layout"><div class="mw-visual"><div class="mw-scroll"><div class="mw-wheel-scroll"><div id="mwCircle" aria-label="Tubenfarben nach Farbton im malerischen Farbkreis"></div></div><div id="mwPreview" role="img" aria-label="Noch keine Farben gemischt"><span id="mwEmpty">Farben antippen</span></div></div>
   <div class="mw-result"><strong id="mwResultTitle">Deine Mischung</strong><span id="mwHex"></span></div>
   <div class="tiny mw-orientation">Gelb oben · Rot rechts unten · Blau links unten</div><div id="mwNeutralLabel" class="tiny">Weiß, Schwarz und neutrale Farben</div><div id="mwNeutrals"></div></div>
@@ -27,6 +28,7 @@
     #mwPalette{max-width:100%;min-width:0;width:clamp(150px,24vw,320px)}
     #mixWheelDialog .mw-help{font-size:13px;margin:0;flex:none}
     #mixWheelDialog #mwPaletteInfo{margin:0;flex:none}
+    #mixWheelDialog #mwImportInfo{margin:0;flex:none}
     #mixWheelDialog .mw-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,32%);gap:12px;align-items:stretch;min-height:0;flex:1;overflow:hidden}
     #mixWheelDialog .mw-visual{width:100%;margin:0;min-height:0;display:flex;flex-direction:column;gap:5px}
     #mixWheelDialog .mw-controls{width:100%;margin:0;min-height:0;overflow:auto;overscroll-behavior:contain;padding:5px 6px 8px 0;border-left:1px solid var(--line);padding-left:12px}
@@ -69,8 +71,9 @@
   `;
   document.head.appendChild(style);document.body.appendChild(sheet);
   sheet.querySelector('.mw-head').insertBefore(sheet.querySelector('.mw-toolbar'),$('mwClose'));
+  sheet.querySelector('.mw-controls').insertBefore($('mwImportInfo'),sheet.querySelector('.mw-controls > p'));
   const palette=$('mwPalette'),circle=$('mwCircle'),preview=$('mwPreview');
-  const states=new Map();let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
+  const states=new Map(),imports=new Map();let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
   const buttons=new Map(),rows=new Map();
   const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:4});
   const dose=.01;
@@ -100,18 +103,36 @@
     if(frame){cancelAnimationFrame(frame);frame=0;}
     const api=window.AtelierPaletteAPI;if(!api)return;
     key=palette.value||api.currentKey();palette.value=key;
-    const chart=key==='artisan'?window.AtelierArtisanSwatches?.colors:null;
+    const chart=key==='artisan'?window.AtelierArtisanSwatches?.colors:null,context=imports.get(key);
     colors=api.fullPalette(key).map(c=>{
       const ref=chart?.[c[0]],rgb=(ref?.rgb||c[1]).slice();
-      return {id:JSON.stringify([key,c[0],c[2]||'',rgb]),name:c[0],rgb,brand:c[2]||'',code:ref?.code||null,...hueInfo(rgb,c[0])};
+      const brand=c[2]||'',tubeId=(brand==='Horadam'?'horadam':brand==='Akademie'?'akademie':key)+'::'+c[0];
+      return {id:JSON.stringify([key,c[0],brand,rgb]),name:c[0],rgb,mixRGB:context?c[1].slice():rgb.slice(),tubeId,brand,code:ref?.code||null,...hueInfo(rgb,c[0])};
     });
+    if(context){
+      for(const part of context.components){
+        let c=part.tubeId?colors.find(c=>c.tubeId===part.tubeId):null;
+        if(!c){
+          const ref=part.kind==='tube'&&chart?.[part.name],rgb=(ref?.rgb||part.rgb).slice();
+          c={id:JSON.stringify([key,part.tubeId||part.name,part.brand||'',rgb,part.kind]),name:part.name,rgb,mixRGB:part.rgb.slice(),tubeId:part.tubeId||null,brand:part.brand||'',code:ref?.code||null,...hueInfo(rgb,part.name)};
+          colors.push(c);
+        }else c.mixRGB=part.rgb.slice();
+        part.wheelId=c.id;
+      }
+    }
     selected=states.get(key)||new Map();states.set(key,selected);
+    if(context?.pending){
+      selected.clear();for(const part of context.components){const existing=selected.get(part.wheelId);if(existing)existing.parts+=part.parts;else selected.set(part.wheelId,{color:colors.find(c=>c.id===part.wheelId),parts:part.parts});}
+      context.pending=false;context.signature=signature();
+    }else for(const [id,item] of selected){const c=colors.find(c=>c.id===id);if(c)item.color=c;}
     const valid=new Set(colors.map(c=>c.id));for(const id of selected.keys())if(!valid.has(id))selected.delete(id);
     const own=api.selectedPalette(key).length;
     $('mwPaletteInfo').textContent=(own?'Deine ausgewählten Tubenfarben':'Standardpalette – eigene Tubenfarben unter „Palette“ auswählen')+' · '+colors.length+' Farben';
     const source=$('mwColorSource');source.replaceChildren();
     if(chart){const link=document.createElement('a');link.href=window.AtelierArtisanSwatches.source_page;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Winsor & Newton Artisan-Farbkarte';source.append('Farbfelder nach ',link,'. Bildschirmnäherung; Mischungen auf der Palette prüfen.');}
     else source.textContent='Pigmentvorschau · Reale Mischungen auf der Palette prüfen.';
+    const info=$('mwImportInfo');info.hidden=!context;info.textContent=context?'Übernommen: '+context.label+(context.coverage<1?' · '+Math.round(context.coverage*100)+' % Farbauftrag auf Weiß':'')+(context.note?' · '+context.note:''):'';
+    if(context)source.append(' Rezeptvorschau und Herstellermuster können abweichen.');
     buildWheel();renderSelected();renderMix();
   }
   function slotsFor(width,size){
@@ -203,7 +224,7 @@
       const remove=document.createElement('button');remove.type='button';remove.className='secondary mw-remove';remove.textContent='×';remove.setAttribute('aria-label',nameOf(item.color)+' entfernen');remove.onclick=()=>toggle(item.color);
       heading.append(label,count,remove);
       const range=document.createElement('input');range.type='range';range.className='mw-amount-range';range.min='0';range.max='1000';range.step='1';range.id='mwRange'+rows.size;label.htmlFor=range.id;range.setAttribute('aria-label',nameOf(item.color)+' · Menge fein verändern');
-      const input=document.createElement('input');input.type='number';input.className='mw-amount-number';input.min='0';input.max='1000';input.step='.0001';input.setAttribute('aria-label',nameOf(item.color)+' · Menge in Teilen');
+      const input=document.createElement('input');input.type='number';input.className='mw-amount-number';input.min='0';input.max=String(Math.max(1000,item.parts));input.step='.0001';input.setAttribute('aria-label',nameOf(item.color)+' · Menge in Teilen');
       input.title='Menge in Teilen';heading.insertBefore(input,remove);
       const controls={row,range,input,count,max:Math.max(20,Math.ceil(item.parts))};rows.set(id,controls);
       range.value=String(toPosition(item.parts,controls.max));input.value=String(item.parts);range.setAttribute('aria-valuetext',fmt(item.parts)+' Teile');
@@ -215,34 +236,49 @@
   }
   function changeAmount(id,value,fromRange){
     const item=selected.get(id),controls=rows.get(id);if(!item||!controls||!Number.isFinite(value))return;
-    item.parts=Math.max(0,Math.min(1000,Math.round(value*10000)/10000));
+    item.parts=Math.max(0,Math.min(1e9,Math.round(value*10000)/10000));
     controls.max=Math.max(controls.max,Math.ceil(item.parts));
     if(!fromRange)controls.range.value=String(toPosition(item.parts,controls.max));
     if(document.activeElement!==controls.input)controls.input.value=String(item.parts);
     controls.count.textContent=fmt(item.parts)+' Teile';controls.range.setAttribute('aria-valuetext',fmt(item.parts)+' Teile');syncButtons();scheduleMix();
   }
   function scheduleMix(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderMix();});}
+  function signature(){return JSON.stringify([...selected].map(([id,item])=>[id,item.parts]).sort((a,b)=>a[0].localeCompare(b[0])));}
   function renderMix(){
     const active=[...selected.values()].filter(x=>x.parts>0),total=active.reduce((sum,x)=>sum+x.parts,0);
     if(!total){lastRGB=null;preview.style.background='#808080';$('mwLivePreview').hidden=true;$('mwEmpty').hidden=false;$('mwEmpty').textContent=selected.size?'Mengen stehen auf 0':'Farben antippen';$('mwHex').textContent='';$('mwRecipe').textContent=selected.size?'Mindestens einer Farbe eine Menge größer als 0 geben.':'Noch keine Farben ausgewählt.';preview.setAttribute('aria-label','Noch keine Mischung');return;}
     try{
       const api=window.AtelierPaletteAPI;
-      lastRGB=(api.mixWheelRgb||api.mixRgb)(active.map(x=>x.color.rgb),active.map(x=>x.parts),key);
+      const context=imports.get(key);
+      if(context?.rgb&&context.signature===signature())lastRGB=context.rgb.slice();
+      else if(context){
+        lastRGB=api.mixRgb(active.map(x=>x.color.mixRGB||x.color.rgb),active.map(x=>x.parts),key);
+        lastRGB=api.washRgb(lastRGB,context.coverage);
+        if(context.brightnessMode==='advisor')lastRGB=api.previewBrightness(lastRGB,context.brightness);
+        else if(context.brightnessMode==='linear'){const t=Math.max(-1,Math.min(1,context.brightness/100));lastRGB=lastRGB.map(v=>Math.round(t>=0?v+(255-v)*t:v*(1+t)));}
+      }else lastRGB=(api.mixWheelRgb||api.mixRgb)(active.map(x=>x.color.rgb),active.map(x=>x.parts),key);
       preview.style.background=hex(lastRGB);preview.setAttribute('aria-label','Mischfarbe '+hex(lastRGB));$('mwEmpty').hidden=true;$('mwHex').textContent=hex(lastRGB);
       $('mwLivePreview').hidden=false;$('mwLivePreview').style.background=hex(lastRGB);$('mwLivePreview').setAttribute('aria-label','Aktuelle Mischfarbe '+hex(lastRGB));
       $('mwRecipe').textContent=active.map(x=>fmt(x.parts)+' Teil'+(x.parts===1?'':'e')+' '+nameOf(x.color)).join(' + ');
     }catch(error){$('mwRecipe').textContent='Mischvorschau nicht verfügbar. '+error.message;}
   }
-  function open(){
+  function open(importKey){
     const api=window.AtelierPaletteAPI;if(!api)return;
     previousFocus=document.activeElement;
-    if(!palette.options.length)for(const option of $('paintPalette').options){const o=document.createElement('option');o.value=option.value;o.textContent=option.textContent;palette.appendChild(o);}
-    if(firstOpen){palette.value=api.currentKey();firstOpen=false;}
+    if(!palette.options.length)for(const option of [...$('paintPalette').options,...($('build32MixPalette')?.options||[])]){if([...palette.options].some(o=>o.value===option.value))continue;const o=document.createElement('option');o.value=option.value;o.textContent=option.textContent;palette.appendChild(o);}
+    if(typeof importKey==='string'){palette.value=importKey;firstOpen=false;}
+    else if(firstOpen){palette.value=api.currentKey();firstOpen=false;}
     if(!sheet.open)sheet.showModal();refreshPalette();$('mwClose').focus({preventScroll:true});
   }
   $('mwClose').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});});
-  palette.addEventListener('change',refreshPalette);$('mwClear').onclick=()=>{selected.clear();renderSelected();syncButtons();scheduleMix();};
+  palette.addEventListener('change',refreshPalette);$('mwClear').onclick=()=>{selected.clear();imports.delete(key);refreshPalette();};
   let resizeFrame=0;window.addEventListener('resize',()=>{if(sheet.open&&!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;buildWheel();});});
   $('mixWheelLaunch').addEventListener('click',open);
-  window.AtelierMixWheel={open};
+  function importRecipe(payload){
+    if(!payload?.components?.length||![...$('paintPalette').options,...($('build32MixPalette')?.options||[])].some(o=>o.value===payload.key))throw Error('Das Rezept oder seine Palette ist nicht vollständig.');
+    const copy=JSON.parse(JSON.stringify(payload));
+    for(const c of copy.components)if(!Array.isArray(c.rgb)||c.rgb.length!==3||!c.rgb.every(Number.isFinite)||!Number.isFinite(c.parts)||c.parts<=0)throw Error('Ein Rezeptanteil fehlt.');
+    copy.pending=true;imports.set(copy.key,copy);states.set(copy.key,new Map());open(copy.key);
+  }
+  window.AtelierMixWheel={open,importRecipe};
 })();

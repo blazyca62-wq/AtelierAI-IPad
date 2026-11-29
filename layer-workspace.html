@@ -10,9 +10,10 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.55</title>
+  <title>AtelierAI iPad 5.56</title>
+  <script src="./wheel-recipes.js"></script>
   <script>
-/* AtelierAI 5.55: approximate traditional RYB colour-wheel pairs. */
+/* AtelierAI 5.56: approximate traditional RYB colour-wheel pairs. */
 (() => {
   const rgbHue=[0,30,60,120,240,270,360], rybHue=[0,60,120,180,240,300,360];
   function mapHue(h,from,to){
@@ -97,6 +98,7 @@
         const note=document.createElement('div');note.className='tiny';
         note.textContent='Berechnete Mischung '+hex(mix.rgb)+(Number.isFinite(mix.score)?' · '+mix.score+'/100 Bildschirmnähe':'')+'. '+(mix.watercolor?Math.round(mix.coverage*100)+' % Farbauftrag auf Weiß (kein Wasserverhältnis). ':'')+'Startrezept – auf der Palette prüfen.';
         box.replaceChildren(title,recipe,preview,note);
+        window.AtelierWheelRecipes.append(box,mix,key,{label:"Komplementärfarbe"});
       }catch(error){box.textContent='Mischrezept konnte nicht berechnet werden. '+error.message;}
       finally{if(revision===recipeRevision){box.setAttribute('aria-busy','false');clampPosition();}}
     },40);
@@ -1230,7 +1232,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.55</div>
+    <div class="title">AtelierAI 5.56</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -4562,6 +4564,7 @@
     }
     card.appendChild(pair);
     window.atelierComplement.append(card,recipe.rgb,'Gespeicherte Mischung',sample.key||paintPalette.value);
+    window.AtelierWheelRecipes.append(card,recipe,sample.key,{label:sample.name});
     const lines=document.createElement('p');lines.className='mix-lines';
     lines.textContent=recipe.names.map((name,i)=>recipe.parts[i]+' Teile '+name).join(' + ');
     card.appendChild(lines);
@@ -4894,6 +4897,7 @@
       const sw=add('div','',preview);
       sw.style.cssText='width:74%;height:48px;background:'+rgbHex(active.target)+';border:1px solid #777;border-radius:2px';
       add('p',active.recipe.names.map((name,i)=>active.recipe.parts[i]+' Teile '+name).join(' + '),card);
+      window.AtelierWheelRecipes.append(card,active.recipe,active.key,{label:active.name});
       const settings=add('div','',card);
       settings.style.cssText='display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:8px 0';
       const pick=add('button',planSurroundPicking?'Auswahl abbrechen':'Umgebung aus Foto wählen',settings);
@@ -4925,6 +4929,7 @@
       const label=add('input','',row);label.value=s.name;label.style.width='125px';label.setAttribute('aria-label','Name der Farbprobe');label.placeholder='Stelle benennen';label.title='Antippen zum Umbenennen, z. B. linke Wange';
       const qty=add('input','',row);qty.type='number';qty.min='1';qty.max='20';qty.step='1';qty.value=s.amount;qty.style.width='65px';qty.setAttribute('aria-label','Rezeptmenge für '+s.name);
       add('small',s.key==='artisan'?'Öl':s.key==='system3'?'Acryl':s.key,row);
+      window.AtelierWheelRecipes.append(row,s.recipe,s.key,{label:s.name});
       const locate=add('button',planPlaceId===s.id?'Setzen abbrechen':s.point?'Stelle versetzen':'Stelle setzen',row);locate.type='button';locate.className='secondary';
       locate.onclick=()=>{planPlaceId=planPlaceId===s.id?null:s.id;setMode('move');hint.textContent=planPlaceId?'Jetzt die Stelle für „'+s.name+'“ im Bild antippen.':'Setzen abgebrochen.';renderPalettePlan();};
       const remove=add('button','×',row);remove.type='button';remove.className='secondary';remove.setAttribute('aria-label',s.name+' entfernen');
@@ -4953,6 +4958,7 @@
         for(const b of bases){
           const batches=b.uses.reduce((sum,u)=>sum+u.n*u.row.sample.amount,0),v=Object.fromEntries(Object.entries(b.v).map(([id,n])=>[id,n*batches]));
           add('p','Basis '+b.label+': '+fmt(v)+'. Ergibt '+Object.values(v).reduce((a,n)=>a+n,0)+' Teile. Für: '+b.uses.map(u=>u.row.sample.name).join(', ')+'.',output);
+          window.AtelierWheelRecipes.append(output,window.AtelierWheelRecipes.vector(v,names),samples[0].key,{label:'Basis '+b.label});
         }
         if(bases.length)add('p','Jede Basis gründlich mischen und getrennt liegen lassen. Nur die angegebene Teilportion entnehmen und auf einem freien Platz ergänzen.',output);
         if(toneBases.length){
@@ -4963,6 +4969,7 @@
             const card=add('div','',output);card.className='mix-card';
             add('strong','Farbbasis '+group.label+' · gemeinsame Tubenmischung',card);
             add('p','Einmal vorbereiten: '+base.parts.map((n,i)=>n+' Teile '+base.ingredients[i].c[0]).join(' + ')+'.',card);
+            window.AtelierWheelRecipes.append(card,window.AtelierWheelRecipes.fromPaints(base.ingredients.map(x=>x.c),base.parts,samples[0].key,base.rgb),samples[0].key,{label:'Farbbasis '+group.label});
             for(const member of group.members){
               const title=member.sample.name+': ';
               const action=member.adds.length
@@ -4984,6 +4991,7 @@
           for(const [label,rgb] of [['Ziel',s.target],['Mischung',r.rgb]]){const wrap=add('div',label,swatches),sw=add('div','',wrap);sw.style.cssText='width:60px;height:40px;background:'+rgbHex(rgb);}
           const rest=fmt(remaining),amount=row.base?Object.values(row.base.v).reduce((a,n)=>a+n,0)*row.n*q:0;
           add('p',row.base?amount+' Teile Basis '+row.base.label+(rest?' + '+rest:': unverändert verwenden.'):rest,card);
+          window.AtelierWheelRecipes.append(card,r,s.key,{label:s.name});
           add('small',r.score+'/100 Bildschirmnähe · gespeichertes Rezept',card);
           if(r.watercolor)add('p',Math.round(r.coverage*100)+' % Farbauftrag auf Weiß laut Simulation – kein Wasserverhältnis. Pigmentbasis zuerst mischen, Teilportion erst danach mit Wasser aufhellen und auf Papier testen. Papierweiß frei lassen.',card);
           const done=add('label','',card),cb=add('input','',done);cb.type='checkbox';done.append(' Gemischt');
@@ -5135,7 +5143,7 @@
         for(const amount of [1,2,3,4,6]){
           const rgb=pigmentMix([...colors,tube[1]],[...weights,amount],key);
           const score=similarityPct(target,rgb);
-          if(score>best.score)best={score,rgb,bases,weights,add:tube[0],ratio:amount};
+          if(score>best.score)best={score,rgb,bases,weights,add:tube[0],addRgb:tube[1].slice(),ratio:amount};
         }
       }
       out.push(best);
@@ -5170,13 +5178,18 @@
       const label=document.createElement('strong');label.textContent=option.bases.map(x=>x.name+' ('+x.area+')').join(' + ')+' · '+option.score+'/100';row.appendChild(label);
       const detail=document.createElement('p');detail.textContent=option.weights.map((n,i)=>n+' Teile '+option.bases[i].name).join(' + ')+(option.add?' + '+option.ratio+' Teile '+option.add:' · ohne Tubenkorrektur');row.appendChild(detail);
       const sw=document.createElement('div');sw.style.cssText='display:flex;gap:12px';
-      for(const [name,rgb] of [['Ziel',target],['Vorschau',option.rgb]]){const cell=document.createElement('div');cell.textContent=name;const color=document.createElement('div');color.style.cssText='width:72px;height:42px;border:1px solid #888;background:'+rgbHex(rgb);cell.appendChild(color);sw.appendChild(cell);}row.appendChild(sw);wrap.appendChild(row);
+      for(const [name,rgb] of [['Ziel',target],['Vorschau',option.rgb]]){const cell=document.createElement('div');cell.textContent=name;const color=document.createElement('div');color.style.cssText='width:72px;height:42px;border:1px solid #888;background:'+rgbHex(rgb);cell.appendChild(color);sw.appendChild(cell);}row.appendChild(sw);
+      const components=option.bases.map((base,i)=>window.AtelierWheelRecipes.prepared('Fertige Mischung · '+base.name,base.rgb,option.weights[i]));
+      if(option.add)components.push(window.AtelierWheelRecipes.pigment(option.add,option.addRgb,option.ratio,key));
+      window.AtelierWheelRecipes.append(row,{components,rgb:option.rgb,note:'Fertige Mischungen bleiben eigene Bestandteile.'},key,{label:'Mischung aus anderen Bereichen'});
+      wrap.appendChild(row);
     }
     const note=document.createElement('small');note.textContent='Simulation anhand gespeicherter Bildschirmfarben, keine echte Pigmentmessung. Die Vorschläge sind zusätzliche Mischwege; zuerst kleine Farbproben testen.';wrap.appendChild(note);
     mixResults.prepend(wrap);
   }
 
   function appendPictureUseButton(box,m,key,target){
+    window.AtelierWheelRecipes.append(box,m,key);
     window.atelierComplement.append(box,m.rgb,'Mischfarbe',key);
     if(target&&m.rgb){
       const mixRgb=m.rgb.slice(), reference=target.slice();
@@ -5282,7 +5295,7 @@
     for(const tube of pigments){
       for(const n of portions){
         const rgb=pigmentMix([base,tube[1]],[30,n],key);
-        options.push({score:similarityPct(target,rgb),rgb,adds:[{name:tube[0],part:n}],count:1});
+        options.push({score:similarityPct(target,rgb),rgb,adds:[{name:tube[0],part:n,rgb:tube[1].slice()}],count:1});
       }
     }
     const firstPass=options.filter(x=>x.count===1).sort((a,b)=>b.score-a.score).slice(0,12);
@@ -5294,7 +5307,7 @@
         for(const n of [0.5,1,2,4,6,10,15]){
           const p1=first.adds[0].part;
           const rgb=pigmentMix([base,firstTube[1],second[1]],[30,p1,n],key);
-          options.push({score:similarityPct(target,rgb),rgb,adds:[first.adds[0],{name:second[0],part:n}],count:2});
+          options.push({score:similarityPct(target,rgb),rgb,adds:[first.adds[0],{name:second[0],part:n,rgb:second[1].slice()}],count:2});
         }
       }
     }
@@ -5317,6 +5330,7 @@
       const recipeLine=document.createElement('p');
       recipeLine.textContent=original.names.map((name,i)=>String(Number(original.parts[i]).toLocaleString('de-DE'))+' Teile '+name).join(' + ');
       recipeBox.appendChild(recipeLine);
+      window.AtelierWheelRecipes.append(recipeBox,original,original.paletteKey||key,{label:'Ursprüngliche Mischung'});
       const amount=document.createElement('p');amount.className='tiny';
       amount.textContent='Originalrezept: '+sum.toLocaleString('de-DE')+' Teile zusammen. Für die Korrektur wird davon eine fertige Portion von 30 Teilen als Ausgangsmenge angenommen; die Tubenanteile werden dabei proportional mitgerechnet.';
       recipeBox.appendChild(amount);
@@ -5342,6 +5356,7 @@
         const square=document.createElement('div');square.style.cssText='width:65px;height:34px;border:1px solid #888;background:'+rgbHex(rgb);item.appendChild(square);swatch.appendChild(item);
       }
       const similarity=document.createElement('span');similarity.className='tiny';similarity.textContent=o.score+'/100 Bildschirmnähe';swatch.appendChild(similarity);row.appendChild(swatch);
+      window.AtelierWheelRecipes.append(row,{components:[window.AtelierWheelRecipes.prepared('Vorhandene Mischung',correctionBase,30),...o.adds.map(a=>window.AtelierWheelRecipes.pigment(a.name,a.rgb,a.part,key))],rgb:o.rgb,note:'30 Teile der fertigen Ausgangsmischung plus Zugaben.'},key,{label:'Korrekturzugabe'});
       // Also allow a successful real-world addition to be learned. A ready
       // 30-part base is resolved back to its original tube proportions.
       if(original?.names?.length&&original.parts?.length===original.names.length&&o.adds.length){
@@ -5758,6 +5773,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
     const startRecipe=startMix.names.map((n,i)=>`${startMix.parts[i]} Teil${startMix.parts[i]!==1?'e':''} ${n}`).join('<br>');
     journeyInfo.innerHTML=`<b>Vorhandene Ausgangsmischung:</b><br>${startRecipe}`;
+    window.AtelierWheelRecipes.append(journeyInfo,startMix,paletteKey,{label:'Ausgangsmischung der Farbreise'});
 
     best.forEach((r,idx)=>{
       const totalAddition=r.addParts.reduce((a,b)=>a+b,0);
@@ -5785,6 +5801,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             : 'Gute praktische Weiterentwicklung der vorhandenen Mischung.'}
         </div>
       `;
+      window.AtelierWheelRecipes.append(card,window.AtelierWheelRecipes.fromPaints(startItems.concat(r.addColors),scaledStartParts(r.startUse).concat(r.addParts),paletteKey,r.rgb),paletteKey,{label:'Farbreise'});
       journeyResults.appendChild(card);
     });
   }
@@ -6571,6 +6588,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ${progress}
       <div class="tiny" style="margin-top:6px;">Berechnetes Ergebnis: ${rgbHex(item.result)} · RGB ${item.result.join(', ')}</div>
     `;
+    const paletteKey=glazePalette.value;
+    for(let layer=1;layer<=item.type;layer++){
+      const name=item['name'+layer],rgb=item['rgb'+layer];
+      window.AtelierWheelRecipes.append(card,{names:[name],parts:[1],rgb,note:'Einzelne Lasurfarbe; die Schichtenfolge bleibt im Lasurenmodul.'},paletteKey,{label:'Lasurfarbe '+layer,text:'Lasurfarbe '+layer+' im Farbkreis'});
+    }
     return card;
   }
 
@@ -8021,7 +8043,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const rgb=palette&&palette[index],key=document.getElementById('build32MixPalette').value;
     if(!rgb)return;
     const box=document.getElementById('build32Recipe');
-    if(build32DetailCell?.pure||(!build32DetailCell&&build32Data.pure)){const info=(build32DetailCell?.paintInfo||build32Data.paintInfo)[index];box.textContent=info.recipe?info.recipe+' · Öl · Farbanteile als Startrezept (Simulation)':info.name+' · '+(info.watercolor?(info.coverage===0?'Papierweiß erhalten':Math.round(info.coverage*100)+' % Farbauftrag auf Weiß (Simulation, kein Wasserverhältnis)'):'Reine Tubenfarbe · ohne Mischung');window.atelierComplement.append(box,rgb,'Bildfarbe',key);return;}
+    if(build32DetailCell?.pure||(!build32DetailCell&&build32Data.pure)){const info=(build32DetailCell?.paintInfo||build32Data.paintInfo)[index];box.textContent=info.recipe?info.recipe+' · Öl · Farbanteile als Startrezept (Simulation)':info.name+' · '+(info.watercolor?(info.coverage===0?'Papierweiß erhalten':Math.round(info.coverage*100)+' % Farbauftrag auf Weiß (Simulation, kein Wasserverhältnis)'):'Reine Tubenfarbe · ohne Mischung');window.atelierComplement.append(box,rgb,'Bildfarbe',key);window.AtelierWheelRecipes.append(box,{...info,rgb},key,{label:'Bildfarbe '+(index+1)});return;}
     box.textContent='Mischung für Farbe '+(index+1)+' wird berechnet …';
     setTimeout(()=>{
       if(request!==build32MixRequest)return;
@@ -8925,6 +8947,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!baseMix){recipeLabel.textContent='Für die gewählte Palette ist keine Basisfarbe verfügbar.';return;}
       surfaceBaseRecipes[baseIndex]=baseMix;
       recipeLabel.textContent='Basis '+(baseIndex+1)+': '+baseMix.names.map((n,j)=>baseMix.parts[j]+' Teile '+n).join(' + ')+'.';
+      window.AtelierWheelRecipes.append(baseLine,baseMix,key,{label:'Flächen-Basis '+(baseIndex+1)});
       let j=0;
       const next=()=>{
         if(token!==surfaceBaseRevision||!results.isConnected)return;
@@ -8934,7 +8957,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         const name=document.createElement('strong');name.textContent='Farbe '+(index+1)+(index===baseIndex?' · Basis':'');line.appendChild(name);
         const desc=document.createElement('div');desc.className='tiny';desc.style.marginTop='4px';line.appendChild(desc);
         results.appendChild(line);
-        if(index===baseIndex){desc.textContent='Diese fertige Basisfarbe direkt verwenden.';setTimeout(next,0);return;}
+        if(index===baseIndex){desc.textContent='Diese fertige Basisfarbe direkt verwenden.';window.AtelierWheelRecipes.append(line,baseMix,key,{label:'Flächen-Basis'});setTimeout(next,0);return;}
         const baseRgb=baseMix.rgb;
         const shadeDelta=deltaE76FromLab(rgbToLabFast(baseRgb),rgbToLabFast(cluster.rgb));
         if(shadeDelta>75){desc.textContent='Diese Farbe liegt weit von der Basis entfernt. Eigenes Mischrezept oben verwenden.';setTimeout(next,0);return;}
@@ -8952,6 +8975,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             desc.textContent=best.adds.length
               ?'30 Teile fertige Basis '+(baseIndex+1)+' + '+best.adds.map(a=>fmt(a.part)+' Teile '+a.name).join(' + ')+'. · Ca. '+best.score+'/100 Farbähnlichkeit.'
               :'Basis '+(baseIndex+1)+' unverändert verwenden · ca. '+best.score+'/100 Farbähnlichkeit.';
+            window.AtelierWheelRecipes.append(line,{components:[window.AtelierWheelRecipes.prepared('Fertige Flächen-Basis',baseRgb,30),...best.adds.map(a=>window.AtelierWheelRecipes.pigment(a.name,a.rgb,a.part,key))],rgb:best.rgb},key,{label:'Zugabe zur Flächen-Basis'});
           }else{
             desc.textContent='Aus dieser Basis keine ausreichend passende einfache Zugabe gefunden. Eigenes Mischrezept oben verwenden.';
           }
@@ -9480,6 +9504,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           mix.parts[i].toLocaleString('de-DE')+' Teile '+name).join(' + ') :
           'Kein ausreichend ähnliches Rezept in dieser Palette gefunden.';
         if(mix?.watercolor)recipe.append(' · '+Math.round(mix.coverage*100)+' % Farbauftrag auf Weiß');
+        if(mix)window.AtelierWheelRecipes.append(recipe,mix,palette,{label:'Flächen-Nuance'});
       }catch(error){
         recipe.textContent='Mischrezept konnte nicht berechnet werden.';
       }
@@ -9576,6 +9601,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(lv<-3)txt+=' · vorsichtig mit dunkler Tubenfarbe vertiefen';
     if(selectedAdjustColor)txt+=` · + ${Number(pairEditAmount.value).toFixed(0)} % ${selectedAdjustColor.name}`;
     pairEditRecipe.textContent=txt;
+    const key=paintPalette.value;
+    if(selectedAdjustColor){
+      const added=Number(pairEditAmount.value);
+      window.AtelierWheelRecipes.append(pairEditRecipe,{components:[window.AtelierWheelRecipes.prepared('Fertige Zweierbasis',base,100-added),window.AtelierWheelRecipes.pigment(selectedAdjustColor.name,selectedAdjustColor.rgb,added,key)],rgb:out,note:lv?'Die Basis enthält eine Helligkeitsvorschau.':''},key,{label:'Weitergemischtes Farbenpaar'});
+    }else window.AtelierWheelRecipes.append(pairEditRecipe,{names:[selectedPairMix.n1,selectedPairMix.n2],parts:[ratio,other],rgb:out,brightness:lv,brightnessMode:'linear',note:lv?'Helligkeitsvorschau ohne zusätzlichen Pigmentanteil.':''},key,{label:'Farbenpaar'});
+
 
     renderPairCandidates(pairEditLighter,pairCandidates(base,'lighter'));
     renderPairCandidates(pairEditDarker,pairCandidates(base,'darker'));
@@ -9653,6 +9684,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       el.style.cursor='pointer';
       el.title='Antippen: Mischung weiter korrigieren';
       el.addEventListener('click',()=>openPairEditor(m));
+      window.AtelierWheelRecipes.append(el,{names:[m.n1,m.n2],parts:[m.p1,m.p2],rgb:m.rgb},paintPalette.value,{label:'Zweiermischung'});
       pairResults.appendChild(el);
     });
 
@@ -11945,6 +11977,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   // 1.19: kontrollierter Zugriff des Farbmischpults auf die echten internen Paletten.
   window.AtelierPaletteAPI={
+    cataloguePalette:(key)=>{
+      const keys=key==='watercolor'?['horadam','akademie']:[key];
+      const custom=loadCustom().map(c=>[c.name,c.rgb]);
+      const out=keys.flatMap(k=>(PALETTES[k]||[]).concat(custom).map(([name,rgb])=>({id:k+'::'+name,name,rgb:rgb.slice(),brand:key==='watercolor'?(k==='horadam'?'Horadam':'Akademie'):''})));
+      return out;
+    },
+    previewBrightness:(rgb,value)=>advBrightnessRgb(rgb,value),
     currentKey:()=>paintPalette.value,
     correctionKey:()=>correctionOriginalRecipe?.paletteKey||paintPalette.value,
     fullPalette:(key)=>{
@@ -13216,6 +13255,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }).join(' + ')
       : '<b>Aktuelle Mischung:</b> leer';
     advisorRecipe.innerHTML+='<br><small>Unkalibrierte Mischvorschau · Farbprobe erforderlich. '+(['watercolor','horadam','akademie'].includes(advPalette().key)?Math.round(advisorCoverage*100)+' % Farbauftrag auf Weiß; kein Wasserverhältnis. ':'')+'Helligkeitsregler verändert nur die Vorschau.</small>';
+    if(active.length)window.AtelierWheelRecipes.append(advisorRecipe,window.AtelierWheelRecipes.fromPaints(active,active.map(x=>x.parts),advPalette().key,rgb,{coverage:advisorCoverage,brightness:Number(advisorBrightness?.value)||0,brightnessMode:'advisor',note:Number(advisorBrightness?.value)?'Helligkeitsvorschau ohne zusätzlichen Pigmentanteil.':''}),advPalette().key,{label:'Farbmischpult'});
   }
 
   function advRenderRows(){
@@ -14550,7 +14590,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.55</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.56</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16826,7 +16866,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.55_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.55_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.55_Motiv_Transparent.png':'AtelierAI_5.55_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.56_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.56_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.56_Motiv_Transparent.png':'AtelierAI_5.56_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
