@@ -1,3 +1,9 @@
+AtelierAI iPad 5.50 – Komplementärfarben
+
+Neu: Bei Mischvorschlägen, gespeicherten Mischungen, Bildfarben (8–64), im Flächenberater, Mischberater und bei der Farbkorrektur öffnet „Komplementärfarbe“ zwei große Farbfelder zum Vergleich. Im Modus ungemischter Farben gilt die Anzeige für die ausgewählte Bildfarbe.
+Die Gegenfarbe ist eine Näherung im traditionellen RYB-Malfarbkreis; HSL-Helligkeit und -Sättigung bleiben erhalten. Es handelt sich um eine Bildschirmorientierung, kein gemessenes Pigmentrezept. Neutrale Farben haben keine eindeutige Gegenfarbe.
+Start wie bisher über index.html oder app.html. Alle Dateien gemeinsam ersetzen.
+
 AtelierAI iPad 5.49 – Umrisse und Kantenübergang
 
 Abgeschlossene Lasso-Konturen werden nicht mehr als Hilfslinie angezeigt. Beim Hinzufügen und Korrigieren bleiben die benötigten Linien sichtbar. Ebenen und Exporte enthalten nur Bildpixel. Beim Anlegen des gefüllten Hintergrunds bleiben die Originalpixel unter dem weichen Motivrand erhalten, damit beim Zusammensetzen kein farbiger Umriss durch doppelte weiche Masken entsteht. Bereits übernommene Ebenen aus älteren Versionen müssen für diese Kantenkorrektur erneut aus dem Original übernommen werden.
