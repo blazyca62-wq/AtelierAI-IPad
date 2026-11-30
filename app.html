@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.70</title>
+  <title>AtelierAI iPad 5.71</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.70</div>
+    <div class="title">AtelierAI 5.71</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1605,8 +1605,8 @@
         </div>
 
         <p class="tiny" id="toneRevealOrder">Die Richtung bestimmt, welche Töne in der jeweiligen Gruppe beim Ziehen nach rechts zuerst erscheinen.</p>
-        <button id="toneAddLayer" type="button" style="width:100%;min-height:44px;margin-top:10px">Aktuelle Tonwertansicht als Ebene hinzufügen</button>
-        <p id="toneAddLayerStatus" class="tiny" role="status" aria-live="polite">Nur die sichtbaren Tonwerte werden als transparente Ebene gespeichert. Die Originaleinblendung dient nur zur Orientierung. Vorhandene Ebenen bleiben erhalten.</p>
+        <button id="toneAddLayer" type="button" style="width:100%;min-height:44px;margin-top:10px">Sichtbare Tonwerte als eine Ebene übernehmen</button>
+        <p id="toneAddLayerStatus" class="tiny" role="status" aria-live="polite">Nur die sichtbaren Tonwerte werden als eine transparente Ebene übernommen, ohne Originalbild oder alte Ebenen. Der vorherige Aufbau ist über „Aufbau zurück“ wiederherstellbar, solange der Ebenenmodus geöffnet bleibt.</p>
       </div>
 
       <div id="colorAnalysisPanel" hidden aria-hidden="true" style="display:none">
@@ -12392,7 +12392,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }else{
         await bridge.addIsolationLayer(snapshot,label,'tone');
       }
-      status.textContent='Tonwertansicht als zusätzliche Ebene übernommen.';
+      status.textContent='Sichtbare Tonwerte als eine Ebene übernommen.';
     }catch(error){status.textContent='Nicht übernommen: '+error.message;}
     finally{button.disabled=false;}
   });
@@ -15173,7 +15173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.70 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.71 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -15200,7 +15200,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.70</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.71</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15732,6 +15732,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(pngSceneHistory.length>10)pngSceneHistory.shift();
     $('bgLayerUndoScene').disabled=false;
   }
+  // The stack requires a frame anchor; this empty 1-pixel PNG is not an image layer.
+  function setSingleToneLayer(entry){
+    const hadBase=!!pngBase;
+    if(hadBase){rememberPngScene();Object.assign(pngSceneHistory.at(-1),{toneReset:true,solo:soloLayer.checked,sequence:paintSequence.checked,fill:hiddenBaseFill.value,focus:focusControl.value});}
+    const blank=canvas(1,1);
+    pngBase={name:'',image:blank,data:blank.toDataURL('image/png'),toneEmptyBase:true,visible:false,frame:{width:entry.image.width,height:entry.image.height},study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+    pngLayers=[entry];studyIndex=0;
+    paintSequence.checked=soloLayer.checked=false;hiddenBaseFill.value='transparent';focusControl.value='off';studyCompare.checked=harmonyCompare.checked=false;
+  }
   function insertionIndex(anchor,where){
     const index=pngLayers.indexOf(anchor);
     if(where==='front')return pngLayers.length;
@@ -15800,7 +15809,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   async function capturePngStack(){
-    const encode=async ({file,data,name,study,visible,position,transform,harmony,creative})=>({
+    const encode=async ({file,data,name,study,visible,position,transform,harmony,creative,toneEmptyBase})=>({toneEmptyBase:toneEmptyBase===true,
       name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
@@ -15812,7 +15821,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const valid=entry=>typeof entry?.name==='string'&&isImageData(entry.data);
     if(!valid(saved.base)||!Array.isArray(saved.layers)||!saved.layers.every(valid))
       throw Error('Die PNG-Ebenen im Projekt sind ungültig.');
-    const decode=async ({name,data,visible,study,position,transform,harmony,creative})=>({
+    const decode=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase})=>({toneEmptyBase:toneEmptyBase===true,
       name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
     });
     const [base,...layers]=await Promise.all([saved.base,...saved.layers].map(decode));
@@ -15840,9 +15849,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.70':'Hintergrund ersetzen · AtelierAI 5.70');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.71':'Hintergrund ersetzen · AtelierAI 5.71');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
+    if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
     $('bgPaintSequenceHelp').hidden=!pngBase||soloLayer.checked||!paintSequence.checked;
     $('bgSoloLayerHelp').hidden=!pngBase||!soloLayer.checked;
     baseVisible.disabled=paintSequence.disabled=soloLayer.checked;
@@ -17121,6 +17131,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgLayerUndoScene').addEventListener('click',()=>{
     if(busy||moduleWorkspace)return;const saved=pngSceneHistory.pop();if(!saved)return;
     pngBase=saved.base;pngLayers=saved.layers;studyIndex=saved.studyIndex;pngMoveMode=false;creativeOpacityHistory=false;
+    if(saved.toneReset){soloLayer.checked=saved.solo;paintSequence.checked=saved.sequence;hiddenBaseFill.value=saved.fill;focusControl.value=saved.focus;capturePngStack().then(state=>bridge.setBackgroundState(state)).catch(error=>say('Aufbau nicht gespeichert: '+error.message));}
     showPngRows();renderPngStack();say('Letzten Aufbau-Schritt rückgängig gemacht.');
   });
   const layerScale=$('bgLayerScale');
@@ -17579,14 +17590,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const makeEntry=(name,image,data)=>({name,image,data,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()});
       if(pngBase&&(pngFrame().width!==image.width||pngFrame().height!==image.height))throw Error('Ebenengröße stimmt nicht überein.');
       const data=await bridge.encodeCanvas(image);
-      if(!pngBase){const copy=canvas(base.width,base.height);copy.getContext('2d').drawImage(base,0,0);pngBase=makeEntry('Originalbild',copy,await bridge.encodeCanvas(copy));}
-      rememberPngScene();
-      pngLayers.push(makeEntry((kind==='tone'?'Tonwerte · ':'Farbe · ')+label,image,data));studyIndex=pngLayers.length-1;
-      paintSequence.checked=false;soloLayer.checked=true;hiddenBaseFill.value='transparent';
-      studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
+      if(kind==='tone'){setSingleToneLayer(makeEntry('Tonwerte · '+label,image,data));}
+      else{
+        if(!pngBase){const copy=canvas(base.width,base.height);copy.getContext('2d').drawImage(base,0,0);pngBase=makeEntry('Originalbild',copy,await bridge.encodeCanvas(copy));}
+        rememberPngScene();pngLayers.push(makeEntry('Farbe · '+label,image,data));studyIndex=pngLayers.length-1;
+        paintSequence.checked=false;soloLayer.checked=true;hiddenBaseFill.value='transparent';
+        studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
+      }
       setPngMode(true);showPngRows();renderPngStack();fit();
       bridge.setBackgroundState?.(await capturePngStack());
-      say(kind==='tone'?'Tonwertansicht als zusätzliche Ebene übernommen. Schließen bringt dich zur unveränderten Vorlage zurück; du kannst weitere Einstellungen als Ebenen hinzufügen.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
+      say(kind==='tone'?'Nur die sichtbaren Tonwerte als eine Ebene übernommen. Schließen bringt dich zur unveränderten Vorlage zurück.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
     }finally{busy=false;ui();}
   };
   async function takeMotifToLayers(){
@@ -17632,7 +17645,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.70_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.70_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.70_Motiv_Transparent.png':'AtelierAI_5.70_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.71_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.71_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.71_Motiv_Transparent.png':'AtelierAI_5.71_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17764,18 +17777,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }else if(data.type==='atelier-layer-add-tone'){
       if(state.savingTone)return;
       state.savingTone=true;state.apply.disabled=true;
-      state.help.textContent='Tonwertansicht wird als zusätzliche Ebene gespeichert …';
+      state.help.textContent='Sichtbare Tonwerte werden als eine Ebene gespeichert …';
       try{
         if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
         const image=await bridge.decodeImage(data.image);
         if(moduleWorkspace!==state)return;
         if(image.width!==pngFrame().width||image.height!==pngFrame().height)throw Error('Bildgröße stimmt nicht überein.');
         const entry={name:'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
-        rememberPngScene();pngLayers.push(entry);studyIndex=pngLayers.length-1;
-        paintSequence.checked=false;soloLayer.checked=true;hiddenBaseFill.value='transparent';focusControl.value='off';studyCompare.checked=harmonyCompare.checked=false;
+        setSingleToneLayer(entry);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say('Tonwertansicht als zusätzliche Ebene übernommen. Die Ausgangsebene bleibt unverändert.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say('Nur die sichtbaren Tonwerte als eine Ebene übernommen. Aufbau zurück stellt den vorherigen Stapel wieder her.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){

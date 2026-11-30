@@ -873,3 +873,6 @@ AtelierAI 3.46 – Werkzeugmenü öffnet sich jetzt über der linken Bildspalte 
 5.27: Künstlerische Gestaltung → Pinsel → Mit Farbe malen → Pipette · Farbe aus Gesamtbild. Eine sichtbare Umgebungsfarbe antippen, anschließend direkt auf der gewählten Ebene malen. Die Pipette liest das zusammengesetzte Bild inklusive sichtbarer Hintergrund- und Vordergrundebenen; sie verändert keine Bildpixel. Deckkraft bleibt erhalten. Transparente Stellen werden nicht als Farbe übernommen. Zwei Finger zoomen weiterhin, Ziehen verschiebt die Ansicht statt versehentlich eine Farbe zu übernehmen.
 
 5.27: Ebenen mit zwei Fingern skalieren. Gewünschte Ebene auswählen und „Ebene verschieben & Größe“ einschalten. Ein Finger verschiebt; zwei Finger ändern die Motivgröße und Platzierung um den berührten Bildpunkt. Ohne diesen Modus zoomen zwei Finger die Ansicht. Der Größenregler zeigt den neuen Wert mit an. Aufbau-Schritt zurück nimmt die Geste zurück. Größe, Position und Spiegelung bleiben beim Speichern erhalten.
+
+
+5.71 – Tonwerte: Übernahme als genau eine sichtbare transparente Motivebene ohne Originalbild oder alte Ebenen. Leerer technischer Rahmen ist keine Bildlage. Vorherigen Stapel bei geöffnetem Ebenenmodus mit Aufbau zurück wiederherstellen.
