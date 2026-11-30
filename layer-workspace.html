@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.73</title>
+  <title>AtelierAI iPad 5.74</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.73</div>
+    <div class="title">AtelierAI 5.74</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14770,7 +14770,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.73 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.74 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -14797,7 +14797,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.73</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.74</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14868,11 +14868,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Stärke <input id="bgMoodStrength" type="range" min="0" max="100" value="35"><output id="bgMoodStrengthVal">35 %</output></label>
 <button id="bgMoodApply" type="button">Auf alle Ebenen abstimmen</button><button id="bgMoodReset" class="secondary" type="button">Gemeinsame Stimmung entfernen</button><p>Gilt für Hintergrund und Motive, auch ausgeblendete. Die Tonwerte bleiben weitgehend erhalten.</p></details>
 <details><summary>3 · Motiv teilweise auflösen</summary><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
-<label>Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
-<label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Wirkt auf die gewählte Ebene. Der Untergrund scheint durch; das Original bleibt erhalten.</p></details>
+<button id="bgDissolvePick" class="secondary" type="button" aria-pressed="false">Farbe im Motiv aufnehmen</button><label>Aufgenommene Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
+<label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details>
 <details><summary>4 · Doppelbelichtung</summary><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
-<button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p>Das zweite Bild wird mittig und proportional in die Motivform eingepasst. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details>
+<button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details>
 <details><summary>5 · Warme Lichter, kühle Schatten</summary><label>Lichtfarbe <input id="bgSplitLight" type="color" value="#f3c382"></label><label>Schattenfarbe <input id="bgSplitDark" type="color" value="#58658e"></label>
 <label>Farbwirkung <input id="bgSplitStrength" type="range" min="0" max="100" value="0"><output id="bgSplitStrengthVal">0 %</output></label>
 <button id="bgSplitCreate" type="button">Licht und Schatten als zwei Ebenen</button><p>Die Farbwirkung gilt direkt für die gewählte Ebene. Der Knopf erzeugt zwei getrennt gestaltbare, transparente Ebenen. Das Original bleibt ausgeblendet erhalten.</p></details>
@@ -15158,7 +15158,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let brushMode=null,brushStroke=null,brushCursor=null,brushLayer=null,brushCoverage=null,brushMaskCache=null;
   let brushStrokes=[],brushRevision=0;
 
-  // 5.73: composition variants and reversible creative effects.
+  // 5.74: composition variants and reversible creative effects.
   let compositionVariants=[],activeVariantId=null,fxCompare=false,fxRaf=0;
   const fxHistory=new Set();
   const fxNumber=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
@@ -15167,7 +15167,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const normalizeFx=(f={})=>({
     mood:['warm','cool','muted','rose'].includes(f?.mood)?f.mood:'warm',moodStrength:fxNumber(f?.moodStrength,0,100),
     dissolve:['color','light','dark'].includes(f?.dissolve)?f.dissolve:'off',dissolveColor:fxHex(f?.dissolveColor,'#ffffff'),dissolveRange:fxNumber(f?.dissolveRange,5,100,35),dissolveStrength:fxNumber(f?.dissolveStrength,0,100),
-    doubleData:typeof f?.doubleData==='string'&&/^data:image\/[a-z0-9.+-]+;base64,/i.test(f.doubleData)?f.doubleData:null,doubleName:String(f?.doubleName||'').slice(0,100),doubleStrength:fxNumber(f?.doubleStrength,0,100),
+    doubleData:typeof f?.doubleData==='string'&&/^data:image\/[a-z0-9.+-]+;base64,/i.test(f.doubleData)?f.doubleData:null,doubleName:String(f?.doubleName||'').slice(0,100),doubleStrength:fxNumber(f?.doubleStrength,0,100),doubleX:fxNumber(f?.doubleX,-300,300),doubleY:fxNumber(f?.doubleY,-300,300),doubleScale:fxNumber(f?.doubleScale,.1,8,1),
     lightColor:fxHex(f?.lightColor,'#f3c382'),darkColor:fxHex(f?.darkColor,'#58658e'),splitStrength:fxNumber(f?.splitStrength,0,100),
     edge:['soft','broken'].includes(f?.edge)?f.edge:'off',edgeWidth:fxNumber(f?.edgeWidth,1,100,20),edgeStrength:fxNumber(f?.edgeStrength,0,100)
   });
@@ -15185,10 +15185,83 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     for(const id of ['bgMoodApply','bgMoodReset','bgVariantSave','bgFxCompare'])$(id).disabled=!pngBase||busy;
     for(const id of ['bgDoubleOpen','bgDoubleClear','bgSplitCreate','bgFxReset'])$(id).disabled=!entry||busy;
     for(const id of ['bgVariantLoad','bgVariantDelete'])$(id).disabled=!compositionVariants.length||busy;
+    $('bgDissolvePick').disabled=!entry||busy;
+    $('bgDissolvePick').setAttribute('aria-pressed',String(fxPickArmed));
+    $('bgDissolvePick').textContent=fxPickArmed?'Farbaufnahme abbrechen':'Farbe im Motiv aufnehmen';
+    const moving=doubleMoveEntry===entry&&!!entry;
+    $('bgDoubleMove').disabled=$('bgDoubleResetPosition').disabled=!entry||!f.doubleData||busy;
+    $('bgDoubleMove').setAttribute('aria-pressed',String(moving));
+    $('bgDoubleMove').textContent='Zweites Bild mit Fingern platzieren: '+(moving?'AN':'AUS');
     $('bgDoubleInfo').textContent=f.doubleData?f.doubleName||'Zweites Bild geladen.':'Kein zweites Bild gewählt.';
     $('bgFxCompare').setAttribute('aria-pressed',String(fxCompare));
     $('bgFxCompare').textContent=fxCompare?'Kreativstudio wieder anzeigen':'Ohne Kreativstudio vergleichen';
   }
+  // Finger transforms are stored in the motif's local coordinates, independent of view zoom.
+  let fxPickArmed=false,doubleMoveEntry=null,doubleGesture=null;
+  const doublePointers=new Map();
+  function stopFxTools(){fxPickArmed=false;doubleMoveEntry=null;doubleGesture=null;doublePointers.clear();}
+  function fxLocalPoint(p,entry){
+    if(!pngPreview||!pngBase)return null;
+    viewport();const q=toImage(p),g=layerGeometry(entry,entry===pngBase?-1:pngLayers.indexOf(entry));
+    let x=(q.x*pngFrame().width/pngPreview.width-g.x)/g.scale,y=(q.y*pngFrame().height/pngPreview.height-g.y)/g.scale;
+    if(g.flipX)x=entry.image.width-x;if(g.flipY)y=entry.image.height-y;
+    return {x,y};
+  }
+  function sampleDissolveColor(p){
+    const entry=selectedStudyLayer(),q=entry&&fxLocalPoint(p,entry);
+    if(!q||q.x<0||q.y<0||q.x>=entry.image.width||q.y>=entry.image.height){variantMessage('Bitte auf das gewählte Motiv tippen.');return false;}
+    // Sample after ordinary color/harmony adjustments, before creative dissolution.
+    const plain={...entry,fx:normalizeFx(),fxCanvas:null},c=canvas(entry.image.width,entry.image.height),ctx=c.getContext('2d',{willReadFrequently:true});
+    drawStudyLayer(ctx,plain,0,0,c.width,c.height);
+    const d=ctx.getImageData(Math.floor(q.x),Math.floor(q.y),1,1).data;
+    if(!d[3]){variantMessage('Diese Stelle ist transparent. Bitte eine Motivfarbe antippen.');return false;}
+    const hex='#'+[d[0],d[1],d[2]].map(v=>v.toString(16).padStart(2,'0')).join('');
+    rememberPngScene();entry.fx=normalizeFx({...entry.fx,dissolve:'color',dissolveColor:hex,dissolveStrength:entry.fx?.dissolveStrength||70});
+    fxPickArmed=false;fxCompare=false;syncFx();renderPngStack();variantMessage('Motivfarbe '+hex+' aufgenommen. Farbbereich bestimmt ähnliche Töne; Auflösung bestimmt die Durchsichtigkeit.');return true;
+  }
+  $('bgDissolvePick').addEventListener('click',()=>{
+    if(busy||!selectedStudyLayer())return;
+    const armed=!fxPickArmed;stopFxTools();fxPickArmed=armed;pngMoveMode=false;fxCompare=false;syncFx();renderPngStack();
+    variantMessage(armed?'Jetzt die aufzulösende Farbe im gewählten Motiv antippen. Zwei Finger zoomen die Ansicht.':'Farbaufnahme beendet.');
+  });
+  $('bgDoubleMove').addEventListener('click',()=>{
+    const e=selectedStudyLayer();if(busy||!e?.fx?.doubleData)return;
+    const on=doubleMoveEntry!==e;stopFxTools();doubleMoveEntry=on?e:null;pngMoveMode=false;fxCompare=false;syncFx();renderPngStack();
+    variantMessage(on?'Zweites Bild: mit einem Finger verschieben, mit zwei Fingern skalieren. Die Motivkontur bleibt stehen.':'Bildplatzierung beendet. Finger bedienen wieder die Ansicht.');
+  });
+  $('bgDoubleResetPosition').addEventListener('click',()=>{
+    const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.fx=normalizeFx({...e.fx,doubleX:0,doubleY:0,doubleScale:1});doubleGesture=null;doublePointers.clear();renderPngStack();variantMessage('Zweites Bild wieder mittig eingepasst.');
+  });
+  function beginDoubleGesture(){
+    const e=doubleMoveEntry;if(!e)return;
+    const points=[...doublePointers.values()].slice(0,2).map(p=>fxLocalPoint(p,e));if(!points.length||points.some(p=>!p))return;
+    doubleGesture={entry:e,fx:normalizeFx(e.fx),points};
+  }
+  function transformedDoubleFx(f,start,points,w,h){
+    if(start.length===1||points.length===1)return normalizeFx({...f,doubleX:f.doubleX+(points[0].x-start[0].x)/w*100,doubleY:f.doubleY+(points[0].y-start[0].y)/h*100});
+    const mid=a=>({x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2}),a=mid(start),b=mid(points),distance=a=>Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);
+    const scale=fxNumber(f.doubleScale*distance(points)/Math.max(1,distance(start)),.1,8,1),ratio=scale/f.doubleScale;
+    const cx=w*(.5+f.doubleX/100),cy=h*(.5+f.doubleY/100);
+    return normalizeFx({...f,doubleScale:scale,doubleX:(b.x+(cx-a.x)*ratio-w/2)/w*100,doubleY:(b.y+(cy-a.y)*ratio-h/2)/h*100});
+  }
+  // Capture these events before the existing layer/viewport gestures.
+  stage.addEventListener('pointerdown',e=>{
+    if(!pngMode||busy||!pngPreview||doubleMoveEntry!==selectedStudyLayer()||!doubleMoveEntry||!doubleMoveEntry.fx?.doubleData)return;
+    if(e.pointerType==='mouse'&&e.button!==0)return;
+    e.preventDefault();e.stopImmediatePropagation();stage.setPointerCapture(e.pointerId);
+    if(!doublePointers.size)rememberPngScene();doublePointers.set(e.pointerId,point(e));beginDoubleGesture();
+  },true);
+  stage.addEventListener('pointermove',e=>{
+    if(!doublePointers.has(e.pointerId))return;e.preventDefault();e.stopImmediatePropagation();
+    doublePointers.set(e.pointerId,point(e));if(!doubleGesture)return;
+    const g=doubleGesture,e1=g.entry,points=[...doublePointers.values()].slice(0,2).map(p=>fxLocalPoint(p,e1));if(points.some(p=>!p))return;
+    e1.fx=transformedDoubleFx(g.fx,g.points,points,e1.image.width,e1.image.height);queueFx();
+  },true);
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])stage.addEventListener(type,e=>{
+    if(!doublePointers.has(e.pointerId))return;e.preventDefault();e.stopImmediatePropagation();doublePointers.delete(e.pointerId);
+    if(doublePointers.size)beginDoubleGesture();else{doubleGesture=null;renderPngStack();}
+  },true);
+
   function fxDistance(d,w,h){
     const a=new Float32Array(w*h),limit=1e6;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;a[p]=d[p*4+3]===0?0:Math.min(x+1,y+1,w-x,h-y);}
@@ -15232,7 +15305,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(entry.fxCanvas&&entry.fxSource===image&&entry.fxKey===key)return entry.fxCanvas;
     const out=canvas(Math.round(image.width*factor),Math.round(image.height*factor)),ctx=out.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,out.width,out.height);
     const pixels=ctx.getImageData(0,0,out.width,out.height);let texture=null;
-    if(entry.doubleImage&&f.doubleData&&f.doubleStrength){const c=canvas(out.width,out.height),x=c.getContext('2d'),im=entry.doubleImage,scale=Math.max(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*scale)/2,(c.height-im.height*scale)/2,im.width*scale,im.height*scale);texture=x.getImageData(0,0,c.width,c.height).data;}
+    if(entry.doubleImage&&f.doubleData&&f.doubleStrength){const c=canvas(out.width,out.height),x=c.getContext('2d'),im=entry.doubleImage,scale=Math.max(c.width/im.width,c.height/im.height)*f.doubleScale;x.drawImage(im,(c.width-im.width*scale)/2+c.width*f.doubleX/100,(c.height-im.height*scale)/2+c.height*f.doubleY/100,im.width*scale,im.height*scale);texture=x.getImageData(0,0,c.width,c.height).data;}
     fxPixels(pixels.data,out.width,out.height,f,texture);ctx.putImageData(pixels,0,0);
     entry.fxCanvas=out;entry.fxSource=image;entry.fxKey=key;return out;
   }
@@ -15273,17 +15346,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,mood,moodStrength});renderPngStack();variantMessage('Gemeinsame Farbstimmung auf alle Ebenen angewendet.');
   });
   $('bgMoodReset').addEventListener('click',()=>{if(!pngBase||busy)return;rememberPngScene();for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,moodStrength:0});renderPngStack();});
-  $('bgFxReset').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.fx=normalizeFx();e.doubleImage=null;syncFx();renderPngStack();});
+  $('bgFxReset').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.fx=normalizeFx();e.doubleImage=null;stopFxTools();syncFx();renderPngStack();});
   $('bgFxCompare').addEventListener('click',()=>{if(busy)return;fxCompare=!fxCompare;syncFx();renderPngStack();});
   $('bgDoubleOpen').addEventListener('click',()=>{if(selectedStudyLayer()&&!busy)$('bgDoubleInput').click();});
   $('bgDoubleInput').addEventListener('change',async()=>{
     const input=$('bgDoubleInput'),file=input.files?.[0],e=selectedStudyLayer();input.value='';if(!file||!e||busy)return;busy=true;ui();let url;
     try{
       url=URL.createObjectURL(file);const image=await bridge.decodeImage(url),scale=Math.min(1,2048/Math.max(image.width,image.height)),out=canvas(Math.round(image.width*scale),Math.round(image.height*scale));out.getContext('2d').drawImage(image,0,0,out.width,out.height);
-      const data=await bridge.encodeCanvas(out),decoded=await bridge.decodeImage(data);rememberPngScene();e.doubleImage=decoded;e.fx=normalizeFx({...e.fx,doubleData:data,doubleName:file.name,doubleStrength:65});renderPngStack();variantMessage('Doppelbelichtung geladen. Die Mischung ist frei einstellbar.');
+      const data=await bridge.encodeCanvas(out),decoded=await bridge.decodeImage(data);rememberPngScene();e.doubleImage=decoded;e.fx=normalizeFx({...e.fx,doubleData:data,doubleName:file.name,doubleStrength:65,doubleX:0,doubleY:0,doubleScale:1});stopFxTools();doubleMoveEntry=e;pngMoveMode=false;renderPngStack();variantMessage('Doppelbelichtung geladen. Ein Finger verschiebt das zweite Bild, zwei Finger skalieren es.');
     }catch(error){variantMessage('Bild nicht geladen: '+error.message);}finally{if(url)URL.revokeObjectURL(url);busy=false;ui();}
   });
-  $('bgDoubleClear').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.doubleImage=null;e.fx=normalizeFx({...e.fx,doubleData:null,doubleName:'',doubleStrength:0});syncFx();renderPngStack();});
+  $('bgDoubleClear').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();stopFxTools();e.doubleImage=null;e.fx=normalizeFx({...e.fx,doubleData:null,doubleName:'',doubleStrength:0});syncFx();renderPngStack();});
   $('bgSplitCreate').addEventListener('click',async()=>{
     const e=selectedStudyLayer();if(!e||busy)return;busy=true;ui();
     try{
@@ -15372,6 +15445,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function selectStudyLayer(index){
+    stopFxTools();
     studyIndex=index;studyCompare.checked=harmonyCompare.checked=false;scaleHistorySaved=harmonyHistorySaved=creativeOpacityHistory=false;
     if(pngMoveMode){const layer=selectedStudyLayer();if(layer)layer.visible=true;showPngRows();}
     syncStudyControls();
@@ -15425,6 +15499,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function setPngMode(on){
+    stopFxTools();
     finishBrush(false);
     gestures.clear();draft=gest=null;lassoAdding=lassoCorrecting=false;
     pngMode=on;
@@ -15612,7 +15687,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       compositionVariants=Array.isArray(saved.variants)?saved.variants.filter(v=>typeof v?.id==='string'&&typeof v?.name==='string'&&v.scene?.mode==='pngLayers').map(v=>({id:v.id,name:v.name.slice(0,60),scene:{...v.scene,variants:undefined,activeVariantId:undefined},thumb:typeof v.thumb==='string'&&v.thumb.startsWith('data:image/png;base64,')?v.thumb:null})):[];
       activeVariantId=compositionVariants.some(v=>v.id===saved.activeVariantId)?saved.activeVariantId:null;
     }
-    fxCompare=false;fxHistory.clear();syncVariantList();
+    stopFxTools();fxCompare=false;fxHistory.clear();syncVariantList();
     showPngRows();renderPngStack();
     return true;
   }
@@ -15629,7 +15704,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.73':'Hintergrund ersetzen · AtelierAI 5.73');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.74':'Hintergrund ersetzen · AtelierAI 5.74');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -16880,7 +16955,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }finally{launcher.disabled=false;}
   }
   function close(){resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
-    compositionVariants=[];activeVariantId=null;fxCompare=false;fxHistory.clear();syncVariantList();
+    stopFxTools();compositionVariants=[];activeVariantId=null;fxCompare=false;fxHistory.clear();syncVariantList();
     pngMode=false;pngBase=pngPreview=null;pngLayers=[];
     studyIndex=-1;pngMoveMode=false;pngSceneHistory.length=0;pendingLayerImport=null;scaleHistorySaved=false;cancelAnimationFrame(pngMoveRaf);pngMoveRaf=0;stage.style.cursor='';paintSequence.checked=soloLayer.checked=false;
     hiddenBaseFill.value='transparent';
@@ -16900,7 +16975,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(busy||moduleWorkspace)return;
     if(pngBase&&!confirm('Neue Komposition beginnen und den aktuellen Ebenenaufbau leeren? Ein gespeichertes Projekt bleibt erhalten.'))return;
     bridge.setBackgroundState(null);
-    compositionVariants=[];activeVariantId=null;fxCompare=false;syncVariantList();
+    stopFxTools();compositionVariants=[];activeVariantId=null;fxCompare=false;syncVariantList();
     pngBase=pngPreview=null;pngLayers=[];studyIndex=-1;pngSceneHistory.length=0;
     paintSequence.checked=soloLayer.checked=false;hiddenBaseFill.value='transparent';
     setPngMode(true);showPngRows();renderPngStack();
@@ -16952,6 +17027,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgLayerFit').addEventListener('click',fit);
   $('bgLayerMove').addEventListener('click',()=>{
     if(!pngBase||busy)return;
+    stopFxTools();
     pngMoveMode=!pngMoveMode;
     if(pngMoveMode){const layer=selectedStudyLayer();if(layer)layer.visible=true;showPngRows();}
     syncPngPosition();renderPngStack();
@@ -17159,7 +17235,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(pngMoveMode&&layer){
         rememberPngScene();const pos=normalizePosition(layer.position);
         gest={type:'pngLayer',start:p,layer,x:pos.x,y:pos.y,ratio:pngFrame().width/pngPreview.width,scale:drawScale};
-      }else gest={type:$('bgLayerPick').checked?'pngTap':'pan',start:p,panX,panY};
+      }else gest={type:fxPickArmed?'fxPick':$('bgLayerPick').checked?'pngTap':'pan',start:p,panX,panY};
     }else if(bgMoveMode&&kind.value==='photo'&&photo){gest={type:'background',start:p,bgX:bgShiftX,bgY:bgShiftY};}else if(motifMoveMode&&working()){gest={type:'motif',start:p,x:motifX,y:motifY};}else if(brushMode){
       const magnetic=brushMode==='magnetAdd'||brushMode==='magnetRemove';
       const startHidden=!working()&&brushMode==='magnetAdd';
@@ -17203,7 +17279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     else if(gest?.type==='lasso'&&draft){appendLassoPoint(p);render();}
     else if(gest?.type==='lassoPick'){/* Only a released tap selects an endpoint. Two fingers still navigate. */}
-    else if(gest){const dx=p.x-gest.start.x,dy=p.y-gest.start.y;if(gest.type==='pngLayer'){gest.layer.position=normalizePosition({x:gest.x+dx/Math.max(.001,gest.scale)*gest.ratio,y:gest.y+dy/Math.max(.001,gest.scale)*gest.ratio});queuePngMove();}if(gest.type==='background'){bgShiftX=gest.bgX+dx/Math.max(.001,drawScale);bgShiftY=gest.bgY+dy/Math.max(.001,drawScale);render();}if(gest.type==='motif'){motifX=gest.x+dx/Math.max(.001,drawScale);motifY=gest.y+dy/Math.max(.001,drawScale);render();}if((gest.type==='tap'||gest.type==='pngTap')&&Math.hypot(dx,dy)>8)gest.type='pan';if(gest.type==='pan'){panX=gest.panX+dx;panY=gest.panY+dy;render();}}
+    else if(gest){const dx=p.x-gest.start.x,dy=p.y-gest.start.y;if(gest.type==='pngLayer'){gest.layer.position=normalizePosition({x:gest.x+dx/Math.max(.001,gest.scale)*gest.ratio,y:gest.y+dy/Math.max(.001,gest.scale)*gest.ratio});queuePngMove();}if(gest.type==='background'){bgShiftX=gest.bgX+dx/Math.max(.001,drawScale);bgShiftY=gest.bgY+dy/Math.max(.001,drawScale);render();}if(gest.type==='motif'){motifX=gest.x+dx/Math.max(.001,drawScale);motifY=gest.y+dy/Math.max(.001,drawScale);render();}if((gest.type==='tap'||gest.type==='pngTap'||gest.type==='fxPick')&&Math.hypot(dx,dy)>8)gest.type='pan';if(gest.type==='pan'){panX=gest.panX+dx;panY=gest.panY+dy;render();}}
     e.preventDefault();
   });
   function pickPngLayer(q){
@@ -17222,7 +17298,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
+    if(isLast){if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
     }else if(was==='lasso'){if(e.type==='pointerup')appendLassoPoint(p,true);say('Kontur bleibt offen. Mit zwei Fingern verschieben oder zoomen, am Linienende weiterzeichnen. Zum Abschluss „Auswahl schließen“.');}else if(e.type==='pointerup'&&was==='tap'&&tool==='tap'){viewport();selectTap(toImage(p));}gest=null;ui();render();}
     else if(gestures.size===1){
       const q=[...gestures.values()][0],layer=selectedStudyLayer();
@@ -17361,7 +17437,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.73_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.73_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.73_Motiv_Transparent.png':'AtelierAI_5.73_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.74_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.74_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.74_Motiv_Transparent.png':'AtelierAI_5.74_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }

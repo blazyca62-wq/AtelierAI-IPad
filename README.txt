@@ -1,3 +1,9 @@
+AtelierAI 5.74 – Motiv-Pipette und Doppelbelichtung per Finger
+- Farbe im gewählten Motiv aufnehmen: transformierte Motivkoordinaten, vor dem Auflösen. Transparente Stellen werden nicht übernommen.
+- Doppelbelichtung: ein Finger verschiebt das zweite Bild innerhalb der festen Motivform, zwei Finger skalieren es um den Berührungspunkt.
+- Fingerplatzierung automatisch nach dem Laden aktiv; über Knopf umschaltbar. Keine Positions-/Größenregler.
+- Platzierung zurücksetzen; Position/Größe in Projekt und Kompositionsvarianten gespeichert.
+
 AtelierAI 5.73 – Kreativstudio im Ebenenmodus
 1. Benannte Kompositionsvarianten mit Vorschau, Wechsel und Speicherung im Projekt.
 2. Gemeinsame Farbstimmung: Abendlicht, Morgenlicht, gedämpfte Palette, Rosé/Violett.
