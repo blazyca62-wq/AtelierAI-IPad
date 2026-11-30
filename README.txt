@@ -1,4 +1,11 @@
-AtelierAI 5.79 – Alle Werkzeuge im Kreativstudio, gezielt rücksetzbar
+AtelierAI 5.80 – Mehr Überlagerungen und farbige Lasuren
+- Überlagerung & Lasuren direkt im Kreativstudio.
+- 16 Überlagerungsarten mit eigener Stärke 0–100 %, unabhängig von der Deckkraft.
+- 12 farbige Lasur-Presets mit Stärke 0–100 %, je Ebene und Hintergrund.
+- Einstellungen in Projekten und Varianten gespeichert, PNG-Export mit Wirkung.
+- Lasur und Überlagerung separat rücksetzbar; ältere Projekte behalten ihre Darstellung.
+
+AtelierAI 5.80 – Alle Werkzeuge im Kreativstudio, gezielt rücksetzbar
 - Sechs Bildideen im bestehenden Kreativstudio integriert; jeweils nur ein Werkzeug aufgeklappt.
 - Eigene Rücksetzknöpfe für gemeinsames Bild, Streifengruppen, Kontur, Durchmalen, Farbversatz und Licht.
 - Neue Kontur-/Farbkopien und Streifengruppen merken ihre Originalebene; Rücksetzen entfernt die Wirkung und stellt bei Streifengruppen die Originalsichtbarkeit wieder her.
