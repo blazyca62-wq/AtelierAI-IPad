@@ -1,3 +1,10 @@
+AtelierAI 5.72 – Bildübergreifende Ebenenkomposition
+- Foto öffnen behält vorhandene PNG-Ebenen samt Hintergrund, Einstellungen und Projektfläche.
+- Tonwertübernahme fügt genau eine transparente Ebene hinzu.
+- Andere Bildgrößen werden proportional eingepasst.
+- Schließen im Ebenenmodus sichert den aktuellen Aufbau.
+- Neue Komposition leert den Stapel bewusst.
+
 5.70 – Ebenenmodus neu strukturiert: Ebenenliste oben, Deckkraft und Verschieben direkt erreichbar; weitere Werkzeuge in aufklappbaren Gruppen. Beide Arbeitsbereiche aktualisiert. Bildverarbeitung und Projektformat unverändert.
 
 AtelierAI 5.69 – Hintergrund-Deckkraft

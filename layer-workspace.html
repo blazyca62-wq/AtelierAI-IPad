@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.71</title>
+  <title>AtelierAI iPad 5.72</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.71</div>
+    <div class="title">AtelierAI 5.72</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1580,7 +1580,7 @@
 
         <p class="tiny" id="toneRevealOrder">Die Richtung bestimmt, welche Töne in der jeweiligen Gruppe beim Ziehen nach rechts zuerst erscheinen.</p>
         <button id="toneAddLayer" type="button" style="width:100%;min-height:44px;margin-top:10px">Sichtbare Tonwerte als eine Ebene übernehmen</button>
-        <p id="toneAddLayerStatus" class="tiny" role="status" aria-live="polite">Nur die sichtbaren Tonwerte werden als eine transparente Ebene übernommen, ohne Originalbild oder alte Ebenen. Der vorherige Aufbau ist über „Aufbau zurück“ wiederherstellbar, solange der Ebenenmodus geöffnet bleibt.</p>
+        <p id="toneAddLayerStatus" class="tiny" role="status" aria-live="polite">Die sichtbaren Tonwerte werden als eine transparente Ebene hinzugefügt. Vorhandene Ebenen und Hintergrund bleiben erhalten, auch beim Öffnen weiterer Fotos.</p>
       </div>
 
       <div id="colorAnalysisPanel" hidden aria-hidden="true" style="display:none">
@@ -11910,8 +11910,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const file=e.target.files&&e.target.files[0];if(!file)return;
     studioRun(async()=>{
       if(loaded)await studioPersist();
+      // A new source photo must not discard the composition being assembled.
+      const composition=studioProject?.areas[studioProject.active]?.background;
       await new Promise((resolve,reject)=>loadPhoto(file,false,error=>error?reject(error):resolve()));
-      studioProject=null;studioManaged=true;studioEnsure();studioProject.name=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'Mein Bild';studioRender();await studioPersist();studioRender();
+      studioProject=null;studioManaged=true;studioEnsure();
+      if(composition?.version===2&&composition.mode==='pngLayers')studioProject.areas[studioProject.active].background=composition;
+      studioProject.name=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'Mein Bild';studioRender();await studioPersist();studioRender();
     });
   });
 
@@ -14766,7 +14770,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.71 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.72 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -14793,7 +14797,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.71</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.72</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14802,7 +14806,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">PNG-Ebenen</button>
         </div>
         <div id="bgLayerControls" hidden>
-        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button>
+        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgNewComposition" class="secondary" type="button">Neue Komposition</button><p class="tiny">Weitere Fotos im Hauptfenster öffnen: Der Ebenenaufbau bleibt erhalten. Schließen sichert die Ebenen.</p><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button>
           <input id="bgLayerBaseInput" type="file" accept="image/*" hidden><div class="bg-choice bg-ui-quick"><button id="bgLayerAdd" class="secondary" type="button" disabled>+ PNG-Motiv</button><button id="bgLayerUndoScene" class="secondary" type="button" disabled>Aufbau zurück</button></div><details class="bg-ui-group"><summary>Einfügeoptionen</summary><div class="bg-ui-inner"><label>Neues Motiv einfügen <select id="bgLayerInsertWhere">
             <option value="after">Vor gewählter Ebene</option><option value="before">Hinter gewählter Ebene</option>
             <option value="front">Ganz vorne</option><option value="back">Direkt vor Hintergrund</option>
@@ -15327,8 +15331,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   // The stack requires a frame anchor; this empty 1-pixel PNG is not an image layer.
   function setSingleToneLayer(entry){
-    const hadBase=!!pngBase;
-    if(hadBase){rememberPngScene();Object.assign(pngSceneHistory.at(-1),{toneReset:true,solo:soloLayer.checked,sequence:paintSequence.checked,fill:hiddenBaseFill.value,focus:focusControl.value});}
+    if(pngBase){
+      rememberPngScene();pngLayers.push(entry);studyIndex=pngLayers.length-1;
+      paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
+      studyCompare.checked=harmonyCompare.checked=false;
+      return;
+    }
     const blank=canvas(1,1);
     pngBase={name:'',image:blank,data:blank.toDataURL('image/png'),toneEmptyBase:true,visible:false,frame:{width:entry.image.width,height:entry.image.height},study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
     pngLayers=[entry];studyIndex=0;
@@ -15433,6 +15441,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function ui(){
+    $('bgClose').textContent=pngMode?'Schließen & Ebenen behalten':'Abbrechen';
+    $('bgNewComposition').disabled=busy;
     syncLassoActions();
     if(pngMode)syncPngPosition();
     $('bgCutoutControls').hidden=pngMode;
@@ -15442,7 +15452,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.71':'Hintergrund ersetzen · AtelierAI 5.71');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.72':'Hintergrund ersetzen · AtelierAI 5.72');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -16698,7 +16708,25 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     hiddenBaseFill.value='transparent';
     showPngRows();
   }
-  function cancel(){if(!busy)close();}
+  async function cancel(){
+    if(busy)return;
+    if(pngMode&&pngBase){
+      busy=true;ui();
+      try{bridge.setBackgroundState(await capturePngStack());}
+      catch(error){busy=false;ui();say('Ebenen nicht gesichert: '+error.message);return;}
+      busy=false;
+    }
+    close();
+  }
+  $('bgNewComposition').addEventListener('click',()=>{
+    if(busy||moduleWorkspace)return;
+    if(pngBase&&!confirm('Neue Komposition beginnen und den aktuellen Ebenenaufbau leeren? Ein gespeichertes Projekt bleibt erhalten.'))return;
+    bridge.setBackgroundState(null);
+    pngBase=pngPreview=null;pngLayers=[];studyIndex=-1;pngSceneHistory.length=0;
+    paintSequence.checked=soloLayer.checked=false;hiddenBaseFill.value='transparent';
+    setPngMode(true);showPngRows();renderPngStack();
+    say('Neue Komposition. Hintergrund öffnen oder aus dem Hauptfenster eine Ebene hinzufügen.');
+  });
   launcher.addEventListener('click',start);$('bgClose').addEventListener('click',cancel);
   $('bgCutoutMode').addEventListener('click',()=>{if(pngMode)setPngMode(false);});
   $('bgLayersMode').addEventListener('click',()=>{if(!pngMode)setPngMode(true);});
@@ -17154,7 +17182,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.71_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.71_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.71_Motiv_Transparent.png':'AtelierAI_5.71_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.72_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.72_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.72_Motiv_Transparent.png':'AtelierAI_5.72_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17296,7 +17324,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         setSingleToneLayer(entry);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say('Nur die sichtbaren Tonwerte als eine Ebene übernommen. Aufbau zurück stellt den vorherigen Stapel wieder her.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say('Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){
