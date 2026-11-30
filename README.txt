@@ -1,3 +1,9 @@
+AtelierAI 5.77 – Bildfläche und bewegliche Bildstruktur
+- Doppelbelichtung lädt mit 100 % Bildanteil und normaler Überlagerung in die sichtbaren Pixel der gewählten Ebene; Alpha 0 bleibt frei.
+- Einzelansicht beim Laden verhindert Überdeckung durch andere Ebenen. Alle anzeigen kehrt zum gesamten Aufbau zurück.
+- Bildstruktur-Einsetzen erzeugt eine bewegliche Kopie: ein Finger verschiebt, zwei Finger skalieren. Optionaler Tonwerterhalt bleibt berücksichtigt.
+- Vorhandene Projekte behalten ihre gespeicherten Mischwerte.
+
 AtelierAI 5.76 – Weich radieren und malen direkt auf Ebenen
 - Gewählte Ebene: Weich radieren, Zurückmalen, mit Farbe malen, Pinsel aus.
 - Größe, Stärke und weiche Kante einstellbar. Ein Finger/Pencil malt, zwei Finger zoomen ohne Radierstrich.
