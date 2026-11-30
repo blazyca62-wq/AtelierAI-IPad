@@ -1,3 +1,8 @@
+AtelierAI 5.69 – Hintergrund-Deckkraft
+- Transparente Bildbereiche werden im Ebenenmodus auch bei sichtbarem, halbtransparentem Hintergrund auf dem Schachbrett angezeigt statt auf Dunkelgrau.
+- Deckkraft je Ebene bleibt unabhängig. Das Schachbrett ist nur Vorschau, PNG-Export behält die tatsächliche Transparenz; optionaler weißer Untergrund unverändert.
+- Sonstige Funktionen aus 5.68 unverändert.
+
 AtelierAI 5.68 – Tonwerte als wirklich transparente Ebene
 - Ausgeblendete Tonwerte werden in der Vorschau neutral dargestellt; keine fest eingemischten Originalreste.
 - Ebenenübernahme verwendet eine echte Tonwertmaske mit Alpha 0 für ausgeblendete Pixel; Originaleinblendung ist nur Vorschau.
