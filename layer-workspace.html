@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.72</title>
+  <title>AtelierAI iPad 5.73</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.72</div>
+    <div class="title">AtelierAI 5.73</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14770,7 +14770,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.72 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.73 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -14797,7 +14797,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.72</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.73</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14857,7 +14857,33 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details class="bg-ui-group" id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><div class="bg-ui-inner"><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option></select></label>
             <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
             <p>Deckkraft und Überlagerung bleiben unabhängig vom Original. In Einzelansicht und in den Bearbeitungsmodulen kann der Effekt anders wirken, da dort der Untergrund fehlt oder vereinfacht ist.</p></div></details>
-<details class="bg-ui-group"><summary>Kreative Varianten</summary><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
+<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Komposition &amp; Malwirkung</summary><div class="bg-ui-inner">
+<details open><summary>1 · Kompositionsvarianten</summary><label>Name <input id="bgVariantName" type="text" maxlength="60" placeholder="z. B. Abendlicht"></label>
+<button id="bgVariantSave" type="button">Aktuellen Aufbau als Variante sichern</button>
+<label>Gesicherte Varianten <select id="bgVariantSelect"><option value="">Noch keine Variante</option></select></label>
+<button id="bgVariantLoad" class="secondary" type="button">Variante anzeigen</button><button id="bgVariantDelete" class="secondary" type="button">Gewählte Variante löschen</button>
+<img id="bgVariantThumb" alt="Vorschau der gewählten Kompositionsvariante" hidden style="max-width:100%;max-height:130px;object-fit:contain">
+<p>Varianten enthalten den gesamten Aufbau. Beim Wechsel werden Änderungen an der aktiven Variante mitgesichert. „Als Variante sichern“ legt eine weitere Fassung an. Alle Fassungen werden im Projekt gespeichert.</p></details>
+<details><summary>2 · Gemeinsame Farbstimmung</summary><label>Stimmung <select id="bgMoodPreset"><option value="warm">Warmes Abendlicht</option><option value="cool">Kühles Morgenlicht</option><option value="muted">Gedämpfte Farbpalette</option><option value="rose">Rosé &amp; Violett</option></select></label>
+<label>Stärke <input id="bgMoodStrength" type="range" min="0" max="100" value="35"><output id="bgMoodStrengthVal">35 %</output></label>
+<button id="bgMoodApply" type="button">Auf alle Ebenen abstimmen</button><button id="bgMoodReset" class="secondary" type="button">Gemeinsame Stimmung entfernen</button><p>Gilt für Hintergrund und Motive, auch ausgeblendete. Die Tonwerte bleiben weitgehend erhalten.</p></details>
+<details><summary>3 · Motiv teilweise auflösen</summary><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
+<label>Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
+<label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Wirkt auf die gewählte Ebene. Der Untergrund scheint durch; das Original bleibt erhalten.</p></details>
+<details><summary>4 · Doppelbelichtung</summary><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
+<label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
+<button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p>Das zweite Bild wird mittig und proportional in die Motivform eingepasst. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details>
+<details><summary>5 · Warme Lichter, kühle Schatten</summary><label>Lichtfarbe <input id="bgSplitLight" type="color" value="#f3c382"></label><label>Schattenfarbe <input id="bgSplitDark" type="color" value="#58658e"></label>
+<label>Farbwirkung <input id="bgSplitStrength" type="range" min="0" max="100" value="0"><output id="bgSplitStrengthVal">0 %</output></label>
+<button id="bgSplitCreate" type="button">Licht und Schatten als zwei Ebenen</button><p>Die Farbwirkung gilt direkt für die gewählte Ebene. Der Knopf erzeugt zwei getrennt gestaltbare, transparente Ebenen. Das Original bleibt ausgeblendet erhalten.</p></details>
+<details><summary>6 · Malerische Kanten</summary><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
+<label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
+<label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>Wirkt nur nach innen an vorhandenen Konturen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p></details>
+<div class="bg-choice"><button id="bgFxCompare" class="secondary" type="button" aria-pressed="false">Ohne Kreativstudio vergleichen</button><button id="bgFxReset" class="secondary" type="button">Kreativwirkung dieser Ebene zurücksetzen</button></div>
+<p id="bgVariantStatus" role="status" aria-live="polite">Eine Ebene wählen und eine der sechs Gruppen öffnen.</p>
+</div></details>
+
+<details class="bg-ui-group"><summary>Farbe &amp; Bildstruktur als Kopie</summary><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
             <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
             <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
             <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
@@ -14990,6 +15016,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const creativeOpacity=$('bgCreativeOpacity'),creativeBlend=$('bgCreativeBlend'),creativeTones=$('bgCreativeTones');
   let creativeOpacityHistory=false;
   function syncCreative(){
+    syncFx();
     const e=selectedStudyLayer(),c=normalizeCreative(e?.creative);
     creativeOpacity.value=String(c.opacity);$('bgCreativeOpacityVal').textContent=Math.round(c.opacity)+' %';creativeBlend.value=c.blend;
     for(const id of ['bgCreativeOpacity','bgCreativeBlend','bgCreativeReset'])$(id).disabled=!e||busy;
@@ -15039,7 +15066,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       const data=await bridge.encodeCanvas(out);
       const copy=creativeCopy(e,e.name+(file?' · Bildstruktur':' · '+hex));
-      Object.assign(copy,{image:out,data,file:null,study:normalizeStudy(),harmony:normalizeHarmony(),studyCanvas:null,focusCanvas:null,hitCanvas:null,harmonyCanvas:null,harmonySource:null});
+      Object.assign(copy,{image:out,data,file:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,focusCanvas:null,hitCanvas:null,harmonyCanvas:null,harmonySource:null});
       insertCreativeCopy(e,copy,true);say('Neue Variante erstellt. Original bleibt als ausgeblendete Ebene erhalten.');
     }catch(error){say('Kreative Ebene nicht erstellt: '+error.message);}
     finally{if(url)URL.revokeObjectURL(url);busy=false;ui();syncCreative();}
@@ -15131,6 +15158,147 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let brushMode=null,brushStroke=null,brushCursor=null,brushLayer=null,brushCoverage=null,brushMaskCache=null;
   let brushStrokes=[],brushRevision=0;
 
+  // 5.73: composition variants and reversible creative effects.
+  let compositionVariants=[],activeVariantId=null,fxCompare=false,fxRaf=0;
+  const fxHistory=new Set();
+  const fxNumber=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
+  const fxHex=(v,fallback)=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v)?v:fallback;
+  const fxRgb=v=>[1,3,5].map(i=>parseInt(v.slice(i,i+2),16));
+  const normalizeFx=(f={})=>({
+    mood:['warm','cool','muted','rose'].includes(f?.mood)?f.mood:'warm',moodStrength:fxNumber(f?.moodStrength,0,100),
+    dissolve:['color','light','dark'].includes(f?.dissolve)?f.dissolve:'off',dissolveColor:fxHex(f?.dissolveColor,'#ffffff'),dissolveRange:fxNumber(f?.dissolveRange,5,100,35),dissolveStrength:fxNumber(f?.dissolveStrength,0,100),
+    doubleData:typeof f?.doubleData==='string'&&/^data:image\/[a-z0-9.+-]+;base64,/i.test(f.doubleData)?f.doubleData:null,doubleName:String(f?.doubleName||'').slice(0,100),doubleStrength:fxNumber(f?.doubleStrength,0,100),
+    lightColor:fxHex(f?.lightColor,'#f3c382'),darkColor:fxHex(f?.darkColor,'#58658e'),splitStrength:fxNumber(f?.splitStrength,0,100),
+    edge:['soft','broken'].includes(f?.edge)?f.edge:'off',edgeWidth:fxNumber(f?.edgeWidth,1,100,20),edgeStrength:fxNumber(f?.edgeStrength,0,100)
+  });
+  const fxControlMap={bgDissolveMode:'dissolve',bgDissolveColor:'dissolveColor',bgDissolveRange:'dissolveRange',bgDissolveStrength:'dissolveStrength',bgDoubleStrength:'doubleStrength',bgSplitLight:'lightColor',bgSplitDark:'darkColor',bgSplitStrength:'splitStrength',bgEdgeMode:'edge',bgEdgeWidth:'edgeWidth',bgEdgeStrength:'edgeStrength'};
+  function syncVariantList(){
+    const select=$('bgVariantSelect'),previous=select.value;select.replaceChildren();
+    const empty=document.createElement('option');empty.value='';empty.textContent=compositionVariants.length?'Variante wählen':'Noch keine Variante';select.append(empty);
+    for(const variant of compositionVariants){const opt=document.createElement('option');opt.value=variant.id;opt.textContent=(variant.id===activeVariantId?'● ':'')+variant.name;select.append(opt);}
+    select.value=compositionVariants.some(v=>v.id===previous)?previous:activeVariantId||'';updateVariantThumb();
+  }
+  function updateVariantThumb(){const v=compositionVariants.find(v=>v.id===$('bgVariantSelect').value),img=$('bgVariantThumb');img.hidden=!v?.thumb;if(v?.thumb)img.src=v.thumb;else img.removeAttribute('src');}
+  function syncFx(){
+    const entry=selectedStudyLayer(),f=normalizeFx(entry?.fx);
+    for(const [id,key] of Object.entries(fxControlMap)){const el=$(id);el.value=String(f[key]);el.disabled=!entry||busy;const out=$(id+'Val');if(out)out.textContent=el.value+(key==='edgeWidth'?'':' %');}
+    for(const id of ['bgMoodApply','bgMoodReset','bgVariantSave','bgFxCompare'])$(id).disabled=!pngBase||busy;
+    for(const id of ['bgDoubleOpen','bgDoubleClear','bgSplitCreate','bgFxReset'])$(id).disabled=!entry||busy;
+    for(const id of ['bgVariantLoad','bgVariantDelete'])$(id).disabled=!compositionVariants.length||busy;
+    $('bgDoubleInfo').textContent=f.doubleData?f.doubleName||'Zweites Bild geladen.':'Kein zweites Bild gewählt.';
+    $('bgFxCompare').setAttribute('aria-pressed',String(fxCompare));
+    $('bgFxCompare').textContent=fxCompare?'Kreativstudio wieder anzeigen':'Ohne Kreativstudio vergleichen';
+  }
+  function fxDistance(d,w,h){
+    const a=new Float32Array(w*h),limit=1e6;
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;a[p]=d[p*4+3]===0?0:Math.min(x+1,y+1,w-x,h-y);}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!a[p])continue;a[p]=Math.min(a[p],x?a[p-1]+1:limit,y?a[p-w]+1:limit,x&&y?a[p-w-1]+1.414:limit,y&&x<w-1?a[p-w+1]+1.414:limit);}
+    for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const p=y*w+x;if(!a[p])continue;a[p]=Math.min(a[p],x<w-1?a[p+1]+1:limit,y<h-1?a[p+w]+1:limit,x<w-1&&y<h-1?a[p+w+1]+1.414:limit,x&&y<h-1?a[p+w-1]+1.414:limit);}
+    return a;
+  }
+  function fxPixels(d,w,h,f,texture=null){
+    const selected=fxRgb(f.dissolveColor),light=fxRgb(f.lightColor),dark=fxRgb(f.darkColor);
+    const mood={warm:[[112,100,132],[242,187,125]],cool:[[69,93,135],[185,219,230]],muted:[[105,108,104],[208,195,173]],rose:[[91,77,126],[235,179,168]]}[f.mood];
+    const distance=f.edge!=='off'&&f.edgeStrength?fxDistance(d,w,h):null;
+    const radius=Math.max(1,Math.min(w,h)*f.edgeWidth/1000),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    for(let p=0;p<w*h;p++){
+      const i=p*4;if(!d[i+3])continue;
+      const originalY=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+      let keep=1;
+      if(f.dissolve!=='off'&&f.dissolveStrength){
+        let mask=f.dissolve==='light'?smooth((originalY-.35)/.55):f.dissolve==='dark'?1-smooth((originalY-.1)/.55):1-smooth(Math.hypot(d[i]-selected[0],d[i+1]-selected[1],d[i+2]-selected[2])/(f.dissolveRange/100*441.68));
+        keep*=1-mask*f.dissolveStrength/100;
+      }
+      if(distance&&distance[p]<radius*2){
+        const x=p%w,y=Math.floor(p/w),noise=.5+.25*Math.sin(x*.037+y*.021)+.25*Math.sin(x*.011-y*.047);
+        const variation=f.edge==='broken'?.12+.88*smooth(noise):1;
+        keep*=1-f.edgeStrength/100*variation*(1-smooth(distance[p]/(radius*(f.edge==='broken'?.4+1.6*noise:1))));
+      }
+      if(texture&&f.doubleStrength){const mix=f.doubleStrength/100*texture[i+3]/255;for(let k=0;k<3;k++)d[i+k]=d[i+k]*(1-mix)+texture[i+k]*mix;}
+      if(f.moodStrength){
+        const y=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2]),t=y/255,raw=mood[0].map((v,k)=>v*(1-t)+mood[1][k]*t),tint=creativeTint(...raw,y),mix=f.moodStrength/100;
+        for(let k=0;k<3;k++){let base=d[i+k];if(f.mood==='muted')base=y+(base-y)*(1-mix*.55);d[i+k]=base*(1-mix*.65)+tint[k]*mix*.65;}
+      }
+      if(f.splitStrength){const y=.2126*d[i]+.7152*d[i+1]+.0722*d[i+2],t=smooth((y/255-.2)/.6),raw=dark.map((v,k)=>v*(1-t)+light[k]*t),tint=creativeTint(...raw,y),mix=f.splitStrength/100;for(let k=0;k<3;k++)d[i+k]=d[i+k]*(1-mix)+tint[k]*mix;}
+      d[i+3]*=keep;if(!d[i+3])d[i]=d[i+1]=d[i+2]=0;
+    }
+    return d;
+  }
+  function renderFx(image,entry,view=false){
+    const f=normalizeFx(entry.fx);
+    if(!f.moodStrength&&(!f.dissolveStrength||f.dissolve==='off')&&(!f.doubleData||!f.doubleStrength)&&!f.splitStrength&&(!f.edgeStrength||f.edge==='off'))return image;
+    const factor=view?Math.min(1,1400/Math.max(image.width,image.height)):1;
+    const key=JSON.stringify(f)+':'+factor;
+    if(entry.fxCanvas&&entry.fxSource===image&&entry.fxKey===key)return entry.fxCanvas;
+    const out=canvas(Math.round(image.width*factor),Math.round(image.height*factor)),ctx=out.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0,out.width,out.height);
+    const pixels=ctx.getImageData(0,0,out.width,out.height);let texture=null;
+    if(entry.doubleImage&&f.doubleData&&f.doubleStrength){const c=canvas(out.width,out.height),x=c.getContext('2d'),im=entry.doubleImage,scale=Math.max(c.width/im.width,c.height/im.height);x.drawImage(im,(c.width-im.width*scale)/2,(c.height-im.height*scale)/2,im.width*scale,im.height*scale);texture=x.getImageData(0,0,c.width,c.height).data;}
+    fxPixels(pixels.data,out.width,out.height,f,texture);ctx.putImageData(pixels,0,0);
+    entry.fxCanvas=out;entry.fxSource=image;entry.fxKey=key;return out;
+  }
+  function queueFx(){if(!fxRaf)fxRaf=requestAnimationFrame(()=>{fxRaf=0;renderPngStack();});}
+  async function variantThumbnail(){const frame=pngFrame(),k=Math.min(160/frame.width,100/frame.height),im=composePngLayers(Math.max(1,Math.round(frame.width*k)),Math.max(1,Math.round(frame.height*k)));return im.toDataURL('image/png');}
+  async function storeActiveVariant(){const v=compositionVariants.find(v=>v.id===activeVariantId);if(v){v.scene=await capturePngStack(false);v.thumb=await variantThumbnail();}}
+  function variantMessage(text){$('bgVariantStatus').textContent=text;say(text);}
+  async function variantAction(action){
+    if(busy||!pngBase)return;busy=true;ui();
+    try{await action();bridge.setBackgroundState(await capturePngStack());syncVariantList();}
+    catch(error){variantMessage('Nicht übernommen: '+error.message);}
+    finally{busy=false;ui();}
+  }
+  $('bgVariantSave').addEventListener('click',()=>variantAction(async()=>{
+    const name=$('bgVariantName').value.trim()||'Variante '+(compositionVariants.length+1);
+    const v={id:'variant-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8),name,scene:await capturePngStack(false),thumb:await variantThumbnail()};
+    compositionVariants.push(v);activeVariantId=v.id;$('bgVariantSelect').value='';$('bgVariantName').value='';variantMessage('Variante „'+name+'“ gesichert. Du kannst jetzt weiter experimentieren.');
+  }));
+  $('bgVariantLoad').addEventListener('click',()=>{
+    const id=$('bgVariantSelect').value,target=compositionVariants.find(v=>v.id===id);if(!target||id===activeVariantId)return;
+    variantAction(async()=>{await storeActiveVariant();await restorePngStack(target.scene,true);activeVariantId=id;fxCompare=false;variantMessage('Variante „'+target.name+'“ geöffnet.');});
+  });
+  $('bgVariantDelete').addEventListener('click',()=>variantAction(async()=>{
+    const id=$('bgVariantSelect').value;compositionVariants=compositionVariants.filter(v=>v.id!==id);if(activeVariantId===id)activeVariantId=null;variantMessage('Variante entfernt. Der angezeigte Aufbau bleibt erhalten.');
+  }));
+  $('bgVariantSelect').addEventListener('change',updateVariantThumb);
+  $('bgMoodStrength').addEventListener('input',()=>{$('bgMoodStrengthVal').textContent=$('bgMoodStrength').value+' %';});
+  for(const [id,key] of Object.entries(fxControlMap)){
+    const el=$(id);el.addEventListener('input',()=>{
+      const e=selectedStudyLayer();if(!e||busy)return;
+      if(!fxHistory.has(id)){rememberPngScene();fxHistory.add(id);}
+      e.fx=normalizeFx({...e.fx,[key]:el.type==='range'?Number(el.value):el.value});
+      const val=$(id+'Val');if(val)val.textContent=el.value+(key==='edgeWidth'?'':' %');queueFx();
+    });el.addEventListener('change',()=>fxHistory.delete(id));
+  }
+  $('bgMoodApply').addEventListener('click',()=>{
+    if(!pngBase||busy)return;rememberPngScene();const mood=$('bgMoodPreset').value,moodStrength=Number($('bgMoodStrength').value);
+    for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,mood,moodStrength});renderPngStack();variantMessage('Gemeinsame Farbstimmung auf alle Ebenen angewendet.');
+  });
+  $('bgMoodReset').addEventListener('click',()=>{if(!pngBase||busy)return;rememberPngScene();for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,moodStrength:0});renderPngStack();});
+  $('bgFxReset').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.fx=normalizeFx();e.doubleImage=null;syncFx();renderPngStack();});
+  $('bgFxCompare').addEventListener('click',()=>{if(busy)return;fxCompare=!fxCompare;syncFx();renderPngStack();});
+  $('bgDoubleOpen').addEventListener('click',()=>{if(selectedStudyLayer()&&!busy)$('bgDoubleInput').click();});
+  $('bgDoubleInput').addEventListener('change',async()=>{
+    const input=$('bgDoubleInput'),file=input.files?.[0],e=selectedStudyLayer();input.value='';if(!file||!e||busy)return;busy=true;ui();let url;
+    try{
+      url=URL.createObjectURL(file);const image=await bridge.decodeImage(url),scale=Math.min(1,2048/Math.max(image.width,image.height)),out=canvas(Math.round(image.width*scale),Math.round(image.height*scale));out.getContext('2d').drawImage(image,0,0,out.width,out.height);
+      const data=await bridge.encodeCanvas(out),decoded=await bridge.decodeImage(data);rememberPngScene();e.doubleImage=decoded;e.fx=normalizeFx({...e.fx,doubleData:data,doubleName:file.name,doubleStrength:65});renderPngStack();variantMessage('Doppelbelichtung geladen. Die Mischung ist frei einstellbar.');
+    }catch(error){variantMessage('Bild nicht geladen: '+error.message);}finally{if(url)URL.revokeObjectURL(url);busy=false;ui();}
+  });
+  $('bgDoubleClear').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.doubleImage=null;e.fx=normalizeFx({...e.fx,doubleData:null,doubleName:'',doubleStrength:0});syncFx();renderPngStack();});
+  $('bgSplitCreate').addEventListener('click',async()=>{
+    const e=selectedStudyLayer();if(!e||busy)return;busy=true;ui();
+    try{
+      const out=canvas(e.image.width,e.image.height),ctx=out.getContext('2d');drawStudyLayer(ctx,e,0,0,out.width,out.height);
+      const pixels=ctx.getImageData(0,0,out.width,out.height),entries=[];
+      for(const dark of [true,false]){
+        const c=canvas(out.width,out.height),x=c.getContext('2d'),im=x.createImageData(c.width,c.height);im.data.set(pixels.data);
+        for(let i=0;i<im.data.length;i+=4){const y=(.2126*im.data[i]+.7152*im.data[i+1]+.0722*im.data[i+2])/255;const alpha=im.data[i+3]/255,top=alpha*y;im.data[i+3]=255*(dark?(1-top>1e-6?(alpha-top)/(1-top):0):top);}
+        x.putImageData(im,0,0);const data=await bridge.encodeCanvas(c),copy=creativeCopy(e,e.name+(dark?' · Schatten':' · Licht'));
+        Object.assign(copy,{image:c,data,file:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,harmonyCanvas:null,focusCanvas:null,fxCanvas:null});entries.push(copy);
+      }
+      rememberPngScene();e.visible=false;const index=studyIndex<0?0:studyIndex+1;pngLayers.splice(index,0,...entries);studyIndex=index+1;soloLayer.checked=paintSequence.checked=false;showPngRows();renderPngStack();variantMessage('Licht und Schatten als zwei Ebenen erstellt. Beide Ebenen lassen sich nun unabhängig einfärben und bearbeiten.');
+    }catch(error){variantMessage('Nicht erstellt: '+error.message);}finally{busy=false;ui();}
+  });
+
   function drawStudyLayer(ctx,entry,x,y,w,h,context=false,view=false,skipHarmony=false){
     const settings={...entry.study};
     if(studyCompare.checked&&view&&entry===selectedStudyLayer())settings.light=settings.warmth=settings.saturation=0;
@@ -15148,8 +15316,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       image=entry.harmonyCanvas;
     }
+    if(!(view&&fxCompare))image=renderFx(image,entry,view);
     if(context&&focusControl.value!=='off'){
-      const focusKey=key+':'+styled+':'+harmonyKey;
+      const focusKey=key+':'+styled+':'+harmonyKey+':'+JSON.stringify(entry.fx)+':'+fxCompare+':'+image.width;
       if(!entry.focusCanvas||entry.focusKey!==focusKey){
         entry.focusCanvas=bridge.renderPngStudy(image,{gray:true});entry.focusKey=focusKey;
       }
@@ -15321,7 +15490,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       tintR:1.85*(r-ambientY),tintB:1.85*(b-ambientY),saturation,lift:clamp((ambientY-ownY)*.055,-9,9)});
   }
   function snapshotPngEntry(entry){
-    return entry&&{...entry,position:{...normalizePosition(entry.position)},transform:{...normalizeTransform(entry.transform)},study:{...entry.study},harmony:{...normalizeHarmony(entry.harmony)},creative:normalizeCreative(entry.creative)};
+    return entry&&{...entry,position:{...normalizePosition(entry.position)},transform:{...normalizeTransform(entry.transform)},study:{...entry.study},harmony:{...normalizeHarmony(entry.harmony)},creative:normalizeCreative(entry.creative),fx:normalizeFx(entry.fx)};
   }
   function rememberPngScene(){
     if(!pngBase)return;
@@ -15409,24 +15578,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
   }
 
-  async function capturePngStack(){
-    const encode=async ({file,data,name,study,visible,position,transform,harmony,creative,toneEmptyBase})=>({toneEmptyBase:toneEmptyBase===true,
-      name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
+  async function capturePngStack(includeVariants=true){
+    const encode=async ({file,data,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx})=>({toneEmptyBase:toneEmptyBase===true,
+      name,data:data??await bridge.encodeFile(file),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx)
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
-    return {version:2,mode:'pngLayers',base,layers,studyIndex,frame:{width:pngFrame().width,height:pngFrame().height},
+    const scene={version:2,mode:'pngLayers',base,layers,studyIndex,frame:{width:pngFrame().width,height:pngFrame().height},
       paintSequence:paintSequence.checked,hiddenBaseFill:hiddenBaseFill.value,soloLayer:soloLayer.checked,focus:focusControl.value,pick:$('bgLayerPick').checked,autoHarmony:$('bgAutoHarmony').checked};
+    const thumb=includeVariants&&activeVariantId?await variantThumbnail():null;
+    return includeVariants?{...scene,variants:compositionVariants.map(v=>v.id===activeVariantId?{...v,scene,thumb}:v),activeVariantId}:scene;
   }
 
-  async function restorePngStack(saved){
+  async function restorePngStack(saved,localVariant=false){
     const valid=entry=>typeof entry?.name==='string'&&isImageData(entry.data);
     if(!valid(saved.base)||!Array.isArray(saved.layers)||!saved.layers.every(valid))
       throw Error('Die PNG-Ebenen im Projekt sind ungültig.');
-    const decode=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase})=>({toneEmptyBase:toneEmptyBase===true,
-      name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative)
+    const decode=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx})=>({toneEmptyBase:toneEmptyBase===true,
+      name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx)
     });
     const [base,...layers]=await Promise.all([saved.base,...saved.layers].map(decode));
-    if(bridge.background()!==saved)return false;
+    if(!localVariant&&bridge.background()!==saved)return false;
+    for(const entry of [base,...layers])if(entry.fx.doubleData)entry.doubleImage=await bridge.decodeImage(entry.fx.doubleData);
     const frame=saved.frame;
     if(Number.isSafeInteger(frame?.width)&&Number.isSafeInteger(frame?.height)&&frame.width>0&&frame.height>0&&frame.width<=32767&&frame.height<=32767&&frame.width*frame.height<=100000000)base.frame={width:frame.width,height:frame.height};
     pngBase=base;pngLayers=layers;pngMode=true;pngMoveMode=false;pngSceneHistory.length=0;
@@ -15436,6 +15608,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     focusControl.value=['gray','pale'].includes(saved.focus)?saved.focus:'off';
     $('bgLayerPick').checked=saved.pick!==false;$('bgAutoHarmony').checked=saved.autoHarmony!==false;studyCompare.checked=harmonyCompare.checked=false;
     hiddenBaseFill.value=saved.hiddenBaseFill==='white'?'white':'transparent';
+    if(!localVariant){
+      compositionVariants=Array.isArray(saved.variants)?saved.variants.filter(v=>typeof v?.id==='string'&&typeof v?.name==='string'&&v.scene?.mode==='pngLayers').map(v=>({id:v.id,name:v.name.slice(0,60),scene:{...v.scene,variants:undefined,activeVariantId:undefined},thumb:typeof v.thumb==='string'&&v.thumb.startsWith('data:image/png;base64,')?v.thumb:null})):[];
+      activeVariantId=compositionVariants.some(v=>v.id===saved.activeVariantId)?saved.activeVariantId:null;
+    }
+    fxCompare=false;fxHistory.clear();syncVariantList();
     showPngRows();renderPngStack();
     return true;
   }
@@ -15452,7 +15629,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.72':'Hintergrund ersetzen · AtelierAI 5.72');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.73':'Hintergrund ersetzen · AtelierAI 5.73');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -16703,6 +16880,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }finally{launcher.disabled=false;}
   }
   function close(){resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
+    compositionVariants=[];activeVariantId=null;fxCompare=false;fxHistory.clear();syncVariantList();
     pngMode=false;pngBase=pngPreview=null;pngLayers=[];
     studyIndex=-1;pngMoveMode=false;pngSceneHistory.length=0;pendingLayerImport=null;scaleHistorySaved=false;cancelAnimationFrame(pngMoveRaf);pngMoveRaf=0;stage.style.cursor='';paintSequence.checked=soloLayer.checked=false;
     hiddenBaseFill.value='transparent';
@@ -16722,6 +16900,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(busy||moduleWorkspace)return;
     if(pngBase&&!confirm('Neue Komposition beginnen und den aktuellen Ebenenaufbau leeren? Ein gespeichertes Projekt bleibt erhalten.'))return;
     bridge.setBackgroundState(null);
+    compositionVariants=[];activeVariantId=null;fxCompare=false;syncVariantList();
     pngBase=pngPreview=null;pngLayers=[];studyIndex=-1;pngSceneHistory.length=0;
     paintSequence.checked=soloLayer.checked=false;hiddenBaseFill.value='transparent';
     setPngMode(true);showPngRows();renderPngStack();
@@ -17182,7 +17361,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.72_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.72_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.72_Motiv_Transparent.png':'AtelierAI_5.72_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.73_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.73_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.73_Motiv_Transparent.png':'AtelierAI_5.73_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17335,8 +17514,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(edited.width!==pngFrame().width||edited.height!==pngFrame().height)throw Error('Die Bildgröße wurde verändert. Bitte im Modul zur ursprünglichen Vorlage zurückkehren.');
         const result=mergeModuleResult(state.entry,state.index,edited,data.allowAlpha===true),encoded=await bridge.encodeCanvas(result);
         if(moduleWorkspace!==state)return;
-        const e=state.entry;e.moduleUndo={image:e.image,data:e.data,file:e.file,study:{...e.study},harmony:{...normalizeHarmony(e.harmony)}};
-        e.image=result;e.data=encoded;e.file=null;e.study=normalizeStudy();e.harmony=normalizeHarmony();e.studyCanvas=e.hitCanvas=e.focusCanvas=e.harmonyCanvas=e.harmonySource=null;
+        const e=state.entry;e.moduleUndo={image:e.image,data:e.data,file:e.file,study:{...e.study},harmony:{...normalizeHarmony(e.harmony)},fx:normalizeFx(e.fx),doubleImage:e.doubleImage};
+        e.image=result;e.data=encoded;e.file=null;e.study=normalizeStudy();e.harmony=normalizeHarmony();e.fx=normalizeFx();e.doubleImage=null;e.studyCanvas=e.hitCanvas=e.focusCanvas=e.harmonyCanvas=e.harmonySource=null;
         paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
         pngBase.visible=true;for(const layer of pngLayers)layer.visible=true;
         closeModuleWorkspace();showPngRows();renderPngStack();say('Bearbeitung in „'+e.name+'“ übernommen. Alle Ebenen sind sichtbar.');

@@ -1,3 +1,12 @@
+AtelierAI 5.73 – Kreativstudio im Ebenenmodus
+1. Benannte Kompositionsvarianten mit Vorschau, Wechsel und Speicherung im Projekt.
+2. Gemeinsame Farbstimmung: Abendlicht, Morgenlicht, gedämpfte Palette, Rosé/Violett.
+3. Motiv nach Farbe oder hellen/dunklen Tonwerten teilweise transparent auflösen.
+4. Doppelbelichtung innerhalb der Motivkontur, Mischung regelbar.
+5. Lichter/Schatten unterschiedlich tönen oder als zwei Ebenen erzeugen.
+6. Vorhandene Konturen weich oder stellenweise auslaufen lassen.
+Alle Kreativstudio-Effekte sind je Ebene reversibel; Vergleichsansicht, Rücksetzen und Aufbau zurück. Export und Projekt speichern berücksichtigen die Wirkungen. Ältere Projekte erhalten neutrale Einstellungen.
+
 AtelierAI 5.72 – Bildübergreifende Ebenenkomposition
 - Foto öffnen behält vorhandene PNG-Ebenen samt Hintergrund, Einstellungen und Projektfläche.
 - Tonwertübernahme fügt genau eine transparente Ebene hinzu.
