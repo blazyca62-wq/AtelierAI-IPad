@@ -1,3 +1,11 @@
+AtelierAI 5.76 – Weich radieren und malen direkt auf Ebenen
+- Gewählte Ebene: Weich radieren, Zurückmalen, mit Farbe malen, Pinsel aus.
+- Größe, Stärke und weiche Kante einstellbar. Ein Finger/Pencil malt, zwei Finger zoomen ohne Radierstrich.
+- Striche separat vom Original gespeichert; Aufbau zurück nimmt einen Strich zurück.
+- Maskierte Doppelbelichtung: weiche Radierung bleibt an der Motivfläche, während der Bildinhalt verschoben wird.
+- Projekt, Varianten und PNG berücksichtigen Radierung und Farbstriche.
+- Module bearbeiten das zugrunde liegende Bild; reversible Pinselarbeit bleibt erhalten.
+
 AtelierAI 5.75 – Doppelbelichtung als eigene Bildebene mit fester Maske
 - Übernehmen erzeugt eine eigene Ebene oberhalb des ursprünglichen Motivs.
 - Vollständiges zweites Bild wird proportional eingepasst und getrennt von der Motivmaske gespeichert.
