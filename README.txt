@@ -1,3 +1,11 @@
+AtelierAI 5.79 – Alle Werkzeuge im Kreativstudio, gezielt rücksetzbar
+- Sechs Bildideen im bestehenden Kreativstudio integriert; jeweils nur ein Werkzeug aufgeklappt.
+- Eigene Rücksetzknöpfe für gemeinsames Bild, Streifengruppen, Kontur, Durchmalen, Farbversatz und Licht.
+- Neue Kontur-/Farbkopien und Streifengruppen merken ihre Originalebene; Rücksetzen entfernt die Wirkung und stellt bei Streifengruppen die Originalsichtbarkeit wieder her.
+- Rücksetz-Zuordnung bleibt in Projekten und Varianten erhalten. Bereits vorher erzeugte, unmarkierte Kopien bleiben reguläre Ebenen.
+- Kreativstudio-Vergleich berücksichtigt neue Bildideen und Licht nur in der Vorschau; PNG-Export unverändert mit Wirkung.
+- Der vorhandene Rücksetzknopf berücksichtigt neue Effekte der gewählten Ebene. Globales Licht hat einen eigenen Rücksetzknopf.
+
 AtelierAI 5.78 – Weitere Bildideen, sechs einzeln aufklappbare Werkzeuge
 1. Ein zusammenhängendes Bild über mehrere markierte Motive, gemeinsam per Finger platzierbar. Gruppe als unabhängige Bildebenen lösbar.
 2. Getrennte Streifen auf 2 oder 3 Gruppen verteilen; Bildausschnitte je Gruppe versetzen, Konturen bleiben fest.
