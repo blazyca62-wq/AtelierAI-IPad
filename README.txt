@@ -1,3 +1,5 @@
+5.70 – Ebenenmodus neu strukturiert: Ebenenliste oben, Deckkraft und Verschieben direkt erreichbar; weitere Werkzeuge in aufklappbaren Gruppen. Beide Arbeitsbereiche aktualisiert. Bildverarbeitung und Projektformat unverändert.
+
 AtelierAI 5.69 – Hintergrund-Deckkraft
 - Transparente Bildbereiche werden im Ebenenmodus auch bei sichtbarem, halbtransparentem Hintergrund auf dem Schachbrett angezeigt statt auf Dunkelgrau.
 - Deckkraft je Ebene bleibt unabhängig. Das Schachbrett ist nur Vorschau, PNG-Export behält die tatsächliche Transparenz; optionaler weißer Untergrund unverändert.

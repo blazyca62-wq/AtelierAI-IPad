@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.69</title>
+  <title>AtelierAI iPad 5.70</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.69</div>
+    <div class="title">AtelierAI 5.70</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14765,10 +14765,35 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgSide .bg-choice button{min-width:0}
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
+
+/* 5.70 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+#bgLayerControls{gap:10px;min-width:0}
+#bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
+#bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
+#bgLayerControls .bg-ui-stack{display:grid;gap:4px;max-height:190px;overflow-y:auto;overscroll-behavior:contain;min-width:0}
+#bgLayerControls .bg-ui-group{border:1px solid #dcded7;border-radius:10px;background:#fff;margin:0;min-width:0}
+#bgLayerControls .bg-ui-group>summary{cursor:pointer;font-size:14px;font-weight:650;padding:11px 10px;min-height:42px;box-sizing:border-box;list-style-position:inside;overflow-wrap:anywhere}
+#bgLayerControls .bg-ui-group[open]>summary{border-bottom:1px solid #e6e7e2;background:#f8f8f5;border-radius:10px 10px 0 0}
+#bgLayerControls .bg-ui-inner{display:grid;gap:8px;padding:10px;min-width:0}
+#bgLayerControls .bg-ui-help{font-size:12px;color:#666}
+#bgLayerControls .bg-ui-help summary{cursor:pointer;padding:5px 0}
+#bgLayerControls #bgLayerStudy{border:0;padding:0;gap:8px;min-width:0}
+#bgLayerControls #bgLayerStudyTitle{font-size:15px;line-height:1.35}
+#bgLayerControls #bgLayerFileName{font-size:11px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bgLayerControls .bg-ui-opacity{display:grid;grid-template-columns:1fr auto;gap:4px 8px;min-height:52px}
+#bgLayerControls .bg-ui-opacity input{grid-row:2;grid-column:1/-1;width:100%;margin:0;min-height:28px}
+#bgLayerControls .bg-ui-opacity output{grid-row:1;grid-column:2}
+#bgLayerControls .bg-ui-quick button{padding:8px 6px;font-size:13px}
+#bgLayerControls #bgLayerBaseRow .bg-layer-name,#bgLayerControls #bgLayerList .bg-layer-name{min-width:0;overflow-wrap:anywhere}
+#bgLayerControls [data-study-index][aria-pressed=true]{outline:2px solid #568074;outline-offset:-2px}
+#bgLayerControls .bg-ui-list-title{display:flex;justify-content:space-between;align-items:center;gap:5px}
+#bgLayerControls .bg-ui-list-title small{font-size:11px;color:#666}
+#bgLayerControls .bg-choice{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:1000px){#bgEditorWork:has(#bgLayerControls:not([hidden])){grid-template-columns:minmax(0,1fr) 325px}}
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.69</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.70</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14777,42 +14802,25 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">PNG-Ebenen</button>
         </div>
         <div id="bgLayerControls" hidden>
-          <button id="bgLayerBaseOpen" type="button">Hintergrundbild öffnen</button>
-          <input id="bgLayerBaseInput" type="file" accept="image/*" hidden>
-          <label>Neues Motiv einfügen <select id="bgLayerInsertWhere">
+        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button>
+          <input id="bgLayerBaseInput" type="file" accept="image/*" hidden><div class="bg-choice bg-ui-quick"><button id="bgLayerAdd" class="secondary" type="button" disabled>+ PNG-Motiv</button><button id="bgLayerUndoScene" class="secondary" type="button" disabled>Aufbau zurück</button></div><details class="bg-ui-group"><summary>Einfügeoptionen</summary><div class="bg-ui-inner"><label>Neues Motiv einfügen <select id="bgLayerInsertWhere">
             <option value="after">Vor gewählter Ebene</option><option value="before">Hinter gewählter Ebene</option>
             <option value="front">Ganz vorne</option><option value="back">Direkt vor Hintergrund</option>
-          </select></label>
-          <button id="bgLayerAdd" class="secondary" type="button" disabled>PNG-Motiv einfügen</button>
-          <button id="bgLayerUndoScene" class="secondary" type="button" disabled>Aufbau-Schritt zurück</button>
-          <label>Neue Motive automatisch anpassen <input id="bgAutoHarmony" type="checkbox" checked></label>
-          <input id="bgLayerInput" type="file" accept=".png,image/png" hidden>
-          <label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
-          <p id="bgPaintSequenceHelp" hidden>Tippe eine Ebene an. Sichtbare Ebenen bis dorthin werden angezeigt.</p>
-          <label id="bgSoloLayerRow" hidden>Nur diese Ebene <input id="bgSoloLayer" type="checkbox"></label>
-          <p id="bgSoloLayerHelp" hidden>Tippe auf den Namen einer Ebene, um sie einzeln zu sehen. Deine Häkchen bleiben gespeichert.</p>
-          <div id="bgLayerBaseRow" hidden>
+          </select></label><label>Neue Motive automatisch anpassen <input id="bgAutoHarmony" type="checkbox" checked></label>
+          <input id="bgLayerInput" type="file" accept=".png,image/png" hidden></div></details>
+<div class="bg-ui-list-title"><strong>Ebenen</strong><small>hinten → vorne</small></div><div class="bg-ui-stack"><div id="bgLayerBaseRow" hidden>
             <label class="bg-layer-visibility"><input id="bgBaseVisible" type="checkbox" aria-label="Ebenensichtbarkeit: Hintergrund" checked></label>
             <button id="bgLayerBaseSelect" class="secondary bg-layer-name" type="button" data-study-index="-1" aria-pressed="true" aria-describedby="bgLayerFileName">Hintergrund</button>
           </div>
-          <p id="bgLayerFileName" hidden></p>
-          <label id="bgHiddenBaseFillRow" hidden>Untergrund ohne Bild <select id="bgHiddenBaseFill">
+          <p id="bgLayerFileName" hidden></p><ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol></div><div class="bg-ui-quick"><div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Bis zur Ebene</button><button id="bgShowAll" class="secondary" type="button">Alle anzeigen</button></div></div><details class="bg-ui-group"><summary>Ansicht &amp; Auswahl</summary><div class="bg-ui-inner"><label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
+          <p id="bgPaintSequenceHelp" hidden>Tippe eine Ebene an. Sichtbare Ebenen bis dorthin werden angezeigt.</p>
+          <label id="bgSoloLayerRow" hidden>Nur diese Ebene <input id="bgSoloLayer" type="checkbox"></label>
+          <p id="bgSoloLayerHelp" hidden>Tippe auf den Namen einer Ebene, um sie einzeln zu sehen. Deine Häkchen bleiben gespeichert.</p><label id="bgHiddenBaseFillRow" hidden>Untergrund ohne Bild <select id="bgHiddenBaseFill">
             <option value="transparent">Transparent</option><option value="white">Weiß</option>
-          </select></label>
-          <ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol>
-          <label id="bgFocusRow">Motiv hervorheben <select id="bgLayerFocus"><option value="off">Aus</option><option value="gray">Rest schwarz-weiß</option><option value="pale">Rest blass</option></select></label>
-          <label>Ebene im Bild antippen <input id="bgLayerPick" type="checkbox" checked></label>
-          <div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Vordere Ebenen ausblenden</button><button id="bgShowAll" class="secondary" type="button">Gesamtbild anzeigen</button></div>
-          <p>Vordere Ebenen ausblenden zeigt die Motive bis zur gewählten Ebene. Verdeckte Teile sind nur sichtbar, wenn sie in der PNG-Ebene enthalten sind. Hervorheben ist eine Vorschau und wird nicht ins Bild übernommen.</p>
-          <div id="bgLayerStudy" hidden>
-            <strong id="bgLayerStudyTitle">Malansicht</strong>
-            <details open><summary>Motiv &amp; Reihenfolge</summary>
-            <button id="bgLayerReplace" class="secondary" type="button" disabled>Gewählte PNG-Ebene ersetzen</button>
-            <label>Stapelplatz <select id="bgLayerOrder" aria-label="Stapelplatz von hinten nach vorne"></select></label>
-            <div class="bg-choice"><button id="bgLayerBackward" class="secondary" type="button">Weiter nach hinten</button><button id="bgLayerForward" class="secondary" type="button">Weiter nach vorne</button></div>
-            <p>Die Liste läuft vom Hintergrund zum Vordergrund. Der Hintergrund bleibt ganz hinten. Ersetzen behält den Platz im Stapel und passt das neue Motiv in die bisherige Größe ein.</p>
-            </details>
-            <label>Modul <select id="bgLayerModule">
+          </select></label><label id="bgFocusRow">Motiv hervorheben <select id="bgLayerFocus"><option value="off">Aus</option><option value="gray">Rest schwarz-weiß</option><option value="pale">Rest blass</option></select></label>
+          <label>Ebene im Bild antippen <input id="bgLayerPick" type="checkbox" checked></label><details class="bg-ui-help"><summary>Hinweise</summary><p>Vordere Ebenen ausblenden zeigt die Motive bis zur gewählten Ebene. Verdeckte Teile sind nur sichtbar, wenn sie in der PNG-Ebene enthalten sind. Hervorheben ist eine Vorschau und wird nicht ins Bild übernommen.</p></details><button id="bgLayerFit" class="secondary" type="button" disabled>Bild einpassen</button></div></details>
+</div>
+<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben &amp; Größe: AUS</button></div><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
               <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
@@ -14821,43 +14829,37 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             </select></label>
             <button id="bgLayerEditModule" type="button">Ebene im Modul bearbeiten</button>
             <button id="bgLayerUndoModule" type="button" class="secondary" disabled>Letzte Modulbearbeitung rückgängig</button>
-            <p>Nur die gewählte Ebene wird bearbeitet. Die Modulansicht zeigt das ganze Bild mit allen Ebenen. Du kannst dort die vorhandenen Werkzeuge wechseln.</p>
-            <button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben &amp; Größe: AUS</button>
-            <p>Ebene auswählen und „Ebene verschieben & Größe“ einschalten. Mit einem Finger verschieben, mit zwei Fingern größer oder kleiner ziehen. Ausgeschaltet zoomen zwei Finger nur die Ansicht. Größe und Position werden im Projekt gespeichert.</p>
-            <label>Position X <input id="bgLayerPositionX" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
+            <p>Nur die gewählte Ebene wird bearbeitet. Die Modulansicht zeigt das ganze Bild mit allen Ebenen. Du kannst dort die vorhandenen Werkzeuge wechseln.</p></div></details>
+<details class="bg-ui-group"><summary>Position, Größe &amp; Spiegelung</summary><div class="bg-ui-inner"><label>Position X <input id="bgLayerPositionX" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
             <label>Position Y <input id="bgLayerPositionY" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
             <button id="bgLayerResetPosition" class="secondary" type="button">Position zurücksetzen</button>
             <label>Motivgröße <input id="bgLayerScale" type="range" min="5" max="500" step="1" value="100"><output id="bgLayerScaleVal">100 %</output></label>
             <div class="bg-choice"><button id="bgLayerFlipX" class="secondary" type="button" aria-pressed="false">Links ↔ rechts</button><button id="bgLayerFlipY" class="secondary" type="button" aria-pressed="false">Oben ↔ unten</button></div>
-            <button id="bgLayerResetTransform" class="secondary" type="button">Größe &amp; Spiegelung zurücksetzen</button>
-            <details id="bgCreativeLayer"><summary>Kreative Ebenen</summary>
-            <label>Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label>
-            <label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option></select></label>
+            <button id="bgLayerResetTransform" class="secondary" type="button">Größe &amp; Spiegelung zurücksetzen</button><details class="bg-ui-help"><summary>Hinweise</summary><p>Ebene auswählen und „Ebene verschieben & Größe“ einschalten. Mit einem Finger verschieben, mit zwei Fingern größer oder kleiner ziehen. Ausgeschaltet zoomen zwei Finger nur die Ansicht. Größe und Position werden im Projekt gespeichert.</p></details></div></details>
+<details class="bg-ui-group"><summary>Reihenfolge &amp; Ebene ersetzen</summary><div class="bg-ui-inner"><button id="bgLayerReplace" class="secondary" type="button" disabled>Gewählte PNG-Ebene ersetzen</button>
+            <label>Stapelplatz <select id="bgLayerOrder" aria-label="Stapelplatz von hinten nach vorne"></select></label>
+            <div class="bg-choice"><button id="bgLayerBackward" class="secondary" type="button">Weiter nach hinten</button><button id="bgLayerForward" class="secondary" type="button">Weiter nach vorne</button></div>
+            <p>Die Liste läuft vom Hintergrund zum Vordergrund. Der Hintergrund bleibt ganz hinten. Ersetzen behält den Platz im Stapel und passt das neue Motiv in die bisherige Größe ein.</p><button id="bgCreativeDuplicate" class="secondary" type="button">Ebene duplizieren</button></div></details>
+<details class="bg-ui-group"><summary>Farben &amp; Licht</summary><div class="bg-ui-inner"><label>Helligkeit <input id="bgStudyLight" type="range" min="-100" max="100" value="0"><output id="bgStudyLightVal">0</output></label>
+            <label>Wärme <input id="bgStudyWarmth" type="range" min="-100" max="100" value="0"><output id="bgStudyWarmthVal">0</output></label>
+            <label>Sättigung <input id="bgStudySaturation" type="range" min="-100" max="100" value="0"><output id="bgStudySaturationVal">0</output></label>
+            <label>Farbänderung vergleichen <input id="bgStudyCompare" type="checkbox"></label>
+            <button id="bgStudyResetColor" type="button" class="secondary">Farben zurücksetzen</button></div></details>
+<details class="bg-ui-group"><summary>Farbharmonie mit Umgebung</summary><div class="bg-ui-inner"><button id="bgLayerHarmonize" type="button">Ebene an Umgebung anpassen</button>
+            <label>Stärke <input id="bgHarmonyAmount" type="range" min="0" max="100" value="0" disabled><output id="bgHarmonyAmountVal">0 %</output></label>
+            <label>Ohne Anpassung vergleichen <input id="bgHarmonyCompare" type="checkbox"></label>
+            <button id="bgHarmonyReset" class="secondary" type="button" disabled>Anpassung zurücksetzen</button>
+            <p id="bgHarmonyStatus">Passt Licht und Farbstimmung an die übrigen sichtbaren Ebenen an. Nach Verschieben oder Hintergrundwechsel erneut anpassen.</p></div></details>
+<details class="bg-ui-group" id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><div class="bg-ui-inner"><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option></select></label>
             <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
-            <p>Deckkraft und Überlagerung bleiben unabhängig vom Original. In Einzelansicht und in den Bearbeitungsmodulen kann der Effekt anders wirken, da dort der Untergrund fehlt oder vereinfacht ist.</p>
-            <button id="bgCreativeDuplicate" class="secondary" type="button">Ebene duplizieren</button>
-            <label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
+            <p>Deckkraft und Überlagerung bleiben unabhängig vom Original. In Einzelansicht und in den Bearbeitungsmodulen kann der Effekt anders wirken, da dort der Untergrund fehlt oder vereinfacht ist.</p></div></details>
+<details class="bg-ui-group"><summary>Kreative Varianten</summary><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
             <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
             <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
             <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
             <input id="bgCreativeTextureInput" type="file" accept="image/*" hidden>
-            <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p>
-            </details>
-            <details open><summary>Automatisch integrieren</summary>
-            <button id="bgLayerHarmonize" type="button">Ebene an Umgebung anpassen</button>
-            <label>Stärke <input id="bgHarmonyAmount" type="range" min="0" max="100" value="0" disabled><output id="bgHarmonyAmountVal">0 %</output></label>
-            <label>Ohne Anpassung vergleichen <input id="bgHarmonyCompare" type="checkbox"></label>
-            <button id="bgHarmonyReset" class="secondary" type="button" disabled>Anpassung zurücksetzen</button>
-            <p id="bgHarmonyStatus">Passt Licht und Farbstimmung an die übrigen sichtbaren Ebenen an. Nach Verschieben oder Hintergrundwechsel erneut anpassen.</p>
-            </details>
-            <details open><summary>Farben dieser Ebene</summary>
-            <label>Helligkeit <input id="bgStudyLight" type="range" min="-100" max="100" value="0"><output id="bgStudyLightVal">0</output></label>
-            <label>Wärme <input id="bgStudyWarmth" type="range" min="-100" max="100" value="0"><output id="bgStudyWarmthVal">0</output></label>
-            <label>Sättigung <input id="bgStudySaturation" type="range" min="-100" max="100" value="0"><output id="bgStudySaturationVal">0</output></label>
-            <label>Farbänderung vergleichen <input id="bgStudyCompare" type="checkbox"></label>
-            <button id="bgStudyResetColor" type="button" class="secondary">Farben zurücksetzen</button>
-            </details>
-            <label>Schwarz-Weiß <input id="bgStudyGray" type="checkbox"></label>
+            <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p></div></details>
+<details class="bg-ui-group"><summary>Schwarz-Weiß, Großformen &amp; Effekte</summary><div class="bg-ui-inner"><label>Schwarz-Weiß <input id="bgStudyGray" type="checkbox"></label>
             <label>Weichzeichnung <select id="bgStudyBlur">
               <option value="0">Aus</option><option value="1">Leicht</option><option value="2">Mittel</option><option value="3">Stark</option>
             </select></label>
@@ -14866,9 +14868,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             </select></label>
             <label>Farbreduktion <select id="bgStudyColors">
               <option value="0">Aus</option><option value="8">8 Farben</option><option value="16">16 Farben</option><option value="32">32 Farben</option><option value="48">48 Farben</option><option value="64">64 Farben</option>
-            </select></label>
-          </div>
-          <button id="bgLayerFit" class="secondary" type="button" disabled>Bild einpassen</button>
+            </select></label></div></details>
+
+</div>
         </div>
         <div id="bgCutoutControls">
         <strong>1 · Motiv auswählen</strong>
@@ -15183,7 +15185,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const order=$('bgLayerOrder');order.replaceChildren();
     if(studyIndex<0){const option=document.createElement('option');option.textContent='Hintergrund';option.value='-1';order.append(option);order.disabled=true;}
     else{for(let i=0;i<pngLayers.length;i++){const option=document.createElement('option');option.value=String(i);option.textContent=(i+1)+' / '+pngLayers.length+(i===0?' · hinten':i===pngLayers.length-1?' · vorne':'');order.append(option);}order.value=String(studyIndex);order.disabled=busy;}
-    $('bgLayerStudyTitle').textContent='Malansicht · '+(studyIndex<0?'Hintergrund':layer.name);
+    $('bgLayerStudyTitle').textContent=(studyIndex<0?'Hintergrund':layer.name);
     for(const button of $('bgLayerControls').querySelectorAll('[data-study-index]')){
       const selected=Number(button.dataset.studyIndex)===studyIndex;
       button.setAttribute('aria-pressed',String(selected));
@@ -15431,6 +15433,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.70':'Hintergrund ersetzen · AtelierAI 5.70');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     $('bgPaintSequenceHelp').hidden=!pngBase||soloLayer.checked||!paintSequence.checked;
@@ -17140,7 +17143,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.69_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.69_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.69_Motiv_Transparent.png':'AtelierAI_5.69_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.70_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.70_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.70_Motiv_Transparent.png':'AtelierAI_5.70_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
@@ -17235,7 +17238,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function closeModuleWorkspace(){
     if(!moduleWorkspace)return;
     moduleWorkspace.root.remove();moduleWorkspace=null;overlay.hidden=false;
-    ui();renderPngStack();$('bgLayerEditModule').focus({preventScroll:true});
+    ui();renderPngStack();$('bgUiModules').open=true;$('bgLayerEditModule').focus({preventScroll:true});
   }
   async function openPngModule(){
     const entry=selectedStudyLayer();if(!entry||busy||moduleWorkspace)return;
