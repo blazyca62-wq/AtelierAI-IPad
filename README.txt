@@ -1,3 +1,12 @@
+AtelierAI 5.78 – Weitere Bildideen, sechs einzeln aufklappbare Werkzeuge
+1. Ein zusammenhängendes Bild über mehrere markierte Motive, gemeinsam per Finger platzierbar. Gruppe als unabhängige Bildebenen lösbar.
+2. Getrennte Streifen auf 2 oder 3 Gruppen verteilen; Bildausschnitte je Gruppe versetzen, Konturen bleiben fest.
+3. Kontur als eigene transparente Ebene erstellen.
+4. Untere sichtbare Ebenen mit weichem Pinsel in das Motiv durchmalen.
+5. Farbige Versatzkopie hinter das Motiv legen.
+6. Gemeinsame Lichtrichtung über alle Ebenen, ohne Änderung ihrer Transparenz.
+Gemeinsame Bilder und Licht werden in Projekten, Varianten und Aufbau zurück berücksichtigt. Modulare Bearbeitung löst die gewählte Ebene aus einem gemeinsamen Bild; übrige Motive bleiben verbunden.
+
 AtelierAI 5.77 – Bildfläche und bewegliche Bildstruktur
 - Doppelbelichtung lädt mit 100 % Bildanteil und normaler Überlagerung in die sichtbaren Pixel der gewählten Ebene; Alpha 0 bleibt frei.
 - Einzelansicht beim Laden verhindert Überdeckung durch andere Ebenen. Alle anzeigen kehrt zum gesamten Aufbau zurück.
