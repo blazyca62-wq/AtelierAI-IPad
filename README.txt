@@ -1,3 +1,10 @@
+AtelierAI 5.75 – Doppelbelichtung als eigene Bildebene mit fester Maske
+- Übernehmen erzeugt eine eigene Ebene oberhalb des ursprünglichen Motivs.
+- Vollständiges zweites Bild wird proportional eingepasst und getrennt von der Motivmaske gespeichert.
+- Fingerplatzierung verändert nur den Bildinhalt. Normale Ebenenplatzierung verändert die ganze maskierte Ebene.
+- Alle vorhandenen Module bearbeiten den vollständigen Bildinhalt vor der Maske; nach Rückkehr wirkt wieder die feste Maske.
+- Masken und Platzierungen bleiben in Projekten, Kopien und Varianten erhalten; PNG-Export berücksichtigt die Maske.
+
 AtelierAI 5.74 – Motiv-Pipette und Doppelbelichtung per Finger
 - Farbe im gewählten Motiv aufnehmen: transformierte Motivkoordinaten, vor dem Auflösen. Transparente Stellen werden nicht übernommen.
 - Doppelbelichtung: ein Finger verschiebt das zweite Bild innerhalb der festen Motivform, zwei Finger skalieren es um den Berührungspunkt.
