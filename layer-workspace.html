@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.80</title>
+  <title>AtelierAI iPad 5.81</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1298,7 +1298,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.80</div>
+    <div class="title">AtelierAI 5.81</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14770,7 +14770,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.80 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.81 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -14797,7 +14797,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.80</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.81</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -14877,9 +14877,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details data-studio-tool><summary>4 · Doppelbelichtung</summary><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
 <button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details>
-<details data-studio-tool><summary>5 · Warme Lichter, kühle Schatten</summary><label>Lichtfarbe <input id="bgSplitLight" type="color" value="#f3c382"></label><label>Schattenfarbe <input id="bgSplitDark" type="color" value="#58658e"></label>
+<details data-studio-tool><summary>5 · Licht- und Schattenfarben</summary><label>Preset <select id="bgSplitPreset"><option value="gold">Warme Lichter · kühle Schatten</option><option value="moon">Kühle Lichter · warme Schatten</option><option value="rose">Rosélicht · violette Schatten</option><option value="earth">Elfenbeinlicht · erdige Schatten</option></select></label><label>Lichtfarbe <input id="bgSplitLight" type="color" value="#f3c382"></label><label>Schattenfarbe <input id="bgSplitDark" type="color" value="#58658e"></label>
 <label>Farbwirkung <input id="bgSplitStrength" type="range" min="0" max="100" value="0"><output id="bgSplitStrengthVal">0 %</output></label>
-<button id="bgSplitCreate" type="button">Licht und Schatten als zwei Ebenen</button><p>Die Farbwirkung gilt direkt für die gewählte Ebene. Der Knopf erzeugt zwei getrennt gestaltbare, transparente Ebenen. Das Original bleibt ausgeblendet erhalten.</p></details>
+<button id="bgSplitAll" type="button">Farbwirkung auf alle Ebenen</button><button id="bgSplitResetAll" class="secondary" type="button">Farbwirkung aller Ebenen zurücksetzen</button><p>Preset und Farbregler wirken zunächst auf die gewählte Ebene. „Auf alle Ebenen“ übernimmt dieselben Farben und dieselbe Stärke für Hintergrund und sämtliche Motive.</p><button id="bgSplitCreate" type="button">Licht und Schatten als zwei Ebenen</button><p>Die Farbwirkung gilt direkt für die gewählte Ebene. Der Knopf erzeugt zwei getrennt gestaltbare, transparente Ebenen. Das Original bleibt ausgeblendet erhalten.</p></details>
 <details data-studio-tool><summary>6 · Malerische Kanten</summary><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
 <label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
 <label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>Wirkt nur nach innen an vorhandenen Konturen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p></details>
@@ -14888,10 +14888,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details data-lab-idea data-studio-tool><summary>9 · Kontur als eigene Ebene</summary><label>Breite <input id="bgOutlineWidth" type="range" min="1" max="30" value="4"><output id="bgOutlineWidthVal">4 px</output></label><label>Konturfarbe <input id="bgOutlineColor" type="color" value="#334f73"></label><button id="bgOutlineCreate" type="button">Konturebene erstellen</button><button id="bgOutlineReset" class="secondary" type="button">Kontur zurücksetzen</button><p>Erzeugt den äußeren Umriss und die Ränder transparenter Lücken. Die neue Kontur lässt sich einfärben oder über Doppelbelichtung mit einem Bild füllen.</p></details>
 <details data-lab-idea data-studio-tool><summary>10 · Untere Ebenen durchmalen</summary><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Größe, Stärke und weiche Kante stellst du unter „Weich radieren &amp; malen“ ein. Zwei Finger zoomen weiterhin die Ansicht.</p></details>
 <details data-lab-idea data-studio-tool><summary>11 · Farbige Versatzkopie</summary><label>Farbe <input id="bgEchoColor" type="color" value="#bd6485"></label><label>Richtung <select id="bgEchoDirection"><option value="se">Rechts unten</option><option value="ne">Rechts oben</option><option value="sw">Links unten</option><option value="nw">Links oben</option></select></label><label>Versatz <input id="bgEchoOffset" type="range" min="1" max="100" value="12"><output id="bgEchoOffsetVal">12 px</output></label><button id="bgEchoCreate" type="button">Farbkopie hinter das Motiv legen</button><button id="bgEchoReset" class="secondary" type="button">Farbversatz zurücksetzen</button><p>Die Kopie startet mit 55 % Deckkraft. Danach wie jede andere Ebene verschieben, radieren oder gestalten.</p></details>
-<details data-lab-idea data-studio-tool><summary>12 · Gemeinsame Lichtrichtung</summary><label>Licht von <select id="bgSceneLightDirection"><option value="nw">Links oben</option><option value="ne">Rechts oben</option><option value="w">Links</option><option value="e">Rechts</option><option value="n">Oben</option><option value="s">Unten</option></select></label><label>Stärke <input id="bgSceneLightAmount" type="range" min="0" max="100" value="35"><output id="bgSceneLightAmountVal">35 %</output></label><button id="bgSceneLightApply" type="button">Gemeinsames Licht anwenden</button><button id="bgSceneLightClear" class="secondary" type="button">Gemeinsames Licht zurücksetzen</button><p>Ein warmer Lichtverlauf und ein sanfter Schatten laufen über die gesamte Komposition. Die Transparenz bleibt erhalten. Der Lichtverlauf wird mit Projekt und Varianten gespeichert.</p></details>
+<details data-lab-idea data-studio-tool><summary>12 · Gemeinsame Beleuchtung</summary>
+<label><input id="bgSceneLightEnabled" type="checkbox"> Gemeinsames Licht einschalten</label>
+<label>Lichtstimmung <select id="bgSceneLightPreset"><option value="gold">Sonnenlicht · warm / kühl</option><option value="neutral">Neutrales Tageslicht</option><option value="moon">Mondlicht · kühl / warm</option><option value="rose">Abendlicht · Rosé / Violett</option></select></label>
+<label>Licht von <select id="bgSceneLightDirection"><option value="nw">Links oben</option><option value="ne">Rechts oben</option><option value="w">Links</option><option value="e">Rechts</option><option value="n">Oben</option><option value="s">Unten</option><option value="sw">Links unten</option><option value="se">Rechts unten</option></select></label>
+<label>Gesamtstärke <input id="bgSceneLightAmount" type="range" min="0" max="100" value="35"><output id="bgSceneLightAmountVal">35 %</output></label>
+<label>Lichter aufhellen <input id="bgSceneLightHighlights" type="range" min="0" max="100" value="55"><output id="bgSceneLightHighlightsVal">55 %</output></label>
+<label>Schatten vertiefen <input id="bgSceneLightShadows" type="range" min="0" max="100" value="40"><output id="bgSceneLightShadowsVal">40 %</output></label>
+<label>Lichtfarbe <input id="bgSceneLightColor" type="color" value="#ffe6bd"></label><label>Schattenfarbe <input id="bgSceneShadowColor" type="color" value="#667da6"></label>
+<label>Farbigkeit <input id="bgSceneLightColorAmount" type="range" min="0" max="100" value="35"><output id="bgSceneLightColorAmountVal">35 %</output></label>
+<button id="bgSceneLightApply" type="button">Gemeinsames Licht anwenden</button><button id="bgSceneLightClear" class="secondary" type="button">Gemeinsames Licht zurücksetzen</button>
+<p>Eine Lichtquelle für Hintergrund und alle Motive. Nach dem Einschalten wirken die Regler sofort. Position im Gesamtbild und vorhandene Tonwerte bestimmen die Wirkung: Lichter bleiben differenziert, Schatten erhalten eine eigene Farbe. Auch neu eingefügte Ebenen bekommen dasselbe Licht. Transparenz, Projekt und Varianten bleiben erhalten.</p><p>Malerische 2D-Beleuchtung: Vorhandene Fotoschatten werden nicht räumlich neu berechnet; es entstehen keine Schlagschatten.</p></details>
 <p id="bgIdeasStatus" role="status" aria-live="polite">Eine Ebene wählen und ein Werkzeug im Kreativstudio öffnen.</p></div>
 <div class="bg-choice"><button id="bgFxCompare" class="secondary" type="button" aria-pressed="false">Ohne Kreativstudio vergleichen</button><button id="bgFxReset" class="secondary" type="button">Kreativwirkung dieser Ebene zurücksetzen</button></div>
-<p id="bgVariantStatus" role="status" aria-live="polite">Eine Ebene wählen und eine der sechs Gruppen öffnen.</p>
+<p id="bgVariantStatus" role="status" aria-live="polite">Ein Werkzeug öffnen und seine Wirkung vergleichen.</p>
 </div></details>
 
 <details class="bg-ui-group"><summary>Farbe &amp; Bildstruktur als Kopie</summary><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
@@ -15197,7 +15207,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let brushMode=null,brushStroke=null,brushCursor=null,brushLayer=null,brushCoverage=null,brushMaskCache=null;
   let brushStrokes=[],brushRevision=0;
 
-  // 5.80: composition variants and reversible creative effects.
+  // 5.81: composition variants and reversible creative effects.
   let compositionVariants=[],activeVariantId=null,fxCompare=false,fxRaf=0;
   const fxHistory=new Set();
   const fxNumber=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
@@ -15429,16 +15439,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     s.entry.hitCanvas=s.entry.focusCanvas=null;
   }
 
-  // 5.80: six compact ideas, sharing one scene coordinate system.
+  // 5.81: six compact ideas, sharing one scene coordinate system.
   let sceneLight={direction:'nw',amount:0};
   const sharedTargets=new Set();
   let sharedTargetsKey='',sharedTargetCounter=0;
   const sharedTargetIds=new WeakMap();
-  const normalizeSceneLight=v=>({direction:['nw','ne','w','e','n','s'].includes(v?.direction)?v.direction:'nw',amount:fxNumber(v?.amount,0,100)});
+  const normalizeSceneLight=v=>({direction:['nw','ne','w','e','n','s','sw','se'].includes(v?.direction)?v.direction:'nw',amount:fxNumber(v?.amount,0,100),highlights:fxNumber(v?.highlights,0,100,55),shadows:fxNumber(v?.shadows,0,100,40),lightColor:fxHex(v?.lightColor,'#ffe6bd'),shadowColor:fxHex(v?.shadowColor,'#667da6'),colorAmount:fxNumber(v?.colorAmount,0,100,35)});
   const normalizeShared=v=>v&&typeof v.data==='string'&&typeof v.id==='string'?{id:v.id,data:v.data,image:v.image||null,name:String(v.name||'Gemeinsames Bild').slice(0,100),x:fxNumber(v.x,-300,300),y:fxNumber(v.y,-300,300),scale:fxNumber(v.scale,.1,30,1)}:null;
   function ideaMessage(message){$('bgIdeasStatus').textContent=message;say(message);}
   function syncIdeas(){
     syncStudioReset();
+    syncSceneLightControls();
     const e=selectedStudyLayer();
     for(const id of ['bgStripeCreate','bgOutlineCreate','bgEchoCreate','bgRevealBrush'])$(id).disabled=!e||busy;
     for(const id of ['bgSharedLoad','bgSceneLightApply','bgSceneLightClear'])$(id).disabled=!pngBase||busy;
@@ -15481,10 +15492,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx=out.getContext('2d');
     }
     if(!skipLight&&sceneLight.amount&&!(view&&fxCompare)){
-      const vector={nw:[-1,-1],ne:[1,-1],w:[-1,0],e:[1,0],n:[0,-1],s:[0,1]}[sceneLight.direction],vx=vector[0],vy=vector[1];
-      const gradient=ctx.createLinearGradient(w*(1+vx)/2,h*(1+vy)/2,w*(1-vx)/2,h*(1-vy)/2),amount=sceneLight.amount/100;
-      gradient.addColorStop(0,'rgba(255,230,189,'+(amount*.48)+')');gradient.addColorStop(.5,'rgba(255,230,189,0)');gradient.addColorStop(1,'rgba(20,25,40,'+(amount*.36)+')');
-      ctx.save();ctx.globalCompositeOperation='source-atop';ctx.fillStyle=gradient;ctx.fillRect(0,0,w,h);ctx.restore();
+      applySceneLighting(ctx,w,h,normalizeSceneLight(sceneLight));
     }
     return out;
   }
@@ -15563,8 +15571,56 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   $('bgRevealBrush').addEventListener('click',async()=>{if(busy)return;const entry=selectedStudyLayer();if(entry?.shared)await runIdea(()=>bakeSharedEntry(entry,studyIndex));if(studyIndex<0){ideaMessage('Bitte eine Motivebene oberhalb des Hintergrunds wählen.');return}setLayerBrush('reveal');ideaMessage('Untere sichtbare Ebenen weich in das Motiv durchmalen. Pinselgröße und Stärke stehen unter „Weich radieren & malen“.');});
   $('bgRevealOff').addEventListener('click',()=>setLayerBrush(null));
-  $('bgSceneLightApply').addEventListener('click',()=>{if(busy||!pngBase)return;rememberPngScene();sceneLight=normalizeSceneLight({direction:$('bgSceneLightDirection').value,amount:Number($('bgSceneLightAmount').value)});renderPngStack();ideaMessage('Gemeinsame Lichtrichtung auf die gesamte Komposition angewendet.');});
-  $('bgSceneLightClear').addEventListener('click',()=>{if(busy)return;rememberPngScene();sceneLight={...sceneLight,amount:0};renderPngStack();ideaMessage('Gemeinsames Licht entfernt.');});
+  // One coordinate system and identical settings for every layer, independent of its bounds.
+  function applySceneLighting(ctx,w,h,f){
+    const image=ctx.getImageData(0,0,w,h),d=image.data;
+    const [vx,vy]={nw:[-1,-1],ne:[1,-1],w:[-1,0],e:[1,0],n:[0,-1],s:[0,1],sw:[-1,1],se:[1,1]}[f.direction];
+    const norm=Math.abs(vx)+Math.abs(vy),amount=f.amount/100;
+    const color=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
+    const deviation=hex=>{const c=color(hex),y=.2126*c[0]+.7152*c[1]+.0722*c[2];return c.map(v=>v-y)};
+    const light=deviation(f.lightColor),shadow=deviation(f.shadowColor);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const i=(y*w+x)*4;if(!d[i+3])continue;
+      const lum=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
+      const position=.5+((x/Math.max(1,w-1)-.5)*vx+(y/Math.max(1,h-1)-.5)*vy)/norm;
+      const smooth=position*position*(3-2*position);
+      const hi=smooth*(.3+.7*lum),lo=(1-smooth)*(1-.65*lum);
+      const exposure=amount*(hi*f.highlights/100*.9-lo*f.shadows/100*.9);
+      const mix=amount*f.colorAmount/100*.65;
+      for(let k=0;k<3;k++){
+        let c=d[i+k];c=exposure>=0?c+(255-c)*exposure:c*(1+exposure);
+        c+=mix*(hi*light[k]+lo*shadow[k]);d[i+k]=c;
+      }
+    }
+    ctx.putImageData(image,0,0);
+  }
+  const sceneControlMap={bgSceneLightDirection:'direction',bgSceneLightAmount:'amount',bgSceneLightHighlights:'highlights',bgSceneLightShadows:'shadows',bgSceneLightColor:'lightColor',bgSceneShadowColor:'shadowColor',bgSceneLightColorAmount:'colorAmount'};
+  let sceneControlHistory=false;
+  function syncSceneLightControls(){
+    const f=normalizeSceneLight(sceneLight);$('bgSceneLightEnabled').checked=f.amount>0;
+    for(const [id,key] of Object.entries(sceneControlMap)){const el=$(id);if(!f.amount&&key==='amount')continue;el.value=String(f[key]);const out=$(id+'Val');if(out)out.textContent=el.value+' %';}
+  }
+  function readSceneLightControls(){return normalizeSceneLight(Object.fromEntries(Object.entries(sceneControlMap).map(([id,key])=>[key,$(id).type==='range'?Number($(id).value):$(id).value])));}
+  function updateSceneLight(){if(busy||!pngBase)return;if(!sceneControlHistory){rememberPngScene();sceneControlHistory=true;}sceneLight=readSceneLightControls();queueFx();}
+  for(const id of Object.keys(sceneControlMap)){
+    $(id).addEventListener('input',()=>{const out=$(id+'Val');if(out)out.textContent=$(id).value+' %';if($('bgSceneLightEnabled').checked)updateSceneLight();});
+    $(id).addEventListener('change',()=>{sceneControlHistory=false;});
+  }
+  $('bgSceneLightEnabled').addEventListener('change',()=>{if(busy||!pngBase)return;rememberPngScene();sceneLight=$('bgSceneLightEnabled').checked?normalizeSceneLight({...readSceneLightControls(),amount:Number($('bgSceneLightAmount').value)||35}):normalizeSceneLight({...sceneLight,amount:0});sceneControlHistory=false;renderPngStack();});
+  $('bgSceneLightPreset').addEventListener('change',()=>{
+    const p={gold:['#ffe6bd','#667da6',55,40,35],neutral:['#ffffff','#777f89',45,30,10],moon:['#c9e2ff','#957462',40,55,35],rose:['#ffd4c5','#796395',50,40,40]}[$('bgSceneLightPreset').value];
+    for(const [id,value] of [['bgSceneLightColor',p[0]],['bgSceneShadowColor',p[1]],['bgSceneLightHighlights',p[2]],['bgSceneLightShadows',p[3]],['bgSceneLightColorAmount',p[4]]]){$(id).value=String(value);const out=$(id+'Val');if(out)out.textContent=value+' %';}
+    if($('bgSceneLightEnabled').checked){updateSceneLight();sceneControlHistory=false;}
+  });
+  $('bgSceneLightApply').addEventListener('click',()=>{if(busy||!pngBase)return;rememberPngScene();sceneLight=readSceneLightControls();renderPngStack();ideaMessage('Gemeinsame Beleuchtung aktiv. Alle Regler wirken jetzt sofort.');});
+  $('bgSceneLightClear').addEventListener('click',()=>{if(busy)return;rememberPngScene();sceneLight=normalizeSceneLight();sceneControlHistory=false;renderPngStack();ideaMessage('Gemeinsames Licht zurückgesetzt.');});
+  $('bgSplitPreset').addEventListener('change',()=>{
+    const p={gold:['#f3c382','#58658e'],moon:['#bfddff','#987454'],rose:['#efb4b1','#75608e'],earth:['#ede1be','#7d6855']}[$('bgSplitPreset').value];
+    $('bgSplitLight').value=p[0];$('bgSplitDark').value=p[1];
+    const e=selectedStudyLayer();if(!e||busy)return;rememberPngScene();e.fx=normalizeFx({...e.fx,lightColor:p[0],darkColor:p[1],splitStrength:e.fx?.splitStrength||35});renderPngStack();
+  });
+  $('bgSplitAll').addEventListener('click',()=>{if(!pngBase||busy)return;rememberPngScene();for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,lightColor:$('bgSplitLight').value,darkColor:$('bgSplitDark').value,splitStrength:Number($('bgSplitStrength').value)});renderPngStack();ideaMessage('Licht- und Schattenfarben auf alle Ebenen übertragen.');});
+  $('bgSplitResetAll').addEventListener('click',()=>{if(!pngBase||busy)return;rememberPngScene();for(const e of [pngBase,...pngLayers])e.fx=normalizeFx({...e.fx,splitStrength:0});renderPngStack();ideaMessage('Licht- und Schattenfarbwirkung aller Ebenen entfernt.');});
 
   // Reversible studio-generated layers retain their source identity across project saves.
   const studioEffectKinds=['stripes','contour','echo'];
@@ -16059,7 +16115,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     for(const entry of [base,...layers])if(entry.clip){if(!isImageData(entry.clip.maskData))throw Error('Ungültige Motivmaske.');entry.clip.maskImage=await bridge.decodeImage(entry.clip.maskData);}
     const sharedImages=new Map();for(const entry of [base,...layers])if(entry.shared){if(!isImageData(entry.shared.data))throw Error('Ungültiges gemeinsames Bild.');if(!sharedImages.has(entry.shared.data))sharedImages.set(entry.shared.data,await bridge.decodeImage(entry.shared.data));entry.shared.image=sharedImages.get(entry.shared.data);}
     sceneLight=normalizeSceneLight(saved.sceneLight);sharedTargets.clear();sharedTargetsKey='';
-    $('bgSceneLightDirection').value=sceneLight.direction;$('bgSceneLightAmount').value=String(sceneLight.amount||35);$('bgSceneLightAmountVal').textContent=$('bgSceneLightAmount').value+' %';
+    $('bgSceneLightDirection').value=sceneLight.direction;$('bgSceneLightAmount').value=String(sceneLight.amount);$('bgSceneLightAmountVal').textContent=$('bgSceneLightAmount').value+' %';
     const frame=saved.frame;
     if(Number.isSafeInteger(frame?.width)&&Number.isSafeInteger(frame?.height)&&frame.width>0&&frame.height>0&&frame.width<=32767&&frame.height<=32767&&frame.width*frame.height<=100000000)base.frame={width:frame.width,height:frame.height};
     pngBase=base;pngLayers=layers;pngMode=true;pngMoveMode=false;pngSceneHistory.length=0;
@@ -16090,7 +16146,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.80':'Hintergrund ersetzen · AtelierAI 5.80');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.81':'Hintergrund ersetzen · AtelierAI 5.81');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -17830,7 +17886,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.80_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.80_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.80_Motiv_Transparent.png':'AtelierAI_5.80_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.81_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.81_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.81_Motiv_Transparent.png':'AtelierAI_5.81_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
