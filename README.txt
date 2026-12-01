@@ -1,15 +1,20 @@
-AtelierAI 5.81 – Gemeinsame Beleuchtung
+AtelierAI 5.82 – Farbauswahl umkehren
+
+Farbmischung: „Nur diese Farbe zeigen“ → „Auswahl umkehren: An“ → „Als transparente Ebene übernehmen“.
+Alle übrigen Farben bleiben in Originalposition erhalten. Die ausgeblendete Farbe wird durchsichtig; ein dahinter eingefügtes Bild ist dort sichtbar. Farbähnlichkeit und Helligkeitsbereich gelten auch für die umgekehrte Auswahl. Erneut tippen kehrt zur normalen Auswahl zurück. „Alle Farben zeigen“ setzt die Umkehr zurück. Auch im Flächenberater verfügbar.
+
+AtelierAI 5.82 – Gemeinsame Beleuchtung
 
 Kreativstudio, Werkzeug 12: acht Lichtrichtungen; Sonnen-, Tages-, Mond- und Abendlicht. Gesamtstärke, Lichter, Schatten und Farbigkeit separat. Nach Einschalten live regelbar. Werkzeug 5: vier Licht-/Schattenfarb-Presets, auf alle Ebenen anwendbar und gemeinsam rücksetzbar. Gemeinsames Licht bleibt mit Projekt, Varianten und Rückgängig gespeichert. Transparenz bleibt erhalten. Die Beleuchtung ist eine 2D-Annäherung ohne neue Schlagschatten.
 
-AtelierAI 5.81 – Mehr Überlagerungen und farbige Lasuren
+AtelierAI 5.82 – Mehr Überlagerungen und farbige Lasuren
 - Überlagerung & Lasuren direkt im Kreativstudio.
 - 16 Überlagerungsarten mit eigener Stärke 0–100 %, unabhängig von der Deckkraft.
 - 12 farbige Lasur-Presets mit Stärke 0–100 %, je Ebene und Hintergrund.
 - Einstellungen in Projekten und Varianten gespeichert, PNG-Export mit Wirkung.
 - Lasur und Überlagerung separat rücksetzbar; ältere Projekte behalten ihre Darstellung.
 
-AtelierAI 5.81 – Alle Werkzeuge im Kreativstudio, gezielt rücksetzbar
+AtelierAI 5.82 – Alle Werkzeuge im Kreativstudio, gezielt rücksetzbar
 - Sechs Bildideen im bestehenden Kreativstudio integriert; jeweils nur ein Werkzeug aufgeklappt.
 - Eigene Rücksetzknöpfe für gemeinsames Bild, Streifengruppen, Kontur, Durchmalen, Farbversatz und Licht.
 - Neue Kontur-/Farbkopien und Streifengruppen merken ihre Originalebene; Rücksetzen entfernt die Wirkung und stellt bei Streifengruppen die Originalsichtbarkeit wieder her.

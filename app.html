@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.81</title>
+  <title>AtelierAI iPad 5.82</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.81</div>
+    <div class="title">AtelierAI 5.82</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1729,6 +1729,8 @@
           <button id="pickerShowOnlyBtn" class="secondary">Nur diese Farbe zeigen</button>
           <button id="pickerShowAllBtn" class="secondary">Alle Farben zeigen</button>
         </div>
+        <button id="pickerInvertSelectionBtn" type="button" class="secondary" aria-pressed="false" disabled style="width:100%;min-height:44px;margin-top:8px">Auswahl umkehren: Aus</button>
+        <p class="tiny">Umkehren blendet die gewählte Farbe aus. Beim Übernehmen als transparente Ebene bleiben dort durchsichtige Stellen für einen neuen Hintergrund.</p>
         <button id="pickerApplyTemplateBtn" type="button" disabled style="width:100%;min-height:44px;margin:8px 0">Als Malvorlage übernehmen</button>
         <button id="pickerApplyLayerBtn" type="button" disabled class="secondary" style="width:100%;min-height:44px;margin:4px 0">Als transparente Ebene übernehmen</button>
         <details style="margin:10px 0" open><summary><strong>Automatische Farbebenen</strong></summary>
@@ -1919,6 +1921,8 @@
           <button id="surfaceClearMarkBtn" class="secondary">Alle Farben zeigen</button>
           <button id="surfaceResetBtn" class="secondary">Flächenanalyse löschen</button>
         </div>
+        <button id="surfaceInvertSelectionBtn" type="button" class="secondary" aria-pressed="false" disabled style="width:100%;min-height:44px;margin-top:8px">Auswahl umkehren: Aus</button>
+        <p class="tiny">Umkehren blendet die gewählte Farbe aus. Beim Übernehmen als transparente Ebene bleiben dort durchsichtige Stellen für einen neuen Hintergrund.</p>
         <button id="surfaceApplyTemplateBtn" type="button" disabled style="width:100%;min-height:44px;margin:8px 0">Als Malvorlage übernehmen</button>
         <button id="surfaceApplyLayerBtn" type="button" disabled class="secondary" style="width:100%;min-height:44px;margin:4px 0">Als transparente Ebene übernehmen</button>
         <p id="surfaceApplyTemplateStatus" class="tiny" role="status">Zuerst „Nur diese Farbe zeigen“ wählen.</p>
@@ -4985,7 +4989,7 @@
     if(!legend)return;
     legend.replaceChildren();
     const ids=multiIsolatedIds.filter(id=>planBook.samples.some(s=>s.id===id));
-    if(ids.length!==2){legend.style.display='none';return;}
+    if(ids.length!==2||isolationInverted){legend.style.display='none';return;}
     legend.style.display='block';
     const heading=document.createElement('strong');
     heading.textContent='Überlappung – zwei Farben';
@@ -9116,6 +9120,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // Kennfarben für einzelne Flächen, unabhängig davon, wie ähnlich die Zielfarben sind.
   const isolationDisplayColors=['#00a9db','#efae18','#35bb6d','#ec6f27','#4874e4','#93b52c','#ef6879','#18ada6'];
   let multiIsolatedIds=[]; // Farbnummern, die in der Mehrfachansicht sichtbar sind
+  let isolationInverted=false;
   let isolationGray=false;
   const isolationBackgroundColor=[247,247,247];
   let isolationRevision=0, isolationSerial=0, isolationCompletedId=0;
@@ -9194,6 +9199,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           else if(hits>=3)overlapStrongPixels++;
         }
       }
+      // Complement the finished color mask, preserving the original image alpha.
+      if(message.inverted){
+        visiblePixels=0;overlapPixels=0;overlapStrongPixels=0;singleCounts.fill(0);
+        for(let n=0;n<mask.length;n++){
+          mask[n]=!mask[n] && pixels[n*4+3]>0?1:0;
+          if(mask[n])visiblePixels++;
+        }
+      }
       for(let n=0,i=0;n<mask.length;n++,i+=4){
         if(!mask[n]){
           output[i]=background[0];
@@ -9202,17 +9215,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           output[i+3]=255;
           continue;
         }
-        if(message.showOverlaps && mask[n]===253){
+        if(message.showOverlaps && !message.inverted && mask[n]===253){
           // 2-fach-Überdeckung: rotviolett – Übergangsbereich zwischen zwei Mischfarben.
           output[i]=Math.round(pixels[i]*.35+228*.65);
           output[i+1]=Math.round(pixels[i+1]*.35+48*.65);
           output[i+2]=Math.round(pixels[i+2]*.35+161*.65);
-        }else if(message.showOverlaps && mask[n]===254){
+        }else if(message.showOverlaps && !message.inverted && mask[n]===254){
           // 3+-fach-Überdeckung: kräftiger violett/dunkler – mehrere Mischfarben passen.
           output[i]=Math.round(pixels[i]*.22+126*.78);
           output[i+1]=Math.round(pixels[i+1]*.22+33*.78);
           output[i+2]=Math.round(pixels[i+2]*.22+219*.78);
-        }else if(message.showOverlaps){
+        }else if(message.showOverlaps && !message.inverted){
           const shade=displayColors[(mask[n]-1)%displayColors.length];
           // Foto-Details bleiben dezent sichtbar, Nummern bleiben klar unterscheidbar.
           output[i]=Math.round(pixels[i]*.22+shade[0]*.78);
@@ -9244,7 +9257,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       isolationLayerCanvas.width=result.width;isolationLayerCanvas.height=result.height;
       const lc=isolationLayerCanvas.getContext('2d'),lf=lc.createImageData(result.width,result.height);
       lf.data.set(new Uint8ClampedArray(result.transparent));lc.putImageData(lf,0,0);
-      hint.textContent=multiIsolatedIds.length>1
+      hint.textContent=isolationInverted?'Auswahl umgekehrt: übrige Farben sichtbar · gewählte Farbe wird als transparente Stelle übernommen.':multiIsolatedIds.length>1
         ? (multiIsolatedIds.length===2
           ? `2 Farben sichtbar · ${(result.overlapPixels||0)} gemeinsame Pixel pink markiert · Legende beim Ähnlichkeitsregler`
           : `${multiIsolatedIds.length} Farben sichtbar · Überlappungsvergleich nur mit zwei Farben`)
@@ -9272,7 +9285,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }catch(e){isolationFailed=true;}
     }
     const request=isolationRequest;
-    const message={id:request.id,target:request.target,targets:request.targets,tolerance:request.tolerance,gray:request.gray,backgroundColor:request.backgroundColor,lightness:request.lightness,showOverlaps:!!request.showOverlaps,partition:!!request.partition,allTargets:request.allTargets,selectedIndices:request.selectedIndices};
+    const message={inverted:!!request.inverted,id:request.id,target:request.target,targets:request.targets,tolerance:request.tolerance,gray:request.gray,backgroundColor:request.backgroundColor,lightness:request.lightness,showOverlaps:!!request.showOverlaps,partition:!!request.partition,allTargets:request.allTargets,selectedIndices:request.selectedIndices};
     // Jede neue Auswahl vollständig berechnen. Sonst kann der Worker
     // die Abstandskarte der vorherigen (einzelnen) Zielfarbe verwenden.
     const c=request.context.canvas;
@@ -9295,6 +9308,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function cancelIsolation(){
     isolationRequest=null;
     activeIsolatedColor=null;
+    isolationInverted=false;
     multiIsolatedIds=[];
     surfaceMarkCanvas=null;isolationLayerCanvas=null;isolationCompletedId=0;syncIsolationTemplateControls();
   }
@@ -9305,7 +9319,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const context=sourceContextForPicker();
     const targets=multiIsolatedIds.length?multiIsolatedIds.map(id=>planBook.samples.find(s=>s.id===id)?.target).filter(t=>Array.isArray(t)&&t.length===3):[[...target]];
     const key=[isolationRevision,context===sourceCtx?'original':'processed',...targets.flat()].join(':');
-    isolationRequest={id:++isolationSerial,key,context,target:[...target],targets,tolerance:currentColorTolerance(),gray:isolationGray,backgroundColor:[...isolationBackgroundColor],lightness:isolationLightness};
+    isolationRequest={inverted:isolationInverted,id:++isolationSerial,key,context,target:[...target],targets,tolerance:currentColorTolerance(),gray:isolationGray,backgroundColor:[...isolationBackgroundColor],lightness:isolationLightness};
     dispatchIsolation();
   }
 
@@ -9328,9 +9342,29 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     // Jeder Punkt bleibt sichtbar, wenn mindestens eine gewählte Farbnummer passt.
     // Keine gegenseitige Verdrängung durch ähnlichere, aber nicht gewählte Farben.
     const key=[isolationRevision,context===sourceCtx?'original':'processed','union',...targets.flat(),currentColorTolerance(),isolationLightness,isolationGray?1:0,...isolationBackgroundColor].join(':');
-    isolationRequest={id:++isolationSerial,key,context,target:[...first.target],targets,showOverlaps:targets.length===2,tolerance:currentColorTolerance(),gray:isolationGray,backgroundColor:[...isolationBackgroundColor],lightness:isolationLightness};
+    isolationRequest={inverted:isolationInverted,id:++isolationSerial,key,context,target:[...first.target],targets,showOverlaps:targets.length===2,tolerance:currentColorTolerance(),gray:isolationGray,backgroundColor:[...isolationBackgroundColor],lightness:isolationLightness};
     dispatchIsolation();
   }
+
+  function syncIsolationInversionControls(){
+    const busy=document.getElementById('applyAllModulesBtn')?.dataset.busy==='true';
+    for(const prefix of ['picker','surface']){
+      const button=document.getElementById(prefix+'InvertSelectionBtn');
+      button.disabled=!loaded||!activeIsolatedColor||busy;
+      button.textContent='Auswahl umkehren: '+(isolationInverted?'An':'Aus');
+      button.setAttribute('aria-pressed',String(isolationInverted));
+      button.classList.toggle('active',isolationInverted);
+      button.classList.toggle('secondary',!isolationInverted);
+    }
+  }
+  for(const prefix of ['picker','surface'])document.getElementById(prefix+'InvertSelectionBtn').addEventListener('click',()=>{
+    if(!loaded||!activeIsolatedColor)return;
+    isolationInverted=!isolationInverted;
+    syncIsolationInversionControls();
+    updateIsolationPairLegend();
+    if(multiIsolatedIds.length)isolatePlanSampleAreas(activeIsolatedLabel);
+    else isolateColorAcrossImage(activeIsolatedColor,activeIsolatedLabel);
+  });
 
   function toggleIsolationBackground(){
     isolationGray=!isolationGray;
@@ -10271,6 +10305,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // renderCurrentArtwork ist auch die Basis des Bildexports; Rasterlinien bleiben aus.
   const applyAllModulesBtn=document.getElementById('applyAllModulesBtn');
   function syncIsolationTemplateControls(){
+    syncIsolationInversionControls();
     const busy=document.getElementById('applyAllModulesBtn')?.dataset.busy==='true';
     for(const prefix of ['picker','surface']){
       const button=document.getElementById(prefix+'ApplyTemplateBtn'),status=document.getElementById(prefix+'ApplyTemplateStatus');
@@ -10337,8 +10372,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(revision!==photoLoadRevision)throw Error('Bild wurde geändert.');
       snapshot=document.createElement('canvas');snapshot.width=isolationLayerCanvas.width;snapshot.height=isolationLayerCanvas.height;
       snapshot.getContext('2d').drawImage(isolationLayerCanvas,0,0);
-      await window.__atelierArtBridge.addIsolationLayer(snapshot,activeIsolatedLabel||'Einzelfarbe');
-      message='Farbauswahl als transparente Ebene übernommen.';
+      await window.__atelierArtBridge.addIsolationLayer(snapshot,isolationInverted?'Übrige Farben · ohne '+(activeIsolatedLabel||'Einzelfarbe'):(activeIsolatedLabel||'Einzelfarbe'));
+      message=isolationInverted?'Übrige Farben als Ebene übernommen · ausgeblendete Farbe ist durchsichtig.':'Farbauswahl als transparente Ebene übernommen.';
     }catch(error){message='Nicht übernommen: '+error.message;hint.textContent=message;}
     finally{applyAllModulesBtn.dataset.busy='false';syncApplyAllModules();for(const prefix of ['picker','surface'])document.getElementById(prefix+'ApplyTemplateStatus').textContent=message;}
   }
@@ -15177,7 +15212,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.81 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.82 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -15204,7 +15239,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.81</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.82</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15614,7 +15649,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let brushMode=null,brushStroke=null,brushCursor=null,brushLayer=null,brushCoverage=null,brushMaskCache=null;
   let brushStrokes=[],brushRevision=0;
 
-  // 5.81: composition variants and reversible creative effects.
+  // 5.82: composition variants and reversible creative effects.
   let compositionVariants=[],activeVariantId=null,fxCompare=false,fxRaf=0;
   const fxHistory=new Set();
   const fxNumber=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
@@ -15846,7 +15881,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     s.entry.hitCanvas=s.entry.focusCanvas=null;
   }
 
-  // 5.81: six compact ideas, sharing one scene coordinate system.
+  // 5.82: six compact ideas, sharing one scene coordinate system.
   let sceneLight={direction:'nw',amount:0};
   const sharedTargets=new Set();
   let sharedTargetsKey='',sharedTargetCounter=0;
@@ -16553,7 +16588,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.81':'Hintergrund ersetzen · AtelierAI 5.81');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.82':'Hintergrund ersetzen · AtelierAI 5.82');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18375,7 +18410,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         bridge.openProjectMenu();
       }else{
         const url=URL.createObjectURL(await blobJob),link=document.createElement('a');
-        link.href=url;link.download=motifOnly?'AtelierAI_5.81_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.81_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.81_Motiv_Transparent.png':'AtelierAI_5.81_Hintergrund.png';link.click();
+        link.href=url;link.download=motifOnly?'AtelierAI_5.82_Ausgewaehltes_Motiv.png':pngMode?'AtelierAI_5.82_PNG_Ebenen.png':kind.value==='transparent'?'AtelierAI_5.82_Motiv_Transparent.png':'AtelierAI_5.82_Hintergrund.png';link.click();
         setTimeout(()=>URL.revokeObjectURL(url),4000);
         say(motifOnly?'Ausgewähltes Motiv als transparente PNG in Originalgröße und Originalposition gespeichert.':!pngMode&&kind.value==='transparent'?'Motiv mit transparentem Hintergrund als PNG gespeichert. Später unter PNG-Ebenen einfügen.':'PNG gespeichert. Das Originalbild in AtelierAI bleibt unverändert.');
       }
