@@ -1,3 +1,14 @@
+AtelierAI iPad 5.84 – Kreativstudio übersichtlich
+
+Kreativstudio in fünf Bereiche geordnet: Bildaufbau, Farbe & Licht, Motive verbinden, Malerische Oberfläche, Varianten. Suche und kurze Wirkungshinweise. Alle bisherigen Werkzeuge erhalten.
+
+Konturen auflösen: vorhandene malerische Kanten plus Pencil-Radieren und Zurückmalen direkt im selben Werkzeug. Die Radiermaske wird mit dem bisherigen weichen Radierer geteilt.
+Untere Ebenen durchmalen: vorhandenes Werkzeug mit Pinselreglern direkt vor Ort.
+Farben durchbrechen lassen: Bildfarben als weiche Farbflecken über mehrere Ebenen verteilen.
+Spachtelflächen: breite, unregelmäßige Farbzüge aus den Bildfarben als transparente Ebene.
+Für beide Flächenwerkzeuge: Größe / Anzahl / Quelle bzw. Richtung einstellen, Erstellen / aktualisieren tippen; Stärke wirkt danach sofort. Andere Verteilung erzeugt ein neues Muster. Die neuen Ebenen bleiben einzeln bearbeitbar; sie lassen sich gezielt zurücksetzen und werden mit ihren Einstellungen im Projekt gespeichert.
+Automatische Flächen beruhen auf den sichtbaren Ebenen. Nach Bildänderungen neu aktualisieren.
+
 AtelierAI 5.83 – Kreativstudio erweitert
 
 13 Bild hinter Farblücken: Bild laden, Stärke regeln, als eigene Ebene verschieben. Eigener Reset.
