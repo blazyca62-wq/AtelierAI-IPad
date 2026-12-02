@@ -1,3 +1,10 @@
+AtelierAI iPad 5.86 – Modul-Ergebnisse als echte Ebenen übernehmen
+
+- „Als Ebene übernehmen“ aus einer Modulbearbeitung wird im Ebenen-Arbeitsbereich an den übergeordneten Projektebenenstapel weitergereicht.
+- Einzelfarb- und umgekehrte Farbauswahl werden als neue transparente Ebene eingefügt; der bisherige Hintergrund bleibt erhalten.
+- Die neue Ebene erhält nur die vorhandene Motiv-Alpha-Begrenzung und ersetzt nicht den Hintergrund.
+- Offline-Cache, Startdateien und Versionskennung auf 5.86 aktualisiert.
+
 AtelierAI iPad 5.84 – Kreativstudio übersichtlich
 
 Kreativstudio in fünf Bereiche geordnet: Bildaufbau, Farbe & Licht, Motive verbinden, Malerische Oberfläche, Varianten. Suche und kurze Wirkungshinweise. Alle bisherigen Werkzeuge erhalten.
