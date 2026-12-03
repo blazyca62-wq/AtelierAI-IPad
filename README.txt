@@ -1,3 +1,14 @@
+AtelierAI iPad 5.94 – KI-Modellprofile, Parameter und Bildsicherung
+
+1. Alle 13 Dateien der App-ZIP wie gewohnt in denselben GitHub-Pages-Ordner hochladen.
+2. Separates AtelierAI_KI_594_Script.zip entpacken und AtelierAI_KI_594.js in iCloud Drive/Scriptable verschieben. Alte Version behalten.
+3. Draw Things daneben geöffnet lassen; HTTP, Port 7860, IP 127.0.0.1. Script AtelierAI_KI_594 starten.
+4. Ebenenmodus / KI-Studio / KI-Modell & Qualität: optional Draw Things auslesen. Auto erkennt Z-Image-Turbo und Juggernaut (Standard), sonst bleiben Schritte/CFG beim Server. Manuelle Werte überschreiben Profile. Modell in Draw Things wählen.
+5. Aktive Ebene bearbeiten: 50 % als Startwert; für Juggernaut XL normal 28 Schritte, CFG 5,5, max. Kante 512/768. Turbo- und Lightning-Varianten brauchen andere Parameter.
+6. Das zuletzt vollständig empfangene KI-Rohbild wird in Scriptables lokalem Dokumentordner gesichert. Nach einem Neustart im KI-Studio „Letztes KI-Bild erneut laden“; ohne ursprüngliche Position/Transparenzmaske als normales neues Motiv übernehmen. Ein Absturz vor der HTTP-Antwort kann weiterhin eine Sicherung verhindern.
+7. Zur Speicherentlastung Eingabebild JPEG (Qualität 94 %), Ausgabe in 128-KiB-Zeichenblöcken. Originalebene und Maske bleiben unverändert. Standardauflösung max. 768 px; 512/1024 wählbar. HTTP-Zeitlimit auf 3600 s angehoben; iPadOS kann trotzdem früher abbrechen.
+8. Der technische Parameterbericht zeigt gesendete Werte, keine unabhängige Bestätigung der tatsächlichen Modellwirkung. Formschutz ist keine Garantie gegen interne Geometrieänderung.
+
 AtelierAI iPad 5.92 – Lokales KI-Studio (erster Integrationstest)
 
 Grundlage: 5.91 Gemeinsame Lichtkanten; vorhandene Funktionen bleiben erhalten.

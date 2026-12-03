@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.93</title>
+  <title>AtelierAI iPad 5.94</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.93</div>
+    <div class="title">AtelierAI 5.94</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.93</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.94</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15302,20 +15302,30 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>KI-Aufgabe <select id="aiMode"><option value="new">Neues Bild erzeugen</option><option value="edit">Aktive Ebene bearbeiten</option></select></label>
 <label>Motiv / Änderungswunsch<textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="z. B. A red apple on a wooden table" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
 <label>Malweise <select id="aiStyle"><option value="">Keine Vorgabe</option><option value="Expressive oil painting, rich layered colors, painterly brushwork, subtle edges">Ölmalerei</option><option value="Palette knife oil painting, textured impasto, expressive broken color">Spachteltechnik</option><option value="Transparent watercolor, luminous washes, delicate granulation">Aquarell</option><option value="Natural realistic photography, detailed natural textures">Fotorealistisch</option></select></label>
-<label>Licht <select id="aiLight"><option value="">Keine Vorgabe</option><option value="Warm sunlight from the left, luminous edges, cool shadows">Sonne von links</option><option value="Warm sunlight from the right, luminous edges, cool shadows">Sonne von rechts</option><option value="Soft diffuse daylight, subtle shadows">Weiches Tageslicht</option><option value="Dramatic chiaroscuro, strong directional light">Hell-Dunkel-Kontrast</option></select></label>
+<label>Licht <select id="aiLight"><option value="">Keine Vorgabe</option><option value="Strong directional golden sunlight from the left of the image, bright illuminated left-facing surfaces and rim highlights, cooler darker shadows on the right, clearly visible directional lighting">Sonne von links</option><option value="Strong directional golden sunlight from the right of the image, bright illuminated right-facing surfaces and rim highlights, cooler darker shadows on the left, clearly visible directional lighting">Sonne von rechts</option><option value="Soft diffuse daylight, subtle shadows">Weiches Tageslicht</option><option value="Dramatic chiaroscuro, strong directional light">Hell-Dunkel-Kontrast</option></select></label>
 <label id="aiFormatRow">Format <select id="aiFormat"><option value="1024x640">Querformat · 1024 × 640</option><option value="640x1024">Hochformat · 640 × 1024</option><option value="768x768">Quadrat · 768 × 768</option></select></label>
 <div id="aiEditControls" hidden>
 <p id="aiSourceInfo">Wähle die Ebene, die du bearbeiten möchtest.</p>
-<label>Veränderungsstärke <output id="aiStrengthVal">25 %</output><input id="aiStrength" type="range" min="10" max="85" step="5" value="25"></label>
+<label>Veränderungsstärke <output id="aiStrengthVal">50 %</output><input id="aiStrength" type="range" min="10" max="100" step="5" value="50"></label>
 <label><input id="aiPreserve" type="checkbox" checked> Formen und Proportionen möglichst erhalten</label>
 <label><input id="aiAlpha" type="checkbox" checked> Original-Transparenz exakt erhalten</label>
 <label><input id="aiHideOriginal" type="checkbox" checked> Original nach Übernahme ausblenden (bleibt erhalten)</label>
-<p>Für subtile Änderungen zunächst 20–35 %. Bei 8 Schritten kann eine geringe Stärke kaum sichtbar sein. Die KI kann trotz Formschutz Details und Proportionen verändern. Die Vorschau zeigt die tatsächliche Rückgabe im Bildrahmen.</p></div>
+<p>Für subtile Änderungen zunächst 20–35 %. Eine geringe Stärke kann die Wirkung begrenzen. Bei 100 % kann die KI das Motiv stark verändern. Die KI kann trotz Formschutz Details und Proportionen verändern. Die Vorschau zeigt die tatsächliche Rückgabe im Bildrahmen.</p></div>
+<details class="bg-ui-help" id="aiAdvanced"><summary>KI-Modell &amp; Qualität</summary>
+<p id="aiModelInfo" role="status">Aktives Modell noch nicht abgefragt.</p>
+<button id="aiReadModel" type="button" class="secondary" disabled>Draw Things auslesen</button>
+<label>Parameterprofil <select id="aiProfile"><option value="auto">Automatisch erkennen</option><option value="native">Einstellungen aus Draw Things</option><option value="z">Z-Image-Turbo (8 / CFG 1)</option><option value="sdxl">Juggernaut XL normal (28 / CFG 5,5)</option><option value="manual">Manuell</option></select></label>
+<label>Schritte (4–50; leer = Profil) <input id="aiSteps" type="number" min="4" max="50" step="1" placeholder="Auto" style="width:90px"></label>
+<label>Prompt-Einfluss CFG (0–20; leer = Profil) <input id="aiCfg" type="number" min="0" max="20" step="0.5" placeholder="Auto" style="width:90px"></label>
+<label>Maximale Bildkante <select id="aiResolution"><option value="512">512 px · speichersparend</option><option value="768" selected>768 px · ausgewogen</option><option value="1024">1024 px · hohe Qualität</option></select></label>
+<label>Negativer Prompt (optional)<textarea id="aiNegative" rows="2" maxlength="600" placeholder="z. B. distorted anatomy" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
+<p>Das Modell selbst wird weiterhin in Draw Things gewählt. Die Automatik verwendet bekannte Profile oder die dort eingestellten Werte. Turbo- und Lightning-Versionen können andere Werte benötigen. Bei CFG 1 ist ein negativer Prompt je nach Modell kaum wirksam.</p>
+<p id="aiSent" style="white-space:pre-wrap;overflow-wrap:anywhere">Noch kein Auftrag gesendet.</p></details>
 <details class="bg-ui-help"><summary>Englischen Zusatzprompt ansehen</summary><p id="aiCompiled" style="overflow-wrap:anywhere;white-space:pre-wrap"></p><p>Eigene Beschreibung wird unverändert übernommen. Malweise und Licht ergänzen englische Vorlagen; keine automatische Übersetzung.</p></details>
 <button id="aiGenerate" type="button" disabled>KI-Bild erzeugen</button>
 <p id="aiStatus" role="status" aria-live="polite">Bereit.</p>
 <img id="aiPreview" alt="KI-Ergebnis" hidden style="width:100%;height:auto;border-radius:8px;object-fit:contain;max-height:300px">
-<button id="aiInsert" type="button" disabled>Als neue Ebene übernehmen</button>
+<button id="aiInsert" type="button" disabled>Als neue Ebene übernehmen</button><button id="aiRecover" type="button" class="secondary" disabled>Letztes KI-Bild erneut laden</button><p>Nach Neustart wird ein gesichertes KI-Bild als normales neues Motiv geladen, ohne die ursprüngliche Ebenenmaske oder Position. Nur tatsächlich empfangene Bilder können gesichert werden.</p>
 <p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Beim Bearbeiten bleibt die Originalebene erhalten. Die Transparenzmaske kann übernommen werden; neu erfundene Konturen werden dadurch abgeschnitten.</p>
 </div></details>
 
@@ -16871,7 +16881,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.93':'Hintergrund ersetzen · AtelierAI 5.93');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.94':'Hintergrund ersetzen · AtelierAI 5.94');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18568,9 +18578,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.drawImage(original,0,0);ctx.drawImage(fill,0,0);return out;
     }finally{$('bgInvertSelection').checked=inverted;}
   }
-  // 5.93: event-driven native bridge; image bytes are fetched in bounded chunks, never in the URL.
+  // 5.94: event-driven native bridge; image bytes are fetched in bounded chunks, never in the URL.
   const aiPanel=$('bgAiStudio');
-  let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null;
+  let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null,aiIncoming=null;
   const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
   const aiEdit=()=>$('aiMode').value==='edit';
   const aiPrompt=()=>[$('aiPrompt').value.trim(),$('aiStyle').value,$('aiLight').value,aiEdit()&&$('aiPreserve').checked?'Preserve the original subject, composition, silhouette, anatomy, pose, perspective and proportions. Only apply the requested visual changes.':''].filter(Boolean).join(', ');
@@ -18581,9 +18591,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('aiSourceInfo').textContent=e&&!e.toneEmptyBase?'Aktive Ebene: '+e.name:'Bitte eine Bild- oder Hintergrundebene wählen.';
     $('aiStrengthVal').textContent=$('aiStrength').value+' %';
     aiGenerate.textContent=edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen';
-    aiGenerate.disabled=!aiToken||!!aiJob||(edit&&(aiProtocol<2||!e||e.toneEmptyBase));
+    aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||(edit&&(!e||e.toneEmptyBase));
+    $('aiReadModel').disabled=!aiToken||aiProtocol<3||!!aiJob; $('aiRecover').disabled=!aiToken||aiProtocol<3||!!aiJob;
     aiInsert.disabled=!aiResult||!!aiJob;
-    for(const id of ['aiMode','aiStrength','aiPreserve','aiAlpha','aiFormat','aiPrompt','aiStyle','aiLight'])$(id).disabled=!!aiJob;
+    for(const id of ['aiMode','aiStrength','aiPreserve','aiAlpha','aiFormat','aiPrompt','aiStyle','aiLight','aiProfile','aiSteps','aiCfg','aiResolution','aiNegative'])$(id).disabled=!!aiJob;
   }
   for(const id of ['aiPrompt','aiStyle','aiLight','aiMode','aiPreserve','aiStrength','aiAlpha'])$(id).addEventListener('input',()=>{syncAiPrompt();syncAi();});
   aiPanel.addEventListener('toggle',syncAi);
@@ -18597,14 +18608,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let x0=w,y0=h,x1=-1,y1=-1;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(scan[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
     if(x1<0)throw Error('Diese Ebene enthält keine sichtbaren Pixel.');
-    const cw=x1-x0+1,ch=y1-y0+1,scale=Math.min(1024/cw,1024/ch);
+    const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value),scale=Math.min(1,limit/cw,limit/ch);
     const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
     const width=Math.max(256,Math.ceil(dw/64)*64),height=Math.max(256,Math.ceil(dh/64)*64);
     const px=Math.floor((width-dw)/2),py=Math.floor((height-dh)/2);
     const input=canvas(width,height),ctx=input.getContext('2d');
     ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,width,height);ctx.imageSmoothingQuality='high';
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
-    const encoded=input.toDataURL('image/png').split(',')[1];
+    const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
     return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,base:pngBase,source:e,keepAlpha:$('aiAlpha').checked};
   }
   async function finishAiResult(job,result){
@@ -18619,29 +18630,42 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         aiResult={src:out.toDataURL('image/png'),label:job.label,edit:true,base:source.base,source:source.source,w:source.w,h:source.h};
       }else aiResult={src:result.src,label:job.label,edit:false};
       aiPreview.src=aiResult.src;aiPreview.hidden=false;
-      aiStatus.textContent=job.edit?'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.';
+      aiStatus.textContent=job.edit?'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
     }catch(error){aiStatus.textContent='KI-Rückgabe: '+error.message;aiResult=null;}
-    finally{aiJob=null;syncAi();}
+    finally{if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;syncAi();}
   }
+  function aiCommand(action,extra={}){window.location.href='atelierki://'+action+'?'+encodeURIComponent(JSON.stringify({token:aiToken,...extra}));}
+  function aiId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);}
+  $('aiReadModel').onclick=()=>{if(aiJob)return;$('aiModelInfo').textContent='Modell wird abgefragt …';aiCommand('config');};
+  $('aiRecover').onclick=()=>{if(aiJob)return;const id=aiId();aiJob={id,label:'Gesichertes KI-Bild',edit:false,recover:true,start:Date.now()};syncAi();aiStatus.textContent='Gesichertes Bild wird geladen …';aiCommand('recover',{id});};
   window.AtelierLocalAI={
-    enable(token,protocol=1){if(typeof token!=='string'||!/^[a-z0-9-]{12,100}$/i.test(token))return false;aiToken=token;aiProtocol=protocol;$('aiNativeState').textContent=protocol>=2?'Scriptable verbunden · Erzeugen und Bearbeiten · Draw Things muss geöffnet sein.':'Scriptable verbunden · Für Ebenenbearbeitung neues 5.93-Script verwenden.';syncAi();return true;},
+    enable(token,protocol=1){if(typeof token!=='string'||!/^[a-z0-9-]{12,100}$/i.test(token))return false;aiToken=token;aiProtocol=protocol;$('aiNativeState').textContent=protocol>=3?'Scriptable verbunden · Modellprofile und Bildsicherung aktiv.':'Bitte das neue 5.94-Script verwenden.';syncAi();return true;},
     refresh(){syncAi();},
+    config(info){$('aiModelInfo').textContent=String(info?.text||'Modell unbekannt').slice(0,600);return true;},
+    report(id,text){if(!aiJob||aiJob.id!==id)return false;$('aiSent').textContent=String(text).slice(0,4000);aiJob.sent=true;return true;},
+    releaseInput(id){if(!aiJob||aiJob.id!==id)return false;if(aiJob.source)aiJob.source.encoded='';return true;},
+    beginResult(id,mime,total){if(!aiJob||aiJob.id!==id||!['image/png','image/jpeg','image/webp'].includes(mime)||!Number.isInteger(total)||total<1||total>25000000)return false;aiIncoming={id,mime,total,parts:[],length:0};return true;},
+    appendResult(id,part){if(!aiIncoming||aiIncoming.id!==id||typeof part!=='string'||part.length>131072||!(/^[A-Za-z0-9+/=]+$/).test(part)||aiIncoming.length+part.length>aiIncoming.total)return false;aiIncoming.parts.push(part);aiIncoming.length+=part.length;return true;},
+    endResult(id){const r=aiIncoming;aiIncoming=null;if(!r||r.id!==id||r.length!==r.total)return false;return this.receive(id,{src:'data:'+r.mime+';base64,'+r.parts.join('')});},
     readImage(id,token,start,length){if(token!==aiToken||!aiJob||aiJob.id!==id||!aiJob.edit||!aiJob.source?.encoded||!Number.isInteger(start)||start<0||!Number.isInteger(length)||length<1||length>131072)return null;return aiJob.source.encoded.slice(start,start+length);},
     receive(id,result){
       if(!aiJob||aiJob.id!==id||aiJob.receiving)return false;
-      const job=aiJob;stopAiTimer();job.receiving=true;
-      if(result?.error){aiJob=null;aiStatus.textContent='KI-Fehler: '+String(result.error).slice(0,600);syncAi();return true;}
-      if(typeof result?.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(result.src)){aiJob=null;aiStatus.textContent='Keine gültigen Bilddaten empfangen.';syncAi();return false;}
+      const job=aiJob;stopAiTimer();aiIncoming=null;job.receiving=true;
+      if(result?.error){if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;aiStatus.textContent='KI-Fehler: '+String(result.error).slice(0,600);syncAi();return true;}
+      if(typeof result?.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(result.src)){if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;aiStatus.textContent='Keine gültigen Bilddaten empfangen.';syncAi();return false;}
       aiStatus.textContent='Bild wird für die Ebenen vorbereitet …';
       void finishAiResult(job,result);return true;
     }
   };
   aiGenerate.addEventListener('click',()=>{
-    if(!aiToken||aiJob||busy||moduleWorkspace||!pngMode)return;
+    if(!aiToken||aiProtocol<3||aiJob||busy||moduleWorkspace||!pngMode)return;
     const edit=aiEdit(),e=selectedStudyLayer();
     if(edit&&(aiProtocol<2||!e||e.toneEmptyBase)){aiStatus.textContent='Bitte Bild-Ebene wählen und das neue Script verwenden.';return;}
     if(![$('aiPrompt').value.trim(),$('aiStyle').value,$('aiLight').value].some(Boolean)){aiStatus.textContent='Bitte Motiv oder Änderungswunsch beschreiben.';return;}
     let [width,height]=$('aiFormat').value.split('x').map(Number),source=null;
+    const stepsRaw=$('aiSteps').value,cfgRaw=$('aiCfg').value,steps=stepsRaw===''?null:Number(stepsRaw),cfg=cfgRaw===''?null:Number(cfgRaw),profile=$('aiProfile').value;
+    if((steps!==null&&(!Number.isInteger(steps)||steps<4||steps>50))||(cfg!==null&&(!Number.isFinite(cfg)||cfg<0||cfg>20))||(profile==='manual'&&(steps===null||cfg===null))){aiStatus.textContent='Bitte gültige Schritte und CFG eingeben (manuell: beide Werte).';return;}
+    const limit=Number($('aiResolution').value),ratio=Math.min(1,limit/Math.max(width,height));width=Math.max(256,Math.round(width*ratio/64)*64);height=Math.max(256,Math.round(height*ratio/64)*64);
     try{if(edit){finishLayerStroke(true);source=prepareAiSource(e);width=source.width;height=source.height;}}catch(error){aiStatus.textContent='Ebene nicht vorbereitet: '+error.message;return;}
     const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
     const label=edit?e.name+' · KI-Bearbeitung':($('aiPrompt').value.trim()||'KI-Bild').slice(0,64);
@@ -18649,9 +18673,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
     const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
     update();aiTimer=setInterval(update,1000);
-    const payload={token:aiToken,id,prompt:aiPrompt(),width,height};
+    const payload={token:aiToken,id,prompt:aiPrompt(),width,height,profile,steps,cfg,negative:$('aiNegative').value.trim()};
     if(edit)Object.assign(payload,{mode:'edit',imageLength:source.encoded.length,strength:Number($('aiStrength').value)/100});
-    window.location.href='atelierki://generate?'+encodeURIComponent(JSON.stringify(payload));
+    aiCommand('generate',payload);
   });
   aiInsert.addEventListener('click',async()=>{
     if(!aiResult||aiJob||busy||moduleWorkspace||!pngMode||overlay.hidden)return;
