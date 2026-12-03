@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.91</title>
+  <title>AtelierAI iPad 5.92</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.90</div>
+    <div class="title">AtelierAI 5.92</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.90</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.92</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15296,6 +15296,21 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           </select></label><label id="bgFocusRow">Motiv hervorheben <select id="bgLayerFocus"><option value="off">Aus</option><option value="gray">Rest schwarz-weiß</option><option value="pale">Rest blass</option></select></label>
           <label>Ebene im Bild antippen <input id="bgLayerPick" type="checkbox" checked></label><details class="bg-ui-help"><summary>Hinweise</summary><p>Vordere Ebenen ausblenden zeigt die Motive bis zur gewählten Ebene. Verdeckte Teile sind nur sichtbar, wenn sie in der PNG-Ebene enthalten sind. Hervorheben ist eine Vorschau und wird nicht ins Bild übernommen.</p></details><button id="bgLayerFit" class="secondary" type="button" disabled>Bild einpassen</button></div></details>
 </div>
+<details class="bg-ui-group" id="bgAiStudio"><summary style="color:#176b59">KI-Studio · Neues Bild</summary><div class="bg-ui-inner">
+<p>Lokale Bilderzeugung mit Draw Things. Im AtelierAI-Script öffnen und Draw Things daneben laufen lassen.</p>
+<p id="aiNativeState" role="status">KI-Verbindung nicht aktiv. Öffne AtelierAI über das neue Scriptable-Script.</p>
+<label>Motiv / Beschreibung<textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="z. B. A red apple on a wooden table" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
+<label>Malweise <select id="aiStyle"><option value="">Keine Vorgabe</option><option value="Expressive oil painting, rich layered colors, painterly brushwork, subtle edges">Ölmalerei</option><option value="Palette knife oil painting, textured impasto, expressive broken color">Spachteltechnik</option><option value="Transparent watercolor, luminous washes, delicate granulation">Aquarell</option><option value="Natural realistic photography, detailed natural textures">Fotorealistisch</option></select></label>
+<label>Licht <select id="aiLight"><option value="">Keine Vorgabe</option><option value="Warm sunlight from the left, luminous edges, cool shadows">Sonne von links</option><option value="Warm sunlight from the right, luminous edges, cool shadows">Sonne von rechts</option><option value="Soft diffuse daylight, subtle shadows">Weiches Tageslicht</option><option value="Dramatic chiaroscuro, strong directional light">Hell-Dunkel-Kontrast</option></select></label>
+<label>Format <select id="aiFormat"><option value="1024x640">Querformat · 1024 × 640</option><option value="640x1024">Hochformat · 640 × 1024</option><option value="768x768">Quadrat · 768 × 768</option></select></label>
+<details class="bg-ui-help"><summary>Englischen Zusatzprompt ansehen</summary><p id="aiCompiled" style="overflow-wrap:anywhere;white-space:pre-wrap"></p><p>Eigene Beschreibung wird unverändert übernommen. Malweise und Licht ergänzen englische Vorlagen; keine automatische Übersetzung.</p></details>
+<button id="aiGenerate" type="button" disabled>KI-Bild erzeugen</button>
+<p id="aiStatus" role="status" aria-live="polite">Bereit.</p>
+<img id="aiPreview" alt="KI-Ergebnis" hidden style="width:100%;height:auto;border-radius:8px;object-fit:contain;max-height:300px">
+<button id="aiInsert" type="button" disabled>Als neue Ebene übernehmen</button>
+<p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Die KI erzeugt zunächst ein ganzes Bild, keine transparente Motivebene.</p>
+</div></details>
+
 <div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben &amp; Größe: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgLightPaintPanel"><summary>Mit Licht malen</summary><div class="bg-ui-inner"><p>Male Licht und Schatten direkt auf die gewählte Motivebene. Die Wirkung bleibt separat, folgt der Objektform und lässt sich jederzeit zurücksetzen.</p><div class="bg-choice"><button id="bgLightPaintOn" type="button" class="secondary" aria-pressed="false">Licht malen</button><button id="bgShadowPaintOn" type="button" class="secondary" aria-pressed="false">Schatten malen</button></div><div class="bg-choice" role="group" aria-label="Lichtwirkung"><button id="bgLightStyleNatural" type="button" aria-pressed="true">Farbabhängig</button><button id="bgLightStyleSun" type="button" class="secondary" aria-pressed="false">Sonnenlicht</button></div><label>Lichtfarbe <input id="bgLightPaintColor" type="color" value="#ffe4a8"></label><label>Schattenfarbe <input id="bgShadowPaintColor" type="color" value="#526b91"></label><label>Pinselgröße <input id="bgLightPaintSize" type="range" min="2" max="600" step="1" value="110"><output id="bgLightPaintSizeVal">110 px</output></label><div class="bg-brush-fine" role="group" aria-label="Pinselgröße fein einstellen"><button type="button" data-light-size="-5" class="secondary">−5</button><button type="button" data-light-size="-1" class="secondary">−1</button><span>Pixel</span><button type="button" data-light-size="1" class="secondary">+1</button><button type="button" data-light-size="5" class="secondary">+5</button></div><label>Stärke <input id="bgLightPaintStrength" type="range" min="1" max="100" value="28"><output id="bgLightPaintStrengthVal">28 %</output></label><label>Weiche Kante <input id="bgLightPaintEdge" type="range" min="0" max="100" value="85"><output id="bgLightPaintEdgeVal">85 %</output></label><div class="bg-choice"><button id="bgLightPaintOff" class="secondary" type="button">Lichtpinsel aus</button><button id="bgLightPaintReset" class="secondary" type="button">Lichtmalerei löschen</button></div><p>Das Licht verändert die vorhandenen Bildfarben statt eine helle Farbe darüberzulegen. „Farbabhängig“ hellt möglichst farbtreu auf; „Sonnenlicht“ bringt warme, goldene Lichtwirkung. Schatten werden farbig und kühl abgetönt. Zwei Finger zoomen weiterhin.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
@@ -16845,7 +16860,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.90':'Hintergrund ersetzen · AtelierAI 5.90');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.92':'Hintergrund ersetzen · AtelierAI 5.92');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18542,6 +18557,61 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.drawImage(original,0,0);ctx.drawImage(fill,0,0);return out;
     }finally{$('bgInvertSelection').checked=inverted;}
   }
+  // 5.92: native Scriptable bridge; no browser polling or HTTP fetch.
+  const aiPanel=$('bgAiStudio');
+  let aiToken='',aiJob=null,aiResult=null,aiTimer=null;
+  const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
+  const aiPrompt=()=>[$('aiPrompt').value.trim(),$('aiStyle').value,$('aiLight').value].filter(Boolean).join(', ');
+  function syncAiPrompt(){ $('aiCompiled').textContent=aiPrompt()||'Noch keine Beschreibung.'; }
+  for(const id of ['aiPrompt','aiStyle','aiLight'])$(id).addEventListener('input',syncAiPrompt);
+  syncAiPrompt();
+  function syncAi(){aiGenerate.disabled=!aiToken||!!aiJob;aiInsert.disabled=!aiResult||!!aiJob;}
+  function stopAiTimer(){if(aiTimer!==null){clearInterval(aiTimer);aiTimer=null;}}
+  window.AtelierLocalAI={
+    enable(token){if(typeof token!=='string'||!/^[a-z0-9-]{12,100}$/i.test(token))return false;aiToken=token;$('aiNativeState').textContent='Scriptable verbunden · Draw Things muss geöffnet sein.';syncAi();return true;},
+    receive(id,result){
+      if(!aiJob||aiJob.id!==id)return false;
+      const job=aiJob;aiJob=null;stopAiTimer();
+      if(result?.error){aiStatus.textContent='KI-Fehler: '+String(result.error).slice(0,600);syncAi();return true;}
+      if(typeof result?.src!=='string'||!/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=\r\n]+$/.test(result.src)){aiStatus.textContent='Keine gültigen Bilddaten empfangen.';syncAi();return false;}
+      aiResult={src:result.src,label:job.label};aiPreview.src=aiResult.src;aiPreview.hidden=false;aiStatus.textContent='Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.';syncAi();return true;
+    }
+  };
+  aiGenerate.addEventListener('click',()=>{
+    if(!aiToken||aiJob||busy||moduleWorkspace||!pngMode)return;
+    const prompt=aiPrompt();if(!prompt){aiStatus.textContent='Bitte ein Motiv beschreiben.';return;}
+    const [width,height]=$('aiFormat').value.split('x').map(Number);
+    const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
+    aiJob={id,label:($('aiPrompt').value.trim()||'KI-Bild').slice(0,64),start:Date.now()};
+    aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
+    const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
+    update();aiTimer=setInterval(update,1000);
+    const payload={token:aiToken,id,prompt,width,height};
+    // The native callback intercepts the custom navigation and cancels it.
+    window.location.href='atelierki://generate?'+encodeURIComponent(JSON.stringify(payload));
+  });
+  aiInsert.addEventListener('click',async()=>{
+    if(!aiResult||aiJob||busy||moduleWorkspace||!pngMode||overlay.hidden)return;
+    const result=aiResult;
+    finishLayerStroke(true);busy=true;ui();
+    try{
+      const image=await bridge.decodeImage(result.src);
+      if(!image.width||!image.height)throw Error('Bild konnte nicht geladen werden.');
+      // Standard PNG data keeps project export and all existing layer tools compatible.
+      const out=canvas(image.width,image.height);out.getContext('2d').drawImage(image,0,0);
+      const data=await bridge.encodeCanvas(out);
+      const entry={name:'KI · '+result.label,image:out,data,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+      // Existing tone-layer helper creates a transparent frame if the scene is empty.
+      setSingleToneLayer(entry);
+      hiddenBaseFill.value='transparent';paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
+      showPngRows();renderPngStack();fit();
+      aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
+      aiStatus.textContent='Als neue Ebene eingefügt. Schließen sichert den Ebenenaufbau.';
+      say('KI-Bild als eigene Ebene eingefügt. Vorhandene Ebenen bleiben erhalten.');
+    }catch(error){aiStatus.textContent='Übernahme nicht möglich: '+error.message;}
+    finally{busy=false;ui();syncAi();}
+  });
+
   // 5.64: mutually exclusive original-pixel color-family layers.
   const familyButton=$('autoFamilyLayers'),familyStatus=$('autoFamilyStatus');
   familyButton.addEventListener('click',async()=>{

@@ -1,3 +1,15 @@
+AtelierAI iPad 5.92 – Lokales KI-Studio (erster Integrationstest)
+
+Grundlage: 5.91 Gemeinsame Lichtkanten; vorhandene Funktionen bleiben erhalten.
+1. Die 13 Dateien der ZIP im bestehenden GitHub-Pages-Ordner ersetzen.
+2. In Scriptable den Code der separat gelieferten Datei AtelierAI_5.92_Scriptable.txt in ein neues Script kopieren.
+3. Draw Things daneben geöffnet lassen; HTTP-Server 127.0.0.1:7860, Z-Image-Turbo geladen.
+4. Das neue Script starten. AtelierAI > Hintergrund ersetzen > PNG-Ebenen > KI-Studio · Neues Bild.
+5. Beschreibung, Malweise, Licht, Format wählen. KI-Bild erzeugen. Vorschau prüfen, als neue Ebene übernehmen.
+6. Schließen & Ebenen behalten; Projekt wie gewohnt speichern.
+
+Die Berechnung nutzt lokale HTTP-Aufträge aus Scriptable, nicht aus Safari. Kein zusätzlicher KI-Dienst. Ohne Scriptable bleiben die übrigen Funktionen nutzbar. Es gibt keinen tatsächlichen KI-Fortschrittswert, nur Laufzeit. Keine automatische Übersetzung freier Texte, keine Bildbearbeitung vorhandener Ebenen und keine automatische Freistellung in dieser Version. Auf iPad noch nicht getestet. Das alte Script und die ZIP 5.91 behalten.
+
 AtelierAI iPad 5.86 – Modul-Ergebnisse als echte Ebenen übernehmen
 
 - „Als Ebene übernehmen“ aus einer Modulbearbeitung wird im Ebenen-Arbeitsbereich an den übergeordneten Projektebenenstapel weitergereicht.
