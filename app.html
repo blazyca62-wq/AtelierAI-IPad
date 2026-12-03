@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.90</title>
+  <title>AtelierAI iPad 5.91</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15352,8 +15352,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Schatten vertiefen <input id="bgSceneLightShadows" type="range" min="0" max="100" value="40"><output id="bgSceneLightShadowsVal">40 %</output></label>
 <label>Lichtfarbe <input id="bgSceneLightColor" type="color" value="#ffe6bd"></label><label>Schattenfarbe <input id="bgSceneShadowColor" type="color" value="#667da6"></label>
 <label>Farbigkeit <input id="bgSceneLightColorAmount" type="range" min="0" max="100" value="35"><output id="bgSceneLightColorAmountVal">35 %</output></label>
+<label>Lichtsaum an Außenkanten <input id="bgSceneLightRim" type="range" min="0" max="100" value="45"><output id="bgSceneLightRimVal">45 %</output></label>
 <button id="bgSceneLightApply" type="button">Gemeinsames Licht anwenden</button><button id="bgSceneLightClear" class="secondary" type="button">Gemeinsames Licht zurücksetzen</button>
-<p>Eine Lichtquelle für Hintergrund und alle Motive. Nach dem Einschalten wirken die Regler sofort. Position im Gesamtbild und vorhandene Tonwerte bestimmen die Wirkung: Lichter bleiben differenziert, Schatten erhalten eine eigene Farbe. Auch neu eingefügte Ebenen bekommen dasselbe Licht. Transparenz, Projekt und Varianten bleiben erhalten.</p><p>Malerische 2D-Beleuchtung: Vorhandene Fotoschatten werden nicht räumlich neu berechnet; es entstehen keine Schlagschatten.</p></details></details><details data-studio-category><summary>Motive verbinden</summary><details data-studio-tool><summary>Konturen auflösen</summary><p class="studio-purpose">Gewählte Ebene · Kanten automatisch oder mit Pencil auflösen.</p><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
+<p>Eine gemeinsame Lichtquelle für Hintergrund und alle Motive. Wähle die Richtung und Stärke. AtelierAI hellt die zugewandten Bildbereiche auf und erzeugt zusätzlich einen feinen Lichtsaum an den Außenkanten jeder transparent freigestellten Ebene. Warme Sonne oder kühles Mondlicht sind möglich. Die Wirkung bleibt reversibel und wird im Projekt gespeichert.</p><p>Technische 2D-Näherung ohne KI: Die Kantenbeleuchtung nutzt die Transparenz der Ebenen. Räumliche Rundungen, verdeckte Flächen und echte Schlagschatten kann sie nicht zuverlässig erkennen.</p></details></details><details data-studio-category><summary>Motive verbinden</summary><details data-studio-tool><summary>Konturen auflösen</summary><p class="studio-purpose">Gewählte Ebene · Kanten automatisch oder mit Pencil auflösen.</p><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
 <label>Kantenbereich <select id="bgEdgeSide"><option value="all">Alle Kanten</option><option value="left">Links</option><option value="right">Rechts</option><option value="top">Oben</option><option value="bottom">Unten</option></select></label><button id="bgEdgeReset" class="secondary" type="button">Konturen auflösen zurücksetzen</button><label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
 <label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>Wirkt nur nach innen an vorhandenen Konturen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
 <button id="bgDissolvePick" class="secondary" type="button" aria-pressed="false">Farbe im Motiv aufnehmen</button><label>Aufgenommene Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
@@ -15943,7 +15944,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const sharedTargets=new Set();
   let sharedTargetsKey='',sharedTargetCounter=0;
   const sharedTargetIds=new WeakMap();
-  const normalizeSceneLight=v=>({direction:['nw','ne','w','e','n','s','sw','se'].includes(v?.direction)?v.direction:'nw',amount:fxNumber(v?.amount,0,100),highlights:fxNumber(v?.highlights,0,100,55),shadows:fxNumber(v?.shadows,0,100,40),lightColor:fxHex(v?.lightColor,'#ffe6bd'),shadowColor:fxHex(v?.shadowColor,'#667da6'),colorAmount:fxNumber(v?.colorAmount,0,100,35)});
+  const normalizeSceneLight=v=>({direction:['nw','ne','w','e','n','s','sw','se'].includes(v?.direction)?v.direction:'nw',amount:fxNumber(v?.amount,0,100),highlights:fxNumber(v?.highlights,0,100,55),shadows:fxNumber(v?.shadows,0,100,40),lightColor:fxHex(v?.lightColor,'#ffe6bd'),shadowColor:fxHex(v?.shadowColor,'#667da6'),colorAmount:fxNumber(v?.colorAmount,0,100,35),rim:fxNumber(v?.rim,0,100,45)});
   const normalizeShared=v=>v&&typeof v.data==='string'&&typeof v.id==='string'?{id:v.id,data:v.data,image:v.image||null,name:String(v.name||'Gemeinsames Bild').slice(0,100),x:fxNumber(v.x,-300,300),y:fxNumber(v.y,-300,300),scale:fxNumber(v.scale,.1,30,1)}:null;
   function ideaMessage(message){$('bgIdeasStatus').textContent=message;say(message);}
   function syncIdeas(){
@@ -16085,7 +16086,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const norm=Math.abs(vx)+Math.abs(vy),amount=f.amount/100;
     const color=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
     const deviation=hex=>{const c=color(hex),y=.2126*c[0]+.7152*c[1]+.0722*c[2];return c.map(v=>v-y)};
-    const light=deviation(f.lightColor),shadow=deviation(f.shadowColor);
+    const light=deviation(f.lightColor),shadow=deviation(f.shadowColor),rimColor=color(f.lightColor);
+    // Transparenzkante auf der dem Licht zugewandten Seite: rein geometrisch, ohne KI.
+    const alpha=new Uint8Array(w*h);for(let p=0,j=3;p<alpha.length;p++,j+=4)alpha[p]=d[j];
+    const rimAmount=amount*(f.rim||0)/100;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const i=(y*w+x)*4;if(!d[i+3])continue;
       const lum=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
@@ -16098,10 +16102,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         let c=d[i+k];c=exposure>=0?c+(255-c)*exposure:c*(1+exposure);
         c+=mix*(hi*light[k]+lo*shadow[k]);d[i+k]=c;
       }
+      if(rimAmount>0){
+        const sx=Math.max(0,Math.min(w-1,x+vx)),sy=Math.max(0,Math.min(h-1,y+vy));
+        const neighbor=alpha[sy*w+sx]/255,edge=Math.max(0,(d[i+3]/255-neighbor));
+        const rim=Math.min(.82,edge*rimAmount*.95);
+        if(rim>0)for(let k=0;k<3;k++)d[i+k]=d[i+k]+(rimColor[k]-d[i+k])*rim;
+      }
     }
     ctx.putImageData(image,0,0);
   }
-  const sceneControlMap={bgSceneLightDirection:'direction',bgSceneLightAmount:'amount',bgSceneLightHighlights:'highlights',bgSceneLightShadows:'shadows',bgSceneLightColor:'lightColor',bgSceneShadowColor:'shadowColor',bgSceneLightColorAmount:'colorAmount'};
+  const sceneControlMap={bgSceneLightDirection:'direction',bgSceneLightAmount:'amount',bgSceneLightHighlights:'highlights',bgSceneLightShadows:'shadows',bgSceneLightColor:'lightColor',bgSceneShadowColor:'shadowColor',bgSceneLightColorAmount:'colorAmount',bgSceneLightRim:'rim'};
   let sceneControlHistory=false;
   function syncSceneLightControls(){
     const f=normalizeSceneLight(sceneLight);$('bgSceneLightEnabled').checked=f.amount>0;
