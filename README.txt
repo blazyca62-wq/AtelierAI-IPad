@@ -992,3 +992,6 @@ AtelierAI 3.46 – Werkzeugmenü öffnet sich jetzt über der linken Bildspalte 
 
 
 5.71 – Tonwerte: Übernahme als genau eine sichtbare transparente Motivebene ohne Originalbild oder alte Ebenen. Leerer technischer Rahmen ist keine Bildlage. Vorherigen Stapel bei geöffnetem Ebenenmodus mit Aufbau zurück wiederherstellen.
+
+
+5.93: KI-Studio – aktive Ebene bearbeiten (img2img). Neues Scriptable-Script erforderlich. Aktive Ebene wird im Projektkoordinatensystem gerendert, proportional skaliert und gepolstert. Rückgabe muss dieselben KI-Bildmaße haben; optional wird die originale Alpha-Maske wieder angewendet. Übernahme als zusätzliche Ebene direkt über der Quelle. Original bleibt erhalten (optional ausgeblendet). Projektweite Licht-/Mischeffekte werden nicht in die Eingabe eingebrannt. Kein automatischer Übersetzer; englische Zusatzvorlagen. Kein iPad-Laufzeittest.
