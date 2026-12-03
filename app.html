@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.89</title>
+  <title>AtelierAI iPad 5.90</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.88</div>
+    <div class="title">AtelierAI 5.90</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15221,7 +15221,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
-/* 5.88 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
+/* 5.90 – Ebenen: kurze Hauptansicht, Werkzeuge in Gruppen. */
 #bgLayerControls{gap:10px;min-width:0}
 #bgLayerControls .bg-ui-title{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:#62655e;font-weight:750;margin:0}
 #bgLayerControls .bg-ui-card{display:grid;gap:7px;background:#fff;border:1px solid #dcded7;border-radius:12px;padding:9px;min-width:0}
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.88</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.90</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15665,7 +15665,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let brushMode=null,brushStroke=null,brushCursor=null,brushLayer=null,brushCoverage=null,brushMaskCache=null;
   let brushStrokes=[],brushRevision=0;
 
-  // 5.88: composition variants and reversible creative effects.
+  // 5.90: composition variants and reversible creative effects.
   let compositionVariants=[],activeVariantId=null,fxCompare=false,fxRaf=0;
   const fxHistory=new Set();
   const fxNumber=(v,min,max,fallback=0)=>Number.isFinite(v)?Math.max(min,Math.min(max,v)):fallback;
@@ -15938,7 +15938,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     s.entry.hitCanvas=s.entry.focusCanvas=null;
   }
 
-  // 5.88: six compact ideas, sharing one scene coordinate system.
+  // 5.90: six compact ideas, sharing one scene coordinate system.
   let sceneLight={direction:'nw',amount:0};
   const sharedTargets=new Set();
   let sharedTargetsKey='',sharedTargetCounter=0;
@@ -16174,7 +16174,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgSharedReset').addEventListener('click',()=>runIdea(async()=>{const e=selectedStudyLayer();if(!e?.shared)return;const id=e.shared.id;rememberPngScene();stopFxTools();for(const item of [pngBase,...pngLayers])if(item?.shared?.id===id)item.shared=null;showPngRows();renderPngStack();ideaMessage('Gemeinsames Bild zurückgesetzt. Die ursprünglichen Motive sind wieder sichtbar.');}));
 
 
-  // 5.88: additional studio tools reuse the layer renderer and project history.
+  // 5.90: additional studio tools reuse the layer renderer and project history.
   // Surface layers are normal transparent PNG layers, tagged for replace/reset and project round trips.
   const surfaceTools={colorBreak:'bgColorBreak',paletteKnife:'bgPaletteKnife'};
   function normalizeSurfaceSettings(v={}){return {size:fxNumber(v.size,1,30,10),count:Math.round(fxNumber(v.count,8,160,40)),strength:fxNumber(v.strength,0,100,30),source:v.source==='base'?'base':'layers',direction:['horizontal','vertical','diagonal'].includes(v.direction)?v.direction:'mixed',seed:Math.round(fxNumber(v.seed,1,2147483646,24681357))};}
@@ -16835,7 +16835,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.88':'Hintergrund ersetzen · AtelierAI 5.88');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.90':'Hintergrund ersetzen · AtelierAI 5.90');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
