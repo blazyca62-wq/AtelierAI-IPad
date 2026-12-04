@@ -1,3 +1,7 @@
+AtelierAI iPad 5.97 – automatische Motivebenen-Ausrichtung
+- Nur bei aktiver Motivebene (nicht Hintergrund, nicht Ganzbild, nicht Neugenerierung). Kleine globale Verschiebungen und Skalierung werden bei ausreichender Übereinstimmung automatisch korrigiert. Bei unsicherer Zuordnung keine Korrektur. Keine lokale Verformung.
+- Bestehende Qwen-Parameter unverändert; Script 5.97 mit angepasster Versionsprüfung verwenden.
+
 AtelierAI iPad 5.96 – direkter KI-Ganzbildzugang
 - Neuer grüner Knopf „Ganzes Bild mit KI bearbeiten · ohne Lasso“ direkt unter Freistellen / PNG-Ebenen; öffnet das KI-Studio und wählt Ganzbild.
 - Ganzbild ist im KI-Studio standardmäßig ausgewählt. Prompt löschen bleibt verfügbar.

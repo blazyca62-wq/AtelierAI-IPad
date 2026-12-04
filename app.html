@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.96</title>
+  <title>AtelierAI iPad 5.97</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.96</div>
+    <div class="title">AtelierAI 5.97</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.96</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.97</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16883,7 +16883,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.96':'Hintergrund ersetzen · AtelierAI 5.96');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.97':'Hintergrund ersetzen · AtelierAI 5.97');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18638,19 +18638,57 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
     return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:$('aiAlpha').checked};
   }
+  // Estimate only a small global translation and uniform scale. No local warping.
+  // Source coordinates are mapped to matching result coordinates; the inverse is applied on return.
+  function estimateAiLayerAlignment(a,b,alpha,w,h){
+    const grad=p=>{const l=new Float32Array(w*h),gx=new Float32Array(w*h),gy=new Float32Array(w*h);for(let i=0;i<l.length;i++)l[i]=.2126*p[4*i]+.7152*p[4*i+1]+.0722*p[4*i+2];for(let y=1;y<h-1;y++)for(let x=1;x<w-1;x++){const i=y*w+x;gx[i]=(l[i+1]-l[i-1])*.5;gy[i]=(l[i+w]-l[i-w])*.5;}return {gx,gy};};
+    const A=grad(a),B=grad(b),cx=(w-1)/2,cy=(h-1)/2,pts=[],groups=new Set();
+    // Select spatially distributed strong edges, excluding the grey padding / alpha boundary.
+    const cell=Math.max(4,Math.round(Math.max(w,h)/24));
+    for(let y=2;y<h-2;y+=cell)for(let x=2;x<w-2;x+=cell){let best=null;for(let yy=y;yy<Math.min(y+cell,h-2);yy++)for(let xx=x;xx<Math.min(x+cell,w-2);xx++){const i=yy*w+xx;if(alpha[4*i+3]<230||alpha[4*(i-1)+3]<200||alpha[4*(i+1)+3]<200||alpha[4*(i-w)+3]<200||alpha[4*(i+w)+3]<200)continue;const m=Math.hypot(A.gx[i],A.gy[i]);if(m>8&&(!best||m>best.m))best={x:xx,y:yy,m,ux:A.gx[i]/m,uy:A.gy[i]/m,g:(xx>cx?1:0)+(yy>cy?2:0)};}if(best){pts.push(best);groups.add(best.g);}}
+    if(pts.length<36||groups.size<2)return null;
+    function score(dx,dy,s,detail=false){let total=0;const gs=[0,0,0,0],n=[0,0,0,0];for(const p of pts){const xx=Math.round(cx+(p.x-cx)*s+dx),yy=Math.round(cy+(p.y-cy)*s+dy);let v=0;if(xx>0&&xx<w-1&&yy>0&&yy<h-1){const i=yy*w+xx,m=Math.hypot(B.gx[i],B.gy[i]);if(m>3)v=(p.ux*B.gx[i]+p.uy*B.gy[i])/m*Math.min(1,m/Math.max(5,p.m*.35));}total+=v;gs[p.g]+=v;n[p.g]++;}return detail?{value:total/pts.length,groups:gs.map((v,i)=>n[i]>=8?v/n[i]:null)}:total/pts.length;}
+    const maxX=Math.max(1,Math.round(w*.055)),maxY=Math.max(1,Math.round(h*.055)),identity=score(0,0,1,true);let best={dx:0,dy:0,s:1,value:identity.value};
+    const tryOne=(dx,dy,s)=>{if(Math.abs(dx)>maxX||Math.abs(dy)>maxY||s<.96-1e-6||s>1.04+1e-6)return;const value=score(dx,dy,s)-.003*(Math.abs(dx)/maxX+Math.abs(dy)/maxY+Math.abs(s-1)/.04);if(value>best.value)best={dx,dy,s,value};};
+    for(const s of [.96,.98,1,1.02,1.04])for(let dy=-maxY;dy<=maxY;dy++)for(let dx=-maxX;dx<=maxX;dx++)tryOne(dx,dy,s);
+    const coarse={...best};for(let k=-2;k<=2;k++)for(let j=-1;j<=1;j++)for(let i=-1;i<=1;i++)tryOne(coarse.dx+i*.5,coarse.dy+j*.5,coarse.s+k*.005);
+    const final=score(best.dx,best.dy,best.s,true);let good=0,bad=0;for(let i=0;i<4;i++){if(final.groups[i]===null||identity.groups[i]===null)continue;const gain=final.groups[i]-identity.groups[i];if(gain>.025)good++;if(gain<-.035)bad++;}
+    if(final.value<.46||final.value-identity.value<.055||good<2||bad>0)return null;
+    return best;
+  }
+  function alignAiMotif(source,im){
+    if(source.whole||!source.source||source.source===source.base)return null;
+    const ratio=Math.min(1,160/Math.max(source.width,source.height)),w=Math.max(3,Math.round(source.width*ratio)),h=Math.max(3,Math.round(source.height*ratio));
+    const ref=canvas(w,h),candidate=canvas(w,h),alpha=canvas(w,h),rc=ref.getContext('2d'),bc=candidate.getContext('2d'),ac=alpha.getContext('2d');
+    const sx=w/source.width,sy=h/source.height;
+    const place=ctx=>ctx.drawImage(source.mask,source.x0,source.y0,source.cw,source.ch,source.px*sx,source.py*sy,source.dw*sx,source.dh*sy);
+    rc.fillStyle='#b0b0b0';rc.fillRect(0,0,w,h);place(rc);place(ac);bc.drawImage(im,0,0,w,h);
+    const fit=estimateAiLayerAlignment(rc.getImageData(0,0,w,h).data,bc.getImageData(0,0,w,h).data,ac.getImageData(0,0,w,h).data,w,h);
+    for(const c of [ref,candidate,alpha])c.width=c.height=1;
+    if(!fit)return null;
+    const aligned=canvas(source.width,source.height),ctx=aligned.getContext('2d'),cx=source.width/2,cy=source.height/2;
+    // Keep original result at uncovered frame edges; no transparent wedges.
+    ctx.drawImage(im,0,0);ctx.imageSmoothingQuality='high';ctx.translate(cx,cy);ctx.scale(1/fit.s,1/fit.s);ctx.translate(-cx-fit.dx/sx,-cy-fit.dy/sy);ctx.drawImage(im,0,0);
+    return aligned;
+  }
   async function finishAiResult(job,result){
+    let wasAligned=false;
     try{
       if(job.edit){
         const source=job.source,im=await bridge.decodeImage(result.src);
         if(!im.width||!im.height)throw Error('Bild konnte nicht geladen werden.');
         if(im.width!==source.width||im.height!==source.height)throw Error('Draw Things lieferte '+im.width+' × '+im.height+' statt '+source.width+' × '+source.height+'. Bitte Bildgröße im Modell prüfen.');
         const out=canvas(source.w,source.h),ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';
-        ctx.drawImage(im,source.px,source.py,source.dw,source.dh,source.x0,source.y0,source.cw,source.ch);
+        let aligned=null;
+        try{aligned=alignAiMotif(source,im);}catch(error){console.warn('KI-Ausrichtung übersprungen',error);}
+        wasAligned=!!aligned;
+        ctx.drawImage(aligned||im,source.px,source.py,source.dw,source.dh,source.x0,source.y0,source.cw,source.ch);
+        if(aligned)aligned.width=aligned.height=1;
         if(source.keepAlpha){ctx.globalCompositeOperation='destination-in';ctx.drawImage(source.mask,0,0);ctx.globalCompositeOperation='source-over';}
         aiResult={src:out.toDataURL('image/png'),label:job.label,edit:true,base:source.base,source:source.source,whole:source.whole,raw:source.raw,layers:source.layers,w:source.w,h:source.h};
       }else aiResult={src:result.src,label:job.label,edit:false};
       aiPreview.src=aiResult.src;aiPreview.hidden=false;
-      aiStatus.textContent=job.edit?'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
+      aiStatus.textContent=job.edit?(wasAligned?'Motivebene automatisch ausgerichtet. ':'')+'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
     }catch(error){aiStatus.textContent='KI-Rückgabe: '+error.message;aiResult=null;}
     finally{if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;syncAi();}
   }
