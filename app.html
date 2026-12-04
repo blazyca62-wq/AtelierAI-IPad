@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.04</title>
+  <title>AtelierAI iPad 6.05</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.04</div>
+    <div class="title">AtelierAI 6.05</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.04</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.05</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15307,8 +15307,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="pose">Kopf oder Pose ändern</option>
 <option value="remove">Objekt entfernen</option>
 <option value="region">Bereich frei ändern</option>
+<option value="reference">Mit Referenzbild bearbeiten</option>
 </select></label>
 <label id="aiLightOutputRow" hidden>Lichtergebnis <select id="aiLightOutput"><option value="transfer">Licht übertragen · Konturen fest</option><option value="direct">Draw-Things-Ergebnis direkt</option></select></label>
+<div id="aiReferenceRow" hidden>
+<label>Referenzbild <input id="aiReferenceFile" type="file" accept="image/*"></label>
+<label>Übernehmen <select id="aiReferenceMode"><option value="color">Farben</option><option value="style">Malstil</option><option value="pose">Pose</option></select></label>
+<img id="aiReferencePreview" alt="Gewähltes Referenzbild" hidden style="max-width:100%;max-height:120px;object-fit:contain">
+<button id="aiReferenceClear" type="button" class="secondary" hidden>Referenz entfernen</button>
+<p id="aiReferenceStatus" role="status">Wähle ein Bild als Vorlage.</p>
+</div>
 <label>Motiv / Änderungswunsch<textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="z. B. A red apple on a wooden table" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
 <button id="aiClearPrompt" type="button" class="secondary">Prompt löschen</button>
 <label id="aiStyleRow">Malweise <select id="aiStyle"><option value="">Keine Vorgabe</option><option value="Expressive oil painting, rich layered colors, painterly brushwork, subtle edges">Ölmalerei</option><option value="Palette knife oil painting, textured impasto, expressive broken color">Spachteltechnik</option><option value="Transparent watercolor, luminous washes, delicate granulation">Aquarell</option><option value="Natural realistic photography, detailed natural textures">Fotorealistisch</option></select></label>
@@ -16895,7 +16903,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.04':'Hintergrund ersetzen · AtelierAI 6.04');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.05':'Hintergrund ersetzen · AtelierAI 6.05');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18598,6 +18606,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // 5.94: event-driven native bridge; image bytes are fetched in bounded chunks, never in the URL.
   const aiPanel=$('bgAiStudio');
   let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null,aiIncoming=null;
+  let aiReferenceImage=null,aiReferenceLoading=false,aiReferenceRevision=0;
   let aiLassoArmed=false,aiLassoPath=[],aiLassoKey=null,aiLassoRegions=[];
   const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
   const aiEdit=()=>$('aiMode').value!=='new';
@@ -18614,10 +18623,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     remove:'Remove the specified object completely, including its associated shadow where selected. Reconstruct the scene behind it with matching colors, lighting, texture and perspective.'
   };
   const aiStyle=()=>aiTask()==='general'?$('aiStyle').value:'';
-  const aiLight=()=>aiNeedsRegion()?'':$('aiLight').value;
-  function aiHasPrompt(){return Boolean($('aiPrompt').value.trim()||aiStyle()||aiLight());}
+  const aiUsesReference=()=>aiTask()==='reference';
+  const aiLight=()=>aiNeedsRegion()||aiUsesReference()?'':$('aiLight').value;
+  const aiReferenceInstructions={
+    color:'Transfer the reference palette and color relationships to the target, preserving target composition, subjects, edges and tonal structure.',
+    style:'Apply the reference painting technique, brushwork, edge treatment and texture to the target. Preserve the target subject and composition.',
+    pose:'Match the body posture, head direction and limb arrangement of the reference. Preserve the target subject identity, markings and scene.'
+  };
+  function aiHasPrompt(){return aiUsesReference()?!!aiReferenceImage&&!aiReferenceLoading:Boolean($('aiPrompt').value.trim()||aiStyle()||aiLight());}
   const aiPrompt=()=>[
-    $('aiPrompt').value.trim(),aiStyle(),aiLight(),aiInstructions[aiTask()],
+    $('aiPrompt').value.trim(),aiStyle(),aiLight(),aiUsesReference()?aiReferenceInstructions[$('aiReferenceMode').value]:aiInstructions[aiTask()],
     aiTask()==='general'&&aiEdit()&&$('aiPreserve').checked
       ? 'Apply the requested change. Preserve all unrelated areas, proportions and composition; allow the necessary changes to the requested subject or pose.' : ''
   ].filter(Boolean).join(', ');
@@ -18684,29 +18699,70 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('aiLightOutputRow').hidden=!relight;
     $('aiLightOutput').disabled=!!aiJob;
     $('aiStyleRow').hidden=task!=='general';
-    $('aiLight').closest('label').hidden=aiNeedsRegion();
+    $('aiLight').closest('label').hidden=aiNeedsRegion()||aiUsesReference();
+    $('aiReferenceRow').hidden=!aiUsesReference();
+    $('aiReferenceClear').hidden=!aiReferenceImage&&!aiReferenceLoading;
     $('aiAlpha').closest('label').hidden=relight;
     $('aiPreserve').closest('label').hidden=task!=='general';
     $('aiPrompt').placeholder=({
       relight:'z. B. Warm sunlight from the left',
       pose:'z. B. Turn the zebra’s head slightly to the left',
       remove:'z. B. Remove the branch in front of the zebra',
-      region:'z. B. Replace the fence with a low stone wall'
+      region:'z. B. Replace the fence with a low stone wall',
+      reference:'Optional: z. B. nur das Blau der Iris übernehmen'
     })[task]||(edit?'Gewünschte Änderung beschreiben':'z. B. A red apple on a wooden table');
     $('aiEditControls').hidden=!edit;$('aiFormatRow').hidden=edit;
     $('aiSourceInfo').textContent=whole?(aiWholeAvailable()?(pngBase?'Ganzes Bild: sichtbare Ebenenkomposition':'Ganzes Originalbild · kein Lasso nötig'):'Bitte zuerst ein Bild öffnen.'):e?'Aktive Ebene: '+e.name:'Bitte eine Bild- oder Hintergrundebene wählen.';
     $('aiStrengthVal').textContent=$('aiStrength').value+' %';
-    aiGenerate.textContent=({relight:'Nur Licht bearbeiten',pose:'Kopf oder Pose ändern',remove:'Objekt entfernen',region:'Bereich ändern'})[task]||(whole?'Ganzes Bild mit KI bearbeiten':edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen');
+    aiGenerate.textContent=({relight:'Nur Licht bearbeiten',pose:'Kopf oder Pose ändern',remove:'Objekt entfernen',region:'Bereich ändern',reference:'Referenz anwenden'})[task]||(whole?'Ganzes Bild mit KI bearbeiten':edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen');
     aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||aiLassoArmed||!aiHasPrompt()||(aiNeedsRegion()&&!aiLassoRegions.length)||(edit&&(whole?!aiWholeAvailable():!e))||(!edit&&!pngMode);
     $('aiClearPrompt').disabled=!!aiJob||!$('aiPrompt').value;
     $('aiWholeQuick').disabled=!!aiJob||busy;
     $('aiReadModel').disabled=!aiToken||aiProtocol<3||!!aiJob; $('aiRecover').disabled=!aiToken||aiProtocol<3||!!aiJob;
     aiInsert.disabled=!aiResult||!!aiJob;
-    for(const id of ['aiMode','aiTask','aiStrength','aiPreserve','aiAlpha','aiFormat','aiPrompt','aiStyle','aiLight','aiProfile','aiSteps','aiCfg','aiResolution','aiNegative'])$(id).disabled=!!aiJob;
+    for(const id of ['aiMode','aiTask','aiStrength','aiPreserve','aiAlpha','aiFormat','aiPrompt','aiStyle','aiLight','aiProfile','aiSteps','aiCfg','aiResolution','aiNegative','aiReferenceFile','aiReferenceMode','aiReferenceClear'])$(id).disabled=!!aiJob;
   }
   for(const id of ['aiPrompt','aiStyle','aiLight','aiMode','aiPreserve','aiStrength','aiAlpha'])$(id).addEventListener('input',()=>{syncAiPrompt();syncAi();if(id==='aiMode')render();});
+  $('aiReferenceMode').addEventListener('change',()=>{syncAiPrompt();syncAi();});
+  function setAiReference(image,status){
+    if(aiReferenceImage)aiReferenceImage.width=aiReferenceImage.height=1;
+    aiReferenceImage=image;
+    aiReferenceLoading=false;
+    const thumbnail=$('aiReferencePreview');
+    thumbnail.hidden=!image;
+    if(image)thumbnail.src=image.toDataURL('image/jpeg',.78);
+    else thumbnail.removeAttribute('src');
+    $('aiReferenceStatus').textContent=status;
+    syncAiPrompt();syncAi();
+  }
+  $('aiReferenceClear').addEventListener('click',()=>{
+    if(aiJob)return;
+    ++aiReferenceRevision;
+    setAiReference(null,'Wähle ein Bild als Vorlage.');
+  });
+  $('aiReferenceFile').addEventListener('change',async event=>{
+    const file=event.target.files?.[0];
+    event.target.value='';
+    if(!file||aiJob)return;
+    const revision=++aiReferenceRevision;
+    const url=URL.createObjectURL(file);
+    aiReferenceLoading=true;
+    $('aiReferenceStatus').textContent='Referenz wird geladen …';
+    syncAi();
+    try{
+      const image=await bridge.decodeImage(url);
+      if(revision!==aiReferenceRevision)return;
+      if(!image.width||!image.height)throw Error('Leeres Bild');
+      const scale=Math.min(1,768/Math.max(image.width,image.height));
+      const reference=canvas(Math.max(1,Math.round(image.width*scale)),Math.max(1,Math.round(image.height*scale)));
+      reference.getContext('2d').drawImage(image,0,0,reference.width,reference.height);
+      setAiReference(reference,file.name);
+    }catch(error){
+      if(revision===aiReferenceRevision)setAiReference(null,'Referenzbild konnte nicht geöffnet werden. Versuche ein JPG oder PNG.');
+    }finally{URL.revokeObjectURL(url);}
+  });
   $('aiTask').addEventListener('change',()=>{
-    $('aiStrength').value=({relight:65,pose:65,remove:75,region:60})[aiTask()]??50;
+    $('aiStrength').value=({relight:65,pose:65,remove:75,region:60,reference:75})[aiTask()]??50;
     syncAiPrompt();syncAi();
   });
   $('aiLassoStart').addEventListener('click',()=>{if(aiJob||busy||!aiEdit()||gestures.size)return;if(aiLassoArmed){aiLassoArmed=false;aiLassoPath=[];syncAi();render();return;}if(pngMode&&!pngBase&&preview)setPngMode(false);if(!(pngMode?pngPreview:preview))return;stopFxTools();finishBrush(false);setBrushMode(null);if(!pngMode)$('bgOriginal').checked=true;pngMoveMode=false;motifMoveMode=bgMoveMode=false;if(!sameAiLassoKey())clearAiLasso();aiLassoKey=aiLassoSourceKey();aiLassoArmed=true;syncAi();render();say('KI-Lasso: Bereich umranden und loslassen.');});
@@ -18721,6 +18777,28 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   aiPanel.addEventListener('toggle',syncAi);
   syncAiPrompt();
   function stopAiTimer(){if(aiTimer!==null){clearInterval(aiTimer);aiTimer=null;}}
+  function aiReferenceLayout(cw,ch,limit){
+    const horizontal=cw<=ch;
+    const panelWidthLimit=horizontal?Math.floor(limit/128)*64:limit;
+    const panelHeightLimit=horizontal?limit:Math.floor(limit/128)*64;
+    const scale=Math.min(1,panelWidthLimit/cw,panelHeightLimit/ch);
+    const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
+    const width=Math.max(horizontal?128:256,Math.ceil(dw/64)*64);
+    const height=Math.max(horizontal?256:128,Math.ceil(dh/64)*64);
+    return {horizontal,dw,dh,width,height,requestWidth:horizontal?width*2:width,requestHeight:horizontal?height:height*2};
+  }
+  function drawAiReferencePanel(ctx,image,layout){
+    const {horizontal,width,height}=layout;
+    const scale=Math.min(width/image.width,height/image.height);
+    const w=Math.max(1,Math.round(image.width*scale)),h=Math.max(1,Math.round(image.height*scale));
+    const x=(horizontal?width:0)+Math.floor((width-w)/2);
+    const y=(horizontal?0:height)+Math.floor((height-h)/2);
+    ctx.drawImage(image,x,y,w,h);
+  }
+  function aiReferencePrompt(layout){
+    const [target,reference]=layout.horizontal?['left','right']:['top','bottom'];
+    return `The input has two equally sized panels. Edit the target in the ${target} panel using the ${reference} panel as the reference. Return the same two-panel layout, preserving panel boundaries and framing. Leave the reference panel as it is.`;
+  }
   function prepareAiSource(e,whole=false){
     const raw=whole&&!pngBase?aiOriginal():null;
     const f=raw||pngFrame(),w=f.width,h=f.height;
@@ -18735,16 +18813,21 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const regions=sameAiLassoKey()?aiLassoRegions.slice():[];
     if(whole){x0=0;y0=0;x1=w-1;y1=h-1;}
     else{for(const path of regions)for(const p of path){x0=Math.max(0,Math.min(x0,Math.floor(p.x*w)));y0=Math.max(0,Math.min(y0,Math.floor(p.y*h)));x1=Math.min(w-1,Math.max(x1,Math.ceil(p.x*w)));y1=Math.min(h-1,Math.max(y1,Math.ceil(p.y*h)));}}
-    const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value),scale=Math.min(1,limit/cw,limit/ch);
-    const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
-    const width=Math.max(256,Math.ceil(dw/64)*64),height=Math.max(256,Math.ceil(dh/64)*64);
+    const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value);
+    const referenceLayout=aiUsesReference()?aiReferenceLayout(cw,ch,limit):null;
+    const scale=Math.min(1,limit/cw,limit/ch);
+    const dw=referenceLayout?.dw??Math.max(1,Math.round(cw*scale));
+    const dh=referenceLayout?.dh??Math.max(1,Math.round(ch*scale));
+    const width=referenceLayout?.width??Math.max(256,Math.ceil(dw/64)*64);
+    const height=referenceLayout?.height??Math.max(256,Math.ceil(dh/64)*64);
     const px=Math.floor((width-dw)/2),py=Math.floor((height-dh)/2);
-    const input=canvas(width,height),ctx=input.getContext('2d');
-    ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,width,height);ctx.imageSmoothingQuality='high';
+    const input=canvas(referenceLayout?.requestWidth??width,referenceLayout?.requestHeight??height),ctx=input.getContext('2d');
+    ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,input.width,input.height);ctx.imageSmoothingQuality='high';
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
+    if(referenceLayout)drawAiReferencePanel(ctx,aiReferenceImage,referenceLayout);
     const reference=aiTask()==='relight'&&$('aiLightOutput').value==='transfer'?aiLightField(input,{px,py,dw,dh}):null;
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
-    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
+    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,referenceLayout,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
   }
   function aiLightField(image,source){
     const scale=Math.min(1,32/Math.max(source.dw,source.dh));
@@ -18827,9 +18910,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let wasAligned=false;
     try{
       if(job.edit){
-        const source=job.source,im=await bridge.decodeImage(result.src);
+        const source=job.source;
+        let im=await bridge.decodeImage(result.src);
         if(!im.width||!im.height)throw Error('Bild konnte nicht geladen werden.');
-        if(im.width!==source.width||im.height!==source.height)throw Error('Draw Things lieferte '+im.width+' × '+im.height+' statt '+source.width+' × '+source.height+'. Bitte Bildgröße im Modell prüfen.');
+        const expectedWidth=source.referenceLayout?.requestWidth??source.width;
+        const expectedHeight=source.referenceLayout?.requestHeight??source.height;
+        if(im.width!==expectedWidth||im.height!==expectedHeight)throw Error('Draw Things lieferte '+im.width+' × '+im.height+' statt '+expectedWidth+' × '+expectedHeight+'. Bitte Bildgröße im Modell prüfen.');
+        if(source.referenceLayout){
+          const target=canvas(source.width,source.height);
+          target.getContext('2d').drawImage(im,0,0);
+          im=target;
+        }
         const out=canvas(source.w,source.h),ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';
         let aligned=null;
         try{aligned=alignAiMotif(source,im);}catch(error){console.warn('KI-Ausrichtung übersprungen',error);}
@@ -18898,14 +18989,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const stepsRaw=$('aiSteps').value,cfgRaw=$('aiCfg').value,steps=stepsRaw===''?null:Number(stepsRaw),cfg=cfgRaw===''?null:Number(cfgRaw),profile=$('aiProfile').value;
     if((steps!==null&&(!Number.isInteger(steps)||steps<4||steps>50))||(cfg!==null&&(!Number.isFinite(cfg)||cfg<0||cfg>20))||(profile==='manual'&&(steps===null||cfg===null))){aiStatus.textContent='Bitte gültige Schritte und CFG eingeben (manuell: beide Werte).';return;}
     const limit=Number($('aiResolution').value),ratio=Math.min(1,limit/Math.max(width,height));width=Math.max(256,Math.round(width*ratio/64)*64);height=Math.max(256,Math.round(height*ratio/64)*64);
-    try{if(edit){finishLayerStroke(true);source=prepareAiSource(e,whole);width=source.width;height=source.height;}}catch(error){aiStatus.textContent='Ebene nicht vorbereitet: '+error.message;return;}
+    try{if(edit){finishLayerStroke(true);source=prepareAiSource(e,whole);width=source.referenceLayout?.requestWidth??source.width;height=source.referenceLayout?.requestHeight??source.height;}}catch(error){aiStatus.textContent='Ebene nicht vorbereitet: '+error.message;return;}
     const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
-    const label=edit?(whole?'Ganzes Bild':e.name)+' · '+(({relight:'Licht',pose:'Pose',remove:'Objekt entfernt',region:'Bereich geändert'})[aiTask()]||'KI-Bearbeitung'):($('aiPrompt').value.trim()||'KI-Bild').slice(0,64);
+    const label=edit?(whole?'Ganzes Bild':e.name)+' · '+(({relight:'Licht',pose:'Pose',remove:'Objekt entfernt',region:'Bereich geändert',reference:'Referenz übertragen'})[aiTask()]||'KI-Bearbeitung'):($('aiPrompt').value.trim()||'KI-Bild').slice(0,64);
     aiJob={id,label,edit,source,start:Date.now()};
     aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
     const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
     update();aiTimer=setInterval(update,1000);
-    let requestPrompt=aiPrompt();
+    let requestPrompt=source?.referenceLayout?aiReferencePrompt(source.referenceLayout)+' '+aiPrompt():aiPrompt();
     if(source?.regions.length){
       const pct=(v,d)=>Math.round(Math.max(0,Math.min(100,v/d*100)));
       const bounds=source.regions.map(path=>{
@@ -18914,7 +19005,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         return `x ${pct(Math.min(...xs),source.width)}–${pct(Math.max(...xs),source.width)}%, y ${pct(Math.min(...ys),source.height)}–${pct(Math.max(...ys),source.height)}%`;
       });
       const scope=`. Apply the change within ${bounds.length===1?'the selected region':'each selected region'}`;
-      const positions=` (approximate bounds from the top left: ${bounds.join('; ')})`;
+      const positions=` (approximate bounds from the top left of the ${source.referenceLayout?'target panel':'image'}: ${bounds.join('; ')})`;
       const preserve='. Preserve the surrounding image.';
       requestPrompt+=scope+(requestPrompt.length+scope.length+positions.length+preserve.length<=2400?positions:'')+preserve;
     }
