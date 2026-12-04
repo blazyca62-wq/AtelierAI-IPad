@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.05</title>
+  <title>AtelierAI iPad 6.06</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.05</div>
+    <div class="title">AtelierAI 6.06</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.05</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.06</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15313,7 +15313,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <div id="aiReferenceRow" hidden>
 <label>Referenzbild <input id="aiReferenceFile" type="file" accept="image/*"></label>
 <label>Übernehmen <select id="aiReferenceMode"><option value="color">Farben</option><option value="style">Malstil</option><option value="pose">Pose</option></select></label>
-<img id="aiReferencePreview" alt="Gewähltes Referenzbild" hidden style="max-width:100%;max-height:120px;object-fit:contain">
+<div id="aiReferenceFrame" hidden style="position:relative;width:fit-content;max-width:100%">
+<img id="aiReferencePreview" alt="Gewähltes Referenzbild" draggable="false" style="display:block;max-width:100%;max-height:230px;touch-action:none;user-select:none;cursor:crosshair">
+<div id="aiReferenceOutline" hidden style="position:absolute;box-sizing:border-box;border:2px solid #62ffd0;box-shadow:0 0 0 1px #111;pointer-events:none"></div>
+</div>
+<p id="aiReferenceFocusHelp" hidden>Ziehe auf der Vorschau einen Rahmen um den gewünschten Ausschnitt. Ohne Rahmen wird die ganze Referenz verwendet.</p>
+<button id="aiReferenceResetCrop" type="button" class="secondary" hidden>Ganze Referenz verwenden</button>
 <button id="aiReferenceClear" type="button" class="secondary" hidden>Referenz entfernen</button>
 <p id="aiReferenceStatus" role="status">Wähle ein Bild als Vorlage.</p>
 </div>
@@ -16903,7 +16908,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.05':'Hintergrund ersetzen · AtelierAI 6.05');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.06':'Hintergrund ersetzen · AtelierAI 6.06');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18607,6 +18612,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const aiPanel=$('bgAiStudio');
   let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null,aiIncoming=null;
   let aiReferenceImage=null,aiReferenceLoading=false,aiReferenceRevision=0;
+  let aiReferenceCrop=null,aiReferenceDrag=null;
   let aiLassoArmed=false,aiLassoPath=[],aiLassoKey=null,aiLassoRegions=[];
   const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
   const aiEdit=()=>$('aiMode').value!=='new';
@@ -18630,9 +18636,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     style:'Apply the reference painting technique, brushwork, edge treatment and texture to the target. Preserve the target subject and composition.',
     pose:'Match the body posture, head direction and limb arrangement of the reference. Preserve the target subject identity, markings and scene.'
   };
-  function aiHasPrompt(){return aiUsesReference()?!!aiReferenceImage&&!aiReferenceLoading:Boolean($('aiPrompt').value.trim()||aiStyle()||aiLight());}
+  function aiHasPrompt(){return aiUsesReference()?!!aiReferenceImage&&!aiReferenceLoading&&!aiReferenceDrag:Boolean($('aiPrompt').value.trim()||aiStyle()||aiLight());}
   const aiPrompt=()=>[
-    $('aiPrompt').value.trim(),aiStyle(),aiLight(),aiUsesReference()?aiReferenceInstructions[$('aiReferenceMode').value]:aiInstructions[aiTask()],
+    $('aiPrompt').value.trim(),aiStyle(),aiLight(),aiUsesReference()?($('aiPrompt').value.trim()?'Use the reference only for the specific change requested. Preserve unrelated areas.':aiReferenceInstructions[$('aiReferenceMode').value]):aiInstructions[aiTask()],
     aiTask()==='general'&&aiEdit()&&$('aiPreserve').checked
       ? 'Apply the requested change. Preserve all unrelated areas, proportions and composition; allow the necessary changes to the requested subject or pose.' : ''
   ].filter(Boolean).join(', ');
@@ -18702,6 +18708,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('aiLight').closest('label').hidden=aiNeedsRegion()||aiUsesReference();
     $('aiReferenceRow').hidden=!aiUsesReference();
     $('aiReferenceClear').hidden=!aiReferenceImage&&!aiReferenceLoading;
+    $('aiReferenceFrame').hidden=!aiReferenceImage;
+    $('aiReferenceFocusHelp').hidden=!aiReferenceImage;
+    $('aiReferenceResetCrop').hidden=!aiReferenceCrop;
+    $('aiReferenceResetCrop').disabled=!!aiJob||aiReferenceLoading;
     $('aiAlpha').closest('label').hidden=relight;
     $('aiPreserve').closest('label').hidden=task!=='general';
     $('aiPrompt').placeholder=({
@@ -18729,12 +18739,52 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     aiReferenceImage=image;
     aiReferenceLoading=false;
     const thumbnail=$('aiReferencePreview');
-    thumbnail.hidden=!image;
+    aiReferenceCrop=aiReferenceDrag=null;
+    drawAiReferenceOutline(null);
     if(image)thumbnail.src=image.toDataURL('image/jpeg',.78);
     else thumbnail.removeAttribute('src');
     $('aiReferenceStatus').textContent=status;
     syncAiPrompt();syncAi();
   }
+  function drawAiReferenceOutline(crop){
+    const outline=$('aiReferenceOutline');
+    outline.hidden=!crop;
+    if(!crop)return;
+    const {x,y,w,h}=crop;
+    Object.assign(outline.style,{left:x*100+'%',top:y*100+'%',width:w*100+'%',height:h*100+'%'});
+  }
+  function aiReferencePointer(event){
+    const rect=$('aiReferencePreview').getBoundingClientRect();
+    const clamp=n=>Math.max(0,Math.min(1,n));
+    return {x:clamp((event.clientX-rect.left)/rect.width),y:clamp((event.clientY-rect.top)/rect.height)};
+  }
+  function aiReferenceDragRect(event){
+    const from=aiReferenceDrag.start,to=aiReferencePointer(event);
+    return {x:Math.min(from.x,to.x),y:Math.min(from.y,to.y),w:Math.abs(from.x-to.x),h:Math.abs(from.y-to.y)};
+  }
+  $('aiReferencePreview').addEventListener('pointerdown',event=>{
+    if(aiJob||aiReferenceLoading||!aiReferenceImage||aiReferenceDrag||event.button!==0)return;
+    aiReferenceDrag={id:event.pointerId,start:aiReferencePointer(event)};
+    event.currentTarget.setPointerCapture(event.pointerId);
+    syncAi();
+  });
+  $('aiReferencePreview').addEventListener('pointermove',event=>{
+    if(aiReferenceDrag?.id===event.pointerId)drawAiReferenceOutline(aiReferenceDragRect(event));
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])$('aiReferencePreview').addEventListener(type,event=>{
+    if(aiReferenceDrag?.id!==event.pointerId)return;
+    const crop=aiReferenceDragRect(event);
+    aiReferenceDrag=null;
+    if(type==='pointerup'&&crop.w>=.02&&crop.h>=.02)aiReferenceCrop=crop;
+    drawAiReferenceOutline(aiReferenceCrop);
+    syncAi();
+  });
+  $('aiReferenceResetCrop').addEventListener('click',()=>{
+    if(aiJob)return;
+    aiReferenceCrop=null;
+    drawAiReferenceOutline(null);
+    syncAi();
+  });
   $('aiReferenceClear').addEventListener('click',()=>{
     if(aiJob)return;
     ++aiReferenceRevision;
@@ -18787,17 +18837,31 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const height=Math.max(horizontal?256:128,Math.ceil(dh/64)*64);
     return {horizontal,dw,dh,width,height,requestWidth:horizontal?width*2:width,requestHeight:horizontal?height:height*2};
   }
-  function drawAiReferencePanel(ctx,image,layout){
+  function drawAiReferencePanel(ctx,image,layout,crop){
     const {horizontal,width,height}=layout;
-    const scale=Math.min(width/image.width,height/image.height);
-    const w=Math.max(1,Math.round(image.width*scale)),h=Math.max(1,Math.round(image.height*scale));
+    const sx=crop?crop.x*image.width:0,sy=crop?crop.y*image.height:0;
+    const sw=crop?crop.w*image.width:image.width,sh=crop?crop.h*image.height:image.height;
+    const scale=Math.min(width/sw,height/sh);
+    const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
     const x=(horizontal?width:0)+Math.floor((width-w)/2);
     const y=(horizontal?0:height)+Math.floor((height-h)/2);
-    ctx.drawImage(image,x,y,w,h);
+    ctx.drawImage(image,sx,sy,sw,sh,x,y,w,h);
   }
   function aiReferencePrompt(layout){
     const [target,reference]=layout.horizontal?['left','right']:['top','bottom'];
     return `The input has two equally sized panels. Edit the target in the ${target} panel using the ${reference} panel as the reference. Return the same two-panel layout, preserving panel boundaries and framing. Leave the reference panel as it is.`;
+  }
+  function aiReferenceTargetBounds(regions,w,h){
+    let left=w,top=h,right=0,bottom=0;
+    for(const path of regions)for(const p of path){
+      left=Math.min(left,p.x*w);top=Math.min(top,p.y*h);
+      right=Math.max(right,p.x*w);bottom=Math.max(bottom,p.y*h);
+    }
+    const margin=Math.max(48,(right-left)*.9,(bottom-top)*.9);
+    return {
+      x0:Math.max(0,Math.floor(left-margin)),y0:Math.max(0,Math.floor(top-margin)),
+      x1:Math.min(w-1,Math.ceil(right+margin)),y1:Math.min(h-1,Math.ceil(bottom+margin))
+    };
   }
   function prepareAiSource(e,whole=false){
     const raw=whole&&!pngBase?aiOriginal():null;
@@ -18813,6 +18877,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const regions=sameAiLassoKey()?aiLassoRegions.slice():[];
     if(whole){x0=0;y0=0;x1=w-1;y1=h-1;}
     else{for(const path of regions)for(const p of path){x0=Math.max(0,Math.min(x0,Math.floor(p.x*w)));y0=Math.max(0,Math.min(y0,Math.floor(p.y*h)));x1=Math.min(w-1,Math.max(x1,Math.ceil(p.x*w)));y1=Math.min(h-1,Math.max(y1,Math.ceil(p.y*h)));}}
+    if(aiUsesReference()&&regions.length)({x0,y0,x1,y1}=aiReferenceTargetBounds(regions,w,h));
     const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value);
     const referenceLayout=aiUsesReference()?aiReferenceLayout(cw,ch,limit):null;
     const scale=Math.min(1,limit/cw,limit/ch);
@@ -18824,7 +18889,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const input=canvas(referenceLayout?.requestWidth??width,referenceLayout?.requestHeight??height),ctx=input.getContext('2d');
     ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,input.width,input.height);ctx.imageSmoothingQuality='high';
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
-    if(referenceLayout)drawAiReferencePanel(ctx,aiReferenceImage,referenceLayout);
+    if(referenceLayout)drawAiReferencePanel(ctx,aiReferenceImage,referenceLayout,aiReferenceCrop);
     const reference=aiTask()==='relight'&&$('aiLightOutput').value==='transfer'?aiLightField(input,{px,py,dw,dh}):null;
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
     return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,referenceLayout,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
@@ -18996,7 +19061,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
     const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
     update();aiTimer=setInterval(update,1000);
-    let requestPrompt=source?.referenceLayout?aiReferencePrompt(source.referenceLayout)+' '+aiPrompt():aiPrompt();
+    let requestPrompt=source?.referenceLayout?aiPrompt()+' '+aiReferencePrompt(source.referenceLayout):aiPrompt();
     if(source?.regions.length){
       const pct=(v,d)=>Math.round(Math.max(0,Math.min(100,v/d*100)));
       const bounds=source.regions.map(path=>{

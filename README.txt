@@ -1,3 +1,7 @@
+6.06 – Referenzbearbeitung: Ziehe auf der Referenzvorschau einen Rahmen um die gewünschte Vorlage. „Ganze Referenz verwenden“ setzt den Rahmen zurück. Bei einer Lasso-Auswahl erhält Draw Things einen engeren Ausschnitt des Arbeitsbildes mit Umgebung. Ein eigener Änderungswunsch hat Vorrang vor den Vorgaben für Farben, Malstil oder Pose. Scriptable-Script 6.06 verwenden.
+
+6.06 – Referenzbearbeitung: Optional einen Ausschnitt direkt im Referenzbild markieren. Bei Lasso-Auswahlen erhält Draw Things einen engeren Ausschnitt des Arbeitsbilds mit Umgebung. Ein eigener Änderungswunsch hat Vorrang vor der allgemeinen Vorgabe für Farben, Malstil oder Pose. Passendes Scriptable-Script 6.06 verwenden.
+
 6.05 – Im KI-Studio „Mit Referenzbild bearbeiten“ wählen. Referenz laden, dann Farben, Malstil oder Pose auswählen. Das KI-Lasso begrenzt optional die Übernahme. Draw Things erhält eine gemeinsame Bildfläche mit Ziel und Referenz. Atelier schneidet die Zielfläche bei der Rückgabe aus. Die Wirkung hängt davon ab, wie zuverlässig das Modell das Layout und die Anweisung befolgt. Scriptable-Script 6.05 verwenden.
 
 6.04 – KI-Lasso: Nach der ersten Kontur „Weiteren Bereich hinzufügen“ wählen. Alle Konturen werden gemeinsam bearbeitet. Bei der Übernahme bleiben die Originalpixel außerhalb der Auswahl erhalten. Das passende Scriptable-Script 6.04 verwenden.
