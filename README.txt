@@ -1,3 +1,5 @@
+6.01 – Nur Licht bearbeiten: weicher Tonwertübergang in Lichtern und Schatten zum Erhalt feiner Zeichnung. Script 6.01 starten.
+
 AtelierAI iPad 6.00 – KI-Lichttransfer
 - Lichtänderungen werden in der Bildfläche ermittelt und bei schwacher Rückgabe verstärkt. Bei nahezu identischer Rückgabe erscheint eine Meldung.
 - Alle 13 App-Dateien aktualisieren und das passende Script 6.00 verwenden.
