@@ -1,3 +1,9 @@
+AtelierAI iPad 5.99 – KI-Aufgaben wiederhergestellt
+- Im KI-Studio zuerst die Quelle und dann unter „Bearbeitung“ die Aufgabe wählen.
+- „Nur Licht bearbeiten“ überträgt die großflächige Licht- und Farbänderung auf die Originalpixel. Das erhält Bilddetails, Konturen und Transparenz. Das Lasso ist dabei optional.
+- „Kopf oder Pose ändern“, „Objekt entfernen“ und „Bereich frei ändern“ verwenden das KI-Lasso und eine Beschreibung.
+- Alle 13 App-Dateien gemeinsam aktualisieren und AtelierAI_KI_599_Qwen.txt als Scriptable-Script verwenden.
+
 AtelierAI iPad 5.98 – optionales KI-Lasso und Ganzbild-Ausrichtung
 - KI-Lasso in der Ebenenbearbeitung: markieren, loslassen; nur ausgewählte Pixel aus KI-Rückgabe übernehmen. Kein natives Inpainting.
 - Automatische globale Ausrichtung für Motivebenen und Ganzbilder, nicht für separat bearbeiteten Hintergrund.
