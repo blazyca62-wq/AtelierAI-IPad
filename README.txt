@@ -1,3 +1,7 @@
+AtelierAI iPad 6.00 – KI-Lichttransfer
+- Lichtänderungen werden in der Bildfläche ermittelt und bei schwacher Rückgabe verstärkt. Bei nahezu identischer Rückgabe erscheint eine Meldung.
+- Alle 13 App-Dateien aktualisieren und das passende Script 6.00 verwenden.
+
 AtelierAI iPad 5.99 – KI-Aufgaben wiederhergestellt
 - Im KI-Studio zuerst die Quelle und dann unter „Bearbeitung“ die Aufgabe wählen.
 - „Nur Licht bearbeiten“ überträgt die großflächige Licht- und Farbänderung auf die Originalpixel. Das erhält Bilddetails, Konturen und Transparenz. Das Lasso ist dabei optional.

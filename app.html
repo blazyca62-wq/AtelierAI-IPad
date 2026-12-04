@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.99</title>
+  <title>AtelierAI iPad 6.00</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.99</div>
+    <div class="title">AtelierAI 6.00</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.99</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.00</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16894,7 +16894,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.99':'Hintergrund ersetzen · AtelierAI 5.99');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.00':'Hintergrund ersetzen · AtelierAI 6.00');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18607,7 +18607,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const aiTask=()=>aiEdit()?$('aiTask').value:'general';
   const aiNeedsRegion=()=>['pose','remove','region'].includes(aiTask());
   const aiInstructions={
-    relight:'Relight the existing image. Keep the original framing, position, anatomy and outlines. Change only illumination, highlights, shadows and color temperature.',
+    relight:'Relight the existing image with a clearly visible change in illumination. Emphasize highlights on surfaces facing the requested light source and deepen shadows on the opposite side. Keep the original framing, position, anatomy and outlines. Change only illumination, highlights, shadows and color temperature.',
     pose:'Change the head direction or pose as requested within the selected subject area. Keep identity, markings, anatomy and the surrounding scene consistent. Allow room for the new silhouette.',
     region:'Apply the requested change in the selected area. Match the rest of the scene in perspective, texture and lighting.',
     remove:'Remove the specified object completely, including its associated shadow where selected. Reconstruct the scene behind it with matching colors, lighting, texture and perspective.'
@@ -18661,7 +18661,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   for(const id of ['aiPrompt','aiStyle','aiLight','aiMode','aiPreserve','aiStrength','aiAlpha'])$(id).addEventListener('input',()=>{syncAiPrompt();syncAi();if(id==='aiMode')render();});
   $('aiTask').addEventListener('change',()=>{
-    $('aiStrength').value=({relight:45,pose:65,remove:75,region:60})[aiTask()]??50;
+    $('aiStrength').value=({relight:65,pose:65,remove:75,region:60})[aiTask()]??50;
     syncAiPrompt();syncAi();
   });
   $('aiLassoStart').addEventListener('click',()=>{if(aiJob||busy||!aiEdit())return;if(pngMode&&!pngBase&&preview)setPngMode(false);if(!(pngMode?pngPreview:preview))return;stopFxTools();finishBrush(false);setBrushMode(null);if(!pngMode)$('bgOriginal').checked=true;pngMoveMode=false;motifMoveMode=bgMoveMode=false;clearAiLasso();aiLassoKey=aiLassoSourceKey();aiLassoArmed=true;syncAi();render();say('KI-Lasso: großzügig umranden und loslassen.');});
@@ -18697,38 +18697,49 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const input=canvas(width,height),ctx=input.getContext('2d');
     ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,width,height);ctx.imageSmoothingQuality='high';
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
-    const reference=aiTask()==='relight'?aiLightField(input):null;
+    const reference=aiTask()==='relight'?aiLightField(input,{px,py,dw,dh}):null;
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
     return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,region,reference,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:$('aiAlpha').checked};
   }
-  function aiLightField(image){
-    const scale=24/Math.max(image.width,image.height);
-    const field=canvas(Math.max(2,Math.round(image.width*scale)),Math.max(2,Math.round(image.height*scale)));
-    const ctx=field.getContext('2d');ctx.imageSmoothingQuality='high';
-    ctx.drawImage(image,0,0,field.width,field.height);
-    return field;
-  }
-  function aiCropPixels(image,s){
-    const fitted=canvas(s.cw,s.ch),ctx=fitted.getContext('2d');
+  function aiLightField(image,source){
+    const scale=64/Math.max(source.dw,source.dh);
+    const field=canvas(Math.max(2,Math.round(source.dw*scale)),Math.max(2,Math.round(source.dh*scale)));
+    const ctx=field.getContext('2d');
     ctx.imageSmoothingQuality='high';
-    ctx.drawImage(image,s.px*image.width/s.width,s.py*image.height/s.height,
-      s.dw*image.width/s.width,s.dh*image.height/s.height,0,0,s.cw,s.ch);
-    return ctx.getImageData(0,0,s.cw,s.ch).data;
+    ctx.drawImage(image,source.px,source.py,source.dw,source.dh,0,0,field.width,field.height);
+    return field;
   }
   function applyAiLighting(out,image,source){
     const ctx=out.getContext('2d');
+    const changed=aiLightField(image,source);
+    const reference=source.reference;
+    const w=reference.width,h=reference.height;
+    const input=reference.getContext('2d').getImageData(0,0,w,h).data;
+    const result=changed.getContext('2d').getImageData(0,0,w,h).data;
+    let total=0;
+    for(let i=0;i<input.length;i+=4){
+      for(let c=0;c<3;c++)total+=Math.abs(result[i+c]-input[i+c]);
+    }
+    const mean=total/(w*h*3);
+    if(mean<1.5){
+      throw Error('Draw Things hat kaum eine Lichtänderung geliefert. Wähle eine konkrete Lichtrichtung und erhöhe gegebenenfalls die Veränderungsstärke.');
+    }
+    const gain=Math.max(1,Math.min(3,14/mean));
+    const delta=changed.getContext('2d').createImageData(w,h);
+    for(let i=0;i<input.length;i+=4){
+      for(let c=0;c<3;c++)delta.data[i+c]=128+Math.max(-90,Math.min(90,(result[i+c]-input[i+c])*gain));
+      delta.data[i+3]=255;
+    }
+    changed.getContext('2d').putImageData(delta,0,0);
+    ctx.drawImage(changed,source.x0,source.y0,source.cw,source.ch);
+    const offsets=ctx.getImageData(source.x0,source.y0,source.cw,source.ch).data;
+    changed.width=changed.height=1;
+    ctx.clearRect(0,0,out.width,out.height);
     ctx.drawImage(source.mask,0,0);
     const crop=ctx.getImageData(source.x0,source.y0,source.cw,source.ch);
-    const lighting=aiLightField(image);
-    const changed=aiCropPixels(lighting,source);
-    lighting.width=lighting.height=1;
-    const original=aiCropPixels(source.reference,source);
-    const pixels=crop.data;
-    for(let i=0;i<pixels.length;i+=4){
-      if(!pixels[i+3])continue;
-      for(let channel=0;channel<3;channel++){
-        pixels[i+channel]+=changed[i+channel]-original[i+channel];
-      }
+    for(let i=0;i<crop.data.length;i+=4){
+      if(!crop.data[i+3])continue;
+      for(let c=0;c<3;c++)crop.data[i+c]+=offsets[i+c]-128;
     }
     ctx.putImageData(crop,source.x0,source.y0);
   }
