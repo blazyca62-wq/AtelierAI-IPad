@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.94</title>
+  <title>AtelierAI iPad 5.95</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 5.94</div>
+    <div class="title">AtelierAI 5.95</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.94</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 5.95</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15299,31 +15299,38 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details class="bg-ui-group" id="bgAiStudio"><summary style="color:#176b59">KI-Studio · Erzeugen & Bearbeiten</summary><div class="bg-ui-inner">
 <p>Lokale Bilderzeugung und Ebenenbearbeitung mit Draw Things. Im AtelierAI-Script öffnen und Draw Things daneben laufen lassen.</p>
 <p id="aiNativeState" role="status">KI-Verbindung nicht aktiv. Öffne AtelierAI über das neue Scriptable-Script.</p>
-<label>KI-Aufgabe <select id="aiMode"><option value="new">Neues Bild erzeugen</option><option value="edit">Aktive Ebene bearbeiten</option></select></label>
+<label>KI-Aufgabe <select id="aiMode"><option value="new">Neues Bild erzeugen</option><option value="edit">Aktive Ebene bearbeiten</option><option value="relight">Licht ändern · Konturen erhalten</option><option value="pose">Kopf oder Pose ändern</option><option value="remove">Objekt entfernen</option><option value="region">Bereich frei ändern</option></select></label>
 <label>Motiv / Änderungswunsch<textarea id="aiPrompt" rows="3" maxlength="1200" placeholder="z. B. A red apple on a wooden table" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
-<label>Malweise <select id="aiStyle"><option value="">Keine Vorgabe</option><option value="Expressive oil painting, rich layered colors, painterly brushwork, subtle edges">Ölmalerei</option><option value="Palette knife oil painting, textured impasto, expressive broken color">Spachteltechnik</option><option value="Transparent watercolor, luminous washes, delicate granulation">Aquarell</option><option value="Natural realistic photography, detailed natural textures">Fotorealistisch</option></select></label>
+<label id="aiStyleRow">Malweise <select id="aiStyle"><option value="">Keine Vorgabe</option><option value="Expressive oil painting, rich layered colors, painterly brushwork, subtle edges">Ölmalerei</option><option value="Palette knife oil painting, textured impasto, expressive broken color">Spachteltechnik</option><option value="Transparent watercolor, luminous washes, delicate granulation">Aquarell</option><option value="Natural realistic photography, detailed natural textures">Fotorealistisch</option></select></label>
 <label>Licht <select id="aiLight"><option value="">Keine Vorgabe</option><option value="Strong directional golden sunlight from the left of the image, bright illuminated left-facing surfaces and rim highlights, cooler darker shadows on the right, clearly visible directional lighting">Sonne von links</option><option value="Strong directional golden sunlight from the right of the image, bright illuminated right-facing surfaces and rim highlights, cooler darker shadows on the left, clearly visible directional lighting">Sonne von rechts</option><option value="Soft diffuse daylight, subtle shadows">Weiches Tageslicht</option><option value="Dramatic chiaroscuro, strong directional light">Hell-Dunkel-Kontrast</option></select></label>
 <label id="aiFormatRow">Format <select id="aiFormat"><option value="1024x640">Querformat · 1024 × 640</option><option value="640x1024">Hochformat · 640 × 1024</option><option value="768x768">Quadrat · 768 × 768</option></select></label>
 <div id="aiEditControls" hidden>
 <p id="aiSourceInfo">Wähle die Ebene, die du bearbeiten möchtest.</p>
+<div id="aiRegionControls" hidden>
+<button id="aiSelectRegion" class="secondary" type="button">Lasso auf der aktiven Ebene öffnen</button>
+<canvas id="aiRegionCanvas" hidden aria-label="Lasso-Vorschau" style="position:static;width:100%;height:auto;max-height:none;touch-action:none;background:repeating-conic-gradient(#ddd 0% 25%,#eee 0% 50%) 0 0/16px 16px"></canvas>
+<p id="aiRegionHelp">Umrande den Bereich mit Finger oder Pencil. Lass Platz für die neue Kontur oder den zu ergänzenden Hintergrund.</p>
+<button id="aiClearRegion" class="secondary" type="button" hidden>Auswahl löschen</button>
+</div>
 <label>Veränderungsstärke <output id="aiStrengthVal">50 %</output><input id="aiStrength" type="range" min="10" max="100" step="5" value="50"></label>
 <label><input id="aiPreserve" type="checkbox" checked> Formen und Proportionen möglichst erhalten</label>
 <label><input id="aiAlpha" type="checkbox" checked> Original-Transparenz exakt erhalten</label>
 <label><input id="aiHideOriginal" type="checkbox" checked> Original nach Übernahme ausblenden (bleibt erhalten)</label>
-<p>Für subtile Änderungen zunächst 20–35 %. Eine geringe Stärke kann die Wirkung begrenzen. Bei 100 % kann die KI das Motiv stark verändern. Die KI kann trotz Formschutz Details und Proportionen verändern. Die Vorschau zeigt die tatsächliche Rückgabe im Bildrahmen.</p></div>
+<p>Für subtile Änderungen zunächst 20–35 %. Eine geringe Stärke kann die Wirkung begrenzen. Das Qwen-2.1-Turbo-Profil sendet 100 %. Andere Profile verwenden den Regler. Die KI kann trotz Formschutz Details und Proportionen verändern. Bei Licht bleiben die Originalkonturen erhalten. Bei Lasso-Aufgaben erhält Draw Things einen Ausschnitt mit Umgebung. AtelierAI blendet das Ergebnis nur innerhalb des Lassos ein.</p></div>
 <details class="bg-ui-help" id="aiAdvanced"><summary>KI-Modell &amp; Qualität</summary>
 <p id="aiModelInfo" role="status">Aktives Modell noch nicht abgefragt.</p>
 <button id="aiReadModel" type="button" class="secondary" disabled>Draw Things auslesen</button>
-<label>Parameterprofil <select id="aiProfile"><option value="auto">Automatisch erkennen</option><option value="native">Einstellungen aus Draw Things</option><option value="z">Z-Image-Turbo (8 / CFG 1)</option><option value="sdxl">Juggernaut XL normal (28 / CFG 5,5)</option><option value="manual">Manuell</option></select></label>
+<label>Parameterprofil <select id="aiProfile"><option value="auto">Automatisch erkennen</option><option value="native">Einstellungen aus Draw Things</option><option value="qwen">Qwen Image 2.1 Turbo</option><option value="z">Z-Image-Turbo (8 / CFG 1)</option><option value="sdxl">Juggernaut XL normal (28 / CFG 5,5)</option><option value="manual">Manuell</option></select></label>
 <label>Schritte (4–50; leer = Profil) <input id="aiSteps" type="number" min="4" max="50" step="1" placeholder="Auto" style="width:90px"></label>
 <label>Prompt-Einfluss CFG (0–20; leer = Profil) <input id="aiCfg" type="number" min="0" max="20" step="0.5" placeholder="Auto" style="width:90px"></label>
 <label>Maximale Bildkante <select id="aiResolution"><option value="512">512 px · speichersparend</option><option value="768" selected>768 px · ausgewogen</option><option value="1024">1024 px · hohe Qualität</option></select></label>
 <label>Negativer Prompt (optional)<textarea id="aiNegative" rows="2" maxlength="600" placeholder="z. B. distorted anatomy" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
-<p>Das Modell selbst wird weiterhin in Draw Things gewählt. Die Automatik verwendet bekannte Profile oder die dort eingestellten Werte. Turbo- und Lightning-Versionen können andere Werte benötigen. Bei CFG 1 ist ein negativer Prompt je nach Modell kaum wirksam.</p>
+<p>Das Modell selbst wird weiterhin in Draw Things gewählt. Die Automatik erkennt Qwen Image 2.1 Turbo, Z-Image-Turbo und Juggernaut XL (Standard). Bei anderen Modellen gelten die Einstellungen aus Draw Things. Turbo- und Lightning-Versionen können andere Werte benötigen. Bei CFG 1 ist ein negativer Prompt je nach Modell kaum wirksam.</p>
 <p id="aiSent" style="white-space:pre-wrap;overflow-wrap:anywhere">Noch kein Auftrag gesendet.</p></details>
 <details class="bg-ui-help"><summary>Englischen Zusatzprompt ansehen</summary><p id="aiCompiled" style="overflow-wrap:anywhere;white-space:pre-wrap"></p><p>Eigene Beschreibung wird unverändert übernommen. Malweise und Licht ergänzen englische Vorlagen; keine automatische Übersetzung.</p></details>
 <button id="aiGenerate" type="button" disabled>KI-Bild erzeugen</button>
 <p id="aiStatus" role="status" aria-live="polite">Bereit.</p>
+<button id="aiCompare" class="secondary" type="button" hidden>Original ansehen</button>
 <img id="aiPreview" alt="KI-Ergebnis" hidden style="width:100%;height:auto;border-radius:8px;object-fit:contain;max-height:300px">
 <button id="aiInsert" type="button" disabled>Als neue Ebene übernehmen</button><button id="aiRecover" type="button" class="secondary" disabled>Letztes KI-Bild erneut laden</button><p>Nach Neustart wird ein gesichertes KI-Bild als normales neues Motiv geladen, ohne die ursprüngliche Ebenenmaske oder Position. Nur tatsächlich empfangene Bilder können gesichert werden.</p>
 <p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Beim Bearbeiten bleibt die Originalebene erhalten. Die Transparenzmaske kann übernommen werden; neu erfundene Konturen werden dadurch abgeschnitten.</p>
@@ -16881,7 +16888,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.94':'Hintergrund ersetzen · AtelierAI 5.94');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 5.95':'Hintergrund ersetzen · AtelierAI 5.95');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18131,7 +18138,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       alert('Hintergrund konnte nicht geöffnet werden. '+error.message);
     }finally{launcher.disabled=false;}
   }
-  function close(){resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
+  function close(){clearAiSelection();resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
     stopFxTools();sceneLight={direction:'nw',amount:0};sharedTargets.clear();sharedTargetsKey='';compositionVariants=[];activeVariantId=null;fxCompare=false;fxHistory.clear();syncVariantList();
     pngMode=false;pngBase=pngPreview=null;pngLayers=[];
     studyIndex=-1;pngMoveMode=false;pngSceneHistory.length=0;pendingLayerImport=null;scaleHistorySaved=false;cancelAnimationFrame(pngMoveRaf);pngMoveRaf=0;stage.style.cursor='';paintSequence.checked=soloLayer.checked=false;
@@ -18578,36 +18585,130 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.drawImage(original,0,0);ctx.drawImage(fill,0,0);return out;
     }finally{$('bgInvertSelection').checked=inverted;}
   }
-  // 5.94: event-driven native bridge; image bytes are fetched in bounded chunks, never in the URL.
+  // The native bridge transfers image data in bounded chunks.
   const aiPanel=$('bgAiStudio');
   let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null,aiIncoming=null;
   const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
-  const aiEdit=()=>$('aiMode').value==='edit';
-  const aiPrompt=()=>[$('aiPrompt').value.trim(),$('aiStyle').value,$('aiLight').value,aiEdit()&&$('aiPreserve').checked?'Preserve the original subject, composition, silhouette, anatomy, pose, perspective and proportions. Only apply the requested visual changes.':''].filter(Boolean).join(', ');
+  const aiTask=()=>$('aiMode').value;
+  const aiEdit=()=>aiTask()!=='new';
+  const aiRegional=()=>['pose','remove','region'].includes(aiTask());
+  const regionCanvas=$('aiRegionCanvas'),aiCompare=$('aiCompare');
+  let aiSelection=null,aiDraft=null,aiPointer=null,aiShowingOriginal=false;
+  const aiInstructions={
+    relight:'Relight the existing image. Keep the original framing, position, anatomy and outlines. Change only illumination, highlights, shadows and color temperature.',
+    pose:'Change the head direction or pose as requested within the selected subject area. Keep identity, markings, anatomy and the surrounding scene consistent. Allow room for the new silhouette.',
+    region:'Apply the requested change in the selected area. Match the rest of the scene in perspective, texture and lighting.',
+    remove:'Remove the specified object completely, including its associated shadow where selected. Reconstruct the scene behind it with matching colors, lighting, texture and perspective.'
+  };
+  const aiPrompt=()=>[$('aiPrompt').value.trim(),(!aiEdit()||aiTask()==='edit')&&$('aiStyle').value,!aiRegional()&&$('aiLight').value,aiInstructions[aiTask()],aiTask()==='edit'&&$('aiPreserve').checked?'Preserve the original subject, composition, silhouette, anatomy, pose, perspective and proportions. Only apply the requested visual changes.':''].filter(Boolean).join(', ');
   function syncAiPrompt(){ $('aiCompiled').textContent=aiPrompt()||'Noch keine Beschreibung.'; }
   function syncAi(){
     const edit=aiEdit(),e=selectedStudyLayer();
     $('aiEditControls').hidden=!edit;$('aiFormatRow').hidden=edit;
+    $('aiRegionControls').hidden=!aiRegional();
+    $('aiStyleRow').hidden=edit&&aiTask()!=='edit';
+    $('aiLight').closest('label').hidden=aiRegional();
+    $('aiPreserve').closest('label').hidden=aiTask()!=='edit';
+    $('aiAlpha').closest('label').hidden=aiTask()==='relight';
+    if(aiSelection&&(!pngMode||overlay.hidden||aiSelection.entry!==e||aiSelection.base!==pngBase)) clearAiSelection();
+    $('aiSelectRegion').disabled=!!aiJob||!e||e.toneEmptyBase;
+    $('aiClearRegion').disabled=!!aiJob;
+    aiCompare.hidden=!aiResult?.before;
     $('aiSourceInfo').textContent=e&&!e.toneEmptyBase?'Aktive Ebene: '+e.name:'Bitte eine Bild- oder Hintergrundebene wählen.';
     $('aiStrengthVal').textContent=$('aiStrength').value+' %';
-    aiGenerate.textContent=edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen';
-    aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||(edit&&(!e||e.toneEmptyBase));
-    $('aiReadModel').disabled=!aiToken||aiProtocol<3||!!aiJob; $('aiRecover').disabled=!aiToken||aiProtocol<3||!!aiJob;
+    aiGenerate.textContent=({new:'KI-Bild erzeugen',edit:'Aktive Ebene mit KI bearbeiten',relight:'Licht ändern',pose:'Kopf oder Pose ändern',remove:'Objekt entfernen',region:'Bereich ändern'})[aiTask()];
+    aiGenerate.disabled=!aiToken||aiProtocol<4||!!aiJob||(edit&&(!e||e.toneEmptyBase));
+    $('aiReadModel').disabled=!aiToken||aiProtocol<4||!!aiJob; $('aiRecover').disabled=!aiToken||aiProtocol<4||!!aiJob;
     aiInsert.disabled=!aiResult||!!aiJob;
     for(const id of ['aiMode','aiStrength','aiPreserve','aiAlpha','aiFormat','aiPrompt','aiStyle','aiLight','aiProfile','aiSteps','aiCfg','aiResolution','aiNegative'])$(id).disabled=!!aiJob;
   }
   for(const id of ['aiPrompt','aiStyle','aiLight','aiMode','aiPreserve','aiStrength','aiAlpha'])$(id).addEventListener('input',()=>{syncAiPrompt();syncAi();});
+  $('aiMode').addEventListener('change',()=>{
+    const task=aiTask();
+    $('aiStrength').value=({relight:45,pose:65,remove:75,region:60})[task]??50;
+    $('aiAlpha').checked=!aiRegional();
+    $('aiPrompt').placeholder=({pose:'z. B. Turn the zebra’s head slightly to the left',remove:'z. B. Remove the branch in front of the zebra',region:'z. B. Replace the fence with a low stone wall',relight:'z. B. Warm sunlight from the left'})[task]??'z. B. A red apple on a wooden table';
+    syncAiPrompt();syncAi();
+  });
+  function clearAiSelection(){
+    aiSelection=aiDraft=aiPointer=null;
+    regionCanvas.hidden=$('aiClearRegion').hidden=true;
+    regionCanvas.width=regionCanvas.height=1;
+  }
+  function drawAiSelection(){
+    const ctx=regionCanvas.getContext('2d'),{width:w,height:h}=regionCanvas;
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(aiSelection.preview,0,0);
+    const path=aiDraft||aiSelection.path;
+    if(path.length<2)return;
+    ctx.beginPath();path.forEach(([x,y],i)=>i?ctx.lineTo(x*w,y*h):ctx.moveTo(x*w,y*h));
+    if(!aiDraft){ctx.closePath();ctx.fillStyle='#22c9a54d';ctx.fill();}
+    ctx.lineWidth=2;ctx.strokeStyle='#20dfba';ctx.stroke();
+  }
+  $('aiSelectRegion').onclick=()=>{
+    const entry=selectedStudyLayer();
+    if(aiJob||busy||!entry||entry.toneEmptyBase)return;
+    finishLayerStroke(true);
+    const layer=aiLayerFrame(entry);
+    const scale=Math.min(1,768/Math.max(layer.width,layer.height));
+    const preview=canvas(Math.max(1,Math.round(layer.width*scale)),Math.max(1,Math.round(layer.height*scale)));
+    preview.getContext('2d').drawImage(layer,0,0,preview.width,preview.height);
+    layer.width=layer.height=1;
+    aiSelection={entry,base:pngBase,preview,path:[]};
+    regionCanvas.width=preview.width;regionCanvas.height=preview.height;
+    regionCanvas.hidden=$('aiClearRegion').hidden=false;
+    drawAiSelection();
+  };
+  $('aiClearRegion').onclick=()=>{if(aiSelection){aiSelection.path=[];drawAiSelection();}};
+  function aiRegionPoint(event){
+    const r=regionCanvas.getBoundingClientRect();
+    return [Math.max(0,Math.min(1,(event.clientX-r.left)/r.width)),Math.max(0,Math.min(1,(event.clientY-r.top)/r.height))];
+  }
+  regionCanvas.addEventListener('pointerdown',event=>{
+    if(aiJob||!aiSelection||!event.isPrimary||event.button!==0)return;
+    aiPointer=event.pointerId;aiDraft=[aiRegionPoint(event)];
+    regionCanvas.setPointerCapture(aiPointer);event.preventDefault();
+  });
+  regionCanvas.addEventListener('pointermove',event=>{
+    if(event.pointerId!==aiPointer||!aiDraft)return;
+    const point=aiRegionPoint(event),last=aiDraft[aiDraft.length-1];
+    if(Math.hypot((point[0]-last[0])*regionCanvas.width,(point[1]-last[1])*regionCanvas.height)<2)return;
+    aiDraft.push(point);drawAiSelection();
+  });
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])regionCanvas.addEventListener(type,event=>{
+    if(event.pointerId!==aiPointer||!aiDraft)return;
+    if(type==='pointerup'&&aiDraft.length>=3)aiSelection.path=aiDraft;
+    aiPointer=aiDraft=null;drawAiSelection();
+  });
+  aiCompare.onclick=()=>{
+    if(!aiResult?.before)return;
+    aiShowingOriginal=!aiShowingOriginal;
+    aiPreview.src=aiShowingOriginal?aiResult.before:aiResult.src;
+    aiCompare.textContent=aiShowingOriginal?'KI-Ergebnis ansehen':'Original ansehen';
+  };
   aiPanel.addEventListener('toggle',syncAi);
   syncAiPrompt();
   function stopAiTimer(){if(aiTimer!==null){clearInterval(aiTimer);aiTimer=null;}}
-  function prepareAiSource(e){
+  function aiLayerFrame(entry){
+    const {width,height}=pngFrame();
+    return renderIdeaFrame(entry,entry===pngBase?-1:pngLayers.indexOf(entry),width,height,false,true);
+  }
+  function prepareAiSource(e,path){
     const f=pngFrame(),w=f.width,h=f.height;
     // Render only the selected layer into its original project coordinates, including its local effects and mask.
-    const mask=fullStudyLayer(e,e===pngBase?-1:pngLayers.indexOf(e));
+    const mask=aiLayerFrame(e);
     const scan=mask.getContext('2d').getImageData(0,0,w,h).data;
     let x0=w,y0=h,x1=-1,y1=-1;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(scan[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
     if(x1<0)throw Error('Diese Ebene enthält keine sichtbaren Pixel.');
+    if(path){
+      const xs=path.map(p=>p[0]*w),ys=path.map(p=>p[1]*h);
+      const left=Math.min(...xs),top=Math.min(...ys),right=Math.max(...xs),bottom=Math.max(...ys);
+      if(right-left<4||bottom-top<4)throw Error('Bitte einen größeren Bereich umranden.');
+      const margin=Math.max(32,Math.max(right-left,bottom-top)*.48);
+      x0=Math.max(0,Math.floor(left-margin));y0=Math.max(0,Math.floor(top-margin));
+      x1=Math.min(w-1,Math.ceil(right+margin));y1=Math.min(h-1,Math.ceil(bottom+margin));
+    }
     const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value),scale=Math.min(1,limit/cw,limit/ch);
     const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
     const width=Math.max(256,Math.ceil(dw/64)*64),height=Math.max(256,Math.ceil(dh/64)*64);
@@ -18615,21 +18716,76 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const input=canvas(width,height),ctx=input.getContext('2d');
     ctx.fillStyle='#b0b0b0';ctx.fillRect(0,0,width,height);ctx.imageSmoothingQuality='high';
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
+    const isLighting=aiTask()==='relight';
+    const reference=isLighting?aiLightField(input):null;
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
-    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,base:pngBase,source:e,keepAlpha:$('aiAlpha').checked};
+    return {mask,path,reference,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,base:pngBase,source:e,creative:normalizeCreative(e.creative),keepAlpha:$('aiAlpha').checked};
+  }
+  function aiLightField(image){
+    const scale=24/Math.max(image.width,image.height);
+    const field=canvas(Math.max(2,Math.round(image.width*scale)),Math.max(2,Math.round(image.height*scale)));
+    const ctx=field.getContext('2d');ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,0,0,field.width,field.height);
+    return field;
+  }
+  function aiCropPixels(image,s){
+    const fitted=canvas(s.cw,s.ch),ctx=fitted.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(image,s.px*image.width/s.width,s.py*image.height/s.height,
+      s.dw*image.width/s.width,s.dh*image.height/s.height,0,0,s.cw,s.ch);
+    return ctx.getImageData(0,0,s.cw,s.ch).data;
+  }
+  function aiRegionAlpha(s){
+    const matte=canvas(s.cw,s.ch),ctx=matte.getContext('2d');
+    // Feather in project pixels. The blurred edge is clipped by the actual lasso.
+    const inset=canvas(s.cw,s.ch),ic=inset.getContext('2d');
+    ic.beginPath();s.path.forEach(([x,y],i)=>i?ic.lineTo(x*s.w-s.x0,y*s.h-s.y0):ic.moveTo(x*s.w-s.x0,y*s.h-s.y0));
+    ic.closePath();ic.fill();
+    ctx.filter='blur('+Math.max(2,Math.min(12,Math.round(Math.min(s.cw,s.ch)*.025)))+'px)';
+    ctx.drawImage(inset,0,0);ctx.filter='none';
+    ctx.globalCompositeOperation='destination-in';ctx.drawImage(inset,0,0);
+    return ctx.getImageData(0,0,s.cw,s.ch).data;
+  }
+  function aiEditedLayer(image,s){
+    const out=canvas(s.w,s.h),ctx=out.getContext('2d');
+    ctx.drawImage(s.mask,0,0);
+    const crop=ctx.getImageData(s.x0,s.y0,s.cw,s.ch),d=crop.data;
+    const change=aiCropPixels(s.reference?aiLightField(image):image,s);
+    const reference=s.reference?aiCropPixels(s.reference,s):null;
+    const region=s.path?aiRegionAlpha(s):null;
+    for(let i=0;i<d.length;i+=4){
+      if(reference){
+        if(!d[i+3])continue;
+        for(let c=0;c<3;c++)d[i+c]+=change[i+c]-reference[i+c];
+        continue;
+      }
+      const weight=region?region[i+3]/255:1;
+      if(!weight)continue;
+      if(s.keepAlpha){
+        for(let c=0;c<3;c++)d[i+c]+=(change[i+c]-d[i+c])*weight;
+      }else{
+        const base=(1-weight)*d[i+3]/255,patch=weight*change[i+3]/255,alpha=base+patch;
+        if(!alpha)continue;
+        for(let c=0;c<3;c++)d[i+c]=(d[i+c]*base+change[i+c]*patch)/alpha;
+        d[i+3]=255*alpha;
+      }
+    }
+    ctx.putImageData(crop,s.x0,s.y0);return out;
   }
   async function finishAiResult(job,result){
     try{
       if(job.edit){
         const source=job.source,im=await bridge.decodeImage(result.src);
         if(!im.width||!im.height)throw Error('Bild konnte nicht geladen werden.');
-        if(im.width!==source.width||im.height!==source.height)throw Error('Draw Things lieferte '+im.width+' × '+im.height+' statt '+source.width+' × '+source.height+'. Bitte Bildgröße im Modell prüfen.');
-        const out=canvas(source.w,source.h),ctx=out.getContext('2d');ctx.imageSmoothingQuality='high';
-        ctx.drawImage(im,source.px,source.py,source.dw,source.dh,source.x0,source.y0,source.cw,source.ch);
-        if(source.keepAlpha){ctx.globalCompositeOperation='destination-in';ctx.drawImage(source.mask,0,0);ctx.globalCompositeOperation='source-over';}
-        aiResult={src:out.toDataURL('image/png'),label:job.label,edit:true,base:source.base,source:source.source,w:source.w,h:source.h};
+        // A different resolution is safe only when the server keeps the padded frame's aspect ratio.
+        if(Math.abs(im.width/im.height/(source.width/source.height)-1)>.005)throw Error('Draw Things hat das Seitenverhältnis geändert ('+im.width+' × '+im.height+'). Bitte die Bildgröße im Modell prüfen.');
+        const out=aiEditedLayer(im,source);
+        const before=canvas(1,1),scale=Math.min(1,768/Math.max(source.w,source.h));
+        before.width=Math.max(1,Math.round(source.w*scale));before.height=Math.max(1,Math.round(source.h*scale));
+        before.getContext('2d').drawImage(source.mask,0,0,before.width,before.height);
+        aiResult={src:out.toDataURL('image/png'),before:before.toDataURL('image/png'),label:job.label,edit:true,base:source.base,source:source.source,w:source.w,h:source.h,creative:source.creative};
       }else aiResult={src:result.src,label:job.label,edit:false};
-      aiPreview.src=aiResult.src;aiPreview.hidden=false;
+      aiPreview.src=aiResult.src;aiPreview.hidden=false;aiShowingOriginal=false;aiCompare.textContent='Original ansehen';
       aiStatus.textContent=job.edit?'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
     }catch(error){aiStatus.textContent='KI-Rückgabe: '+error.message;aiResult=null;}
     finally{if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;syncAi();}
@@ -18639,7 +18795,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('aiReadModel').onclick=()=>{if(aiJob)return;$('aiModelInfo').textContent='Modell wird abgefragt …';aiCommand('config');};
   $('aiRecover').onclick=()=>{if(aiJob)return;const id=aiId();aiJob={id,label:'Gesichertes KI-Bild',edit:false,recover:true,start:Date.now()};syncAi();aiStatus.textContent='Gesichertes Bild wird geladen …';aiCommand('recover',{id});};
   window.AtelierLocalAI={
-    enable(token,protocol=1){if(typeof token!=='string'||!/^[a-z0-9-]{12,100}$/i.test(token))return false;aiToken=token;aiProtocol=protocol;$('aiNativeState').textContent=protocol>=3?'Scriptable verbunden · Modellprofile und Bildsicherung aktiv.':'Bitte das neue 5.94-Script verwenden.';syncAi();return true;},
+    protocol:4,
+    enable(token,protocol=1){if(typeof token!=='string'||!/^[a-z0-9-]{12,100}$/i.test(token))return false;aiToken=token;aiProtocol=protocol;$('aiNativeState').textContent=protocol>=4?'Scriptable verbunden · Modellprofile und Bildsicherung aktiv.':'Bitte das neue 5.95-Script verwenden.';syncAi();return protocol>=4;},
     refresh(){syncAi();},
     config(info){$('aiModelInfo').textContent=String(info?.text||'Modell unbekannt').slice(0,600);return true;},
     report(id,text){if(!aiJob||aiJob.id!==id)return false;$('aiSent').textContent=String(text).slice(0,4000);aiJob.sent=true;return true;},
@@ -18658,23 +18815,28 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
   };
   aiGenerate.addEventListener('click',()=>{
-    if(!aiToken||aiProtocol<3||aiJob||busy||moduleWorkspace||!pngMode)return;
+    if(!aiToken||aiProtocol<4||aiJob||busy||moduleWorkspace||!pngMode)return;
+    syncAi();
     const edit=aiEdit(),e=selectedStudyLayer();
-    if(edit&&(aiProtocol<2||!e||e.toneEmptyBase)){aiStatus.textContent='Bitte Bild-Ebene wählen und das neue Script verwenden.';return;}
-    if(![$('aiPrompt').value.trim(),$('aiStyle').value,$('aiLight').value].some(Boolean)){aiStatus.textContent='Bitte Motiv oder Änderungswunsch beschreiben.';return;}
+    if(edit&&(!e||e.toneEmptyBase)){aiStatus.textContent='Bitte Bild-Ebene wählen und das neue Script verwenden.';return;}
+    if(aiRegional()&&(!aiSelection||aiSelection.path.length<3)){aiStatus.textContent='Bitte zuerst den gewünschten Bereich mit dem Lasso umranden.';return;}
+    if(aiDraft){aiStatus.textContent='Bitte das Lasso zuerst abschließen.';return;}
+    const hasPrompt=$('aiPrompt').value.trim();
+    if(aiRegional()&&!hasPrompt){aiStatus.textContent='Bitte beschreibe, was im markierten Bereich geändert werden soll.';return;}
+    if(!(hasPrompt||$('aiLight').value||(!aiEdit()&&$('aiStyle').value))){aiStatus.textContent='Bitte Motiv oder Änderungswunsch beschreiben.';return;}
     let [width,height]=$('aiFormat').value.split('x').map(Number),source=null;
     const stepsRaw=$('aiSteps').value,cfgRaw=$('aiCfg').value,steps=stepsRaw===''?null:Number(stepsRaw),cfg=cfgRaw===''?null:Number(cfgRaw),profile=$('aiProfile').value;
     if((steps!==null&&(!Number.isInteger(steps)||steps<4||steps>50))||(cfg!==null&&(!Number.isFinite(cfg)||cfg<0||cfg>20))||(profile==='manual'&&(steps===null||cfg===null))){aiStatus.textContent='Bitte gültige Schritte und CFG eingeben (manuell: beide Werte).';return;}
     const limit=Number($('aiResolution').value),ratio=Math.min(1,limit/Math.max(width,height));width=Math.max(256,Math.round(width*ratio/64)*64);height=Math.max(256,Math.round(height*ratio/64)*64);
-    try{if(edit){finishLayerStroke(true);source=prepareAiSource(e);width=source.width;height=source.height;}}catch(error){aiStatus.textContent='Ebene nicht vorbereitet: '+error.message;return;}
+    try{if(edit){finishLayerStroke(true);source=prepareAiSource(e,aiRegional()?aiSelection.path:null);width=source.width;height=source.height;}}catch(error){aiStatus.textContent='Ebene nicht vorbereitet: '+error.message;return;}
     const id=Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9);
-    const label=edit?e.name+' · KI-Bearbeitung':($('aiPrompt').value.trim()||'KI-Bild').slice(0,64);
+    const label=edit?e.name+' · '+(({relight:'Licht',pose:'Pose',remove:'Objekt entfernt',region:'Bereich geändert'})[aiTask()]||'KI-Bearbeitung'):($('aiPrompt').value.trim()||'KI-Bild').slice(0,64);
     aiJob={id,label,edit,source,start:Date.now()};
     aiResult=null;aiPreview.hidden=true;aiPreview.removeAttribute('src');syncAi();
     const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
     update();aiTimer=setInterval(update,1000);
     const payload={token:aiToken,id,prompt:aiPrompt(),width,height,profile,steps,cfg,negative:$('aiNegative').value.trim()};
-    if(edit)Object.assign(payload,{mode:'edit',imageLength:source.encoded.length,strength:Number($('aiStrength').value)/100});
+    if(edit)Object.assign(payload,{mode:'edit',task:aiTask(),imageLength:source.encoded.length,strength:Number($('aiStrength').value)/100});
     aiCommand('generate',payload);
   });
   aiInsert.addEventListener('click',async()=>{
@@ -18689,6 +18851,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const data=await bridge.encodeCanvas(out);
       const entry={name:'KI · '+result.label,image:out,data,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
       if(result.edit){
+        entry.creative=result.creative;
         rememberPngScene();const index=result.source===pngBase?0:pngLayers.indexOf(result.source)+1;
         if($('aiHideOriginal').checked)result.source.visible=false;
         pngLayers.splice(index,0,entry);studyIndex=index;

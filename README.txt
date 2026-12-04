@@ -1,3 +1,20 @@
+AtelierAI iPad 5.95 – KI-Studio
+
+1. App-ZIP entpacken und alle 13 Dateien gemeinsam im bestehenden GitHub-Pages-Ordner aktualisieren.
+2. AtelierAI_KI_595_Scriptable.txt öffnen, den gesamten Inhalt in ein neues Scriptable-Skript kopieren und starten. Alternativ die gleichnamige JS-Datei aus der Skript-ZIP verwenden.
+3. Draw Things daneben geöffnet lassen. HTTP-Server auf 127.0.0.1, Port 7860, einschalten. Das gewünschte Modell in Draw Things auswählen.
+4. In AtelierAI die Ebene wählen und das KI-Studio öffnen.
+
+Licht: „Licht ändern · Konturen erhalten“ wählen, etwa „Sonne von links“ einstellen, dann „Licht ändern“ drücken. AtelierAI überträgt die großflächigen Farb- und Helligkeitsänderungen des KI-Ergebnisses auf die Originalpixel. Dadurch bleiben Streifen, Silhouette, Transparenz und Position an Ort und Stelle. Neue scharf abgegrenzte Schatten und Reflexe aus dem KI-Bild werden geglättet.
+
+Kopfdrehung, Entfernen oder freies Ändern: Passenden Modus wählen, die Lasso-Vorschau öffnen und den Bereich mit dem Finger oder Pencil umranden. Für einen gedrehten Kopf Platz für die neue Kontur lassen, beim Entfernen den störenden Gegenstand samt Schatten einschließen. Den Wunsch beschreiben, z. B. „Turn the zebra’s head slightly to the left“. AtelierAI sendet einen Ausschnitt mit Umgebung und blendet die KI-Rückgabe nur innerhalb des Lassos ein. Auf einem deckenden Foto kann das Modell den Hintergrund rekonstruieren. Bei einer freigestellten Ebene hat das Modell als Kontext nur die Pixel dieser Ebene. „Original-Transparenz exakt erhalten“ schneidet neue Konturen an der bisherigen Silhouette ab.
+
+Prüfen und übernehmen: „Original ansehen“ wechselt zwischen den beiden Vorschauen. „Als neue Ebene übernehmen“ fügt die Bearbeitung über der Quelle ein. Bei abgewählter Option zum Ausblenden sind beide sichtbar. Schließen sichert den Ebenenaufbau im Projekt.
+
+Modell: Qwen Image 2.1 Turbo kann automatisch erkannt oder als Profil gewählt werden. Das Profil verwendet bei Bildbearbeitung die bisherigen 100 % über HTTP, 8 Schritte und CFG 1, sofern Schritte und CFG nicht ausdrücklich überschrieben werden. Die anderen Profile verwenden den Stärke-Regler. Ein Modell in Draw Things laden, das Bild-zu-Bild unterstützt. Die Qualität der Änderungswünsche hängt vom Modell und dessen Unterstützung über HTTP ab. „Letztes KI-Bild erneut laden“ lädt die gesicherte rohe Modellantwort als neues Motiv.
+
+Die Bildoperationen und die HTTP-Übergabe wurden mit Testdaten geprüft. Die Ausführung mit Draw Things und Scriptable auf dem iPad steht noch aus.
+
 AtelierAI iPad 5.94 – KI-Modellprofile, Parameter und Bildsicherung
 
 1. Alle 13 Dateien der App-ZIP wie gewohnt in denselben GitHub-Pages-Ordner hochladen.
