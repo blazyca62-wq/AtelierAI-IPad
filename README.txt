@@ -1,3 +1,5 @@
+6.04 – KI-Lasso: Nach der ersten Kontur „Weiteren Bereich hinzufügen“ wählen. Alle Konturen werden gemeinsam bearbeitet. Bei der Übernahme bleiben die Originalpixel außerhalb der Auswahl erhalten. Das passende Scriptable-Script 6.04 verwenden.
+
 6.03 – Nur Licht bearbeiten: „Licht übertragen · Konturen fest“ ist vorausgewählt und überträgt die lokalen Lichtwerte auf die Originalpixel. Script 6.03 verwenden.
 
 6.02 – Bei „Nur Licht bearbeiten“ wird standardmäßig das zurückgegebene KI-Bild verwendet. Alternativ vor dem Auftrag „Licht auf Originaldetails übertragen“ wählen. Script 6.02 verwenden.

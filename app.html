@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.03</title>
+  <title>AtelierAI iPad 6.04</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.03</div>
+    <div class="title">AtelierAI 6.04</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15269,7 +15269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.03</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.04</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15316,7 +15316,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="aiFormatRow">Format <select id="aiFormat"><option value="1024x640">Querformat · 1024 × 640</option><option value="640x1024">Hochformat · 640 × 1024</option><option value="768x768">Quadrat · 768 × 768</option></select></label>
 <div id="aiEditControls" hidden>
 <p id="aiSourceInfo">Wähle ein Bild oder eine Ebene.</p>
-<div class="bg-choice"><button id="aiLassoStart" type="button" class="secondary" aria-pressed="false">KI-Lasso zeichnen</button><button id="aiLassoClear" type="button" class="secondary" disabled>KI-Lasso löschen</button></div>
+<div class="bg-choice"><button id="aiLassoStart" type="button" class="secondary" aria-pressed="false">KI-Lasso zeichnen</button><button id="aiLassoClear" type="button" class="secondary" disabled>Auswahl löschen</button></div>
 <p id="aiLassoInfo" role="status">Optional: Ohne Lasso wird die ganze gewählte Quelle bearbeitet.</p>
 <p>Mit dem KI-Lasso den gewünschten Bereich großzügig umranden. Die KI erhält das Bild als Kontext; nur innerhalb der Kontur wird ihre Rückgabe übernommen. Außerhalb bleibt die Quelle unverändert.</p><p>Ohne Lasso: „Ganzes Bild bearbeiten“ nutzt das vollständige Original bzw. die sichtbare Ebenenkomposition. Für eine freigestellte Ebene: „Aktive Ebene bearbeiten“. Bei einer neuen Kopfposition möglichst das ganze Bild verwenden. Bei transparenten Vorlagen „Original-Transparenz exakt erhalten“ ausschalten, wenn die neue Kontur über die alte hinausgehen soll.</p>
 <label>Veränderungsstärke <output id="aiStrengthVal">50 %</output><input id="aiStrength" type="range" min="10" max="100" step="5" value="50"></label>
@@ -16895,7 +16895,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.03':'Hintergrund ersetzen · AtelierAI 6.03');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.04':'Hintergrund ersetzen · AtelierAI 6.04');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18499,7 +18499,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(was==='aiLasso'){if(e.type==='pointerup'){appendAiLasso(p);finishAiLasso();}else{clearAiLasso();syncAi();}}else if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
+    if(isLast){if(was==='aiLasso'){if(e.type==='pointerup'){appendAiLasso(p);finishAiLasso();}else{aiLassoPath=[];syncAi();}}else if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
     }else if(was==='lasso'){if(e.type==='pointerup')appendLassoPoint(p,true);say('Kontur bleibt offen. Mit zwei Fingern verschieben oder zoomen, am Linienende weiterzeichnen. Zum Abschluss „Auswahl schließen“.');}else if(e.type==='pointerup'&&was==='tap'&&tool==='tap'){viewport();selectTap(toImage(p));}gest=null;ui();render();}
     else if(gestures.size===1){
       const q=[...gestures.values()][0],layer=selectedStudyLayer();
@@ -18598,7 +18598,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // 5.94: event-driven native bridge; image bytes are fetched in bounded chunks, never in the URL.
   const aiPanel=$('bgAiStudio');
   let aiToken='',aiProtocol=1,aiJob=null,aiResult=null,aiTimer=null,aiIncoming=null;
-  let aiLassoArmed=false,aiLassoPath=[],aiLassoKey=null,aiLassoReady=false;
+  let aiLassoArmed=false,aiLassoPath=[],aiLassoKey=null,aiLassoRegions=[];
   const aiStatus=$('aiStatus'),aiGenerate=$('aiGenerate'),aiInsert=$('aiInsert'),aiPreview=$('aiPreview');
   const aiEdit=()=>$('aiMode').value!=='new';
   const aiLayer=()=>pngMode&&selectedStudyLayer()&&!selectedStudyLayer().toneEmptyBase?selectedStudyLayer():null;
@@ -18610,7 +18610,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const aiInstructions={
     relight:'Relight the existing image with a clearly visible change in illumination. Emphasize highlights on surfaces facing the requested light source and deepen shadows on the opposite side. Keep the original framing, position, anatomy and outlines. Change only illumination, highlights, shadows and color temperature.',
     pose:'Change the head direction or pose as requested within the selected subject area. Keep identity, markings, anatomy and the surrounding scene consistent. Allow room for the new silhouette.',
-    region:'Apply the requested change in the selected area. Match the rest of the scene in perspective, texture and lighting.',
+    region:'Apply the requested change within the selection. Match the rest of the scene in perspective, texture and lighting.',
     remove:'Remove the specified object completely, including its associated shadow where selected. Reconstruct the scene behind it with matching colors, lighting, texture and perspective.'
   };
   const aiStyle=()=>aiTask()==='general'?$('aiStyle').value:'';
@@ -18624,19 +18624,61 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function syncAiPrompt(){ $('aiCompiled').textContent=aiPrompt()||'Noch keine Beschreibung.'; }
   function aiLassoSourceKey(){return [aiWhole()?'whole':'edit',pngBase,aiWhole()?(!pngBase?aiOriginal():null):aiLayer()];}
   function sameAiLassoKey(){const key=aiLassoSourceKey();return aiLassoKey&&key.every((v,i)=>v===aiLassoKey[i]);}
-  function clearAiLasso(){aiLassoArmed=false;aiLassoReady=false;aiLassoPath=[];aiLassoKey=null;}
+  function clearAiLasso(){aiLassoArmed=false;aiLassoPath=[];aiLassoRegions=[];aiLassoKey=null;}
   function aiLassoPoint(p){const v=viewport();if(!v)return null;const q=toImage(p);return {x:Math.max(0,Math.min(1,q.x/v.scene.width)),y:Math.max(0,Math.min(1,q.y/v.scene.height))};}
-  function appendAiLasso(p){const q=aiLassoPoint(p);if(!q)return;const last=aiLassoPath.at(-1);if(!last||Math.hypot((q.x-last.x)*stage.clientWidth,(q.y-last.y)*stage.clientHeight)>1.5)aiLassoPath.push(q);}
-  function finishAiLasso(){let area=0;for(let i=0;i<aiLassoPath.length;i++){const a=aiLassoPath[i],b=aiLassoPath[(i+1)%aiLassoPath.length];area+=a.x*b.y-b.x*a.y;}aiLassoReady=aiLassoPath.length>=3&&Math.abs(area)>.0001;aiLassoArmed=false;if(!aiLassoReady)clearAiLasso();syncAi();render();}
-  function drawAiLasso(v){if(aiLassoPath.length<2||!aiEdit()||!sameAiLassoKey())return;screenCtx.save();screenCtx.beginPath();aiLassoPath.forEach((p,i)=>{const x=drawX+p.x*v.scene.width*drawScale,y=drawY+p.y*v.scene.height*drawScale;i?screenCtx.lineTo(x,y):screenCtx.moveTo(x,y);});if(aiLassoReady){screenCtx.closePath();screenCtx.fillStyle='rgba(35,210,145,.13)';screenCtx.fill();}screenCtx.setLineDash([6,4]);screenCtx.strokeStyle='#111';screenCtx.lineWidth=4;screenCtx.stroke();screenCtx.strokeStyle='#62ffd0';screenCtx.lineWidth=2;screenCtx.stroke();screenCtx.restore();}
+  function appendAiLasso(p){
+    const q=aiLassoPoint(p);if(!q)return;
+    const last=aiLassoPath.at(-1),v=viewport();
+    if(!last||Math.hypot((q.x-last.x)*v.scene.width*drawScale,(q.y-last.y)*v.scene.height*drawScale)>1.5)aiLassoPath.push(q);
+  }
+  function finishAiLasso(){
+    let area=0;
+    for(let i=0;i<aiLassoPath.length;i++){
+      const a=aiLassoPath[i],b=aiLassoPath[(i+1)%aiLassoPath.length];
+      area+=a.x*b.y-b.x*a.y;
+    }
+    const v=viewport();
+    const valid=v&&aiLassoPath.length>=3&&Math.abs(area)*v.scene.width*v.scene.height*drawScale**2>12;
+    if(valid)aiLassoRegions.push(aiLassoPath);
+    aiLassoPath=[];
+    aiLassoArmed=!valid;
+    syncAi();render();
+    if(!valid)say('Kontur zu klein. Zoome bei Bedarf hinein und umrande den Bereich erneut.');
+  }
+  function traceAiLasso(ctx,path,width,height,x=0,y=0){
+    ctx.beginPath();
+    path.forEach((p,i)=>{
+      const px=x+p.x*width,py=y+p.y*height;
+      if(i)ctx.lineTo(px,py);
+      else ctx.moveTo(px,py);
+    });
+  }
+  function drawAiLasso(v){
+    if(!aiEdit()||!sameAiLassoKey())return;
+    screenCtx.save();
+    screenCtx.setLineDash([6,4]);
+    const width=v.scene.width*drawScale,height=v.scene.height*drawScale;
+    for(const path of [...aiLassoRegions,aiLassoPath]){
+      if(path.length<2)continue;
+      traceAiLasso(screenCtx,path,width,height,drawX,drawY);
+      if(path!==aiLassoPath){
+        screenCtx.closePath();
+        screenCtx.fillStyle='rgba(35,210,145,.13)';
+        screenCtx.fill();
+      }
+      screenCtx.strokeStyle='#111';screenCtx.lineWidth=4;screenCtx.stroke();
+      screenCtx.strokeStyle='#62ffd0';screenCtx.lineWidth=2;screenCtx.stroke();
+    }
+    screenCtx.restore();
+  }
   function syncAi(){
     const edit=aiEdit(),e=aiLayer(),whole=aiWhole();
     if(aiLassoKey&&(!edit||!sameAiLassoKey()))clearAiLasso();
     $('aiLassoStart').disabled=!!aiJob||busy||!edit||!(pngMode?pngPreview||(!pngBase&&preview):preview);
-    $('aiLassoStart').textContent=aiLassoArmed?'KI-Lasso aktiv – jetzt zeichnen':aiLassoReady?'KI-Lasso neu zeichnen':'KI-Lasso zeichnen';
+    $('aiLassoStart').textContent=aiLassoArmed?'Zeichnen abbrechen':aiLassoRegions.length?'Weiteren Bereich hinzufügen':'KI-Lasso zeichnen';
     $('aiLassoStart').setAttribute('aria-pressed',String(aiLassoArmed));
-    $('aiLassoClear').disabled=!!aiJob||(!aiLassoArmed&&!aiLassoReady&&!aiLassoPath.length);
-    $('aiLassoInfo').textContent=aiLassoArmed?'Bereich mit Finger oder Pencil umranden. Beim Loslassen wird die Kontur geschlossen.':aiLassoReady?'KI-Lasso aktiv: Nur markierten Bereich übernehmen.':aiNeedsRegion()?'Zeichne ein Lasso um den Bereich, den du ändern möchtest.':'Optional: Ohne Lasso wird die ganze gewählte Quelle bearbeitet.';
+    $('aiLassoClear').disabled=!!aiJob||(!aiLassoArmed&&!aiLassoRegions.length);
+    $('aiLassoInfo').textContent=aiLassoArmed?'Bereich mit Finger oder Pencil umranden. Beim Loslassen wird die Kontur geschlossen.':aiLassoRegions.length?(aiLassoRegions.length===1?'1 Bereich markiert.':aiLassoRegions.length+' Bereiche markiert.'):aiNeedsRegion()?'Zeichne ein Lasso um den Bereich, den du ändern möchtest.':'Optional: Ohne Lasso wird die ganze gewählte Quelle bearbeitet.';
     const task=aiTask(),relight=task==='relight';
     $('aiTaskRow').hidden=!edit;
     $('aiLightOutputRow').hidden=!relight;
@@ -18655,7 +18697,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('aiSourceInfo').textContent=whole?(aiWholeAvailable()?(pngBase?'Ganzes Bild: sichtbare Ebenenkomposition':'Ganzes Originalbild · kein Lasso nötig'):'Bitte zuerst ein Bild öffnen.'):e?'Aktive Ebene: '+e.name:'Bitte eine Bild- oder Hintergrundebene wählen.';
     $('aiStrengthVal').textContent=$('aiStrength').value+' %';
     aiGenerate.textContent=({relight:'Nur Licht bearbeiten',pose:'Kopf oder Pose ändern',remove:'Objekt entfernen',region:'Bereich ändern'})[task]||(whole?'Ganzes Bild mit KI bearbeiten':edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen');
-    aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||aiLassoArmed||!aiHasPrompt()||(aiNeedsRegion()&&!aiLassoReady)||(edit&&(whole?!aiWholeAvailable():!e))||(!edit&&!pngMode);
+    aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||aiLassoArmed||!aiHasPrompt()||(aiNeedsRegion()&&!aiLassoRegions.length)||(edit&&(whole?!aiWholeAvailable():!e))||(!edit&&!pngMode);
     $('aiClearPrompt').disabled=!!aiJob||!$('aiPrompt').value;
     $('aiWholeQuick').disabled=!!aiJob||busy;
     $('aiReadModel').disabled=!aiToken||aiProtocol<3||!!aiJob; $('aiRecover').disabled=!aiToken||aiProtocol<3||!!aiJob;
@@ -18667,7 +18709,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('aiStrength').value=({relight:65,pose:65,remove:75,region:60})[aiTask()]??50;
     syncAiPrompt();syncAi();
   });
-  $('aiLassoStart').addEventListener('click',()=>{if(aiJob||busy||!aiEdit())return;if(pngMode&&!pngBase&&preview)setPngMode(false);if(!(pngMode?pngPreview:preview))return;stopFxTools();finishBrush(false);setBrushMode(null);if(!pngMode)$('bgOriginal').checked=true;pngMoveMode=false;motifMoveMode=bgMoveMode=false;clearAiLasso();aiLassoKey=aiLassoSourceKey();aiLassoArmed=true;syncAi();render();say('KI-Lasso: großzügig umranden und loslassen.');});
+  $('aiLassoStart').addEventListener('click',()=>{if(aiJob||busy||!aiEdit()||gestures.size)return;if(aiLassoArmed){aiLassoArmed=false;aiLassoPath=[];syncAi();render();return;}if(pngMode&&!pngBase&&preview)setPngMode(false);if(!(pngMode?pngPreview:preview))return;stopFxTools();finishBrush(false);setBrushMode(null);if(!pngMode)$('bgOriginal').checked=true;pngMoveMode=false;motifMoveMode=bgMoveMode=false;if(!sameAiLassoKey())clearAiLasso();aiLassoKey=aiLassoSourceKey();aiLassoArmed=true;syncAi();render();say('KI-Lasso: Bereich umranden und loslassen.');});
   $('aiLassoClear').addEventListener('click',()=>{if(aiJob)return;clearAiLasso();syncAi();render();});
   $('aiClearPrompt').addEventListener('click',()=>{if(aiJob)return;$('aiPrompt').value='';syncAiPrompt();syncAi();$('aiPrompt').focus();});
   $('aiWholeQuick').addEventListener('click',()=>{
@@ -18690,9 +18732,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let x0=w,y0=h,x1=-1,y1=-1;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(scan[(y*w+x)*4+3]>0){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y;}
     if(x1<0)throw Error('Diese Ebene enthält keine sichtbaren Pixel.');
-    const region=aiLassoReady&&sameAiLassoKey()?aiLassoPath.map(p=>({...p})):null;
+    const regions=sameAiLassoKey()?aiLassoRegions.slice():[];
     if(whole){x0=0;y0=0;x1=w-1;y1=h-1;}
-    else if(region){for(const p of region){x0=Math.max(0,Math.min(x0,Math.floor(p.x*w)));y0=Math.max(0,Math.min(y0,Math.floor(p.y*h)));x1=Math.min(w-1,Math.max(x1,Math.ceil(p.x*w)));y1=Math.min(h-1,Math.max(y1,Math.ceil(p.y*h)));}}
+    else{for(const path of regions)for(const p of path){x0=Math.max(0,Math.min(x0,Math.floor(p.x*w)));y0=Math.max(0,Math.min(y0,Math.floor(p.y*h)));x1=Math.min(w-1,Math.max(x1,Math.ceil(p.x*w)));y1=Math.min(h-1,Math.max(y1,Math.ceil(p.y*h)));}}
     const cw=x1-x0+1,ch=y1-y0+1,limit=Number($('aiResolution').value),scale=Math.min(1,limit/cw,limit/ch);
     const dw=Math.max(1,Math.round(cw*scale)),dh=Math.max(1,Math.round(ch*scale));
     const width=Math.max(256,Math.ceil(dw/64)*64),height=Math.max(256,Math.ceil(dh/64)*64);
@@ -18702,7 +18744,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
     const reference=aiTask()==='relight'&&$('aiLightOutput').value==='transfer'?aiLightField(input,{px,py,dw,dh}):null;
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
-    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,region,reference,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
+    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
   }
   function aiLightField(image,source){
     const scale=Math.min(1,32/Math.max(source.dw,source.dh));
@@ -18803,8 +18845,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           }
         }
         if(aligned)aligned.width=aligned.height=1;
-        if(source.region){
-          const matte=canvas(source.w,source.h),mc=matte.getContext('2d');mc.fillStyle='#fff';mc.beginPath();source.region.forEach((p,i)=>{const x=p.x*source.w,y=p.y*source.h;i?mc.lineTo(x,y):mc.moveTo(x,y);});mc.closePath();mc.fill();
+        if(source.regions.length){
+          const matte=canvas(source.w,source.h),mc=matte.getContext('2d');
+          mc.fillStyle='#fff';
+          for(const path of source.regions){
+            traceAiLasso(mc,path,source.w,source.h);
+            mc.closePath();
+            mc.fill();
+          }
           ctx.globalCompositeOperation='destination-in';ctx.drawImage(matte,0,0);ctx.globalCompositeOperation='source-over';
           const originalOutside=canvas(source.w,source.h),oc=originalOutside.getContext('2d');oc.drawImage(source.mask,0,0);oc.globalCompositeOperation='destination-out';oc.drawImage(matte,0,0);oc.globalCompositeOperation='source-over';
           ctx.globalCompositeOperation='lighter';ctx.drawImage(originalOutside,0,0);ctx.globalCompositeOperation='source-over';matte.width=matte.height=originalOutside.width=originalOutside.height=1;
@@ -18844,7 +18892,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const edit=aiEdit(),e=aiLayer(),whole=aiWhole();
     if(!pngMode&&!whole)return;
     if(edit&&(whole?!aiWholeAvailable():!e)){aiStatus.textContent='Bitte zuerst ein Bild öffnen.';return;}
-    if(aiNeedsRegion()&&(!aiLassoReady||!sameAiLassoKey())){aiStatus.textContent='Bitte zuerst den gewünschten Bereich mit dem KI-Lasso markieren.';return;}
+    if(aiNeedsRegion()&&(!aiLassoRegions.length||!sameAiLassoKey())){aiStatus.textContent='Bitte zuerst den gewünschten Bereich mit dem KI-Lasso markieren.';return;}
     if(!aiHasPrompt()){aiStatus.textContent='Bitte Motiv oder Änderungswunsch beschreiben.';return;}
     let [width,height]=$('aiFormat').value.split('x').map(Number),source=null;
     const stepsRaw=$('aiSteps').value,cfgRaw=$('aiCfg').value,steps=stepsRaw===''?null:Number(stepsRaw),cfg=cfgRaw===''?null:Number(cfgRaw),profile=$('aiProfile').value;
@@ -18858,7 +18906,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const update=()=>{if(aiJob){const sec=Math.floor((Date.now()-aiJob.start)/1000);aiStatus.textContent='Draw Things berechnet … '+Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0')+' min';}};
     update();aiTimer=setInterval(update,1000);
     let requestPrompt=aiPrompt();
-    if(source?.region){const xs=source.region.map(p=>(p.x*source.w-source.x0)*source.dw/source.cw+source.px),ys=source.region.map(p=>(p.y*source.h-source.y0)*source.dh/source.ch+source.py);const pct=(v,d)=>Math.round(Math.max(0,Math.min(100,v/d*100)));requestPrompt+=`. Apply the change within the selected region (approximately x ${pct(Math.min(...xs),source.width)}–${pct(Math.max(...xs),source.width)}%, y ${pct(Math.min(...ys),source.height)}–${pct(Math.max(...ys),source.height)}% from the top left). Preserve the surrounding image.`;}
+    if(source?.regions.length){
+      const pct=(v,d)=>Math.round(Math.max(0,Math.min(100,v/d*100)));
+      const bounds=source.regions.map(path=>{
+        const xs=path.map(p=>(p.x*source.w-source.x0)*source.dw/source.cw+source.px);
+        const ys=path.map(p=>(p.y*source.h-source.y0)*source.dh/source.ch+source.py);
+        return `x ${pct(Math.min(...xs),source.width)}–${pct(Math.max(...xs),source.width)}%, y ${pct(Math.min(...ys),source.height)}–${pct(Math.max(...ys),source.height)}%`;
+      });
+      const scope=`. Apply the change within ${bounds.length===1?'the selected region':'each selected region'}`;
+      const positions=` (approximate bounds from the top left: ${bounds.join('; ')})`;
+      const preserve='. Preserve the surrounding image.';
+      requestPrompt+=scope+(requestPrompt.length+scope.length+positions.length+preserve.length<=2400?positions:'')+preserve;
+    }
     const payload={token:aiToken,id,prompt:requestPrompt,width,height,profile,steps,cfg,negative:$('aiNegative').value.trim()};
     if(edit)Object.assign(payload,{mode:'edit',imageLength:source.encoded.length,strength:Number($('aiStrength').value)/100});
     aiCommand('generate',payload);
