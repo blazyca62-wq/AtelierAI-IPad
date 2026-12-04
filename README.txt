@@ -1,3 +1,8 @@
+AtelierAI iPad 5.98 – optionales KI-Lasso und Ganzbild-Ausrichtung
+- KI-Lasso in der Ebenenbearbeitung: markieren, loslassen; nur ausgewählte Pixel aus KI-Rückgabe übernehmen. Kein natives Inpainting.
+- Automatische globale Ausrichtung für Motivebenen und Ganzbilder, nicht für separat bearbeiteten Hintergrund.
+- Qwen-Parameter unverändert; Script 5.98 verwenden.
+
 AtelierAI iPad 5.97 – automatische Motivebenen-Ausrichtung
 - Nur bei aktiver Motivebene (nicht Hintergrund, nicht Ganzbild, nicht Neugenerierung). Kleine globale Verschiebungen und Skalierung werden bei ausreichender Übereinstimmung automatisch korrigiert. Bei unsicherer Zuordnung keine Korrektur. Keine lokale Verformung.
 - Bestehende Qwen-Parameter unverändert; Script 5.97 mit angepasster Versionsprüfung verwenden.
