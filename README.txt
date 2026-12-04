@@ -1,3 +1,5 @@
+6.07 – „Malstil und Farben“: Draw Things malt das Bild um. Atelier überträgt anschließend die Referenzpalette auf das KI-Ergebnis. Lasso und Referenzausschnitt werden berücksichtigt. Passendes Scriptable-Script 6.07 verwenden.
+
 6.06 – Referenzbearbeitung: Ziehe auf der Referenzvorschau einen Rahmen um die gewünschte Vorlage. „Ganze Referenz verwenden“ setzt den Rahmen zurück. Bei einer Lasso-Auswahl erhält Draw Things einen engeren Ausschnitt des Arbeitsbildes mit Umgebung. Ein eigener Änderungswunsch hat Vorrang vor den Vorgaben für Farben, Malstil oder Pose. Scriptable-Script 6.06 verwenden.
 
 6.06 – Referenzbearbeitung: Optional einen Ausschnitt direkt im Referenzbild markieren. Bei Lasso-Auswahlen erhält Draw Things einen engeren Ausschnitt des Arbeitsbilds mit Umgebung. Ein eigener Änderungswunsch hat Vorrang vor der allgemeinen Vorgabe für Farben, Malstil oder Pose. Passendes Scriptable-Script 6.06 verwenden.

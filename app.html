@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.06</title>
+  <title>AtelierAI iPad 6.07</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.06</div>
+    <div class="title">AtelierAI 6.07</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14980,9 +14980,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
  };
  let model=null,pixelDelta=0;
  const buildModel=async(source,reference,job)=>{
-   setStatus('128 Farben: beide Originalbilder analysieren …');await frame();
+   if(job!==null)setStatus('128 Farben: beide Originalbilder analysieren …');await frame();
    const from=samplePalette(source),to=samplePalette(reference);
-   if(job!==revision)throw Error('abgebrochen');
+   if(job!==null&&job!==revision)throw Error('abgebrochen');
    // Quantile LUT: transfers reference brightness distribution while preserving
    // Relative light/shadow ordering of ALL original source pixels.
    const ss=from.map(x=>x[0]).sort((a,b)=>a-b),ts=to.map(x=>x[0]).sort((a,b)=>a-b);
@@ -15002,34 +15002,36 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      smoothCurve[k]=sum/count;
    }
    const src=cluster(from,128);await frame();
-   if(job!==revision)throw Error('abgebrochen');
+   if(job!==null&&job!==revision)throw Error('abgebrochen');
    const dst=cluster(to,128);await frame();
-   if(job!==revision)throw Error('abgebrochen');
-   setStatus('128 Farben: nach Helligkeit, Farbfamilie und Sättigung 1 zu 1 zuordnen …');await frame();
+   if(job!==null&&job!==revision)throw Error('abgebrochen');
+   if(job!==null)setStatus('128 Farben: nach Helligkeit, Farbfamilie und Sättigung 1 zu 1 zuordnen …');await frame();
    const mapping=matchOneToOne(src,dst);
    if(new Set(mapping).size!==128)throw Error('128 eindeutige Farbpaare konnten nicht gebildet werden.');
    // True 1:1 palette transfer: hard identity for each source color.
    // No four-palette mixing and NO global 3D color-field smoothing.
    // Edge softening, when requested, happens only at spatial boundaries.
    const size=33,nearestIndex=new Uint8Array(size*size*size);
-   setStatus('128 Farbpaare direkt zuordnen (ohne Farbglättung) …');await frame();
+   if(job!==null)setStatus('128 Farbpaare direkt zuordnen (ohne Farbglättung) …');await frame();
    for(let r=0;r<size;r++){
-     if(job!==revision)throw Error('abgebrochen');
+     if(job!==null&&job!==revision)throw Error('abgebrochen');
      for(let g=0;g<size;g++)for(let b=0;b<size;b++){
        nearestIndex[(r*size+g)*size+b]=closest(lab(r*255/(size-1),g*255/(size-1),b*255/(size-1)),src.colors);
      }
      if(r%6===0)await frame();
    }
-   const pairBox=get('transferPairSwatches');
-   const order=src.colors.map((_,i)=>i).sort((a,b)=>src.weights[b]-src.weights[a]);
-   const swatch=c=>'background:rgb('+rgb(...c).join(',')+');width:24px;height:24px;display:inline-block;border-radius:4px;border:1px solid #7775';
-   pairBox.innerHTML=order.map((i,j)=>'<div title="Farbpaar '+(j+1)+'" style="display:flex;align-items:center;justify-content:center;gap:3px"><span style="'+swatch(src.colors[i])+'"></span>→<span style="'+swatch(dst.colors[mapping[i]])+'"></span></div>').join('');
+   if(job!==null){
+     const pairBox=get('transferPairSwatches');
+     const order=src.colors.map((_,i)=>i).sort((a,b)=>src.weights[b]-src.weights[a]);
+     const swatch=c=>'background:rgb('+rgb(...c).join(',')+');width:24px;height:24px;display:inline-block;border-radius:4px;border:1px solid #7775';
+     pairBox.innerHTML=order.map((i,j)=>'<div title="Farbpaar '+(j+1)+'" style="display:flex;align-items:center;justify-content:center;gap:3px"><span style="'+swatch(src.colors[i])+'"></span>→<span style="'+swatch(dst.colors[mapping[i]])+'"></span></div>').join('');
+   }
    return {src,dst,mapping,nearestIndex,size,toneCurve:smoothCurve};
  };
- const transform=async(im,ref,strength,chroma,pastel,edges,job,scale=1)=>{
-   if(!model)throw Error('Farbmodell fehlt');
+ const transform=async(im,ref,strength,chroma,pastel,edges,job,scale=1,colorModel=model)=>{
+   if(!colorModel)throw Error('Farbmodell fehlt');
    const d=im.data,w=im.width,h=im.height,out=new Uint8ClampedArray(d),f=clamp(strength/100),sat=clamp(chroma/100,0,1.5);
-   const N=model.size,indexLut=model.nearestIndex,curve=model.toneCurve,pastelWeight=clamp(pastel/100);
+   const N=colorModel.size,indexLut=colorModel.nearestIndex,curve=colorModel.toneCurve,pastelWeight=clamp(pastel/100);
    const edgeStrength=clamp(edges/100),doEdges=edgeStrength>0 && f>0;
    const pixelCount=w*h;
    const labels=doEdges?new Uint8Array(pixelCount).fill(255):null;
@@ -15049,18 +15051,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      let id=0,best=Infinity;
      for(let dr=0;dr<=1;dr++)for(let dg=0;dg<=1;dg++)for(let db=0;db<=1;db++){
        const k=indexLut[((r0+dr)*N+(g0+dg))*N+(b0+db)];
-       const dist=colorDistance(x,model.src.colors[k]);
+       const dist=colorDistance(x,colorModel.src.colors[k]);
        if(dist<best){best=dist;id=k}
      }
      return id;
    };
    for(let i=0;i<d.length;i+=4){
-     if(i%300000===0){await frame();if(job!==revision)throw Error('abgebrochen')}
+     if(i%300000===0){await frame();if(job!==null&&job!==revision)throw Error('abgebrochen')}
      if(d[i+3]<128)continue;
      if(f===0){visited++;continue}
      const x=lab(d[i],d[i+1],d[i+2]);
      const id=choosePair(d[i],d[i+1],d[i+2],x);
-     const sourceC=model.src.colors[id],targetC=model.dst.colors[model.mapping[id]];
+     const sourceC=colorModel.src.colors[id],targetC=colorModel.dst.colors[colorModel.mapping[id]];
      const dl=.79*(targetC[0]-sourceC[0]);
      const aa=targetC[1]-.15*sourceC[1];
      const bb=targetC[2]-.15*sourceC[2];
@@ -15078,7 +15080,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      const maxBright=.025+.105*middleMask+extraLight;
      const maxDark=.025+.075*middleMask;
      const deltaL=clamp(.76*pairDelta+pastelWeight*.24*middleMask*referenceDelta,-maxDark,maxBright);
-     const L=clamp(x[0]+f*deltaL);
+     const L=clamp(x[0]+f*(job===null ? .75*(referenceL-x[0])+.25*pairDelta : deltaL));
      let a=x[1]*(1-f)+f*sat*(aa+.15*x[1]);
      let b=x[2]*(1-f)+f*sat*(bb+.15*x[2]);
      const mixedChroma=Math.hypot(a,b);
@@ -15116,7 +15118,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
        kernel.push([dx,dy,Math.exp(-(dx*dx+dy*dy)/denom)]);
      }
      for(let y=0;y<h;y++){
-       if(y%40===0){await frame();if(job!==revision)throw Error('abgebrochen')}
+       if(y%40===0){await frame();if(job!==null&&job!==revision)throw Error('abgebrochen')}
        for(let x=0;x<w;x++){
          const i=y*w+x,id=labels[i];if(id===255||!stable[i])continue;
          let weight=0,da=0,db=0;
@@ -15143,7 +15145,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
        }
      }
    }
-   pixelDelta=visited?Math.round(100*differences/visited):0;
+   if(job!==null)pixelDelta=visited?Math.round(100*differences/visited):0;
    return new ImageData(out,w,h);
  };
  const setStatus=t=>get('transferStatus').textContent=t;
@@ -15161,6 +15163,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
  get('transferOriginal').addEventListener('change',()=>{if(original){ctx.putImageData(get('transferOriginal').checked?original:(painted||original),0,0);window.__atelierArtBridge.layerPreview?.(preview);}});
  async function fullCanvas(){const photo=window.__atelierArtBridge.photo(),source=photo.canvas;if(!reference)throw Error('Bitte zuerst ein Referenzbild auswählen.');if(!source?.width)throw Error('Foto fehlt.');const c=makeCanvas(source.width,source.height),out=c.getContext('2d',{willReadFrequently:true}),job=revision;const stripe=Math.max(1,Math.min(96,Math.floor(750000/source.width))),sourceContext=source.getContext('2d',{willReadFrequently:true});for(let y=0;y<source.height;y+=stripe){if(job!==revision)throw Error('abgebrochen');const h=Math.min(stripe,source.height-y),radius=(+get('transferEdges').value>0?Math.min(6,Math.round((1+2*(+get('transferEdges').value)/100)*source.width/Math.max(1,preview.width))):0),top=Math.min(radius,y),bottom=Math.min(radius,source.height-(y+h)),tile=sourceContext.getImageData(0,y-top,source.width,h+top+bottom),res=await transform(tile,reference,+get('transferStrength').value,+get('transferChroma').value,+get('transferPastel').value,+get('transferEdges').value,job,source.width/Math.max(1,preview.width));out.putImageData(res,0,y-top,0,top,source.width,h)}return c}
  const blobFrom=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG-Export fehlgeschlagen')),'image/png'));
+ window.__atelierArtBridge.applyReferencePalette=async(target,reference)=>{
+   const ctx=target.getContext('2d',{willReadFrequently:true});
+   const image=ctx.getImageData(0,0,target.width,target.height);
+   const referencePixels=reference.getContext('2d').getImageData(0,0,reference.width,reference.height);
+   const palette=await buildModel(image,referencePixels,null);
+   const result=await transform(image,reference,100,100,0,0,null,1,palette);
+   ctx.putImageData(result,0,0);
+ };
  window.__atelierArtBridge.layerTransferOutput=async()=>{
    if(wrap.hidden)return null;
    if(busy)throw Error('Bitte die laufende Farbübertragung abwarten.');
@@ -15269,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.06</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.07</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15312,7 +15322,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="aiLightOutputRow" hidden>Lichtergebnis <select id="aiLightOutput"><option value="transfer">Licht übertragen · Konturen fest</option><option value="direct">Draw-Things-Ergebnis direkt</option></select></label>
 <div id="aiReferenceRow" hidden>
 <label>Referenzbild <input id="aiReferenceFile" type="file" accept="image/*"></label>
-<label>Übernehmen <select id="aiReferenceMode"><option value="color">Farben</option><option value="style">Malstil</option><option value="pose">Pose</option></select></label>
+<label>Übernehmen <select id="aiReferenceMode"><option value="color">Farben</option><option value="style">Malstil</option><option value="styleColor">Malstil und Farben</option><option value="pose">Pose</option></select></label>
 <div id="aiReferenceFrame" hidden style="position:relative;width:fit-content;max-width:100%">
 <img id="aiReferencePreview" alt="Gewähltes Referenzbild" draggable="false" style="display:block;max-width:100%;max-height:230px;touch-action:none;user-select:none;cursor:crosshair">
 <div id="aiReferenceOutline" hidden style="position:absolute;box-sizing:border-box;border:2px solid #62ffd0;box-shadow:0 0 0 1px #111;pointer-events:none"></div>
@@ -16908,7 +16918,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.06':'Hintergrund ersetzen · AtelierAI 6.06');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.07':'Hintergrund ersetzen · AtelierAI 6.07');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18633,6 +18643,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const aiLight=()=>aiNeedsRegion()||aiUsesReference()?'':$('aiLight').value;
   const aiReferenceInstructions={
     color:'Transfer the reference palette and color relationships to the target, preserving target composition, subjects, edges and tonal structure.',
+    styleColor:'Repaint the target throughout in the reference painting style. Use visible brushwork, layered paint and the reference palette. Preserve the subject and overall composition.',
     style:'Apply the reference painting technique, brushwork, edge treatment and texture to the target. Preserve the target subject and composition.',
     pose:'Match the body posture, head direction and limb arrangement of the reference. Preserve the target subject identity, markings and scene.'
   };
@@ -18837,14 +18848,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const height=Math.max(horizontal?256:128,Math.ceil(dh/64)*64);
     return {horizontal,dw,dh,width,height,requestWidth:horizontal?width*2:width,requestHeight:horizontal?height:height*2};
   }
-  function drawAiReferencePanel(ctx,image,layout,crop){
+  function drawAiReferencePanel(ctx,image,layout,crop,originOnly=false){
     const {horizontal,width,height}=layout;
     const sx=crop?crop.x*image.width:0,sy=crop?crop.y*image.height:0;
     const sw=crop?crop.w*image.width:image.width,sh=crop?crop.h*image.height:image.height;
     const scale=Math.min(width/sw,height/sh);
     const w=Math.max(1,Math.round(sw*scale)),h=Math.max(1,Math.round(sh*scale));
-    const x=(horizontal?width:0)+Math.floor((width-w)/2);
-    const y=(horizontal?0:height)+Math.floor((height-h)/2);
+    const x=(horizontal&&!originOnly?width:0)+Math.floor((width-w)/2);
+    const y=(!horizontal&&!originOnly?height:0)+Math.floor((height-h)/2);
     ctx.drawImage(image,sx,sy,sw,sh,x,y,w,h);
   }
   function aiReferencePrompt(layout){
@@ -18891,8 +18902,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.drawImage(mask,x0,y0,cw,ch,px,py,dw,dh);
     if(referenceLayout)drawAiReferencePanel(ctx,aiReferenceImage,referenceLayout,aiReferenceCrop);
     const reference=aiTask()==='relight'&&$('aiLightOutput').value==='transfer'?aiLightField(input,{px,py,dw,dh}):null;
+    let paletteReference=null;
+    if(referenceLayout&&$('aiReferenceMode').value==='styleColor'){
+      const {horizontal}=referenceLayout;
+      paletteReference=canvas(width,height);
+      const paletteContext=paletteReference.getContext('2d');
+      drawAiReferencePanel(paletteContext,aiReferenceImage,referenceLayout,aiReferenceCrop,true);
+    }
     const encoded=input.toDataURL('image/jpeg',0.94).split(',')[1];input.width=input.height=1;
-    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,referenceLayout,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
+    return {mask,w,h,x0,y0,cw,ch,px,py,dw,dh,width,height,encoded,regions,reference,referenceLayout,paletteReference,base:pngBase,source:e,whole,raw,layers:whole?pngLayers.slice():null,keepAlpha:aiTask()==='relight'||$('aiAlpha').checked};
   }
   function aiLightField(image,source){
     const scale=Math.min(1,32/Math.max(source.dw,source.dh));
@@ -18972,7 +18990,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return aligned;
   }
   async function finishAiResult(job,result){
-    let wasAligned=false;
+    let wasAligned=false,paletteApplied=false;
     try{
       if(job.edit){
         const source=job.source;
@@ -18993,7 +19011,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(source.reference){
           applyAiLighting(out,aligned||im,source);
         }else{
-          ctx.drawImage(aligned||im,source.px,source.py,source.dw,source.dh,source.x0,source.y0,source.cw,source.ch);
+          let edited=aligned||im;
+          let {px,py}=source;
+          if(source.paletteReference){
+            aiStatus.textContent='Referenzfarben werden auf das KI-Ergebnis übertragen …';
+            const target=canvas(source.dw,source.dh);
+            target.getContext('2d').drawImage(edited,px,py,source.dw,source.dh,0,0,source.dw,source.dh);
+            await bridge.applyReferencePalette(target,source.paletteReference);
+            edited=target;px=py=0;paletteApplied=true;
+          }
+          ctx.drawImage(edited,px,py,source.dw,source.dh,source.x0,source.y0,source.cw,source.ch);
           if(source.keepAlpha){
             ctx.globalCompositeOperation='destination-in';
             ctx.drawImage(source.mask,0,0);
@@ -19016,7 +19043,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         aiResult={src:out.toDataURL('image/png'),label:job.label,edit:true,base:source.base,source:source.source,whole:source.whole,raw:source.raw,layers:source.layers,w:source.w,h:source.h};
       }else aiResult={src:result.src,label:job.label,edit:false};
       aiPreview.src=aiResult.src;aiPreview.hidden=false;
-      aiStatus.textContent=job.edit?(wasAligned?'KI-Ergebnis automatisch ausgerichtet. ':'')+'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
+      aiStatus.textContent=job.edit?(wasAligned?'KI-Ergebnis automatisch ausgerichtet. ':'')+(paletteApplied?'Referenzfarben übertragen. ':'')+'Bearbeitung fertig. Prüfe die Vorschau und übernimm sie als neue Ebene.':'Bild fertig. Du kannst es jetzt in die aktuelle Komposition übernehmen.'; if(job.recover)aiStatus.textContent='Gesichertes Rohbild geladen. Als neues Motiv ohne ursprüngliche Position und Maske übernehmen.';
     }catch(error){aiStatus.textContent='KI-Rückgabe: '+error.message;aiResult=null;}
     finally{if(job.source?.mask){job.source.mask.width=job.source.mask.height=1;}aiJob=null;syncAi();}
   }
