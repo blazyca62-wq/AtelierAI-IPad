@@ -1,3 +1,5 @@
+6.03 – Nur Licht bearbeiten: „Licht übertragen · Konturen fest“ ist vorausgewählt und überträgt die lokalen Lichtwerte auf die Originalpixel. Script 6.03 verwenden.
+
 6.02 – Bei „Nur Licht bearbeiten“ wird standardmäßig das zurückgegebene KI-Bild verwendet. Alternativ vor dem Auftrag „Licht auf Originaldetails übertragen“ wählen. Script 6.02 verwenden.
 
 6.01 – Nur Licht bearbeiten: weicher Tonwertübergang in Lichtern und Schatten zum Erhalt feiner Zeichnung. Script 6.01 starten.
