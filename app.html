@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.08</title>
+  <title>AtelierAI iPad 6.09</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.08</div>
+    <div class="title">AtelierAI 6.09</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.08</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.09</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15310,7 +15310,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details class="bg-ui-group" id="bgAiStudio"><summary style="color:#176b59">KI-Studio · Erzeugen & Bearbeiten</summary><div class="bg-ui-inner">
 <p>Lokale Bilderzeugung und Ebenenbearbeitung mit Draw Things. Im AtelierAI-Script öffnen und Draw Things daneben laufen lassen.</p>
 <p id="aiNativeState" role="status">KI-Verbindung nicht aktiv. Öffne AtelierAI über das neue Scriptable-Script.</p>
-<label>KI-Aufgabe <select id="aiMode"><option value="new">Neues Bild erzeugen</option><option value="whole" selected>Ganzes Bild bearbeiten</option><option value="edit">Aktive Ebene bearbeiten</option></select></label>
+<label>KI-Aufgabe <select id="aiMode"><option value="new">Neues Bild aus Text erzeugen (ohne Vorlage)</option><option value="whole" selected>Ganzes Bild bearbeiten</option><option value="edit">Aktive Ebene bearbeiten</option></select></label>
 <label id="aiTaskRow">Bearbeitung <select id="aiTask">
 <option value="general">Frei bearbeiten</option>
 <option value="relight">Nur Licht bearbeiten · Konturen erhalten</option>
@@ -15346,20 +15346,21 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label><input id="aiPreserve" type="checkbox" checked> Formen und Proportionen möglichst erhalten</label>
 <label><input id="aiAlpha" type="checkbox" checked> Original-Transparenz exakt erhalten</label>
 <label><input id="aiHideOriginal" type="checkbox" checked> Original nach Übernahme ausblenden (bleibt erhalten)</label>
-<p>Für subtile Änderungen zunächst 20–35 %. Eine geringe Stärke kann die Wirkung begrenzen. Bei 100 % kann die KI das Motiv stark verändern. Die KI kann trotz Formschutz Details und Proportionen verändern. Die Vorschau zeigt die tatsächliche Rückgabe im Bildrahmen.</p></div>
+<p>Bei Bildbearbeitung im Automatikprofil erhält Qwen Image 2.1 Turbo die Vorlage mit 100 %. Für Z-Image-Turbo gilt der eingestellte Reglerwert.</p></div>
 <details class="bg-ui-help" id="aiAdvanced"><summary>KI-Modell &amp; Qualität</summary>
 <p id="aiModelInfo" role="status">Aktives Modell noch nicht abgefragt.</p>
 <button id="aiReadModel" type="button" class="secondary" disabled>Draw Things auslesen</button>
-<label>Parameterprofil <select id="aiProfile"><option value="auto">Automatisch erkennen</option><option value="native">Einstellungen aus Draw Things</option><option value="z">Z-Image-Turbo (8 / CFG 1)</option><option value="sdxl">Juggernaut XL normal (28 / CFG 5,5)</option><option value="manual">Manuell</option></select></label>
+<label>Parameterprofil <select id="aiProfile"><option value="auto">Automatisch nach aktivem Modell (auch Qwen)</option><option value="native">Einstellungen aus Draw Things</option><option value="z">Z-Image-Turbo (8 / CFG 1)</option><option value="sdxl">Juggernaut XL normal (28 / CFG 5,5)</option><option value="manual">Manuell</option></select></label>
 <label>Schritte (4–50; leer = Profil) <input id="aiSteps" type="number" min="4" max="50" step="1" placeholder="Auto" style="width:90px"></label>
 <label>Prompt-Einfluss CFG (0–20; leer = Profil) <input id="aiCfg" type="number" min="0" max="20" step="0.5" placeholder="Auto" style="width:90px"></label>
 <label>Maximale Bildkante <select id="aiResolution"><option value="512">512 px · speichersparend</option><option value="768" selected>768 px · ausgewogen</option><option value="1024">1024 px · hohe Qualität</option><option value="1280">1280 px · höherer Speicherbedarf</option></select></label>
 <label>Negativer Prompt (optional)<textarea id="aiNegative" rows="2" maxlength="600" placeholder="z. B. distorted anatomy" style="width:100%;font-size:16px;box-sizing:border-box"></textarea></label>
 <p>Das Modell selbst wird weiterhin in Draw Things gewählt. Die Automatik verwendet bekannte Profile oder die dort eingestellten Werte. Turbo- und Lightning-Versionen können andere Werte benötigen. Bei CFG 1 ist ein negativer Prompt je nach Modell kaum wirksam.</p>
-<p id="aiSent" style="white-space:pre-wrap;overflow-wrap:anywhere">Noch kein Auftrag gesendet.</p></details>
+</details><p id="aiRunMode"></p>
 <details class="bg-ui-help"><summary>Englischen Zusatzprompt ansehen</summary><p id="aiCompiled" style="overflow-wrap:anywhere;white-space:pre-wrap"></p><p>Eigene Beschreibung wird unverändert übernommen. Malweise und Licht ergänzen englische Vorlagen; keine automatische Übersetzung.</p></details>
 <button id="aiGenerate" type="button" disabled>KI-Bild erzeugen</button>
 <p id="aiStatus" role="status" aria-live="polite">Bereit.</p>
+<details class="bg-ui-help"><summary>Zuletzt an Draw Things gesendet</summary><p id="aiSent" style="white-space:pre-wrap;overflow-wrap:anywhere">Noch kein Auftrag gesendet.</p></details>
 <img id="aiPreview" alt="KI-Ergebnis" hidden style="width:100%;height:auto;border-radius:8px;object-fit:contain;max-height:300px">
 <button id="aiInsert" type="button" disabled>Als neue Ebene übernehmen</button><button id="aiRecover" type="button" class="secondary" disabled>Letztes KI-Bild erneut laden</button><p>Nach Neustart wird ein gesichertes KI-Bild als normales neues Motiv geladen, ohne die ursprüngliche Ebenenmaske oder Position. Nur tatsächlich empfangene Bilder können gesichert werden.</p>
 <p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Beim Bearbeiten bleibt die Originalebene erhalten. Die Transparenzmaske kann übernommen werden; neu erfundene Konturen werden dadurch abgeschnitten.</p>
@@ -16918,7 +16919,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.08':'Hintergrund ersetzen · AtelierAI 6.08');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.09':'Hintergrund ersetzen · AtelierAI 6.09');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -18703,6 +18704,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     screenCtx.restore();
   }
+  const aiSettingsKey='atelierai:draw-things-settings';
+  const aiSettingsIds=['aiProfile','aiSteps','aiCfg','aiStrength','aiResolution'];
+  let aiSettings={};
+  try{aiSettings=JSON.parse(localStorage.getItem(aiSettingsKey))||{};}catch{}
+  for(const id of aiSettingsIds){
+    const control=$(id);
+    if(typeof aiSettings[id]==='string'){
+      const initial=control.value;
+      control.value=aiSettings[id];
+      if(!control.validity.valid||(control.tagName==='SELECT'&&!control.value))control.value=initial;
+    }
+    control.addEventListener('input',()=>{
+      aiSettings[id]=control.value;
+      try{localStorage.setItem(aiSettingsKey,JSON.stringify(aiSettings));}catch{}
+      syncAi();
+    });
+  }
   function syncAi(){
     const edit=aiEdit(),e=aiLayer(),whole=aiWhole();
     if(aiLassoKey&&(!edit||!sameAiLassoKey()))clearAiLasso();
@@ -18734,7 +18752,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     })[task]||(edit?'Gewünschte Änderung beschreiben':'z. B. A red apple on a wooden table');
     $('aiEditControls').hidden=!edit;$('aiFormatRow').hidden=edit;
     $('aiSourceInfo').textContent=whole?(aiWholeAvailable()?(pngBase?'Ganzes Bild: sichtbare Ebenenkomposition':'Ganzes Originalbild · kein Lasso nötig'):'Bitte zuerst ein Bild öffnen.'):e?'Aktive Ebene: '+e.name:'Bitte eine Bild- oder Hintergrundebene wählen.';
-    $('aiStrengthVal').textContent=$('aiStrength').value+' %';
+    const strength=$('aiStrength').value+' %';
+    $('aiStrengthVal').textContent=strength;
+    const profile=$('aiProfile');
+    const runMode=edit?'Bild zu Bild · Stärke '+strength:'Text zu Bild · ohne Vorlage';
+    const qwenNote=edit&&profile.value==='auto'?' · Qwen Image 2.1 Turbo verwendet automatisch 100 %':'';
+    $('aiRunMode').textContent=runMode+' · '+profile.selectedOptions[0].textContent+qwenNote;
     aiGenerate.textContent=({relight:'Nur Licht bearbeiten',pose:'Kopf oder Pose ändern',remove:'Objekt entfernen',region:'Bereich ändern',reference:'Referenz anwenden'})[task]||(whole?'Ganzes Bild mit KI bearbeiten':edit?'Aktive Ebene mit KI bearbeiten':'KI-Bild erzeugen');
     aiGenerate.disabled=!aiToken||aiProtocol<3||!!aiJob||aiLassoArmed||!aiHasPrompt()||(aiNeedsRegion()&&!aiLassoRegions.length)||(edit&&(whole?!aiWholeAvailable():!e))||(!edit&&!pngMode);
     $('aiClearPrompt').disabled=!!aiJob||!$('aiPrompt').value;
@@ -18823,7 +18846,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }finally{URL.revokeObjectURL(url);}
   });
   $('aiTask').addEventListener('change',()=>{
-    $('aiStrength').value=({relight:65,pose:65,remove:75,region:60,reference:75})[aiTask()]??50;
+    if(typeof aiSettings.aiStrength!=='string')$('aiStrength').value=({relight:65,pose:65,remove:75,region:60,reference:75})[aiTask()]??50;
     syncAiPrompt();syncAi();
   });
   $('aiLassoStart').addEventListener('click',()=>{if(aiJob||busy||!aiEdit()||gestures.size)return;if(aiLassoArmed){aiLassoArmed=false;aiLassoPath=[];syncAi();render();return;}if(pngMode&&!pngBase&&preview)setPngMode(false);if(!(pngMode?pngPreview:preview))return;stopFxTools();finishBrush(false);setBrushMode(null);if(!pngMode)$('bgOriginal').checked=true;pngMoveMode=false;motifMoveMode=bgMoveMode=false;if(!sameAiLassoKey())clearAiLasso();aiLassoKey=aiLassoSourceKey();aiLassoArmed=true;syncAi();render();say('KI-Lasso: Bereich umranden und loslassen.');});

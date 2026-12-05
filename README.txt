@@ -1,3 +1,5 @@
+6.09 – KI-Parameter werden gespeichert. Die Anzeige am Startknopf nennt Modus, Stärke und Parameterprofil. Das Scriptable-Skript 6.08 ist kompatibel.
+
 6.08 – Im KI-Studio unter „KI-Modell & Qualität → Maximale Bildkante“ optional 1280 px wählen. Scriptable-Script 6.08 verwenden. Bei Referenzaufträgen gilt die Bildkante für die gemeinsame Eingabefläche.
 
 6.07 – „Malstil und Farben“: Draw Things malt das Bild um. Atelier überträgt anschließend die Referenzpalette auf das KI-Ergebnis. Lasso und Referenzausschnitt werden berücksichtigt. Passendes Scriptable-Script 6.07 verwenden.
