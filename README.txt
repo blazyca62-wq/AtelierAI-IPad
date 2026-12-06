@@ -1,3 +1,4 @@
+6.40 – Richtungslinien für den automatischen Ölpinsel. Mehrere Linien anlegen und einzeln oder gemeinsam löschen. Der Einfluss läuft mit Abstand zu den Linien weich aus.
 6.39 – Deutlich sichtbarer Ölfarbauftrag bei hoher Stärke. Automatische Pinsel malen auf einer geglätteten Untermalung; der Flachpinsel für Wasser setzt waagerechte Striche direkt auf die Spiegelung.
 6.38 – Ölpinsel: Automatisch nach Bildstruktur, Weichpinsel, Flachpinsel für Wasser, Borstenpinsel, Tupfpinsel und Pastos. In automatischer und manueller Vorschau auswählbar.
 6.37 – Ölpinsel mit weicherem Farbauftrag, ruhigeren Strichen in glatten Flächen und besser geschützten Konturen. Gilt für automatische und manuelle Pinselstriche.

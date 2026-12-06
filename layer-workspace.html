@@ -14927,6 +14927,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="dab">Tupfpinsel · Laub und Textur</option>
 <option value="impasto">Pastos · kräftiger Farbauftrag</option>
 </select></label>
+<div class="bg-choice" id="bgOilGuideRow" hidden>
+<button id="bgOilGuide" type="button" class="secondary" aria-pressed="false">Richtung vorgeben</button>
+<button id="bgOilGuideUndo" type="button" class="secondary" hidden>Letzte Linie löschen</button>
+<button id="bgOilGuideClear" type="button" class="secondary" hidden>Alle Linien löschen</button>
+</div>
 <label id="bgFragmentTargetRow">Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
 <label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="pigmentLook">Pigment-Look automatisch</option><option value="dust">Pigmentstaub</option><option value="pigmentLine">In Pigment zerfließen</option><option value="growth">Aus dem Hintergrund wachsen</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="pickedColor">Farbe fragmentieren</option><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
 <div id="bgFragmentColorOptions" hidden>
@@ -16538,8 +16543,59 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     dab:{length:.90,width:.90,opacity:1,relief:.070,edge:.51,base:.67},
     impasto:{length:1.24,width:.91,opacity:1,relief:.17,edge:.46,base:.72}
   };
+  function oilGuideField(paths,w,h){
+    if(!paths?.length)return null;
+    const span=Math.min(w,h),reach=span*.19;
+    const strokes=paths.map(path=>{
+      const points=path.map(({x,y})=>({x:x*w,y:y*h}));
+      const ends=[0];
+      for(let i=1;i<points.length;i++){
+        ends.push(ends[i-1]+Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y));
+      }
+      const total=ends[ends.length-1];
+      if(!total)return [];
+      const count=Math.max(1,Math.min(48,Math.ceil(total/(span*.017))));
+      const samples=[];
+      let i=1;
+      for(let n=0;n<=count;n++){
+        const d=total*n/count;
+        while(i<points.length-1&&ends[i]<d)i++;
+        const a=points[i-1],b=points[i],length=ends[i]-ends[i-1];
+        if(!length)continue;
+        const t=(d-ends[i-1])/length;
+        samples.push({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+      }
+      return samples.slice(1).map((b,j)=>{
+        const a=samples[j],dx=b.x-a.x,dy=b.y-a.y,length2=dx*dx+dy*dy;
+        return {x:a.x,y:a.y,dx,dy,length2,cos:(dx*dx-dy*dy)/length2,sin:2*dx*dy/length2};
+      }).filter(segment=>segment.length2);
+    });
+    const limit=reach*reach;
+    return (x,y,base)=>{
+      let sumX=0,sumY=0,strongest=0;
+      for(const segments of strokes){
+        let best=limit,nearest=null;
+        for(const s of segments){
+          const dx=x-s.x,dy=y-s.y;
+          const t=Math.max(0,Math.min(1,(dx*s.dx+dy*s.dy)/s.length2));
+          const d=(dx-t*s.dx)**2+(dy-t*s.dy)**2;
+          if(d<best){best=d;nearest=s;}
+        }
+        if(!nearest)continue;
+        const weight=1-fragmentSmooth(.23,1,Math.sqrt(best)/reach);
+        sumX+=nearest.cos*weight**3;
+        sumY+=nearest.sin*weight**3;
+        strongest=Math.max(strongest,weight);
+      }
+      if(!strongest||Math.hypot(sumX,sumY)<1e-8)return base;
+      // A brush axis is unchanged by a 180° reversal, even if a guide was drawn backwards.
+      const turn=.5*Math.atan2(sumY*Math.cos(2*base)-sumX*Math.sin(2*base),sumX*Math.cos(2*base)+sumY*Math.sin(2*base));
+      return base+turn*strongest;
+    };
+  }
   function renderPigmentOil(out,session,amount,size,palette,region,manual,kind='adaptive'){
     const profile=oilBrushes[kind];
+    const guidedAngle=manual?null:oilGuideField(session.oilGuides,out.width,out.height);
     const water=kind==='water',soft=kind==='soft',dab=kind==='dab';
     const bristle=kind==='bristle',impasto=kind==='impasto';
     const {width:w,height:h}=out;
@@ -16588,7 +16644,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const contour=.5*Math.atan2(2*xy,xx-yy)+Math.PI/2;
       const calm=.11*Math.sin(y/(spacing*19))+.10*Math.cos(x/(spacing*23));
       const turn=.5*Math.atan2(Math.sin(2*(contour-calm)),Math.cos(2*(contour-calm)));
-      const angle=(manual?direction:water?0:calm+turn*contrast*coherence)+(random()-.5)*(water?.025:dab?1.8:.14);
+      const naturalAngle=manual?direction:water?0:calm+turn*contrast*coherence;
+      const jitter=(random()-.5)*(water?.025:dab?1.8:.14);
+      const angle=guidedAngle?guidedAngle(x,y,naturalAngle+jitter):naturalAngle+jitter;
       const detail=fragmentSmooth(14,72,Math.sqrt((xx+yy)/5));
       const length=r*profile.length*(.80+.42*random())*(1-.38*contrast);
       const width=r*profile.width*(.78+.44*random())*(1-.28*contrast);
@@ -16885,6 +16943,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const oil=(pigmentLook||manualPigment)&&$('bgPigmentFinish').value==='oil';
     $('bgPigmentFinishRow').hidden=!pigmentLook&&!manualPigment;
     $('bgOilBrushRow').hidden=!oil;
+    const guideCount=session?.oilGuides?.length??0,drawingGuide=fragmentGesture?.kind==='oilGuide';
+    $('bgOilGuideRow').hidden=!(oil&&pigmentLook);
+    $('bgOilGuide').disabled=busy||!pngBase||session?.target==='lasso'&&!session.region.length;
+    $('bgOilGuide').setAttribute('aria-pressed',String(drawingGuide));
+    $('bgOilGuide').textContent=drawingGuide?'Richtung fertig':guideCount?'Richtung bearbeiten':'Richtung vorgeben';
+    $('bgOilGuideUndo').hidden=$('bgOilGuideClear').hidden=!guideCount;
+    $('bgOilGuideUndo').disabled=$('bgOilGuideClear').disabled=busy;
     $('bgPigmentFinish').options[0].textContent=manualPigment?'Zerfließen':'Sprenkel';
     $('bgPigmentColorsRow').hidden=!pigmentLook;
     $('bgPigmentLook').disabled=busy||!pngBase;
@@ -16979,7 +17044,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const growthMode=$('bgGrowthMode').value;
     fragmentSession={base:pngBase,entry,index,target,mode,source,backdrop,growthMode,
       colorPoint:null,colorMask:null,growthInner:$('bgGrowthInner').checked,growthPath:previous?.growthMode===growthMode?previous.growthPath??[]:[],
-      bounds:fragmentBounds(source),pigmentPaths:previous?.target===target?previous.pigmentPaths:[],
+      bounds:fragmentBounds(source),oilGuides:mode==='pigmentLook'&&previous?.mode===mode?previous.oilGuides??[]:[],pigmentPaths:previous?.target===target?previous.pigmentPaths:[],
       pigmentDirection:previous?.pigmentDirection??null,start:previous?.start??null,origin:previous?.origin??{x:.5,y:.5},
       direction:previous?.mode===mode?previous.direction:mode==='water'?{x:.22,y:.976}:{x:1,y:0},region:target==='lasso'?regionToKeep??previous?.region??[]:[]};
     if(mode!=='pigmentLook')setFragmentPieces(fragmentSession);
@@ -17003,7 +17068,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const q=toImage(p);
     const next={x:Math.max(0,Math.min(1,q.x/v.scene.width)),y:Math.max(0,Math.min(1,q.y/v.scene.height))};
     const last=fragmentGesture.path[fragmentGesture.path.length-1];
-    if(fragmentGesture.kind==='pigmentLine'&&last&&Math.hypot((last.x-next.x)*v.scene.width,(last.y-next.y)*v.scene.height)<.8)return;
+    if((fragmentGesture.kind==='pigmentLine'||fragmentGesture.kind==='oilGuide')&&last&&Math.hypot((last.x-next.x)*v.scene.width,(last.y-next.y)*v.scene.height)<.8)return;
     fragmentGesture.path.push(next);
     render();
   }
@@ -17013,6 +17078,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const {kind,path,resumeDrawing}=fragmentGesture;
     fragmentGesture=null;
     const s=fragmentSession,a=path[0],b=path[path.length-1];
+    if(kind==='oilGuide'&&fragmentValid()){
+      const {width,height}=s.source;
+      const length=path.reduce((sum,p,i)=>i?sum+Math.hypot((p.x-path[i-1].x)*width,(p.y-path[i-1].y)*height):0,0);
+      if(commit&&length>=Math.max(3,Math.min(width,height)*.006))s.oilGuides.push(path);
+      fragmentGesture={kind:'oilGuide',path:[]};
+      oilGuideStatus();
+      if(commit)queueFragment();
+      return;
+    }
     if(commit&&a&&b&&fragmentValid()){
       if(kind==='lasso'&&path.length>=3){
         const area=path.reduce((sum,a,i)=>{const b=path[(i+1)%path.length];return sum+a.x*b.y-b.x*a.y;},0);
@@ -17064,9 +17138,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function drawFragmentGesture(){
     const path=fragmentGesture?.path;
-    if(!path?.length||fragmentGesture.kind==='burst'||fragmentGesture.kind==='colorPoint')return;
-    screenCtx.save();screenCtx.beginPath();screenCtx.setLineDash([5,4]);screenCtx.strokeStyle='#fff';screenCtx.lineWidth=2;
-    path.forEach((p,i)=>{const x=drawX+p.x*pngPreview.width*drawScale,y=drawY+p.y*pngPreview.height*drawScale;i?screenCtx.lineTo(x,y):screenCtx.moveTo(x,y);});
+    const guiding=fragmentGesture?.kind==='oilGuide';
+    if(!guiding&&(!path?.length||fragmentGesture.kind==='burst'||fragmentGesture.kind==='colorPoint'))return;
+    if(!pngPreview)return;
+    const paths=guiding?[...fragmentSession.oilGuides,path]:[path];
+    screenCtx.save();screenCtx.beginPath();screenCtx.setLineDash([5,4]);screenCtx.lineWidth=2;
+    for(const line of paths)line.forEach((p,i)=>{
+      const x=drawX+p.x*pngPreview.width*drawScale,y=drawY+p.y*pngPreview.height*drawScale;
+      i?screenCtx.lineTo(x,y):screenCtx.moveTo(x,y);
+    });
+    if(guiding){
+      screenCtx.strokeStyle='#17293a';screenCtx.lineWidth=4;screenCtx.stroke();
+      screenCtx.strokeStyle='#a1f2ff';screenCtx.lineWidth=2;
+    }else screenCtx.strokeStyle='#fff';
     screenCtx.stroke();screenCtx.restore();
   }
   $('bgFragmentPoint').addEventListener('click',()=>{
@@ -17145,6 +17229,34 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       syncFragment();
       if(fragmentValid())queueFragment();
     }
+  });
+  function oilGuideStatus(){
+    const n=fragmentSession.oilGuides.length;
+    const count=n===1?'1 Richtungslinie gesetzt.':n+' Richtungslinien gesetzt.';
+    $('bgFragmentInfo').textContent=fragmentGesture?.kind==='oilGuide'?
+      (n?count+' Zeichne weiter oder tippe „Richtung fertig“.':'Zeichne kurze Linien in der gewünschten Strichrichtung.'):
+      (n?count+' Die Ölstriche folgen den Linien in ihrer Umgebung.':'Die Striche folgen der Bildstruktur oder dem gewählten Pinsel.');
+    syncFragment();
+  }
+  $('bgOilGuide').addEventListener('click',()=>{
+    if(busy||!pngBase||$('bgFragmentMode').value!=='pigmentLook'||$('bgPigmentFinish').value!=='oil')return;
+    if(!fragmentValid())startFragment();
+    if(!fragmentValid()||fragmentSession.target==='lasso'&&!fragmentSession.region.length)return;
+    if(fragmentGesture?.kind==='oilGuide')fragmentGesture=null;
+    else{
+      stopFxTools();
+      pngMoveMode=false;
+      fragmentGesture={kind:'oilGuide',path:[]};
+    }
+    oilGuideStatus();
+    render();
+  });
+  for(const id of ['bgOilGuideUndo','bgOilGuideClear'])$(id).addEventListener('click',()=>{
+    if(!fragmentValid()||busy||fragmentSession.mode!=='pigmentLook')return;
+    if(id==='bgOilGuideUndo')fragmentSession.oilGuides.pop();
+    else fragmentSession.oilGuides=[];
+    oilGuideStatus();
+    queueFragment();
   });
   $('bgOilBrush').addEventListener('change',()=>{if(fragmentValid())queueFragment();});
   $('bgPigmentColors').addEventListener('change',()=>{
