@@ -1,3 +1,5 @@
+6.56 – Überstehende Ganzbild-Effekte werden an den ursprünglichen Bildkanten abgeschnitten. Transparente Foto-Ränder bleiben transparent. Ausgabeformat und Rastergeometrie bleiben erhalten.
+
 6.55 – Originalformat ohne Rand. Bei eingepasstem Hintergrund verwenden Ebenen-PNG und Projektübernahme dessen Bildausschnitt. PNG-Ausgabe in den Pixelmaßen des Fotos.
 
 6.54 – Hintergrund öffnen / wechseln passt standardmäßig das ganze Foto ein. Checkbox deaktivieren, um die Projektfläche zu füllen.

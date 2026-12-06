@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.55</title>
+  <title>AtelierAI iPad 6.56</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.55</div>
+    <div class="title">AtelierAI 6.56</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -2605,6 +2605,33 @@
   let formLevel = 0, formsOriginalPreview = false;
   // Das unveränderte Foto gehört zum Projekt und nicht zur aktuellen Arbeitsvorlage.
   let originalPhoto=null,originalPhotoDataUrl=null,workingFromTemplate=false,photoLoadRevision=0;
+  const photoBoundsCache=new WeakMap();
+  function photoBounds(photo){
+    if(photoBoundsCache.has(photo))return photoBoundsCache.get(photo);
+    const {width,height}=photo;
+    const c=document.createElement('canvas');
+    c.width=width;c.height=height;
+    const context=c.getContext('2d',{willReadFrequently:true});
+    context.drawImage(photo,0,0);
+    let left=width,top=height,right=0,bottom=0;
+    // Scan in strips to avoid allocating a second full-resolution pixel buffer.
+    for(let start=0;start<height;start+=128){
+      const rows=Math.min(128,height-start);
+      const data=context.getImageData(0,start,width,rows).data;
+      for(let y=0;y<rows;y++){
+        for(let x=0;x<width;x++){
+          if(!data[(y*width+x)*4+3])continue;
+          left=Math.min(left,x);right=Math.max(right,x+1);
+          top=Math.min(top,start+y);bottom=Math.max(bottom,start+y+1);
+        }
+      }
+    }
+    c.width=c.height=1;
+    const bounds=right>left&&bottom>top?
+      {x:left,y:top,w:right-left,h:bottom-top}:{x:0,y:0,w:width,h:height};
+    photoBoundsCache.set(photo,bounds);
+    return bounds;
+  }
   let croppedFormsSnapshot=null;
   let touches = new Map();
   let gestureStart = null;
@@ -2757,6 +2784,7 @@
   window.__atelierArtBridge = {
     photo:()=>({loaded,canvas:sourceCanvas}),
     originalImage:()=>originalPhoto,
+    photoBounds,
     classifyFamily:rgb=>build32FamilyOf(rgb),
     layerMainCanvas:()=>{
       if(formsApplyBusy||sketchBusy||isolationBusy||applyAllModulesBtn.dataset.busy==='true')throw Error('Bitte die laufende Berechnung abwarten.');
@@ -15282,7 +15310,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.55</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.56</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -17220,6 +17248,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const p=pixel(x,y);
       return pixels[p+3]>16?.21*pixels[p]+.72*pixels[p+1]+.07*pixels[p+2]:fallback;
     };
+    if(!manual&&session.target==='whole'){
+      const bounds=layerImageEdge(),frame=pngFrame();
+      brush.beginPath();
+      brush.rect(bounds.x*w/frame.width,bounds.y*h/frame.height,bounds.w*w/frame.width,bounds.h*h/frame.height);
+      brush.clip();
+    }
     if(region)brush.clip(region);
 
     function stroke(x,y,direction,scale){
@@ -17370,6 +17404,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return out;
   }
   function renderFragments(source,session,w,h,layers=null,preview=false){
+    const result=renderFragmentsUnclipped(source,session,w,h,layers,preview);
+    if(session.target==='whole'){
+      clipToLayerImageEdge(result.getContext('2d'),w,h);
+      if(layers?.particles)clipToLayerImageEdge(layers.particles.getContext('2d'),w,h);
+    }
+    return result;
+  }
+  function renderFragmentsUnclipped(source,session,w,h,layers,preview){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
     const amount=fineSlider(Number($('bgFragmentAmount').value));
@@ -17659,13 +17701,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     const source=target==='whole'?composePngLayers(width,height,false,true):canvas(width,height);
     if(target!=='whole')drawCreativePlaced(source.getContext('2d'),entry,index,width,height);
-    if(target==='whole'&&pngBase.fitWholePhoto){
-      const bounds=layerOutputGeometry(),ctx=source.getContext('2d');
-      ctx.clearRect(0,0,width,bounds.y);
-      ctx.clearRect(0,bounds.y+bounds.h,width,height-bounds.y-bounds.h);
-      ctx.clearRect(0,0,bounds.x,height);
-      ctx.clearRect(bounds.x+bounds.w,0,width-bounds.x-bounds.w,height);
-    }
+    if(target==='whole')clipToLayerImageEdge(source.getContext('2d'),width,height);
     const growthMode=$('bgGrowthMode').value;
     fragmentSession={base:pngBase,entry,index,target,mode,source,backdrop,growthMode,
       colorPoint:null,colorMask:null,growthInner:$('bgGrowthInner').checked,growthPath:previous?.growthMode===growthMode?previous.growthPath??[]:[],
@@ -18856,6 +18892,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if((allVisible||!soloLayer.checked)&&!(comparing?studioPreviewVisible(layer):layer.visible)&&fragment?.entry!==layer)continue;
       drawEntry(ctx,layer,i,w,h,view&&index!==i,view);
     }
+    if(view)clipToLayerImageEdge(ctx,w,h);
     return result;
   }
 
@@ -19168,7 +19205,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.55':'Hintergrund ersetzen · AtelierAI 6.55');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.56':'Hintergrund ersetzen · AtelierAI 6.56');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -21585,24 +21622,34 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function layerOutputGeometry(){
     const frame=pngFrame();
-    if(pngBase.fitWholePhoto){
-      // Use the fitted photo's rectangle in frame coordinates, including when
-      // the background is hidden beneath a rendered effect.
-      const {width,height}=pngBase.image;
-      const scale=pngFit(pngBase,-1);
-      const w=width*scale,h=height*scale;
-      return {x:(frame.width-w)/2,y:(frame.height-h)/2,w,h,width,height};
-    }
     const original=bridge.originalImage();
-    // Working canvases may be downsampled. Restore native dimensions for
-    // the same aspect ratio and leave deliberate crops in their own format.
+    const fitted=pngBase.fitWholePhoto;
     const sameFormat=original&&Math.abs(frame.height-frame.width*original.height/original.width)<=1;
-    return {x:0,y:0,w:frame.width,h:frame.height,
-      width:sameFormat?original.width:frame.width,height:sameFormat?original.height:frame.height};
+    const photo=fitted?pngBase.image:sameFormat?original:null;
+    if(!photo)return {x:0,y:0,w:frame.width,h:frame.height,width:frame.width,height:frame.height};
+    const bounds=bridge.photoBounds(photo);
+    const sx=fitted?pngFit(pngBase,-1):frame.width/photo.width;
+    const sy=fitted?sx:frame.height/photo.height;
+    const x=(frame.width-photo.width*sx)/2,y=(frame.height-photo.height*sy)/2;
+    return {x,y,w:photo.width*sx,h:photo.height*sy,width:photo.width,height:photo.height,
+      edge:{x:x+bounds.x*sx,y:y+bounds.y*sy,w:bounds.w*sx,h:bounds.h*sy}};
+  }
+  function layerImageEdge(){
+    const geometry=layerOutputGeometry();
+    return geometry.edge??geometry;
+  }
+  function clipToLayerImageEdge(ctx,w,h){
+    const frame=pngFrame(),edge=layerImageEdge(),sx=w/frame.width,sy=h/frame.height;
+    const x=edge.x*sx,y=edge.y*sy,right=(edge.x+edge.w)*sx,bottom=(edge.y+edge.h)*sy;
+    ctx.clearRect(0,0,w,y);
+    ctx.clearRect(0,bottom,w,h-bottom);
+    ctx.clearRect(0,0,x,h);
+    ctx.clearRect(right,0,w-right,h);
   }
   function exportLayerComposition(){
     const frame=pngFrame(),geometry=layerOutputGeometry();
     const scene=composePngLayers(frame.width,frame.height);
+    clipToLayerImageEdge(scene.getContext('2d'),frame.width,frame.height);
     const {x,y,w,h,width,height}=geometry;
     if(x===0&&y===0&&w===width&&h===height&&width===frame.width&&height===frame.height)return scene;
     const out=canvas(width,height),ctx=out.getContext('2d');
