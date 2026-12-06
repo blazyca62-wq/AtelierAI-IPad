@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.11</title>
+  <title>AtelierAI iPad 6.12</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.11</div>
+    <div class="title">AtelierAI 6.12</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.11</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.12</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15406,9 +15406,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
 <button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary>
 <label>Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
-<label>Effekt <select id="bgFragmentMode"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></select></label>
-<label>Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
-<label>Stückgröße <input id="bgFragmentSize" type="range" min="0" max="100" step="5" value="50"><output id="bgFragmentSizeVal">Mittel</output></label>
+<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
+<label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="5" value="50"><output id="bgFragmentSizeVal">Mittel</output></label>
 <label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
@@ -16408,6 +16408,169 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       return {...site,polygon};
     });
   }
+  function organicFragmentMode(mode){
+    return mode==='dust'||mode==='water'||mode==='rain';
+  }
+  function fragmentRandom(seed){
+    return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+  }
+  function fragmentSmooth(a,b,x){
+    const t=Math.max(0,Math.min(1,(x-a)/(b-a)));
+    return t*t*(3-2*t);
+  }
+  function fragmentNoise(x,y){
+    return .52*Math.sin(x*5.7+y*2.9)+.30*Math.sin(y*12.6-x*7.1)+.18*Math.sin(x*18.3+y*22.2);
+  }
+  function renderOrganicFragments(out,source,region,session,amount,grain){
+    const {width:w,height:h}=out,span=Math.min(w,h);
+    const ctx=out.getContext('2d');
+    const sample=canvas(w,h),sc=sample.getContext('2d',{willReadFrequently:true});
+    sc.drawImage(source,0,0,w,h);
+    const original=sc.getImageData(0,0,w,h),pixels=original.data;
+    const wet=sc.createImageData(w,h),result=wet.data;
+    result.set(pixels);
+    const {mode,direction,drops}=session;
+    let {bounds}=session;
+    if(region){
+      let left=1,top=1,right=0,bottom=0;
+      for(const point of session.region){
+        left=Math.min(left,point.x);top=Math.min(top,point.y);
+        right=Math.max(right,point.x);bottom=Math.max(bottom,point.y);
+      }
+      bounds={x:(left+right)/2,y:(top+bottom)/2,rx:(right-left)/2,ry:(bottom-top)/2};
+    }
+    const crossX=-direction.y,crossY=direction.x;
+    const reach=Math.max(.025,Math.abs(direction.x)*bounds.rx+Math.abs(direction.y)*bounds.ry);
+    const mx=bounds.x,my=bounds.y;
+    const front=1.03-1.10*amount;
+    function flowCoordinates(x,y){
+      return {
+        along:.5+((x-mx)*direction.x+(y-my)*direction.y)/(2*reach),
+        across:((x-mx)*crossX+(y-my)*crossY)/reach
+      };
+    }
+    function renderDirectional(){
+      const dust=mode==='dust';
+      for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+        const i=(y*w+x)*4;
+        const nx=x/w-mx,ny=y/h-my;
+        const along=.5+(nx*direction.x+ny*direction.y)/(2*reach);
+        if(along<front-.38||dust&&!pixels[i+3])continue;
+        const across=(nx*crossX+ny*crossY)/reach;
+        const texture=fragmentNoise(along*4,across*4);
+        const edge=along-front+texture*(dust?.11:.14);
+        if(dust){
+          const coverage=fragmentSmooth(-.13,.14,edge);
+          if(!coverage)continue;
+          // Granulate the erosion front so the first loose pigment is at its edge.
+          const grainNoise=((Math.imul(x+1,374761393)^Math.imul(y+1,668265263))>>>8)%997/997;
+          const holes=fragmentSmooth(.12,.85,coverage*.75+grainNoise*.30);
+          result[i+3]=pixels[i+3]*(1-holes);
+          continue;
+        }
+        const mixing=fragmentSmooth(-.22,.19,edge)*amount;
+        if(!mixing)continue;
+        const channel=fragmentNoise(across*(4+grain*5),along*1.35);
+        const flow=span*mixing*(.037+.105*(channel*.5+.5));
+        const pool=span*mixing*texture*.038;
+        const sx=x-direction.x*flow-crossX*pool,sy=y-direction.y*flow-crossY*pool;
+        const blur=span*mixing*(.005+grain*.013);
+        // Mix pigment along the flow and lighten the center of the wet channels.
+        const center=fragmentPixel(w,h,sx,sy);
+        const left=fragmentPixel(w,h,sx-crossX*blur,sy-crossY*blur);
+        const right=fragmentPixel(w,h,sx+crossX*blur,sy+crossY*blur);
+        const alpha=2*pixels[center+3]+pixels[left+3]+pixels[right+3];
+        const dilution=mixing*(.18+.36*fragmentSmooth(-.4,.65,channel));
+        if(alpha)for(let c=0;c<3;c++){
+          const pigment=(2*pixels[center+c]*pixels[center+3]+pixels[left+c]*pixels[left+3]+pixels[right+c]*pixels[right+3])/alpha;
+          result[i+c]=pigment*(1-dilution*.32)+255*dilution*.32;
+        }
+        const bloom=fragmentSmooth(.06,.32,edge+.1*channel);
+        result[i+3]=alpha/4*(1-bloom*amount*.65);
+      }
+    }
+    function renderRain(){
+      for(const drop of drops){
+        if(drop.order>=amount)continue;
+        const growth=fragmentSmooth(drop.order,Math.min(1.05,drop.order+.34),amount);
+        const cx=(mx+(2*drop.x-1)*bounds.rx)*w,cy=(my+(2*drop.y-1)*bounds.ry)*h;
+        const radius=Math.max(2,span*drop.size*(.42+.85*grain)*(.38+.62*growth));
+        const extent=radius*1.55;
+        for(let y=Math.max(0,Math.floor(cy-extent));y<Math.min(h,cy+extent);y++){
+          for(let x=Math.max(0,Math.floor(cx-extent));x<Math.min(w,cx+extent);x++){
+            const dx=(x-cx)/radius,dy=(y-cy)/radius;
+            const r=Math.hypot(dx,dy)+.085*fragmentNoise(dx*2,dy*2);
+            if(r>1.5)continue;
+            const pool=1-fragmentSmooth(.08,.98,r);
+            const rim=fragmentSmooth(.66,.93,r)*(1-fragmentSmooth(.94,1.14,r));
+            const wave=fragmentSmooth(1.08,1.29,r)*(1-fragmentSmooth(1.29,1.50,r));
+            const shift=growth*(pool*.23-rim*.21+wave*.15);
+            const i=(y*w+x)*4;
+            const j=fragmentPixel(w,h,x+(x-cx)*shift,y+(y-cy)*shift);
+            if(!pixels[i+3]&&!pixels[j+3])continue;
+            const opacity=growth*Math.max(pool,rim,wave*.55);
+            for(let c=0;c<3;c++){
+              const pigment=pixels[j+c]*(1-rim*.24)+pool*28;
+              result[i+c]=result[i+c]*(1-opacity)+pigment*opacity;
+            }
+            result[i+3]=Math.min(result[i+3],pixels[i+3]*(1-growth*pool*.62));
+          }
+        }
+      }
+    }
+    if(mode==='rain')renderRain();
+    else renderDirectional();
+    sc.putImageData(wet,0,0);
+    ctx.save();
+    if(region)ctx.clip(region);
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(sample,0,0);
+    ctx.restore();
+    if(mode==='rain')return out;
+
+    const random=fragmentRandom(3639);
+    const dust=mode==='dust',scatter=canvas(w,h),paint=scatter.getContext('2d');
+    const density=dust?Math.round(4900-2250*grain):110;
+    const left=Math.max(0,mx-bounds.rx),top=Math.max(0,my-bounds.ry);
+    // Color is sampled from the original where each grain or drop lifts.
+    for(let n=0;n<density;n++){
+      const ox=left+random()*Math.min(2*bounds.rx,1-left),oy=top+random()*Math.min(2*bounds.ry,1-top);
+      const {along,across}=flowCoordinates(ox,oy);
+      const speck=random(),travel=random(),spread=random()-.5,variation=random();
+      const edge=along-front+fragmentNoise(along*4,across*4)*.11;
+      if(edge<-.11||edge>.28||(!dust&&speck>.46))continue;
+      if(region&&!ctx.isPointInPath(region,ox*w,oy*h))continue;
+      const i=fragmentPixel(w,h,ox*w,oy*h);
+      if(pixels[i+3]<25)continue;
+      const flight=span*(.013+travel**2*.35)*amount;
+      const scatterWidth=span*spread*amount*(.02+.27*travel);
+      const x=ox*w+direction.x*flight+crossX*scatterWidth;
+      const y=oy*h+direction.y*flight+crossY*scatterWidth;
+      const radius=span*(dust?.0010+(.002+.013*grain)*speck**4:.006+(.020+.024*grain)*speck);
+      const alpha=pixels[i+3]/255*fragmentSmooth(-.11,.07,edge)*(dust?.35+.58*variation:.20+.24*variation);
+      paint.save();
+      paint.translate(x,y);
+      paint.rotate(Math.atan2(direction.y,direction.x)+spread);
+      paint.scale(dust?1+travel*.36:1.55+variation,1);
+      const color=pixels[i]+','+pixels[i+1]+','+pixels[i+2];
+      if(dust&&speck<.83)paint.fillStyle='rgba('+color+','+alpha+')';
+      else{
+        const wash=paint.createRadialGradient(0,0,0,0,0,radius);
+        wash.addColorStop(0,'rgba('+color+','+alpha*.55+')');
+        wash.addColorStop(.63,'rgba('+color+','+alpha*.66+')');
+        wash.addColorStop(.83,'rgba('+color+','+alpha+')');
+        wash.addColorStop(1,'rgba('+color+',0)');
+        paint.fillStyle=wash;
+      }
+      paint.beginPath();paint.arc(0,0,radius,0,Math.PI*2);paint.fill();
+      paint.restore();
+    }
+    ctx.drawImage(scatter,0,0);
+    return out;
+  }
+  function fragmentPixel(w,h,x,y){
+    return (Math.max(0,Math.min(h-1,Math.round(y)))*w+Math.max(0,Math.min(w-1,Math.round(x))))*4;
+  }
   function renderFragments(source,session,w,h){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
@@ -16420,6 +16583,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       regionPath.closePath();
       pieceSource=canvas(w,h);
       const pc=pieceSource.getContext('2d');pc.clip(regionPath);pc.drawImage(source,0,0,w,h);
+    }
+    if(organicFragmentMode(session.mode)){
+      return renderOrganicFragments(out,source,regionPath,session,amount,Number($('bgFragmentSize').value)/100);
     }
     const {cells,columns,rows,mode,origin,direction,bounds,shape}=session;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
@@ -16481,12 +16647,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function syncFragment(){
     const active=!!fragmentValid();
     if(!active)fragmentSession=fragmentGesture=null;
-    const session=fragmentSession;
+    const session=fragmentSession,mode=$('bgFragmentMode').value;
+    $('bgFragmentShapeRow').hidden=organicFragmentMode(mode);
+    $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase;
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length);
-    $('bgFragmentGesture').hidden=!active||session.mode==='flake'&&session.target!=='lasso';
-    $('bgFragmentGesture').textContent=fragmentGesture?'Zeichnen abbrechen':session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='wind'?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
+    $('bgFragmentGesture').hidden=!active||(session.mode==='flake'||session.mode==='rain')&&session.target!=='lasso';
+    $('bgFragmentGesture').textContent=fragmentGesture?'Zeichnen abbrechen':session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':['wind','dust','water'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
   function queueFragment(){
     if(!fragmentFrame)fragmentFrame=requestAnimationFrame(()=>{fragmentFrame=0;renderPngStack();});
@@ -16506,6 +16674,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {x:(left+right)/128,y:(top+bottom)/128,rx:(right-left)/128,ry:(bottom-top)/128};
   }
   function setFragmentPieces(session){
+    if(organicFragmentMode(session.mode)){
+      if(session.mode==='rain'&&!session.drops){
+        const random=fragmentRandom(72217);
+        session.drops=Array.from({length:105},()=>({
+          x:random(),y:random(),size:.009+random()**1.8*.069,order:random()*.91
+        }));
+      }
+      return;
+    }
     const sizeValue=Number($('bgFragmentSize').value);
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
     const size=density*2**((50-sizeValue)/33);
@@ -16524,7 +16701,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(target!=='whole')drawCreativePlaced(source.getContext('2d'),entry,index,width,height);
     fragmentSession={base:pngBase,entry,index,target,mode,source,
       bounds:fragmentBounds(source),origin:previous?.origin??{x:.5,y:.5},
-      direction:previous?.direction??{x:1,y:0},region:target==='lasso'?previous?.region??[]:[]};
+      direction:previous?.mode===mode?previous.direction:mode==='water'?{x:.22,y:.976}:{x:1,y:0},region:target==='lasso'?previous?.region??[]:[]};
     setFragmentPieces(fragmentSession);
     fragmentGesture=null;
     if(target==='lasso'&&!fragmentSession.region.length)armFragment();
@@ -16536,9 +16713,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(fragmentGesture){fragmentGesture=null;syncFragment();render();return;}
     stopFxTools();pngMoveMode=false;
     const s=fragmentSession;
-    const kind=s.target==='lasso'&&(!s.region.length||s.mode==='flake')?'lasso':s.mode;
+    const kind=s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain')?'lasso':s.mode==='dust'||s.mode==='water'?'wind':s.mode;
     fragmentGesture={kind,path:[]};
-    $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in Windrichtung wischen.':'Auf den Ausgangspunkt im Bild tippen.';
+    $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in die gewünschte Richtung wischen.':'Auf den Ausgangspunkt im Bild tippen.';
     syncFragment();
   }
   function trackFragment(p){
@@ -16578,7 +16755,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentGesture').addEventListener('click',armFragment);
   $('bgFragmentCancel').addEventListener('click',()=>{fragmentSession=fragmentGesture=null;$('bgFragmentInfo').textContent='';queueFragment();});
   $('bgFragmentTool').addEventListener('toggle',()=>{if(!$('bgFragmentTool').open&&fragmentSession)$('bgFragmentCancel').click();});
-  for(const id of ['bgFragmentTarget','bgFragmentMode'])$(id).addEventListener('change',()=>{if(fragmentValid())startFragment();});
+  for(const id of ['bgFragmentTarget','bgFragmentMode'])$(id).addEventListener('change',()=>{if(fragmentValid())startFragment();else syncFragment();});
   function updateFragmentPieces(){
     const size=Number($('bgFragmentSize').value);
     $('bgFragmentSizeVal').textContent=size<20?'Sehr fein':size<40?'Fein':size<65?'Mittel':size<85?'Grob':'Sehr grob';
@@ -16917,7 +17094,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     window.AtelierLocalAI?.refresh?.();
     if(pngBase){
       const {width,height}=pngFrame();
-      const scale=Math.min(1,1700/Math.max(width,height));
+      const previewLimit=fragmentValid()&&organicFragmentMode(fragmentSession.mode)?1050:1700;
+      const scale=Math.min(1,previewLimit/Math.max(width,height));
       pngPreview=composePngLayers(Math.round(width*scale),Math.round(height*scale),true);
     }else{
       pngPreview=null;
@@ -17183,7 +17361,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.11':'Hintergrund ersetzen · AtelierAI 6.11');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.12':'Hintergrund ersetzen · AtelierAI 6.12');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
