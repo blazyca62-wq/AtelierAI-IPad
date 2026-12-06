@@ -1,3 +1,4 @@
+6.59 – Schneeflocken und Schneesturm bilden auf hellen Bildflächen weiche blaugraue Konturen.
 6.58 – Ebenen-PNG und Projektübernahme erhalten den sichtbaren Bildaufbau, wenn das Format des eingepassten Hintergrunds sichtbare Bildteile abschneiden würde.
 
 6.57 – Foto, kreative Ausgabe und Raster werden auch in der Hauptansicht an derselben ursprünglichen Fotokante begrenzt. Das Raster wird vor dem Begrenzen in den bisherigen Bildkoordinaten berechnet.

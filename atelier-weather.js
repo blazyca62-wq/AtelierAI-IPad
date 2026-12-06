@@ -21,11 +21,28 @@ window.AtelierWeather = (() => {
     return ((value + margin) % range + range) % range - margin;
   }
 
-  function snowFlake(ctx, x, y, radius, alpha, near, type, drift) {
+  function snowEdge(light, w, h, x, y) {
+    if (!light) return 0;
+    const px = Math.max(0, Math.min(light.width - 1, Math.floor(x * light.width / w)));
+    const py = Math.max(0, Math.min(light.height - 1, Math.floor(y * light.height / h)));
+    const i = (py * light.width + px) * 4;
+    const d = light.data;
+    const luminance = .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+    return Math.max(0, (luminance - 178) / 77) * d[i + 3] / 255;
+  }
+
+  const snowShade = alpha => 'rgba(107,134,161,' + alpha + ')';
+
+  function snowFlake(ctx, x, y, radius, alpha, near, type, drift, contrast) {
     const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
     light.addColorStop(0, white(alpha));
     light.addColorStop(near ? .33 : .62, white(alpha * .68));
-    light.addColorStop(1, white(0));
+    if (contrast > 0) {
+      light.addColorStop(.68, snowShade(alpha * contrast * .67));
+      light.addColorStop(1, snowShade(0));
+    } else {
+      light.addColorStop(1, white(0));
+    }
     ctx.fillStyle = light;
     ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
     if (!near || radius < 2.2 || type < .27) return;
@@ -45,7 +62,7 @@ window.AtelierWeather = (() => {
     }
   }
 
-  function rainLight(source) {
+  function sampleLight(source) {
     if (!source) return null;
     const sample = document.createElement('canvas');
     const scale = 180 / Math.max(source.width, source.height);
@@ -116,11 +133,15 @@ window.AtelierWeather = (() => {
     ctx.fillRect(0, 0, w, h);
   }
 
-  function blowingSnow(ctx, x, y, radius, alpha, direction, length) {
+  function blowingSnow(ctx, x, y, radius, alpha, direction, length, contrast) {
     const dx = Math.sin(direction) * length, dy = Math.cos(direction) * length;
     const trace = ctx.createLinearGradient(x - dx, y - dy, x, y);
     trace.addColorStop(0, white(0));
     trace.addColorStop(.7, white(alpha * .66));
+    if (contrast > 0) {
+      trace.addColorStop(.46, snowShade(alpha * contrast * .57));
+      trace.addColorStop(.82, snowShade(alpha * contrast * .76));
+    }
     trace.addColorStop(.9, white(alpha));
     trace.addColorStop(1, white(0));
     const sideX = Math.cos(direction) * radius * .53;
@@ -163,11 +184,15 @@ window.AtelierWeather = (() => {
         const width = Math.max(.52, radius * (.62 + type * .54));
         rainStreak(ctx, light, w, h, x, y, length, width, direction,
           Math.min(.9, alpha * strength * 2.2), type);
-      } else if (gust > .22 && type < .46 && plane > 0) {
-        const length = Math.max(.7, radius * (1.2 + gust * (1.65 + type * 2.35)) * (.72 + speed * .32));
-        blowingSnow(ctx, x, y, radius, Math.min(.95, alpha), direction, length);
       } else {
-        snowFlake(ctx, x, y, Math.max(.1, radius), Math.min(.95, alpha), plane > 0, type, phase + time * (type - .6));
+        const contrast = snowEdge(light, w, h, x, y);
+        const opacity = Math.min(.95, alpha);
+        if (gust > .22 && type < .46 && plane > 0) {
+          const length = Math.max(.7, radius * (1.2 + gust * (1.65 + type * 2.35)) * (.72 + speed * .32));
+          blowingSnow(ctx, x, y, radius, opacity, direction, length, contrast);
+        } else {
+          snowFlake(ctx, x, y, Math.max(.1, radius), opacity, plane > 0, type, phase + time * (type - .6), contrast);
+        }
       }
     }
   }
@@ -385,5 +410,5 @@ window.AtelierWeather = (() => {
     return out;
   }
 
-  return {draw, rainLight};
+  return {draw, sampleLight};
 })();

@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.58</title>
+  <title>AtelierAI iPad 6.59</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -17819,7 +17819,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function makeWeather(width,height,time){
     const settings=weatherOptions();
     const source=composePngLayers(width,height,false,true,weatherTarget);
-    const light=settings.kind==='rain'?window.AtelierWeather.rainLight(source):null;
+    const light=weatherFalls()?window.AtelierWeather.sampleLight(source):null;
     return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time,light});
   }
   function stopWeatherClock(){
@@ -17867,7 +17867,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const image=sameScene?weatherDraft.image:canvas(w,h);
       const source=sameScene?weatherDraft.source:composePngLayers(w,h,false,true,target);
       const time=sameScene?weatherDraft.time:0;
-      const light=sameScene?weatherDraft.light:settings.kind==='rain'?window.AtelierWeather.rainLight(source):null;
+      const light=sameScene?weatherDraft.light:weatherFalls()?window.AtelierWeather.sampleLight(source):null;
       weatherDraft={image,source,light,time,kind:settings.kind,preview:pngPreview};
       window.AtelierWeather.draw(image,source,{...settings,time,light});
       stopWeatherClock();animateWeather();
