@@ -1,3 +1,9 @@
+6.19 – „Aquarell im Wasser“ ersetzt „Mit Wasser aufweichen“. Pigmente verteilen sich weich um das Motiv und steigen als Farbwolke nach oben.
+
+6.18 – „Verwischen“ blendet Wischspuren weicher ein und aktualisiert die Vorschau mit geringerem Rechenaufwand.
+
+6.17 – Konturen auflösen erfasst auch halbtransparente Innenkanten und Löcher aus Masken.
+
 6.16 – Fragmentieren kann Teilchen und Motivrest als getrennte Ebenen übernehmen.
 
 6.15 – Kleinere Fragmente, gezeichnete Linien und deckkräftiger Pigmentstaub, der bei höherem Zerfall erhalten bleibt.

@@ -14917,7 +14917,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
 <button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary>
 <label>Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
-<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="soak">Mit Wasser aufweichen</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
 <label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
 <label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="3"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
@@ -14948,7 +14948,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <button id="bgSceneLightApply" type="button">Gemeinsames Licht anwenden</button><button id="bgSceneLightClear" class="secondary" type="button">Gemeinsames Licht zurücksetzen</button>
 <p>Eine Lichtquelle für Hintergrund und alle Motive. Nach dem Einschalten wirken die Regler sofort. Position im Gesamtbild und vorhandene Tonwerte bestimmen die Wirkung: Lichter bleiben differenziert, Schatten erhalten eine eigene Farbe. Auch neu eingefügte Ebenen bekommen dasselbe Licht. Transparenz, Projekt und Varianten bleiben erhalten.</p><p>Malerische 2D-Beleuchtung: Vorhandene Fotoschatten werden nicht räumlich neu berechnet; es entstehen keine Schlagschatten.</p></details></details><details data-studio-category><summary>Motive verbinden</summary><details data-studio-tool><summary>Konturen auflösen</summary><p class="studio-purpose">Gewählte Ebene · Kanten automatisch oder mit Pencil auflösen.</p><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
 <label>Kantenbereich <select id="bgEdgeSide"><option value="all">Alle Kanten</option><option value="left">Links</option><option value="right">Rechts</option><option value="top">Oben</option><option value="bottom">Unten</option></select></label><button id="bgEdgeReset" class="secondary" type="button">Konturen auflösen zurücksetzen</button><label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
-<label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>Wirkt nur nach innen an vorhandenen Konturen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
+<label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>Wirkt an Außenkanten und an Rändern durchsichtiger oder halbtransparenter Lücken der gewählten Ebene. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
 <button id="bgDissolvePick" class="secondary" type="button" aria-pressed="false">Farbe im Motiv aufnehmen</button><label>Aufgenommene Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
 <label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Untere Ebenen durchmalen</summary><p class="studio-purpose">Gewählte Motivebene · Untere Bildteile gezielt hineinmalen.</p><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Mit den Reglern hier einstellen. Zwei Finger zoomen weiterhin die Ansicht.</p><label>Pinselgröße <input id="bgRevealBrushSize" type="range" min="2" max="600" value="100"><output id="bgRevealBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgRevealBrushStrength" type="range" min="1" max="100" value="40"><output id="bgRevealBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgRevealBrushEdge" type="range" min="0" max="100" value="75"><output id="bgRevealBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Zwei Varianten zusammenmalen</summary><p class="studio-purpose">Gewählte Ebene · Zwei Fassungen mit dem Pencil mischen.</p><p>Die zu bearbeitende Ebene wählen. Als zweite Fassung ein Bild laden oder eine gesicherte Kompositionsvariante wählen. Mit dem weichen Pinsel nur die gewünschten Stellen sichtbar machen.</p><label>Gesicherte Variante <select id="bgVariantPaintSelect"><option value="">Variante wählen</option></select></label><button id="bgVariantPaintUse" type="button">Gewählte Variante als Pinselfarbe laden</button><button id="bgVariantPaintLoad" type="button">Zweite Fassung als Bild laden</button><input id="bgVariantPaintInput" type="file" accept="image/*" hidden><p id="bgVariantPaintInfo">Noch keine zweite Fassung geladen.</p><div class="bg-choice"><button id="bgVariantPaintBrush" type="button" aria-pressed="false">Varianten-Pinsel einschalten</button><button id="bgVariantPaintOff" class="secondary" type="button">Pinsel aus</button></div><label>Pinselgröße <input id="bgVariantBrushSize" type="range" min="2" max="600" value="100"><output id="bgVariantBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgVariantBrushStrength" type="range" min="1" max="100" value="40"><output id="bgVariantBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgVariantBrushEdge" type="range" min="0" max="100" value="75"><output id="bgVariantBrushEdgeVal">75 %</output></label><label>Gesamtwirkung <input id="bgVariantPaintStrength" type="range" min="0" max="100" value="100"><output id="bgVariantPaintStrengthVal">100 %</output></label><button id="bgVariantPaintReset" class="secondary" type="button">Gemalte Varianten-Mischung zurücksetzen</button><p>Die äußere Motivform bleibt erhalten. Zwei Finger zoomen. „Aufbau-Schritt zurück“ nimmt den letzten Pinselstrich zurück. Die zweite Fassung und die gemalten Stellen werden im Projekt gespeichert.</p></details></details><details data-studio-category><summary>Malerische Oberfläche</summary><details data-studio-tool id="bgColorBreakTool"><summary>Farben durchbrechen lassen</summary><p class="studio-purpose">Gesamtbild · Farbflecken verbinden Motive und Hintergrund.</p><p>Verteilt Farben der sichtbaren Ebenen an anderen Stellen im Bild. Das Ergebnis liegt als transparente Ebene über dem Aufbau.</p>
 <label>Farbquelle <select id="bgColorBreakSource"><option value="layers">Farben zwischen Ebenen austauschen</option><option value="base">Farben des Hintergrunds verteilen</option></select></label>
@@ -16000,67 +16000,82 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
     }
     function renderSoak(){
-      // Overlapping wet spots grow radially. The seed keeps their positions fixed as Zerfall changes.
-      const maskScale=Math.min(1,270/Math.max(w,h));
-      const mw=Math.max(1,Math.round(w*maskScale)),mh=Math.max(1,Math.round(h*maskScale));
-      const moisture=canvas(mw,mh),mc=moisture.getContext('2d',{willReadFrequently:true});
-      const random=fragmentRandom(91037);
-      const wetSpan=Math.min(bounds.rx*w*2,bounds.ry*h*2,span);
-      const count=Math.round(110-55*grain);
-      for(let n=0;n<count;n++){
-        const x=(mx+(random()*2-1)*bounds.rx*1.12)*mw;
-        const y=(my+(random()*2-1)*bounds.ry*1.12)*mh;
-        const size=random(),start=random()*.60;
-        const growth=fragmentSmooth(start,start+.40,amount);
-        if(!growth)continue;
-        const radius=Math.max(1,wetSpan*maskScale*(.013+.125*grain+size*(.020+.035*grain))*(.33+.67*growth));
-        const pool=mc.createRadialGradient(x,y,0,x,y,radius);
-        pool.addColorStop(0,'rgba(0,0,0,'+(.82*growth)+')');
-        pool.addColorStop(.42,'rgba(0,0,0,'+(.71*growth)+')');
-        pool.addColorStop(.72,'rgba(0,0,0,'+(.31*growth)+')');
-        pool.addColorStop(1,'rgba(0,0,0,0)');
-        mc.fillStyle=pool;
-        mc.fillRect(x-radius,y-radius,2*radius,2*radius);
+      const workScale=Math.min(1,360/Math.max(w,h));
+      const mw=Math.max(1,Math.round(w*workScale)),mh=Math.max(1,Math.round(h*workScale));
+      const pigment=canvas(mw,mh),pc=pigment.getContext('2d',{willReadFrequently:true});
+      pc.drawImage(source,0,0,mw,mh);
+      const small=pc.getImageData(0,0,mw,mh),values=small.data;
+      // Diffuse premultiplied pigment so transparent areas cannot contribute dark color.
+      const color=new Float32Array(values.length),buffer=new Float32Array(values.length);
+      for(let i=0;i<values.length;i+=4){
+        const alpha=values[i+3]/255;
+        color[i]=values[i]*alpha;color[i+1]=values[i+1]*alpha;color[i+2]=values[i+2]*alpha;
+        color[i+3]=values[i+3];
       }
-      const field=mc.getImageData(0,0,mw,mh).data;
-      const saturation=fragmentSmooth(.15,1,amount),neighbors=new Int32Array(8);
-      for(let y=0;y<h;y++){
-        const fy=y*(mh-1)/h,gy=Math.floor(fy),ty=fy-gy,below=Math.min(mh-1,gy+1);
-        for(let x=0;x<w;x++){
-          const fx=x*(mw-1)/w,gx=Math.floor(fx),tx=fx-gx,right=Math.min(mw-1,gx+1);
-          const top=field[(gy*mw+gx)*4+3]*(1-tx)+field[(gy*mw+right)*4+3]*tx;
-          const bottom=field[(below*mw+gx)*4+3]*(1-tx)+field[(below*mw+right)*4+3]*tx;
-          const pool=(top*(1-ty)+bottom*ty)/255;
-          const wetness=pool+(1-pool)*saturation*.61;
-          if(wetness<.012)continue;
-          const i=(y*w+x)*4;
-          const radius=wetSpan*wetness*(.018+.12*grain);
-          const diagonal=radius*.7071;
-          neighbors[0]=fragmentPixel(w,h,x-radius,y);
-          neighbors[1]=fragmentPixel(w,h,x+radius,y);
-          neighbors[2]=fragmentPixel(w,h,x,y-radius);
-          neighbors[3]=fragmentPixel(w,h,x,y+radius);
-          neighbors[4]=fragmentPixel(w,h,x-diagonal,y-diagonal);
-          neighbors[5]=fragmentPixel(w,h,x+diagonal,y-diagonal);
-          neighbors[6]=fragmentPixel(w,h,x-diagonal,y+diagonal);
-          neighbors[7]=fragmentPixel(w,h,x+diagonal,y+diagonal);
-          let alpha=0,red=0,green=0,blue=0;
-          for(const j of neighbors){
-            const a=pixels[j+3];
-            alpha+=a;red+=pixels[j]*a;green+=pixels[j+1]*a;blue+=pixels[j+2]*a;
+      const spanInWater=Math.min(bounds.rx*mw*2,bounds.ry*mh*2,mw,mh);
+      const spread=spanInWater*amount*(.045+.15*grain);
+      const radius=Math.max(1,Math.round(spread*.40));
+      function diffuse(input,output,rows,length,stride,lineStride,r){
+        const diameter=2*r+1;
+        for(let row=0;row<rows;row++){
+          const start=row*lineStride;
+          let red=0,green=0,blue=0,alpha=0;
+          for(let offset=0;offset<=r&&offset<length;offset++){
+            const i=start+offset*stride;
+            red+=input[i];green+=input[i+1];blue+=input[i+2];alpha+=input[i+3];
           }
-          if(!pixels[i+3]&&!alpha)continue;
-          const mix=fragmentSmooth(.02,.84,wetness);
-          const dilution=fragmentSmooth(.10,.99,wetness)*(.62+.38*amount);
-          const spread=alpha/8;
-          const blendedAlpha=pixels[i+3]*(1-mix)+spread*mix;
-          if(!blendedAlpha)continue;
-          const originalWeight=pixels[i+3]*(1-mix);
-          const neighborWeight=mix/8;
-          result[i]=(pixels[i]*originalWeight+red*neighborWeight)/blendedAlpha;
-          result[i+1]=(pixels[i+1]*originalWeight+green*neighborWeight)/blendedAlpha;
-          result[i+2]=(pixels[i+2]*originalWeight+blue*neighborWeight)/blendedAlpha;
-          result[i+3]=blendedAlpha*(1-dilution);
+          for(let p=0;p<length;p++){
+            const i=start+p*stride;
+            output[i]=red/diameter;output[i+1]=green/diameter;
+            output[i+2]=blue/diameter;output[i+3]=alpha/diameter;
+            const leaving=p-r,entering=p+r+1;
+            if(leaving>=0){
+              const j=start+leaving*stride;
+              red-=input[j];green-=input[j+1];blue-=input[j+2];alpha-=input[j+3];
+            }
+            if(entering<length){
+              const j=start+entering*stride;
+              red+=input[j];green+=input[j+1];blue+=input[j+2];alpha+=input[j+3];
+            }
+          }
+        }
+      }
+      for(let pass=0;pass<3;pass++){
+        diffuse(color,buffer,mh,mw,4,4*mw,radius);
+        diffuse(buffer,color,mw,mh,4*mw,4,radius);
+      }
+      // Gather the continuous color wash from below each point, with less pigment farther from its source.
+      const lift=Math.max(1,Math.round(mh*bounds.ry*2*amount*(.12+.25*grain)));
+      const weights=new Float32Array(lift+1);
+      let total=0;
+      for(let j=0;j<=lift;j++){weights[j]=(1-j/(lift+1))**1.4;total+=weights[j];}
+      for(let y=0;y<mh;y++)for(let x=0;x<mw;x++){
+        const i=(y*mw+x)*4;
+        let red=0,green=0,blue=0,alpha=0;
+        for(let j=0;j<=lift&&y+j<mh;j++){
+          const k=i+j*mw*4,weight=weights[j];
+          red+=color[k]*weight;green+=color[k+1]*weight;blue+=color[k+2]*weight;alpha+=color[k+3]*weight;
+        }
+        if(alpha>.01){
+          values[i]=red*255/alpha;values[i+1]=green*255/alpha;values[i+2]=blue*255/alpha;
+          values[i+3]=alpha/total;
+        }else values.fill(0,i,i+4);
+      }
+      pc.putImageData(small,0,0);
+      sc.clearRect(0,0,w,h);
+      sc.imageSmoothingQuality='high';
+      sc.drawImage(pigment,0,0,w,h);
+      const wash=sc.getImageData(0,0,w,h).data;
+      const top=my-bounds.ry,height=Math.max(.001,2*bounds.ry);
+      for(let y=0;y<h;y++){
+        const upward=1-fragmentSmooth(-.18,1,(y/h-top)/height);
+        const mix=amount**.85*(.24+.74*upward);
+        const pigmentFade=1-amount*.34*upward;
+        for(let x=0;x<w;x++){
+          const i=(y*w+x)*4,original=pixels[i+3]*(1-mix),diffused=wash[i+3]*mix*pigmentFade;
+          const alpha=original+diffused;
+          if(alpha)for(let k=0;k<3;k++)result[i+k]=(pixels[i+k]*original+wash[i+k]*diffused)/alpha;
+          result[i+3]=alpha;
         }
       }
     }
@@ -16147,7 +16162,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const {cells,columns,rows,mode,origin,direction,bounds,shape,sizeValue}=session;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
     const flying=canvas(w,h),fc=flying.getContext('2d');
-    const line=shape==='line',pixelSource=line?canvas(w,h):null;
+    const line=shape==='line',smudge=shape==='smudge',pixelSource=line?canvas(w,h):null;
     let linePixels=null;
     if(line){
       const pc=pixelSource.getContext('2d',{willReadFrequently:true});
@@ -16176,14 +16191,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         for(let ix=Math.max(0,mx-2);ix<=Math.min(maskSize-1,mx+2)&&!occupied;ix++)
           occupied=maskPixels[(iy*maskSize+ix)*4+3]>0;
       if(!occupied)continue;
-      const travel=Math.min(1,(amount-threshold)/(1-threshold));
-      const distance=span*(.12+cell.spread*.33)*travel;
+      const travel=Math.min(1,(amount-threshold)/(smudge?Math.max(.38,1-threshold):1-threshold));
+      const motion=smudge?travel*travel*(2-travel):travel;
+      const distance=span*(.12+cell.spread*.33)*motion;
       const vx=mode==='wind'?direction.x:mode==='burst'?dx/radius:cell.drift;
       const vy=mode==='wind'?direction.y:mode==='burst'?dy/radius:.68;
       const drift=mode==='wind'?cell.drift*distance*.7:0;
       const path=new Path2D();
       cell.polygon.forEach((p,i)=>i?path.lineTo(p[0]*sx,p[1]*sy):path.moveTo(p[0]*sx,p[1]*sy));path.closePath();
-      ctx.globalAlpha=Math.min(1,travel*12);ctx.fill(path);
+      ctx.globalAlpha=smudge?fragmentSmooth(0,.52,travel):Math.min(1,travel*12);
+      ctx.fill(path);
       const left=Math.max(0,Math.floor(Math.min(...cell.polygon.map(p=>p[0]*sx))));
       const right=Math.min(w,Math.ceil(Math.max(...cell.polygon.map(p=>p[0]*sx))));
       const top=Math.max(0,Math.floor(Math.min(...cell.polygon.map(p=>p[1]*sy))));
@@ -16210,17 +16227,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       const scale=1-travel*(mode==='wind'?.42:.20);
       const alpha=ctx.globalAlpha;
-      const copies=shape==='smudge'?5:1;
+      const copies=smudge?3:1;
       const angle=Math.atan2(vy,vx);
       for(let trail=copies-1;trail>=0;trail--){
-        const offset=distance*(1-trail*.17);
+        const offset=distance*(1-trail*.30);
         fc.save();
-        fc.globalAlpha=shape==='smudge'?alpha*(.43-trail*.075):alpha;
+        fc.globalAlpha=smudge?alpha*(.58-trail*.16):alpha;
         fc.translate(x+vx*offset-direction.y*drift,y+vy*offset+direction.x*drift);
-        if(shape==='smudge'){
+        if(smudge){
           fc.rotate(angle);
           const reach=.30+.70*sizeValue/100;
-          fc.scale(scale*(1+travel*reach*4),scale*(1-travel*.38));
+          fc.scale(scale*(1+motion*reach*5),scale*(1-motion*.38));
           fc.rotate(-angle);
         }else{
           fc.rotate(cell.rotation*travel*(mode==='wind'?1.4:2.7));
@@ -16260,7 +16277,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode);
     $('bgFragmentSeparateRow').hidden=!fragmentCanSeparate(mode);
     $('bgFragmentApply').textContent=fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
-    $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='soak'?'Nassstellen':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase;
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length);
@@ -16320,7 +16337,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     setFragmentPieces(fragmentSession);
     fragmentGesture=null;
     if(target==='lasso'&&!fragmentSession.region.length)armFragment();
-    else $('bgFragmentInfo').textContent='Mit „Zerfall“ die Vorschau verändern.';
+    else $('bgFragmentInfo').textContent=mode==='soak'?'Pigmente breiten sich weich nach außen und oben aus.':'Mit „Zerfall“ die Vorschau verändern.';
     queueFragment();
   }
   function armFragment(){
@@ -16477,9 +16494,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgVariantPaintStrength').addEventListener('input',()=>{const e=selectedStudyLayer();if(!e||busy)return;rememberMore('variant');e.fx=normalizeFx({...e.fx,variantStrength:Number($('bgVariantPaintStrength').value)});$('bgVariantPaintStrengthVal').textContent=$('bgVariantPaintStrength').value+' %';queueFx()});$('bgVariantPaintStrength').addEventListener('change',()=>moreHistory.delete('variant'));
   $('bgVariantPaintReset').addEventListener('click',()=>{const e=selectedStudyLayer();if(!e||busy)return;finishLayerStroke(true);rememberPngScene();e.variantOverlay=null;e.focusCanvas=e.hitCanvas=null;renderPngStack();ideaMessage('Gemalte Varianten-Mischung zurückgesetzt. Die zweite Fassung bleibt zum erneuten Malen geladen.')});
 
-  function fxDistance(d,w,h){
+  function fxDistance(d,w,h,includeAlphaSteps=false){
     const a=new Float32Array(w*h),limit=1e6;
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;a[p]=d[p*4+3]===0?0:Math.min(x+1,y+1,w-x,h-y);}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const p=y*w+x,i=p*4+3,alpha=d[i];
+      let edge=alpha===0;
+      if(includeAlphaSteps&&!edge){
+        const neighbor=Math.max(x?d[i-4]:0,x+1<w?d[i+4]:0,y?d[i-w*4]:0,y+1<h?d[i+w*4]:0);
+        // Seed the low-opacity side of a sharp drop, including holes with residual opacity.
+        edge=alpha<=16||(neighbor-alpha>=14&&alpha<=neighbor*.80);
+      }
+      a[p]=edge?0:Math.min(x+1,y+1,w-x,h-y);
+    }
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=y*w+x;if(!a[p])continue;a[p]=Math.min(a[p],x?a[p-1]+1:limit,y?a[p-w]+1:limit,x&&y?a[p-w-1]+1.414:limit,y&&x<w-1?a[p-w+1]+1.414:limit);}
     for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){const p=y*w+x;if(!a[p])continue;a[p]=Math.min(a[p],x<w-1?a[p+1]+1:limit,y<h-1?a[p+w]+1:limit,x<w-1&&y<h-1?a[p+w+1]+1.414:limit,x&&y<h-1?a[p+w-1]+1.414:limit);}
     return a;
@@ -16487,8 +16513,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function fxPixels(d,w,h,f,texture=null){
     const selected=fxRgb(f.dissolveColor),light=fxRgb(f.lightColor),dark=fxRgb(f.darkColor);
     const mood={warm:[[112,100,132],[242,187,125]],cool:[[69,93,135],[185,219,230]],muted:[[105,108,104],[208,195,173]],rose:[[91,77,126],[235,179,168]]}[f.mood];
-    const distance=f.edge!=='off'&&f.edgeStrength?fxDistance(d,w,h):null;
-    const radius=Math.max(1,Math.min(w,h)*f.edgeWidth/1000),smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
     for(let p=0;p<w*h;p++){
       const i=p*4;if(!d[i+3])continue;
       const originalY=(.2126*d[i]+.7152*d[i+1]+.0722*d[i+2])/255;
@@ -16496,12 +16521,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(f.dissolve!=='off'&&f.dissolveStrength){
         let mask=f.dissolve==='light'?smooth((originalY-.35)/.55):f.dissolve==='dark'?1-smooth((originalY-.1)/.55):1-smooth(Math.hypot(d[i]-selected[0],d[i+1]-selected[1],d[i+2]-selected[2])/(f.dissolveRange/100*441.68));
         keep*=1-mask*f.dissolveStrength/100;
-      }
-      if(distance&&distance[p]<radius*2){
-        const x=p%w,y=Math.floor(p/w),noise=.5+.25*Math.sin(x*.037+y*.021)+.25*Math.sin(x*.011-y*.047);
-        const variation=f.edge==='broken'?.12+.88*smooth(noise):1;
-        const side=f.edgeSide==='left'?1-smooth(x/Math.max(1,w-1)):f.edgeSide==='right'?smooth(x/Math.max(1,w-1)):f.edgeSide==='top'?1-smooth(y/Math.max(1,h-1)):f.edgeSide==='bottom'?smooth(y/Math.max(1,h-1)):1;
-        keep*=1-f.edgeStrength/100*variation*side*(1-smooth(distance[p]/(radius*(f.edge==='broken'?.4+1.6*noise:1))));
       }
       if(texture&&f.doubleStrength){
         const mix=f.doubleStrength/100*texture[i+3]/255,y=.2126*texture[i]+.7152*texture[i+1]+.0722*texture[i+2];
@@ -16528,7 +16547,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function renderFx(image,entry,view=false){
     const f=normalizeFx(entry.fx);
-    if((f.glazePreset==='off'||!f.glazeStrength)&&!f.moodStrength&&(!f.dissolveStrength||f.dissolve==='off')&&(!f.doubleData||!f.doubleStrength)&&!f.splitStrength&&(!f.edgeStrength||f.edge==='off'))return image;
+    if((f.glazePreset==='off'||!f.glazeStrength)&&!f.moodStrength&&(!f.dissolveStrength||f.dissolve==='off')&&(!f.doubleData||!f.doubleStrength)&&!f.splitStrength)return image;
     const factor=view?Math.min(1,1400/Math.max(image.width,image.height)):1;
     const key=JSON.stringify(f)+':'+factor;
     if(entry.fxCanvas&&entry.fxSource===image&&entry.fxKey===key)return entry.fxCanvas;
@@ -16538,9 +16557,38 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     fxPixels(pixels.data,out.width,out.height,f,texture);ctx.putImageData(pixels,0,0);
 
 
-    // fxPixels preserves the source alpha and can only reduce it. A black opaque
-    // stripe is therefore image area; an alpha-zero gap can never receive texture.
     entry.fxCanvas=out;entry.fxSource=image;entry.fxKey=key;return out;
+  }
+  function fadeLayerEdges(d,w,h,f){
+    const distance=fxDistance(d,w,h,true);
+    const radius=Math.max(1.5,Math.min(w,h)*f.edgeWidth/1000);
+    const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
+    for(let p=0;p<w*h;p++){
+      const i=p*4+3;
+      if(!d[i]||distance[p]>=radius*2)continue;
+      const x=p%w,y=Math.floor(p/w),noise=.5+.25*Math.sin(x*.037+y*.021)+.25*Math.sin(x*.011-y*.047);
+      const variation=f.edge==='broken'?.12+.88*smooth(noise):1;
+      const side=f.edgeSide==='left'?1-smooth(x/Math.max(1,w-1)):f.edgeSide==='right'?smooth(x/Math.max(1,w-1)):f.edgeSide==='top'?1-smooth(y/Math.max(1,h-1)):f.edgeSide==='bottom'?smooth(y/Math.max(1,h-1)):1;
+      // The first solid pixel borders the gap, so let it receive the full edge strength.
+      const offset=Math.max(0,distance[p]-1);
+      const falloff=1-smooth(offset/(radius*(f.edge==='broken'?.4+1.6*noise:1)));
+      d[i]*=1-f.edgeStrength/100*variation*side*falloff;
+    }
+  }
+  function renderLayerEdges(image,entry,view){
+    const {edge,edgeStrength,edgeWidth,edgeSide}=normalizeFx(entry.fx);
+    if(edge==='off'||!edgeStrength)return image;
+    const factor=view?Math.min(1,1800/Math.max(image.width,image.height)):1;
+    const key=[edge,edgeStrength,edgeWidth,edgeSide,factor].join(':');
+    if(entry.edgeCanvas&&entry.edgeSource===image&&entry.edgeKey===key)return entry.edgeCanvas;
+    const out=canvas(Math.max(1,Math.round(image.width*factor)),Math.max(1,Math.round(image.height*factor)));
+    const ctx=out.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(image,0,0,out.width,out.height);
+    const pixels=ctx.getImageData(0,0,out.width,out.height);
+    fadeLayerEdges(pixels.data,out.width,out.height,{edge,edgeStrength,edgeWidth,edgeSide});
+    ctx.putImageData(pixels,0,0);
+    entry.edgeSource=image;entry.edgeKey=key;entry.edgeCanvas=out;
+    return out;
   }
   let pendingReflection=null;
   function flushReflection(){if(!pendingReflection)return;const {copy,source,settings}=pendingReflection;pendingReflection=null;if(pngLayers.includes(copy)&&(source===pngBase||pngLayers.includes(source)))rebuildReflection(copy,source,source===pngBase?-1:pngLayers.indexOf(source),settings);}
@@ -16639,6 +16687,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!(view&&fxCompare))image=applyRevealOverlay(image,entry);
     if(!(view&&fxCompare)&&entry.variantOverlay?.image){const out=canvas(image.width,image.height),ctx=out.getContext('2d');ctx.drawImage(image,0,0);ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=normalizeFx(entry.fx).variantStrength/100;ctx.drawImage(entry.variantOverlay.image,0,0,out.width,out.height);image=out;}
     image=applyLayerErase(image,entry);
+    if(!(view&&fxCompare))image=renderLayerEdges(image,entry,view);
     if(context&&focusControl.value!=='off'){
       const focusKey=key+':'+styled+':'+harmonyKey+':'+JSON.stringify(entry.fx)+':'+fxCompare+':'+image.width+':'+JSON.stringify(entry.clip&&{x:entry.clip.x,y:entry.clip.y,scale:entry.clip.scale})+':'+(entry.softMask?.data||entry.softMask?.image?.width||'')+':'+(entry.paintOverlay?.data||entry.paintOverlay?.image?.width||'');
       if(!entry.focusCanvas||entry.focusKey!==focusKey){
@@ -16716,7 +16765,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function renderPngStack(){
     if(pngBase){
       const {width,height}=pngFrame();
-      const previewLimit=fragmentValid()&&organicFragmentMode(fragmentSession.mode)?1050:1700;
+      const fragmentPreview=fragmentValid()?fragmentSession:null;
+      const organic=fragmentPreview&&organicFragmentMode(fragmentPreview.mode);
+      const smudge=fragmentPreview&&!organic&&$('bgFragmentShape').value==='smudge';
+      const previewLimit=smudge?1000:organic?1050:1700;
       const scale=Math.min(1,previewLimit/Math.max(width,height));
       pngPreview=composePngLayers(Math.round(width*scale),Math.round(height*scale),true);
     }else{
