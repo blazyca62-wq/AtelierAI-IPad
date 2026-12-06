@@ -1,3 +1,5 @@
+6.53 – Wettereffekte werden in Vorschau und Ebenenübernahme auf die Bildflächen der sichtbaren Komposition begrenzt. Durchsichtige Ränder und Löcher bleiben frei. Unter Ebenen → Ansicht & Auswahl kann „Transparente Ränder zuschneiden“ den Rahmen aller Werkzeuge an den sichtbaren Aufbau anpassen. Die Ebenen bleiben bearbeitbar. Rückgängig über „Aufbau-Schritt zurück“. Vorhandene Regenebene auswählen und mit „Regenebene aktualisieren“ neu berechnen.
+
 6.52 – Der Beschlag bei „Nasse Scheibe“ streut Bilddetails deutlich stärker und reagiert bereits beim Auswählen des Effekts in der Vorschau. Bei 0 % bleiben nur Tropfen und Rinnsale. Vorhandene Ebene „Nasse Scheibe“ wählen und mit „Scheibenebene aktualisieren“ ersetzen.
 
 6.51 – Nasse Scheibe mit Beschlag. „Beschlag“ regelt die weiche Trübung und feine Kondensation unabhängig von großen Tropfen und Rinnsalen. Bei 0 % ist die Scheibe klar und zeigt nur den Regen. Vorschau und Ebenenübernahme kombinieren beide Wirkungen.

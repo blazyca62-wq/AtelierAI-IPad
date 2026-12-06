@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.52</title>
+  <title>AtelierAI iPad 6.53</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.52</div>
+    <div class="title">AtelierAI 6.53</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15281,7 +15281,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.52</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.53</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15301,7 +15301,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <label class="bg-layer-visibility"><input id="bgBaseVisible" type="checkbox" aria-label="Ebenensichtbarkeit: Hintergrund" checked></label>
             <button id="bgLayerBaseSelect" class="secondary bg-layer-name" type="button" data-study-index="-1" aria-pressed="true" aria-describedby="bgLayerFileName">Hintergrund</button>
           </div>
-          <p id="bgLayerFileName" hidden></p><ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol></div><div class="bg-ui-quick"><div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Bis zur Ebene</button><button id="bgShowAll" class="secondary" type="button">Alle anzeigen</button></div></div><details class="bg-ui-group"><summary>Ansicht &amp; Auswahl</summary><div class="bg-ui-inner"><label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
+          <p id="bgLayerFileName" hidden></p><ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol></div><div class="bg-ui-quick"><div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Bis zur Ebene</button><button id="bgShowAll" class="secondary" type="button">Alle anzeigen</button></div></div><details class="bg-ui-group"><summary>Ansicht &amp; Auswahl</summary><div class="bg-ui-inner"><button id="bgTrimTransparentFrame" type="button" class="secondary">Transparente Ränder zuschneiden</button><label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
           <p id="bgPaintSequenceHelp" hidden>Tippe eine Ebene an. Sichtbare Ebenen bis dorthin werden angezeigt.</p>
           <label id="bgSoloLayerRow" hidden>Nur diese Ebene <input id="bgSoloLayer" type="checkbox"></label>
           <p id="bgSoloLayerHelp" hidden>Tippe auf den Namen einer Ebene, um sie einzeln zu sehen. Deine Häkchen bleiben gespeichert.</p><label id="bgHiddenBaseFillRow" hidden>Untergrund ohne Bild <select id="bgHiddenBaseFill">
@@ -15757,6 +15757,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLayerBackward').disabled=busy||studyIndex<=0;
     $('bgLayerForward').disabled=busy||studyIndex<0||studyIndex>=pngLayers.length-1;
     $('bgLayerUndoScene').disabled=busy||!pngSceneHistory.length;
+    $('bgTrimTransparentFrame').disabled=busy||!pngBase;
     const harmony=normalizeHarmony(layer?.harmony);
     $('bgLayerHarmonize').disabled=!layer||busy;
     $('bgHarmonyAmount').disabled=!harmony.ready||busy;
@@ -18227,7 +18228,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let weatherClock=0,weatherLast=0,weatherPaused=false,weatherTarget=null;
   const weatherFalls=()=>['rain','snow'].includes(weatherKind.value);
   const weatherMoving=()=>weatherFalls()||weatherKind.value==='wet';
-  const weatherGlass=()=>['wet','frost'].includes(weatherKind.value);
   let frostLayer=null;
   function weatherLayerTarget(){
     const selected=selectedStudyLayer();
@@ -18267,15 +18267,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       angle:Number($('bgWeatherAngle').value)*Math.PI/180,seed:weatherSeed,fog:Number($('bgWeatherFog').value)/100,
       storm:weatherFalls()?Number($('bgWeatherStorm').value)/100:0,strength:Number($('bgWeatherStrength').value)/100,speed:Number($('bgWeatherSpeed').value)/100,runoff:Number($('bgWeatherRunoff').value)/100};
   }
-  function weatherRainLight(width,height,exclude){
-    const scale=240/Math.max(width,height);
-    return window.AtelierWeather.rainLight(composePngLayers(
-      Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)),false,true,exclude));
-  }
   function makeWeather(width,height,time){
     const settings=weatherOptions();
-    const source=weatherGlass()?composePngLayers(width,height,false,true,weatherTarget):null;
-    const light=settings.kind==='rain'?weatherRainLight(width,height,weatherTarget):null;
+    const source=composePngLayers(width,height,false,true,weatherTarget);
+    const light=settings.kind==='rain'?window.AtelierWeather.rainLight(source):null;
     return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time,light});
   }
   function stopWeatherClock(){
@@ -18321,9 +18316,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const sameScene=weatherDraft?.preview===pngPreview&&weatherDraft.kind===settings.kind;
       const w=Math.max(1,Math.round(frame.width*scale)),h=Math.max(1,Math.round(frame.height*scale));
       const image=sameScene?weatherDraft.image:canvas(w,h);
-      const source=sameScene?weatherDraft.source:weatherGlass()?composePngLayers(w,h,false,true,target):null;
+      const source=sameScene?weatherDraft.source:composePngLayers(w,h,false,true,target);
       const time=sameScene?weatherDraft.time:0;
-      const light=sameScene?weatherDraft.light:settings.kind==='rain'?weatherRainLight(w,h,target):null;
+      const light=sameScene?weatherDraft.light:settings.kind==='rain'?window.AtelierWeather.rainLight(source):null;
       weatherDraft={image,source,light,time,kind:settings.kind,preview:pngPreview};
       window.AtelierWeather.draw(image,source,{...settings,time,light});
       stopWeatherClock();animateWeather();
@@ -19163,7 +19158,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.52':'Hintergrund ersetzen · AtelierAI 6.52');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.53':'Hintergrund ersetzen · AtelierAI 6.53');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -20469,6 +20464,56 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgLayerBackward').addEventListener('click',()=>reorderPngLayer(studyIndex,studyIndex-1));
   $('bgLayerForward').addEventListener('click',()=>reorderPngLayer(studyIndex,studyIndex+1));
   $('bgLayerOrder').addEventListener('change',()=>reorderPngLayer(studyIndex,Number($('bgLayerOrder').value)));
+  function visiblePngBounds(source){
+    const {width,height}=source;
+    const ctx=source.getContext('2d');
+    let left=width,top=height,right=0,bottom=0;
+    const rows=Math.max(1,Math.floor(260000/width));
+    for(let start=0;start<height;start+=rows){
+      const size=Math.min(rows,height-start);
+      const data=ctx.getImageData(0,start,width,size).data;
+      for(let y=0;y<size;y++){
+        const end=(y+1)*width*4;
+        for(let i=y*width*4+3;i<end;i+=4){
+          if(!data[i])continue;
+          const x=(i% (width*4)-3)/4;
+          left=Math.min(left,x);right=Math.max(right,x+1);
+          top=Math.min(top,start+y);bottom=Math.max(bottom,start+y+1);
+        }
+      }
+    }
+    return right>left&&bottom>top?{x:left,y:top,width:right-left,height:bottom-top}:null;
+  }
+  $('bgTrimTransparentFrame').onclick=()=>runIdea(async()=>{
+    if(!pngBase||!pngMode)return;
+    const previous=pngFrame();
+    const source=composePngLayers(previous.width,previous.height);
+    const crop=visiblePngBounds(source);
+    if(!crop){say('Es ist keine sichtbare Bildfläche vorhanden.');return;}
+    if(crop.width===previous.width&&crop.height===previous.height){
+      say('Der sichtbare Aufbau hat keine vollständig transparenten Außenränder.');return;
+    }
+
+    const layout=[pngBase,...pngLayers].map((entry,i)=>{
+      const geometry=layerGeometry(entry,i-1);
+      const transform=normalizeTransform(entry.transform);
+      const ratios=[crop.width/entry.image.width,crop.height/entry.image.height];
+      const nextFit=i===0?Math.max(...ratios):Math.min(...ratios);
+      const scale=geometry.scale/nextFit;
+      const x=geometry.x-crop.x-(crop.width-entry.image.width*geometry.scale)/2;
+      const y=geometry.y-crop.y-(crop.height-entry.image.height*geometry.scale)/2;
+      if(scale<.05||scale>5||Math.abs(x)>100000||Math.abs(y)>100000)
+        throw Error('Eine Ebene liegt außerhalb des unterstützten Größenbereichs.');
+      return {entry,transform:{...transform,scale},position:{x,y}};
+    });
+    rememberPngScene();stopFxTools();clearWeather();
+    fragmentSession=fragmentGesture=null;
+    pngBase.frame={width:crop.width,height:crop.height};
+    for(const {entry,transform,position} of layout)Object.assign(entry,{transform,position});
+    showPngRows();renderPngStack();fit();
+    say('Transparente Außenränder zugeschnitten. Die Ebenen bleiben einzeln bearbeitbar.');
+  });
+
   $('bgLayerUndoScene').addEventListener('click',()=>{
     if(busy||moduleWorkspace)return;finishLayerStroke(false);const saved=pngSceneHistory.pop();if(!saved)return;
     pngBase=saved.base;pngLayers=saved.layers;studyIndex=saved.studyIndex;sceneLight=normalizeSceneLight(saved.sceneLight);pngMoveMode=false;creativeOpacityHistory=false;

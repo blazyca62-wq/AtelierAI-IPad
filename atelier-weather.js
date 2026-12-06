@@ -375,6 +375,13 @@ window.AtelierWeather = (() => {
       stormVeil(ctx,w,h,options);
       particles(ctx,w,h,unit,random,options);
     }
+    if (source) {
+      // Preserve holes and transparent space around the existing composition.
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.drawImage(source, 0, 0, w, h);
+      ctx.restore();
+    }
     return out;
   }
 
