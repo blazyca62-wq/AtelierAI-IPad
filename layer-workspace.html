@@ -16143,7 +16143,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(protectOriginal){
       // Convert the selected pigment's alpha loss into an eraser mask for the original.
       for(let i=3;i<result.length;i+=4){
-        result[i]=pixels[i+3]?255*(1-result[i]/pixels[i+3]):0;
+        result[i]=(pixels[i+3]-result[i])*.28;
       }
     }
     sc.putImageData(wet,0,0);
@@ -16170,7 +16170,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(edge<-.11||(!dust&&(edge>.28||speck>.46)))continue;
       if(region&&!ctx.isPointInPath(region,ox*w,oy*h))continue;
       const i=fragmentPixel(w,h,ox*w,oy*h);
-      if(pixels[i+3]<25)continue;
+      if(pixels[i+3]<(protectOriginal?1:25))continue;
       const drift=dust?fragmentSmooth(-.11,.65,edge):amount;
       const flight=span*(.013+travel**2*.35)*drift;
       const scatterWidth=span*spread*drift*(.02+.27*travel);
@@ -16406,33 +16406,41 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const seed=fragmentPixel(width,height,colorPoint.x*width,colorPoint.y*height)/4;
     const [red,green,blue]=data.subarray(seed*4,seed*4+3);
     const count=width*height,matching=new Uint8Array(count);
-    if(data[seed*4+3]){
-      const limit=(2+tolerance*.95)**2;
-      for(let p=0,i=0;p<count;p++,i+=4){
-        if(!data[i+3])continue;
+    const levels=63;
+    const reach=2+95*(tolerance/100)**1.65;
+    const fade=Math.min(reach,3+reach*.40);
+    const hasColor=!!data[seed*4+3];
+    for(let p=0,i=0;p<count;p++,i+=4){
+      if(hasColor&&data[i+3]){
         const dr=data[i]-red,dg=data[i+1]-green,db=data[i+2]-blue;
-        if(.30*dr*dr+.53*dg*dg+.17*db*db<=limit)matching[p]=1;
+        const distance=Math.sqrt(.30*dr*dr+.53*dg*dg+.17*db*db);
+        const weight=1-fragmentSmooth(reach-fade,reach,distance);
+        matching[p]=Math.round(weight*levels);
       }
+      data[i+3]=connected?0:Math.round(matching[p]*255/levels);
     }
     if(connected&&matching[seed]){
-      const queue=new Uint32Array(count);
-      let head=0,tail=0;
-      const visit=p=>{
-        if(matching[p]!==1)return;
-        matching[p]=2;queue[tail++]=p;
+      const heads=new Int32Array(levels+1).fill(-1),next=new Int32Array(count);
+      const visit=(p,upstream)=>{
+        const weight=Math.min(matching[p],upstream);
+        if(!weight)return;
+        matching[p]=0;
+        data[p*4+3]=Math.round(weight*255/levels);
+        next[p]=heads[weight];
+        heads[weight]=p;
       };
-      visit(seed);
-      while(head<tail){
-        const p=queue[head++],x=p%width;
-        if(x>0)visit(p-1);
-        if(x+1<width)visit(p+1);
-        if(p>=width)visit(p-width);
-        if(p+width<count)visit(p+width);
+      // Follow the strongest paths first. A weak color bridge also limits what lies beyond it.
+      visit(seed,levels);
+      for(let weight=levels;weight>0;weight--){
+        while(heads[weight]>=0){
+          const p=heads[weight],x=p%width;
+          heads[weight]=next[p];
+          if(x>0)visit(p-1,weight);
+          if(x+1<width)visit(p+1,weight);
+          if(p>=width)visit(p-width,weight);
+          if(p+width<count)visit(p+width,weight);
+        }
       }
-    }
-    const selected=connected?2:1;
-    for(let p=0,i=0;p<count;p++,i+=4){
-      data[i+3]=matching[p]===selected?255:0;
     }
     ctx.putImageData(pixels,0,0);
     session.colorMask={tolerance,connected,image};

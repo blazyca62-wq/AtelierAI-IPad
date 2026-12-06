@@ -1,3 +1,4 @@
+6.32 – Weichere Farbähnlichkeit und weniger durchscheinende Flächen beim ausgewählten Pigmentstaub.
 6.31 – „Farbe fragmentieren“ mit Pigmentstaub, weichem Verwischen, feinen Linien, Schollen und Fetzen.
 6.30 – „Farbe fragmentieren“ im Kreativstudio: Farbe antippen, Farbähnlichkeit und Stärke einstellen, optional Richtung wischen.
 6.29 – „Aus dem Hintergrund wachsen“ zeichnet einzelne, weich auslaufende Strähnen aus den Farben unmittelbar neben der Motivkante.
