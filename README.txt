@@ -1,3 +1,5 @@
+6.48 – Regen im Kreativstudio. Weiche, durchscheinende Spuren passen sich der Helligkeit des Bildes an. Dichte, Größe, Kontrast, Tempo und Richtung wirken beim Verstellen direkt in der Vorschau. „Regenebene aktualisieren“ ersetzt das Standbild in derselben Ebene. Eine Regenebene aus 6.46 oder 6.47 dafür zuerst auswählen.
+
 6.47 – Wetter & Scheibe. Regen und Schnee laufen in der Vorschau mit einstellbarer Geschwindigkeit und Fallrichtung. Die Richtung lässt sich auch im Bild wischen. Schnee mischt feine Partikel, weiche Flocken und größere Kristalle. Auf der nassen Scheibe bleiben einzelne Tropfen stehen, während andere Rinnsale ziehen. Der Regler „Verlaufende Tropfen“ stellt ihren Anteil ein. „Bewegung pausieren“ hält die Vorschau an. „Als Ebene übernehmen“ speichert diesen Moment als Standbild.
 
 6.46 – Ebenen → Kreativstudio → Wetter & Scheibe. Regen, Schnee, Bodennebel, nasse und beschlagene Scheibe. Dichte und Größe einstellen, mit „Vorschau zeigen“ ansehen und als eigene Ebene übernehmen.

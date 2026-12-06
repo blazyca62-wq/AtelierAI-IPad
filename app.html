@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.47</title>
+  <title>AtelierAI iPad 6.48</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.47</div>
+    <div class="title">AtelierAI 6.48</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15281,7 +15281,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.47</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.48</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15506,6 +15506,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="100" value="55"><output id="bgWeatherDensityVal">55 %</output></label>
 <label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
 <label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
+<label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
 <label id="bgWeatherRunoffRow" hidden>Verlaufende Tropfen <input id="bgWeatherRunoff" type="range" min="0" max="100" value="24"><output id="bgWeatherRunoffVal">24 %</output></label>
 <label id="bgWeatherSpeedRow">Geschwindigkeit <input id="bgWeatherSpeed" type="range" min="0" max="220" value="100"><output id="bgWeatherSpeedVal">100 %</output></label>
 <label id="bgWeatherAngleRow">Fallrichtung <input id="bgWeatherAngle" type="range" min="-180" max="180" value="14"><output id="bgWeatherAngleVal">14°</output></label>
@@ -16195,7 +16196,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   async function bakeSharedEntry(entry,index,remember=true){
     if(!entry.shared)return;const frame=renderIdeaFrame(entry,index,pngFrame().width,pngFrame().height,false,true),out=sceneToLocal(frame,entry,index),data=await bridge.encodeCanvas(out);
-    if(remember)rememberPngScene();Object.assign(entry,{image:out,data,file:null,shared:null,clip:null,softMask:null,paintOverlay:null,revealOverlay:null,variantSource:null,variantOverlay:null,reflectionSettings:null,shiftSettings:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,focusCanvas:null,harmonyCanvas:null,hitCanvas:null,fxCanvas:null});
+    if(remember)rememberPngScene();Object.assign(entry,{image:out,data,file:null,shared:null,clip:null,softMask:null,paintOverlay:null,revealOverlay:null,variantSource:null,variantOverlay:null,reflectionSettings:null,shiftSettings:null,rainSettings:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,focusCanvas:null,harmonyCanvas:null,hitCanvas:null,fxCanvas:null});
   }
   $('bgSharedLoad').addEventListener('click',()=>{if(!busy)$('bgSharedInput').click()});
   $('bgSharedInput').addEventListener('change',()=>{
@@ -16215,7 +16216,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(entry.shared)return sceneToLocal(renderIdeaFrame(entry,pngLayers.indexOf(entry),pngFrame().width,pngFrame().height,false,true),entry,pngLayers.indexOf(entry));
     const out=canvas(entry.image.width,entry.image.height);drawStudyLayer(out.getContext('2d'),entry,0,0,out.width,out.height);return out;
   }
-  function plainDerived(entry,name,image,data){const copy=creativeCopy(entry,name);Object.assign(copy,{image,data,file:null,shared:null,clip:null,softMask:null,paintOverlay:null,revealOverlay:null,variantSource:null,variantOverlay:null,reflectionSettings:null,shiftSettings:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,harmonyCanvas:null,focusCanvas:null,hitCanvas:null,fxCanvas:null});return copy;}
+  function plainDerived(entry,name,image,data){const copy=creativeCopy(entry,name);Object.assign(copy,{image,data,file:null,shared:null,clip:null,softMask:null,paintOverlay:null,revealOverlay:null,variantSource:null,variantOverlay:null,reflectionSettings:null,shiftSettings:null,rainSettings:null,study:normalizeStudy(),harmony:normalizeHarmony(),fx:normalizeFx(),doubleImage:null,studyCanvas:null,harmonyCanvas:null,focusCanvas:null,hitCanvas:null,fxCanvas:null});return copy;}
   function contourPixels(pixels,w,h,width,color){const result=new Uint8ClampedArray(pixels.length),distance=fxDistance(pixels,w,h);for(let p=0;p<w*h;p++){const i=p*4,alpha=pixels[i+3]*Math.max(0,Math.min(1,width+1-distance[p]));if(!alpha)continue;for(let k=0;k<3;k++)result[i+k]=color[k];result[i+3]=alpha;}return result;}
   $('bgOutlineCreate').addEventListener('click',()=>runIdea(async()=>{
     const e=selectedStudyLayer();if(!e)throw Error('Bitte eine Ebene wählen.');const out=localAppearance(e),ctx=out.getContext('2d'),pixels=ctx.getImageData(0,0,out.width,out.height);pixels.data.set(contourPixels(pixels.data,out.width,out.height,Number($('bgOutlineWidth').value),fxRgb($('bgOutlineColor').value)));ctx.putImageData(pixels,0,0);
@@ -18220,20 +18221,28 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   const weatherTool=$('bgWeatherTool'),weatherKind=$('bgWeatherKind');
   let weatherDraft=null,weatherDirection=false,weatherSeed=2880329,weatherFrame=0;
-  let weatherClock=0,weatherLast=0,weatherPaused=false;
+  let weatherClock=0,weatherLast=0,weatherPaused=false,weatherTarget=null;
   const weatherFalls=()=>['rain','snow'].includes(weatherKind.value);
   const weatherMoving=()=>weatherFalls()||weatherKind.value==='wet';
   const weatherGlass=()=>['wet','frost'].includes(weatherKind.value);
   let frostLayer=null;
+  function rainTarget(){
+    if(weatherKind.value!=='rain')return null;
+    const selected=selectedStudyLayer();
+    if(pngLayers.includes(selected)&&(selected.rainSettings||selected.name==='Regen'))return selected;
+    return pngLayers.findLast(layer=>layer.rainSettings)||null;
+  }
   function weatherVisible(){
     return !overlay.hidden&&$('bgVariantStudio').open&&weatherTool.parentElement.open&&weatherTool.open;
   }
   function weatherMessage(message){$('bgWeatherInfo').textContent=message;}
   function syncWeather(){
     const kind=weatherKind.value;
-    for(const key of ['Density','Size','Level','Speed','Runoff'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
+    for(const key of ['Density','Size','Level','Speed','Runoff','Strength'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
     $('bgWeatherSizeLabel').textContent={rain:'Tropfengröße',snow:'Flockengröße',mist:'Nebelhöhe',wet:'Tropfengröße',frost:'Unschärfe'}[kind];
     $('bgWeatherLevelRow').hidden=kind!=='mist';
+    $('bgWeatherStrengthRow').hidden=kind!=='rain';
+    $('bgWeatherApply').textContent=rainTarget()?'Regenebene aktualisieren':'Als Ebene übernehmen';
     $('bgWeatherRunoffRow').hidden=kind!=='wet';
     $('bgWeatherSpeedRow').hidden=!weatherMoving();
     $('bgWeatherPause').hidden=!weatherMoving();
@@ -18249,18 +18258,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {kind:weatherKind.value,density:Number($('bgWeatherDensity').value)/100,
       size:Number($('bgWeatherSize').value)/100,level:1-Number($('bgWeatherLevel').value)/100,
       angle:Number($('bgWeatherAngle').value)*Math.PI/180,seed:weatherSeed,
-      speed:Number($('bgWeatherSpeed').value)/100,runoff:Number($('bgWeatherRunoff').value)/100};
+      strength:Number($('bgWeatherStrength').value)/100,speed:Number($('bgWeatherSpeed').value)/100,runoff:Number($('bgWeatherRunoff').value)/100};
+  }
+  function weatherRainLight(width,height,exclude){
+    const scale=240/Math.max(width,height);
+    return window.AtelierWeather.rainLight(composePngLayers(
+      Math.max(1,Math.round(width*scale)),Math.max(1,Math.round(height*scale)),false,true,exclude));
   }
   function makeWeather(width,height,time){
     const settings=weatherOptions();
     const source=weatherGlass()?composePngLayers(width,height,false,true):null;
-    return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time});
+    const light=settings.kind==='rain'?weatherRainLight(width,height,weatherTarget):null;
+    return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time,light});
   }
   function stopWeatherClock(){
     clearTimeout(weatherClock);weatherClock=0;weatherLast=0;
   }
   function clearWeather(){
-    weatherDraft=null;weatherDirection=false;
+    weatherDraft=null;weatherDirection=false;weatherTarget=null;
     cancelAnimationFrame(weatherFrame);weatherFrame=0;
     stopWeatherClock();
     syncWeather();
@@ -18278,7 +18293,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!settings.speed)return;
       draft.time+=Math.min(.11,(now-weatherLast)/1000)*settings.speed;
       weatherLast=now;
-      window.AtelierWeather.draw(draft.image,draft.source,{...settings,time:draft.time});
+      window.AtelierWeather.draw(draft.image,draft.source,{...settings,time:draft.time,light:draft.light});
       weatherClock=setTimeout(tick,settings.kind==='wet'?80:46);
       render();
     }
@@ -18292,17 +18307,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     weatherFrame=requestAnimationFrame(()=>{
       weatherFrame=0;
       if(!weatherVisible()||!pngMode||!pngBase||busy)return;
-      const frame=pngFrame(),scale=Math.min(1,850/Math.max(frame.width,frame.height));
+      const target=rainTarget();
+      if(target!==weatherTarget){weatherTarget=target;renderPngStack();}
+      const frame=pngFrame(),scale=Math.min(1,(weatherKind.value==='rain'?1450:850)/Math.max(frame.width,frame.height));
       const settings=weatherOptions();
       const sameScene=weatherDraft?.preview===pngPreview&&weatherDraft.kind===settings.kind;
       const w=Math.max(1,Math.round(frame.width*scale)),h=Math.max(1,Math.round(frame.height*scale));
       const image=sameScene?weatherDraft.image:canvas(w,h);
       const source=sameScene?weatherDraft.source:weatherGlass()?composePngLayers(w,h,false,true):null;
       const time=sameScene?weatherDraft.time:0;
-      weatherDraft={image,source,time,kind:settings.kind,preview:pngPreview};
-      window.AtelierWeather.draw(image,source,{...settings,time});
+      const light=sameScene?weatherDraft.light:settings.kind==='rain'?weatherRainLight(w,h,target):null;
+      weatherDraft={image,source,light,time,kind:settings.kind,preview:pngPreview};
+      window.AtelierWeather.draw(image,source,{...settings,time,light});
       stopWeatherClock();animateWeather();
-      weatherMessage('Mit „Als Ebene übernehmen“ wird der aktuelle Moment als Standbild gespeichert.');
+      weatherMessage(target?'Regler ändern die Vorschau. „Regenebene aktualisieren“ speichert sie in derselben Ebene.':'Alle Regler wirken direkt. Beim Übernehmen wird der aktuelle Moment gespeichert.');
       render();
     });
   }
@@ -18319,11 +18337,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgWeatherAngle').value=String(Math.round(Math.atan2(dx,dy)*180/Math.PI));
     syncWeather();queueWeather();
   }
-  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel','bgWeatherSpeed','bgWeatherAngle','bgWeatherRunoff']){
+  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel','bgWeatherSpeed','bgWeatherAngle','bgWeatherRunoff','bgWeatherStrength']){
     $(id).addEventListener('input',()=>{
       if(!weatherFalls())weatherDirection=false;
       syncWeather();
-      if(weatherDraft)queueWeather();
+      if(weatherDraft||weatherKind.value==='rain')queueWeather();
     });
   }
   $('bgWeatherPreview').onclick=queueWeather;
@@ -18338,7 +18356,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(document.hidden)stopWeatherClock();
     else if(weatherDraft)animateWeather();
   });
-  $('bgWeatherClear').onclick=()=>{clearWeather();weatherMessage('Vorschau ausgeblendet.');render();};
+  $('bgWeatherClear').onclick=()=>{const hadTarget=weatherTarget;clearWeather();weatherMessage('Vorschau ausgeblendet.');if(hadTarget)renderPngStack();else render();};
   $('bgWeatherShuffle').onclick=()=>{weatherSeed=(weatherSeed+2654435761)>>>0;queueWeather();};
   $('bgWeatherDirection').onclick=()=>{
     if(!pngMode||!pngBase||busy)return;
@@ -18347,21 +18365,51 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     syncWeather();
     weatherMessage(activate?'Wische im Bild in die gewünschte Fallrichtung.':'Windrichtung einstellen beendet.');
   };
-  weatherTool.addEventListener('toggle',()=>{if(!weatherTool.open){clearWeather();if(pngMode&&pngPreview)render();}});
+  for(const panel of [weatherTool.parentElement,$('bgVariantStudio')]){
+    panel.addEventListener('toggle',()=>{
+      if(panel.open)return;
+      const hadTarget=weatherTarget;clearWeather();
+      if(hadTarget&&pngMode&&pngPreview)renderPngStack();
+      else if(pngMode&&pngPreview)render();
+    });
+  }
+  weatherTool.addEventListener('toggle',()=>{
+    if(!weatherTool.open){
+      const hadTarget=weatherTarget;clearWeather();
+      if(pngMode&&pngPreview){if(hadTarget)renderPngStack();else render();}
+    }else{
+      const saved=rainTarget()?.rainSettings;
+      if(saved){
+        const values={Density:saved.density*100,Size:saved.size*100,Speed:saved.speed*100,
+          Angle:saved.angle*180/Math.PI,Strength:saved.strength*100};
+        for(const [key,value] of Object.entries(values))if(Number.isFinite(value))$('bgWeather'+key).value=String(Math.round(value));
+        weatherSeed=saved.seed>>>0;
+      }
+      syncWeather();
+    }
+  });
   $('bgWeatherApply').onclick=()=>{
     if(!pngMode||!pngBase||!window.AtelierWeather||busy)return;
     const kind=weatherKind.value,name=weatherKind.selectedOptions[0].textContent;
     const time=weatherDraft?.kind===kind&&weatherDraft.preview===pngPreview?weatherDraft.time:0;
     stopWeatherClock();
+    const target=rainTarget();
+    weatherTarget=target;
     runIdea(async()=>{
       const frame=pngFrame(),out=makeWeather(frame.width,frame.height,time);
       const copy=frameEntry(pngBase,name,out);
       Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
       copy.data=await bridge.encodeCanvas(out);
-      rememberPngScene();pngLayers.push(copy);studyIndex=pngLayers.length-1;
+      rememberPngScene();
+      if(kind==='rain')copy.rainSettings=weatherOptions();
+      if(target){
+        studyIndex=pngLayers.indexOf(target);
+        Object.assign(target,{image:out,data:copy.data,file:null,rainSettings:copy.rainSettings,
+          studyCanvas:null,harmonyCanvas:null,focusCanvas:null,hitCanvas:null,fxCanvas:null});
+      }else{pngLayers.push(copy);studyIndex=pngLayers.length-1;}
       if(kind==='frost')frostLayer=copy;
       clearWeather();showStudioComposition();
-      weatherMessage(kind==='frost'?'Scheibe übernommen. Tippe auf „Beschlag frei wischen“ und zeichne im Bild.':'Wettereffekt als Ebene übernommen.');
+      weatherMessage(target?'Dieselbe Regenebene wurde aktualisiert.':kind==='frost'?'Scheibe übernommen. Tippe auf „Beschlag frei wischen“ und zeichne im Bild.':'Wettereffekt als Ebene übernommen.');
     });
   };
   $('bgWeatherWipe').onclick=()=>{
@@ -18758,7 +18806,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   const showPngBase=()=>soloLayer.checked?studyIndex<0:pngBase.visible;
 
-  function composePngLayers(w,h,view=false,allVisible=false){
+  function composePngLayers(w,h,view=false,allVisible=false,exclude=null){
     const paint=view?paintPreview():null;
     const scratch=paint?.mode==='scrape'?paintMask(paint,true):null;
     const fragment=view&&fragmentValid()?fragmentSession:null;
@@ -18782,7 +18830,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(baseVisible||fragment?.entry===pngBase)drawEntry(ctx,pngBase,-1,w,h,view&&index!==-1,view);
     const start=!allVisible&&soloLayer.checked?Math.max(0,index):0,end=!allVisible&&(soloLayer.checked||paintSequence.checked)?index+1:pngLayers.length;
     for(let i=start;i<end;i++){
-      const layer=pngLayers[i];if(!layer)continue;
+      const layer=pngLayers[i];if(!layer||layer===exclude||(view&&weatherVisible()&&layer===weatherTarget))continue;
       if(comparing&&layer.studioEffect)continue;
       if((allVisible||!soloLayer.checked)&&!(comparing?studioPreviewVisible(layer):layer.visible)&&fragment?.entry!==layer)continue;
       drawEntry(ctx,layer,i,w,h,view&&index!==i,view);
@@ -18794,6 +18842,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const layer=selectedStudyLayer();
     if(!layer)return;
     syncPngPosition();
+    syncWeather();
     $('bgLayerUndoModule').disabled=!layer.moduleUndo;
     const order=$('bgLayerOrder');order.replaceChildren();
     if(studyIndex<0){const option=document.createElement('option');option.textContent='Hintergrund';option.value='-1';order.append(option);order.disabled=true;}
@@ -19033,7 +19082,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   async function capturePngStack(includeVariants=true){
     flushReflection();
-    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,lightOverlay,shadowOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight})=>({bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,lightOverlay,shadowOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings})=>({rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data:data??(file?await bridge.encodeFile(file):await bridge.encodeCanvas(image)),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:shared?{id:shared.id,data:shared.data,name:shared.name,x:shared.x,y:shared.y,scale:shared.scale}:null,clip:clip?{maskData:clip.maskData,x:clip.x,y:clip.y,scale:clip.scale,baseScale:clip.baseScale,name:clip.name}:null,softMask:softMask?{data:softMask.data??await bridge.encodeCanvas(softMask.image)}:null,paintOverlay:paintOverlay?{data:paintOverlay.data??await bridge.encodeCanvas(paintOverlay.image)}:null,lightOverlay:lightOverlay?{data:lightOverlay.data??await bridge.encodeCanvas(lightOverlay.image)}:null,shadowOverlay:shadowOverlay?{data:shadowOverlay.data??await bridge.encodeCanvas(shadowOverlay.image)}:null,revealOverlay:revealOverlay?{data:revealOverlay.data??await bridge.encodeCanvas(revealOverlay.image)}:null,variantSource:variantSource?{name:variantSource.name,data:variantSource.data??await bridge.encodeCanvas(variantSource.image)}:null,variantOverlay:variantOverlay?{data:variantOverlay.data??await bridge.encodeCanvas(variantOverlay.image)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
@@ -19043,7 +19092,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return includeVariants?{...scene,variants:compositionVariants.map(v=>v.id===activeVariantId?{...v,scene,thumb}:v),activeVariantId}:scene;
   }
 
-  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,lightOverlay,shadowOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight})=>({bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,lightOverlay,shadowOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings})=>({rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:normalizeShared(shared),clip:normalizeClip(clip),softMask:softMask&&isImageData(softMask.data)?{data:softMask.data,image:await bridge.decodeImage(softMask.data)}:null,paintOverlay:paintOverlay&&isImageData(paintOverlay.data)?{data:paintOverlay.data,image:await bridge.decodeImage(paintOverlay.data)}:null,lightOverlay:lightOverlay&&isImageData(lightOverlay.data)?{data:lightOverlay.data,image:await bridge.decodeImage(lightOverlay.data)}:null,shadowOverlay:shadowOverlay&&isImageData(shadowOverlay.data)?{data:shadowOverlay.data,image:await bridge.decodeImage(shadowOverlay.data)}:null,revealOverlay:revealOverlay&&isImageData(revealOverlay.data)?{data:revealOverlay.data,image:await bridge.decodeImage(revealOverlay.data)}:null,variantSource:variantSource&&isImageData(variantSource.data)?{name:String(variantSource.name||"Zweite Fassung").slice(0,100),data:variantSource.data,image:await bridge.decodeImage(variantSource.data)}:null,variantOverlay:variantOverlay&&isImageData(variantOverlay.data)?{data:variantOverlay.data,image:await bridge.decodeImage(variantOverlay.data)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
 
@@ -19096,7 +19145,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.47':'Hintergrund ersetzen · AtelierAI 6.47');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.48':'Hintergrund ersetzen · AtelierAI 6.48');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}

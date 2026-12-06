@@ -40,9 +40,56 @@ window.AtelierWeather = (() => {
     ctx.stroke();
   }
 
-  function particles(ctx, w, h, unit, random, {kind, density, size, angle, speed, time}) {
+  function rainLight(source) {
+    if (!source) return null;
+    const sample = document.createElement('canvas');
+    const scale = 180 / Math.max(source.width, source.height);
+    sample.width = Math.max(1, Math.round(source.width * scale));
+    sample.height = Math.max(1, Math.round(source.height * scale));
+    const ctx = sample.getContext('2d', {willReadFrequently:true});
+    ctx.drawImage(source, 0, 0, sample.width, sample.height);
+    return ctx.getImageData(0, 0, sample.width, sample.height);
+  }
+
+  function rainStreak(ctx, light, w, h, x, y, length, width, direction, alpha, variant) {
+    const dx = Math.sin(direction) * length, dy = Math.cos(direction) * length;
+    let r = 151, g = 158, b = 168;
+    if (light) {
+      const px = Math.max(0, Math.min(light.width - 1, Math.floor((x - dx * .46) * light.width / w)));
+      const py = Math.max(0, Math.min(light.height - 1, Math.floor((y - dy * .46) * light.height / h)));
+      const i = (py * light.width + px) * 4;
+      const d = light.data;
+      if (d[i + 3] > 30) {
+        const luminance = .2126 * d[i] + .7152 * d[i + 1] + .0722 * d[i + 2];
+        const shade = Math.min(68, Math.abs(157 - luminance) * .56) * (luminance < 157 ? 1 : -.85);
+        r = Math.round(d[i] * .83 + luminance * .17 + shade);
+        g = Math.round(d[i + 1] * .83 + luminance * .17 + shade);
+        b = Math.round(d[i + 2] * .83 + luminance * .17 + shade);
+      }
+    }
+    const rgb = [r,g,b].map(v=>Math.max(0,Math.min(255,v))).join(',');
+    const color = a => 'rgba(' + rgb + ',' + a * alpha + ')';
+    ctx.save();
+    ctx.translate(x,y);
+    ctx.rotate(-direction);
+    const streak = ctx.createLinearGradient(0,-length,0,0);
+    streak.addColorStop(0,color(0));
+    streak.addColorStop(.3,color(.25 + variant * .27));
+    streak.addColorStop(.56,color(.39 + variant * .24));
+    streak.addColorStop(.77,color(.86));
+    streak.addColorStop(1,color(0));
+    ctx.fillStyle=streak;
+    ctx.beginPath();
+    ctx.moveTo(0,-length);
+    ctx.bezierCurveTo(width*.21,-length*.78,width*.56,-length*.25,0,0);
+    ctx.bezierCurveTo(-width*.56,-length*.25,-width*.21,-length*.78,0,-length);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function particles(ctx, w, h, unit, random, {kind, density, size, angle, speed, time, light, strength}) {
     const rain = kind === 'rain';
-    const count = Math.round(density * (rain ? 1250 : 780));
+    const count = Math.round(density * (rain ? 950 : 780));
     const depths = 3;
     const margin = 180 * unit * size;
     for (let i = 0; i < count; i++) {
@@ -59,19 +106,10 @@ window.AtelierWeather = (() => {
       const x = wrapped(originX + Math.sin(direction) * travel + flutter, w, margin);
       const y = wrapped(originY + Math.cos(direction) * travel, h, margin);
       if (rain) {
-        const length = Math.max(.6, radius * (7 + phase * 1.5) * (.58 + speed * .42));
-        const dx = Math.sin(direction) * length, dy = Math.cos(direction) * length;
-        const streak = ctx.createLinearGradient(x - dx, y - dy, x, y);
-        streak.addColorStop(0, white(0));
-        streak.addColorStop(.7, white(alpha * .55));
-        streak.addColorStop(.93, white(alpha));
-        streak.addColorStop(1, white(alpha * .4));
-        ctx.strokeStyle = streak;
-        ctx.lineWidth = Math.max(.38, radius * (.26 + type * .28));
-        ctx.beginPath();
-        ctx.moveTo(x - dx, y - dy);
-        ctx.lineTo(x, y);
-        ctx.stroke();
+        const length = Math.max(.55, radius * (11 + phase * 2.8) * (.59 + speed * .41));
+        const width = Math.max(.52, radius * (.62 + type * .54));
+        rainStreak(ctx, light, w, h, x, y, length, width, direction,
+          Math.min(.9, alpha * strength * 2.2), type);
       } else if (type > .53 && distance > .57 && radius > 2.4) {
         crystal(ctx, x, y, radius, phase + time * (type - .74), alpha, type > .74);
       } else {
@@ -203,8 +241,8 @@ window.AtelierWeather = (() => {
     }
   }
 
-  function draw(out, source, {speed = 1, time = 0, runoff = .24, ...settings}) {
-    const options = {...settings, speed, time, runoff};
+  function draw(out, source, {speed = 1, time = 0, runoff = .24, strength = .55, ...settings}) {
+    const options = {...settings, speed, time, runoff, strength};
     const ctx = out.getContext('2d');
     const {width: w, height: h} = out;
     ctx.clearRect(0, 0, w, h);
@@ -217,5 +255,5 @@ window.AtelierWeather = (() => {
     return out;
   }
 
-  return {draw};
+  return {draw, rainLight};
 })();
