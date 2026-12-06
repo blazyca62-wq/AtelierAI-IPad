@@ -1,3 +1,5 @@
+6.10 – Ebenen → Kreativstudio → Bildaufbau → Fragmentieren. Wind, Sprengung und Abblättern mit Vorschau und Übernahme als neue Ebene.
+
 6.09 – KI-Parameter werden gespeichert. Die Anzeige am Startknopf nennt Modus, Stärke und Parameterprofil. Das Scriptable-Skript 6.08 ist kompatibel.
 
 6.08 – Im KI-Studio unter „KI-Modell & Qualität → Maximale Bildkante“ optional 1280 px wählen. Scriptable-Script 6.08 verwenden. Bei Referenzaufträgen gilt die Bildkante für die gemeinsame Eingabefläche.

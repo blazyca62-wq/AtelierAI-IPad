@@ -14915,7 +14915,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <input id="bgCreativeTextureInput" type="file" accept="image/*" hidden>
             <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p></div></details><details data-studio-tool><summary>Doppelbelichtung</summary><p class="studio-purpose">Gewählte Ebene · Ein zweites Bild innerhalb der Motivform.</p><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
-<button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool><summary>Farbebenen auseinanderziehen</summary><p class="studio-purpose">Markierte Farbebenen · Versetzte Kopien erstellen.</p><p>Mindestens zwei Farbebenen markieren. Ihre Kopien werden versetzt, die Originale bleiben ausgeblendet erhalten.</p><div id="bgColorShiftTargets"></div><label>Richtung <select id="bgColorShiftDirection"><option value="x">Waagerecht</option><option value="y">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Abstand <input id="bgColorShiftOffset" type="range" min="0" max="100" value="12"><output id="bgColorShiftOffsetVal">12 px</output></label><label>Stärke <input id="bgColorShiftStrength" type="range" min="0" max="100" value="100"><output id="bgColorShiftStrengthVal">100 %</output></label><button id="bgColorShiftCreate" type="button">Markierte Farbebenen versetzen</button><button id="bgColorShiftReset" class="secondary" type="button">Farbebenen-Versatz zurücksetzen</button><p>Richtung, Abstand und Stärke wirken nach dem Erstellen sofort auf die gewählte Versatzgruppe.</p></details><details data-studio-tool><summary>Malerische Spiegelung</summary><p class="studio-purpose">Gewählte Ebene · Spiegelung als neue Ebene.</p><label>Wasserlinie <input id="bgReflectionLine" type="range" min="5" max="95" value="65"><output id="bgReflectionLineVal">65 %</output></label><label>Spiegelhöhe <input id="bgReflectionHeight" type="range" min="10" max="100" value="60"><output id="bgReflectionHeightVal">60 %</output></label><label>Wellen <input id="bgReflectionWaves" type="range" min="0" max="100" value="15"><output id="bgReflectionWavesVal">15 %</output></label><label>Nach unten auflösen <input id="bgReflectionFade" type="range" min="0" max="100" value="70"><output id="bgReflectionFadeVal">70 %</output></label><label>Stärke <input id="bgReflectionStrength" type="range" min="0" max="100" value="55"><output id="bgReflectionStrengthVal">55 %</output></label><button id="bgReflectionCreate" type="button">Spiegelung erstellen / ersetzen</button><button id="bgReflectionReset" class="secondary" type="button">Spiegelung zurücksetzen</button><p>Spiegelt die gewählte Ebene unterhalb der Wasserlinie. Die Linie bezieht sich auf das Gesamtbild. Regler wirken nach dem Erstellen sofort; die Spiegelung bleibt eine eigene Ebene.</p></details></details><details data-studio-category><summary>Farbe &amp; Licht</summary><details data-studio-tool id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><p class="studio-purpose">Gewählte Ebene · Überlagern und lasieren.</p><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option><option value="darken">Abdunkeln</option><option value="lighten">Aufhellen · Maximum</option><option value="hard-light">Hartes Licht</option><option value="color-dodge">Farbig abwedeln</option><option value="color-burn">Farbig nachbelichten</option><option value="difference">Differenz</option><option value="exclusion">Ausschluss</option><option value="hue">Nur Farbton</option><option value="saturation">Nur Sättigung</option></select></label>
+<button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary>
+<label>Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
+<label>Effekt <select id="bgFragmentMode"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></select></label>
+<label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
+<button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
+<button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
+<button id="bgFragmentApply" type="button" disabled>Als Ebene übernehmen</button>
+<button id="bgFragmentCancel" type="button" class="secondary" disabled>Vorschau beenden</button>
+<p id="bgFragmentInfo" role="status"></p></details>
+<details data-studio-tool><summary>Farbebenen auseinanderziehen</summary><p class="studio-purpose">Markierte Farbebenen · Versetzte Kopien erstellen.</p><p>Mindestens zwei Farbebenen markieren. Ihre Kopien werden versetzt, die Originale bleiben ausgeblendet erhalten.</p><div id="bgColorShiftTargets"></div><label>Richtung <select id="bgColorShiftDirection"><option value="x">Waagerecht</option><option value="y">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Abstand <input id="bgColorShiftOffset" type="range" min="0" max="100" value="12"><output id="bgColorShiftOffsetVal">12 px</output></label><label>Stärke <input id="bgColorShiftStrength" type="range" min="0" max="100" value="100"><output id="bgColorShiftStrengthVal">100 %</output></label><button id="bgColorShiftCreate" type="button">Markierte Farbebenen versetzen</button><button id="bgColorShiftReset" class="secondary" type="button">Farbebenen-Versatz zurücksetzen</button><p>Richtung, Abstand und Stärke wirken nach dem Erstellen sofort auf die gewählte Versatzgruppe.</p></details><details data-studio-tool><summary>Malerische Spiegelung</summary><p class="studio-purpose">Gewählte Ebene · Spiegelung als neue Ebene.</p><label>Wasserlinie <input id="bgReflectionLine" type="range" min="5" max="95" value="65"><output id="bgReflectionLineVal">65 %</output></label><label>Spiegelhöhe <input id="bgReflectionHeight" type="range" min="10" max="100" value="60"><output id="bgReflectionHeightVal">60 %</output></label><label>Wellen <input id="bgReflectionWaves" type="range" min="0" max="100" value="15"><output id="bgReflectionWavesVal">15 %</output></label><label>Nach unten auflösen <input id="bgReflectionFade" type="range" min="0" max="100" value="70"><output id="bgReflectionFadeVal">70 %</output></label><label>Stärke <input id="bgReflectionStrength" type="range" min="0" max="100" value="55"><output id="bgReflectionStrengthVal">55 %</output></label><button id="bgReflectionCreate" type="button">Spiegelung erstellen / ersetzen</button><button id="bgReflectionReset" class="secondary" type="button">Spiegelung zurücksetzen</button><p>Spiegelt die gewählte Ebene unterhalb der Wasserlinie. Die Linie bezieht sich auf das Gesamtbild. Regler wirken nach dem Erstellen sofort; die Spiegelung bleibt eine eigene Ebene.</p></details></details><details data-studio-category><summary>Farbe &amp; Licht</summary><details data-studio-tool id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><p class="studio-purpose">Gewählte Ebene · Überlagern und lasieren.</p><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option><option value="darken">Abdunkeln</option><option value="lighten">Aufhellen · Maximum</option><option value="hard-light">Hartes Licht</option><option value="color-dodge">Farbig abwedeln</option><option value="color-burn">Farbig nachbelichten</option><option value="difference">Differenz</option><option value="exclusion">Ausschluss</option><option value="hue">Nur Farbton</option><option value="saturation">Nur Sättigung</option></select></label>
             <label>Überlagerungsstärke <input id="bgBlendStrength" type="range" min="0" max="100" value="100"><output id="bgBlendStrengthVal">100 %</output></label>
 <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
             <p>0 % zeigt die normale Ebene, 100 % die volle Überlagerung mit den unteren Ebenen. Die Ebenendeckkraft bleibt unabhängig. Für Überlagerungen „Alle anzeigen“ wählen.</p>
@@ -15546,7 +15555,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(context&&focusControl.value!=='off'){out=bridge.renderPngStudy(out,{gray:true});if(focusControl.value==='pale'){const pc=out.getContext('2d');pc.save();pc.globalCompositeOperation='source-atop';pc.fillStyle='rgba(255,255,255,.72)';pc.fillRect(0,0,w,h);pc.restore();}}
       ctx=out.getContext('2d');
     }
-    if(!skipLight&&sceneLight.amount&&!(view&&fxCompare)){
+    if(!skipLight&&!entry.bakedSceneLight&&sceneLight.amount&&!(view&&fxCompare)){
       applySceneLighting(ctx,w,h,normalizeSceneLight(sceneLight));
     }
     return out;
@@ -15801,6 +15810,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const colorShiftTargets=new Set();let colorShiftSignature='';
   function toolCopies(entry,kind){const matches=studioGeneratedMatches(entry,kind),ids=new Set(matches.map(e=>e.studioEffect.id));return pngLayers.filter(e=>ids.has(e.studioEffect?.id));}
   function syncMoreStudio(){
+    syncFragment();
     const e=selectedStudyLayer(),reflection=toolCopies(e,'reflection')[0],gap=toolCopies(e,'gap')[0],shift=toolCopies(e,'colorShift');
     for(const id of ['bgGapLoad','bgReflectionCreate','bgVariantPaintLoad'])$(id).disabled=busy||!e||(id==='bgGapLoad'&&studyIndex<0);
     $('bgGapReset').disabled=busy||!gap;$('bgReflectionReset').disabled=busy||!reflection;$('bgColorShiftReset').disabled=busy||!shift.length;
@@ -15823,6 +15833,206 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   async function decodeStudioFile(file){const url=URL.createObjectURL(file);try{return await bridge.decodeImage(url)}finally{URL.revokeObjectURL(url)}}
   function frameEntry(source,name,out){const copy=plainDerived(source,name,out,null);copy.position=normalizePosition();copy.transform=normalizeTransform();copy.creative=normalizeCreative();return copy;}
+  // Fragment geometry stays stable while the amount slider moves.
+  let fragmentSession=null,fragmentGesture=null,fragmentFrame=0;
+  function fragmentCells(columns,rows){
+    let seed=13579;
+    const random=()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
+    const sites=Array.from({length:rows*columns},(_,i)=>({
+      x:i%columns+.16+.68*random(), y:Math.floor(i/columns)+.16+.68*random(),
+      spread:random(), drift:random()-.5, rotation:random()-.5, order:random()
+    }));
+    return sites.map((site,i)=>{
+      const col=i%columns,row=Math.floor(i/columns);
+      const left=Math.max(0,col-2),right=Math.min(columns,col+3);
+      const top=Math.max(0,row-2),bottom=Math.min(rows,row+3);
+      let polygon=[[left,top],[right,top],[right,bottom],[left,bottom]];
+      for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+        const other=sites[y*columns+x];
+        if(other===site)continue;
+        const dx=other.x-site.x,dy=other.y-site.y;
+        const midX=(site.x+other.x)/2,midY=(site.y+other.y)/2;
+        const distance=p=>(p[0]-midX)*dx+(p[1]-midY)*dy;
+        const clipped=[];
+        polygon.forEach((a,j)=>{
+          const b=polygon[(j+1)%polygon.length],da=distance(a),db=distance(b);
+          if(da<=0)clipped.push(a);
+          if((da<=0)!==(db<=0)){const t=da/(da-db);clipped.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);}
+        });
+        polygon=clipped;
+      }
+      return {...site,polygon};
+    });
+  }
+  function renderFragments(source,session,w,h){
+    const out=canvas(w,h),ctx=out.getContext('2d');
+    ctx.drawImage(source,0,0,w,h);
+    const amount=Number($('bgFragmentAmount').value)/100;
+    if(!amount||session.target==='lasso'&&!session.region.length)return out;
+    let pieceSource=source,regionPath=null;
+    if(session.region.length){
+      regionPath=new Path2D();
+      session.region.forEach((p,i)=>i?regionPath.lineTo(p.x*w,p.y*h):regionPath.moveTo(p.x*w,p.y*h));
+      regionPath.closePath();
+      pieceSource=canvas(w,h);
+      const pc=pieceSource.getContext('2d');pc.clip(regionPath);pc.drawImage(source,0,0,w,h);
+    }
+    const {cells,columns,rows,mode,origin,direction,bounds}=session;
+    const sx=w/columns,sy=h/rows,span=Math.min(w,h);
+    const flying=canvas(w,h),fc=flying.getContext('2d');
+    ctx.save();if(regionPath)ctx.clip(regionPath);
+    ctx.globalCompositeOperation='destination-out';
+    // Feather the holes into the original at the moment each piece breaks away.
+    for(const cell of cells){
+      const x=cell.x*sx,y=cell.y*sy,dx=x-origin.x*w,dy=y-origin.y*h;
+      const radius=Math.max(1,Math.hypot(dx,dy));
+      const edge=1-Math.min(1,Math.hypot((x/w-bounds.x)/bounds.rx,(y/h-bounds.y)/bounds.ry));
+      const windSide=.5+(x/w-.5)*direction.x+(y/h-.5)*direction.y;
+      const progression=mode==='wind'?edge*.45+(1-windSide)*.30:mode==='burst'?Math.min(1,radius/span)*.70:cell.order*.65;
+      const threshold=.025+progression+cell.order*.23;
+      if(amount<=threshold)continue;
+      const travel=Math.min(1,(amount-threshold)/(1-threshold));
+      const distance=span*(.12+cell.spread*.33)*travel;
+      const vx=mode==='wind'?direction.x:mode==='burst'?dx/radius:cell.drift;
+      const vy=mode==='wind'?direction.y:mode==='burst'?dy/radius:.68;
+      const drift=mode==='wind'?cell.drift*distance*.7:0;
+      const path=new Path2D();
+      cell.polygon.forEach((p,i)=>i?path.lineTo(p[0]*sx,p[1]*sy):path.moveTo(p[0]*sx,p[1]*sy));path.closePath();
+      ctx.globalAlpha=Math.min(1,travel*12);ctx.fill(path);
+      fc.save();
+      fc.globalAlpha=ctx.globalAlpha*(1-(mode==='wind'?.58:.19)*travel);
+      fc.translate(x+vx*distance-direction.y*drift,y+vy*distance+direction.x*drift);
+      fc.rotate(cell.rotation*travel*(mode==='wind'?1.4:2.7));
+      const scale=1-travel*(mode==='wind'?.72:.24);
+      fc.scale(scale,scale);fc.translate(-x,-y);
+      fc.clip(path);
+      const left=Math.max(0,Math.floor(Math.min(...cell.polygon.map(p=>p[0]*sx))));
+      const right=Math.min(w,Math.ceil(Math.max(...cell.polygon.map(p=>p[0]*sx))));
+      const top=Math.max(0,Math.floor(Math.min(...cell.polygon.map(p=>p[1]*sy))));
+      const bottom=Math.min(h,Math.ceil(Math.max(...cell.polygon.map(p=>p[1]*sy))));
+      if(right>left&&bottom>top)fc.drawImage(pieceSource,left/w*pieceSource.width,top/h*pieceSource.height,(right-left)/w*pieceSource.width,(bottom-top)/h*pieceSource.height,left,top,right-left,bottom-top);
+      fc.restore();
+    }
+    ctx.restore();ctx.drawImage(flying,0,0);
+    return out;
+  }
+  function fragmentValid(){
+    return fragmentSession&&pngMode&&pngBase===fragmentSession.base&&
+      (fragmentSession.target==='whole'||selectedStudyLayer()===fragmentSession.entry&&studyIndex===fragmentSession.index);
+  }
+  function syncFragment(){
+    const active=!!fragmentValid();
+    if(!active)fragmentSession=fragmentGesture=null;
+    const session=fragmentSession;
+    $('bgFragmentStart').disabled=busy||!pngBase;
+    $('bgFragmentCancel').disabled=!active||busy;
+    $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length);
+    $('bgFragmentGesture').hidden=!active||session.mode==='flake'&&session.target!=='lasso';
+    $('bgFragmentGesture').textContent=fragmentGesture?'Zeichnen abbrechen':session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='wind'?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
+  }
+  function queueFragment(){
+    if(!fragmentFrame)fragmentFrame=requestAnimationFrame(()=>{fragmentFrame=0;renderPngStack();});
+  }
+  function fragmentBounds(source){
+    const sample=canvas(64,64),ctx=sample.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(source,0,0,64,64);
+    const pixels=ctx.getImageData(0,0,64,64).data;
+    let left=64,right=0,top=64,bottom=0;
+    for(let i=0;i<4096;i++){
+      if(pixels[i*4+3]<20)continue;
+      const x=i%64,y=Math.floor(i/64);
+      left=Math.min(left,x);right=Math.max(right,x+1);
+      top=Math.min(top,y);bottom=Math.max(bottom,y+1);
+    }
+    if(right<=left)return {x:.5,y:.5,rx:.5,ry:.5};
+    return {x:(left+right)/128,y:(top+bottom)/128,rx:(right-left)/128,ry:(bottom-top)/128};
+  }
+  function startFragment(){
+    if(busy||!pngMode||!pngBase)return;
+    const previous=fragmentValid()?fragmentSession:null;
+    const target=$('bgFragmentTarget').value,mode=$('bgFragmentMode').value;
+    const entry=selectedStudyLayer(),index=studyIndex,{width,height}=pngFrame();
+    const source=target==='whole'?composePngLayers(width,height,false,true):canvas(width,height);
+    if(target!=='whole')drawCreativePlaced(source.getContext('2d'),entry,index,width,height);
+    const size=mode==='wind'?29:mode==='burst'?15:11,aspect=Math.sqrt(width/height);
+    const columns=Math.max(3,Math.min(65,Math.round(size*aspect))),rows=Math.max(3,Math.min(65,Math.round(size/aspect)));
+    fragmentSession={base:pngBase,entry,index,target,mode,source,columns,rows,
+      cells:fragmentCells(columns,rows),bounds:fragmentBounds(source),origin:previous?.origin??{x:.5,y:.5},
+      direction:previous?.direction??{x:1,y:0},region:target==='lasso'?previous?.region??[]:[]};
+    fragmentGesture=null;
+    if(target==='lasso'&&!fragmentSession.region.length)armFragment();
+    else $('bgFragmentInfo').textContent='Mit „Zerfall“ die Vorschau verändern.';
+    queueFragment();
+  }
+  function armFragment(){
+    if(!fragmentValid()||busy)return;
+    if(fragmentGesture){fragmentGesture=null;syncFragment();render();return;}
+    stopFxTools();pngMoveMode=false;
+    const s=fragmentSession;
+    const kind=s.target==='lasso'&&(!s.region.length||s.mode==='flake')?'lasso':s.mode;
+    fragmentGesture={kind,path:[]};
+    $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in Windrichtung wischen.':'Auf den Ausgangspunkt im Bild tippen.';
+    syncFragment();
+  }
+  function trackFragment(p){
+    const v=viewport();if(!v||!fragmentGesture)return;
+    const q=toImage(p);
+    fragmentGesture.path.push({x:Math.max(0,Math.min(1,q.x/v.scene.width)),y:Math.max(0,Math.min(1,q.y/v.scene.height))});
+    render();
+  }
+  function finishFragment(p,commit){
+    if(!fragmentGesture)return;
+    if(commit)trackFragment(p);
+    const {kind,path}=fragmentGesture;
+    fragmentGesture=null;
+    const s=fragmentSession,a=path[0],b=path[path.length-1];
+    if(commit&&a&&b&&fragmentValid()){
+      if(kind==='lasso'&&path.length>=3){
+        const area=path.reduce((sum,a,i)=>{const b=path[(i+1)%path.length];return sum+a.x*b.y-b.x*a.y;},0);
+        if(Math.abs(area)>.0001)s.region=path;
+      }
+      if(kind==='burst')s.origin=b;
+      if(kind==='wind'){
+        const dx=(b.x-a.x)*s.source.width,dy=(b.y-a.y)*s.source.height,d=Math.hypot(dx,dy);
+        if(d>3)s.direction={x:dx/d,y:dy/d};
+      }
+    }
+    $('bgFragmentInfo').textContent='Mit „Zerfall“ die Vorschau verändern.';
+    queueFragment();
+  }
+  function drawFragmentGesture(){
+    const path=fragmentGesture?.path;
+    if(!path?.length||fragmentGesture.kind==='burst')return;
+    screenCtx.save();screenCtx.beginPath();screenCtx.setLineDash([5,4]);screenCtx.strokeStyle='#fff';screenCtx.lineWidth=2;
+    path.forEach((p,i)=>{const x=drawX+p.x*pngPreview.width*drawScale,y=drawY+p.y*pngPreview.height*drawScale;i?screenCtx.lineTo(x,y):screenCtx.moveTo(x,y);});
+    screenCtx.stroke();screenCtx.restore();
+  }
+  $('bgFragmentStart').addEventListener('click',startFragment);
+  $('bgFragmentGesture').addEventListener('click',armFragment);
+  $('bgFragmentCancel').addEventListener('click',()=>{fragmentSession=fragmentGesture=null;$('bgFragmentInfo').textContent='';queueFragment();});
+  $('bgFragmentTool').addEventListener('toggle',()=>{if(!$('bgFragmentTool').open&&fragmentSession)$('bgFragmentCancel').click();});
+  for(const id of ['bgFragmentTarget','bgFragmentMode'])$(id).addEventListener('change',()=>{if(fragmentValid())startFragment();});
+  $('bgFragmentAmount').addEventListener('input',()=>{
+    $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
+  });
+  $('bgFragmentApply').addEventListener('click',()=>runIdea(async()=>{
+    if(!fragmentValid())return;
+    const s=fragmentSession,{width,height}=pngFrame();
+    const out=renderFragments(s.source,s,width,height);
+    const name=$('bgFragmentMode').selectedOptions[0].textContent+' · '+(s.target==='whole'?'Ganzes Bild':s.entry.name);
+    const copy=frameEntry(s.entry,name,out);
+    Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
+    copy.data=await bridge.encodeCanvas(out);
+    rememberPngScene();
+    if(s.target==='whole')for(const entry of [pngBase,...pngLayers])entry.visible=false;
+    else s.entry.visible=false;
+    const index=s.target==='whole'?pngLayers.length:s.index+1;
+    pngLayers.splice(index,0,copy);studyIndex=index;
+    fragmentSession=fragmentGesture=null;
+    showStudioComposition();
+    $('bgFragmentInfo').textContent='Als Ebene übernommen. Die Ausgangsebenen sind ausgeblendet und können wieder eingeblendet werden.';
+  }));
+
   function showStudioComposition(){soloLayer.checked=paintSequence.checked=false;fxCompare=false;focusControl.value='off';showPngRows();renderPngStack();}
   $('bgGapLoad').addEventListener('click',()=>{if(!busy)$('bgGapInput').click()});
   $('bgGapInput').addEventListener('change',()=>{const input=$('bgGapInput'),file=input.files?.[0];input.value='';if(!file)return;runIdea(async()=>{
@@ -16071,19 +16281,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   const showPngBase=()=>soloLayer.checked?studyIndex<0:pngBase.visible;
 
-  function composePngLayers(w,h,view=false){
+  function composePngLayers(w,h,view=false,allVisible=false){
+    const fragment=view&&fragmentValid()?fragmentSession:null;
+    const fragmented=fragment?renderFragments(fragment.source,fragment,w,h):null;
+    if(fragment?.target==='whole')return fragmented;
+    function drawEntry(ctx,entry,index,w,h,context,view){
+      if(fragment?.entry===entry)ctx.drawImage(fragmented,0,0);
+      else drawCreativePlaced(ctx,entry,index,w,h,context,view);
+    }
     const result=canvas(w,h),ctx=result.getContext('2d');ctx.imageSmoothingQuality='high';
     const comparing=view&&fxCompare,original=comparing?studioPreviewOriginal(selectedStudyLayer()):null;
     const index=original?(original===pngBase?-1:pngLayers.indexOf(original)):studyIndex;
     if(hiddenBaseFill.value==='white'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
-    const baseVisible=soloLayer.checked?index<0:comparing?studioPreviewVisible(pngBase):pngBase.visible;
-    if(baseVisible)drawCreativePlaced(ctx,pngBase,-1,w,h,view&&index!==-1,view);
-    const start=soloLayer.checked?Math.max(0,index):0,end=soloLayer.checked||paintSequence.checked?index+1:pngLayers.length;
+    const baseVisible=!allVisible&&soloLayer.checked?index<0:comparing?studioPreviewVisible(pngBase):pngBase.visible;
+    if(baseVisible||fragment?.entry===pngBase)drawEntry(ctx,pngBase,-1,w,h,view&&index!==-1,view);
+    const start=!allVisible&&soloLayer.checked?Math.max(0,index):0,end=!allVisible&&(soloLayer.checked||paintSequence.checked)?index+1:pngLayers.length;
     for(let i=start;i<end;i++){
       const layer=pngLayers[i];if(!layer)continue;
       if(comparing&&layer.studioEffect)continue;
-      if(!soloLayer.checked&&!(comparing?studioPreviewVisible(layer):layer.visible))continue;
-      drawCreativePlaced(ctx,layer,i,w,h,view&&index!==i,view);
+      if((allVisible||!soloLayer.checked)&&!(comparing?studioPreviewVisible(layer):layer.visible)&&fragment?.entry!==layer)continue;
+      drawEntry(ctx,layer,i,w,h,view&&index!==i,view);
     }
     return result;
   }
@@ -16110,6 +16327,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function selectStudyLayer(index){
+    if(fragmentSession?.target!=='whole'&&index!==studyIndex)fragmentSession=fragmentGesture=null;
     stopFxTools();
     studyIndex=index;studyCompare.checked=harmonyCompare.checked=false;scaleHistorySaved=harmonyHistorySaved=creativeOpacityHistory=blendStrengthHistory=false;
     if(pngMoveMode){const layer=selectedStudyLayer();if(layer)layer.visible=true;showPngRows();}
@@ -16164,6 +16382,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function setPngMode(on){
+    fragmentSession=fragmentGesture=null;
     stopFxTools();
     finishBrush(false);
     gestures.clear();draft=gest=null;lassoAdding=lassoCorrecting=false;
@@ -16320,7 +16539,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   async function capturePngStack(includeVariants=true){
     flushReflection();
-    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect})=>({toneEmptyBase:toneEmptyBase===true,
+    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight})=>({bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data:data??(file?await bridge.encodeFile(file):await bridge.encodeCanvas(image)),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:shared?{id:shared.id,data:shared.data,name:shared.name,x:shared.x,y:shared.y,scale:shared.scale}:null,clip:clip?{maskData:clip.maskData,x:clip.x,y:clip.y,scale:clip.scale,baseScale:clip.baseScale,name:clip.name}:null,softMask:softMask?{data:softMask.data??await bridge.encodeCanvas(softMask.image)}:null,paintOverlay:paintOverlay?{data:paintOverlay.data??await bridge.encodeCanvas(paintOverlay.image)}:null,revealOverlay:revealOverlay?{data:revealOverlay.data??await bridge.encodeCanvas(revealOverlay.image)}:null,variantSource:variantSource?{name:variantSource.name,data:variantSource.data??await bridge.encodeCanvas(variantSource.image)}:null,variantOverlay:variantOverlay?{data:variantOverlay.data??await bridge.encodeCanvas(variantOverlay.image)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
@@ -16330,7 +16549,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return includeVariants?{...scene,variants:compositionVariants.map(v=>v.id===activeVariantId?{...v,scene,thumb}:v),activeVariantId}:scene;
   }
 
-  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect})=>({toneEmptyBase:toneEmptyBase===true,
+  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight})=>({bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:normalizeShared(shared),clip:normalizeClip(clip),softMask:softMask&&isImageData(softMask.data)?{data:softMask.data,image:await bridge.decodeImage(softMask.data)}:null,paintOverlay:paintOverlay&&isImageData(paintOverlay.data)?{data:paintOverlay.data,image:await bridge.decodeImage(paintOverlay.data)}:null,revealOverlay:revealOverlay&&isImageData(revealOverlay.data)?{data:revealOverlay.data,image:await bridge.decodeImage(revealOverlay.data)}:null,variantSource:variantSource&&isImageData(variantSource.data)?{name:String(variantSource.name||"Zweite Fassung").slice(0,100),data:variantSource.data,image:await bridge.decodeImage(variantSource.data)}:null,variantOverlay:variantOverlay&&isImageData(variantOverlay.data)?{data:variantOverlay.data,image:await bridge.decodeImage(variantOverlay.data)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
 
@@ -17187,7 +17406,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let active=v.scene;
     try{if(!pngMode&&working()&&!maskView&&!$('bgOriginal').checked&&(kind.value!=='photo'||photo))active=composedPreview();}catch(_e){}
     screenCtx.imageSmoothingEnabled=true;screenCtx.imageSmoothingQuality='high';screenCtx.drawImage(active,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
-    if(pngMode)return;
+    if(pngMode){drawFragmentGesture();return;}
     if(maskView&&working()){
       const tint=canvas(preview.width,preview.height),tc=tint.getContext('2d');
       tc.drawImage(preview,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#24e890';tc.fillRect(0,0,tint.width,tint.height);
@@ -17912,8 +18131,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   stage.addEventListener('pointerdown',e=>{if(!(pngMode?pngPreview:preview)||busy||e.pointerType==='mouse'&&e.button!==0)return;stage.setPointerCapture(e.pointerId);const p=point(e);gestures.set(e.pointerId,p);
-    if(gestures.size===2){finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
-    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode){
+    if(gestures.size===2){if(gest?.type==='fragment')finishFragment(p,false);finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
+    else if(gestures.size===1){viewport();const q=toImage(p);if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(pngMode){
       const layer=selectedStudyLayer();
       if(layerBrushMode&&layer){beginLayerStroke(p);gest={type:"softBrush",start:p};}
       else if(pngMoveMode&&layer){
@@ -17956,6 +18175,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     gestures.set(e.pointerId,p);
     if(gestures.size>=2){const a=[...gestures.values()],dist=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};if(pngMode&&pngMoveMode&&selectedStudyLayer()){if(gest?.type!=='pngPinch')beginPngPinch(mid,dist);updatePngPinch(mid,dist);e.preventDefault();return;}if(gest?.type!=='pinch'){viewport();gest={type:'pinch',dist,zoom,mid,focus:toImage(mid)};}zoom=Math.max(1,Math.min(10,gest.zoom*dist/gest.dist));const base=Math.min(stage.clientWidth/scene.width,stage.clientHeight/scene.height)*zoom;panX=mid.x-(stage.clientWidth-scene.width*base)/2-gest.focus.x*base;panY=mid.y-(stage.clientHeight-scene.height*base)/2-gest.focus.y*base;render();}
+    else if(gest?.type==='fragment'){trackFragment(p);}
     else if(gest?.type==='softBrush'&&layerBrushStroke){updateLayerStroke(p);}
     else if(gest?.type==='brush'&&brushStroke){
       viewport();brushCursor=p;
@@ -17983,7 +18203,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
+    if(isLast){if(was==='fragment'){finishFragment(p,e.type==='pointerup');}else if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
     }else if(was==='lasso'){if(e.type==='pointerup')appendLassoPoint(p,true);say('Kontur bleibt offen. Mit zwei Fingern verschieben oder zoomen, am Linienende weiterzeichnen. Zum Abschluss „Auswahl schließen“.');}else if(e.type==='pointerup'&&was==='tap'&&tool==='tap'){viewport();selectTap(toImage(p));}gest=null;ui();render();}
     else if(gestures.size===1){
       const q=[...gestures.values()][0],layer=selectedStudyLayer();
