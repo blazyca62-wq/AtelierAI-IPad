@@ -1,3 +1,5 @@
+6.41 – Wind: Zerfall und Stückgröße reagieren beim Ziehen direkt. Die aufwendige Bildvorschau aktualisiert sich in einer kurzen Pause oder beim Loslassen.
+
 6.40 – Richtungslinien für den automatischen Ölpinsel. Mehrere Linien anlegen und einzeln oder gemeinsam löschen. Der Einfluss läuft mit Abstand zu den Linien weich aus.
 6.39 – Deutlich sichtbarer Ölfarbauftrag bei hoher Stärke. Automatische Pinsel malen auf einer geglätteten Untermalung; der Flachpinsel für Wasser setzt waagerechte Striche direkt auf die Spiegelung.
 6.38 – Ölpinsel: Automatisch nach Bildstruktur, Weichpinsel, Flachpinsel für Wasser, Borstenpinsel, Tupfpinsel und Pastos. In automatischer und manueller Vorschau auswählbar.

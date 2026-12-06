@@ -16980,7 +16980,22 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentGesture').hidden=!active||pigmentLook&&session.target!=='lasso'||(pickedColor&&!session?.colorPoint)||(growth&&session.growthMode==='auto')||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
     $('bgFragmentGesture').textContent=fragmentGesture?(fragmentGesture.kind==='pigmentLine'?'Zeichnen beenden':'Zeichnen abbrechen'):growth?(session?.growthMode==='point'?'Startpunkt antippen':'Linie zeichnen'):session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='pigmentLine'?(session.pigmentPaths.length?'Weitere Linie zeichnen':'Linie zeichnen'):['wind','dust','water','pickedColor'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
+  let windPreviewTimer=0;
+  function queueFragmentSlider(){
+    if(fragmentSession.mode!=='wind'||$('bgFragmentShape').value==='line'){
+      queueFragment();
+      return;
+    }
+    const session=fragmentSession;
+    clearTimeout(windPreviewTimer);
+    windPreviewTimer=setTimeout(()=>{
+      windPreviewTimer=0;
+      if(fragmentSession===session&&fragmentValid())queueFragment();
+    },150);
+  }
   function queueFragment(){
+    clearTimeout(windPreviewTimer);
+    windPreviewTimer=0;
     if(!fragmentFrame)fragmentFrame=requestAnimationFrame(()=>{fragmentFrame=0;renderPngStack();});
   }
   function fragmentBounds(source){
@@ -17218,10 +17233,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentCancel').addEventListener('click',()=>{fragmentSession=fragmentGesture=null;$('bgFragmentInfo').textContent='';queueFragment();});
   $('bgFragmentTool').addEventListener('toggle',()=>{if(!$('bgFragmentTool').open&&fragmentSession)$('bgFragmentCancel').click();});
   for(const id of ['bgFragmentTarget','bgFragmentMode'])$(id).addEventListener('change',()=>{if(fragmentValid())startFragment();else syncFragment();});
-  function updateFragmentPieces(){
+  function updateFragmentPieces(event){
     const size=Number($('bgFragmentSize').value);
     $('bgFragmentSizeVal').textContent=size<20?'Sehr fein':size<40?'Fein':size<65?'Mittel':size<85?'Grob':'Sehr grob';
-    if(fragmentValid())queueFragment();
+    if(fragmentValid()){
+      if(event?.target===$('bgFragmentSize')&&event.type==='input')queueFragmentSlider();
+      else queueFragment();
+    }
   }
   $('bgPigmentFinish').addEventListener('change',()=>{
     if(fragmentValid()&&fragmentSession.mode==='pigmentLook')startFragment();
@@ -17266,7 +17284,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentShape').addEventListener('change',updateFragmentPieces);
   $('bgFragmentColorShape').addEventListener('change',()=>{syncFragment();updateFragmentPieces();});
   $('bgFragmentAmount').addEventListener('input',()=>{
-    $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
+    $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragmentSlider();
+  });
+  for(const id of ['bgFragmentSize','bgFragmentAmount'])$(id).addEventListener('change',()=>{
+    if(windPreviewTimer&&fragmentValid())queueFragment();
   });
   $('bgFragmentSeparate').addEventListener('change',syncFragment);
   $('bgFragmentColorTolerance').addEventListener('input',()=>{
