@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.30</title>
+  <title>AtelierAI iPad 6.31</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.30</div>
+    <div class="title">AtelierAI 6.31</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.30</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.31</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15413,6 +15413,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </div>
 <div id="bgGrowthOptions" hidden><label>Verlauf <select id="bgGrowthMode"><option value="auto">Automatisch</option><option value="point">Startpunkt antippen</option><option value="line">Linie zeichnen</option></select></label>
 <label><input id="bgGrowthInner" type="checkbox"> Auch Innenkanten</label></div>
+<label id="bgFragmentColorShapeRow" hidden>Stil <select id="bgFragmentColorShape"><option value="ragged">Unregelmäßige Fetzen</option><option value="dust">Pigmentstaub</option><option value="smudge">Weich verwischen</option><option value="line">Feine Linien</option><option value="chunk">Schollen</option></select></label>
 <label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
 <label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="3"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label><span id="bgFragmentAmountLabel">Zerfall</span> <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
@@ -16483,7 +16484,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const reach=.035+amount*1.18;
     return 1-fragmentSmooth(reach*.36,reach,distance);
   }
-  function renderOrganicFragments(out,source,region,session,amount,grain,layers){
+  function renderOrganicFragments(out,source,region,session,amount,grain,layers,protectOriginal=false){
     const {width:w,height:h}=out,span=Math.min(w,h);
     const ctx=out.getContext('2d');
     const sample=canvas(w,h),sc=sample.getContext('2d',{willReadFrequently:true});
@@ -16671,10 +16672,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(alpha)for(let c=0;c<3;c++)result[i+c]=(pixels[i+c]*before+result[i+c]*after)/alpha;
       result[i+3]=alpha;
     }
+    if(protectOriginal){
+      // Convert the selected pigment's alpha loss into an eraser mask for the original.
+      for(let i=3;i<result.length;i+=4){
+        result[i]=pixels[i+3]?255*(1-result[i]/pixels[i+3]):0;
+      }
+    }
     sc.putImageData(wet,0,0);
     ctx.save();
     if(region)ctx.clip(region);
-    ctx.clearRect(0,0,w,h);
+    if(protectOriginal)ctx.globalCompositeOperation='destination-out';
+    else ctx.clearRect(0,0,w,h);
     ctx.drawImage(sample,0,0);
     ctx.restore();
     if(mode==='rain'||mode==='soak')return out;
@@ -16982,19 +16990,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(organicFragmentMode(session.mode)){
       return renderOrganicFragments(out,source,regionPath,session,amount,fineSlider(Number($('bgFragmentSize').value)),layers);
     }
-    setFragmentPieces(session);
-    const {cells,columns,rows,origin,direction,bounds,shape,sizeValue}=session;
-    const mode=pickedColor?'wind':session.mode;
     const colorMask=pickedColor?fragmentColorMask(session):null;
-    const holes=pickedColor?canvas(w,h):null;
-    const holeCtx=holes?holes.getContext('2d'):ctx;
     if(colorMask){
       pieceSource=canvas(w,h);
       const pc=pieceSource.getContext('2d');
       pc.drawImage(source,0,0,w,h);
       pc.globalCompositeOperation='destination-in';
       pc.drawImage(colorMask,0,0,w,h);
+      if($('bgFragmentColorShape').value==='dust'){
+        const pigment={mode:'dust',direction:session.direction,bounds:fragmentBounds(pieceSource)};
+        return renderOrganicFragments(out,pieceSource,null,pigment,amount,fineSlider(Number($('bgFragmentSize').value)),layers,true);
+      }
     }
+    setFragmentPieces(session);
+    const {cells,columns,rows,origin,direction,bounds,shape,sizeValue}=session;
+    const mode=pickedColor?'wind':session.mode;
+    const holes=pickedColor?canvas(w,h):null;
+    const holeCtx=holes?holes.getContext('2d'):ctx;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
     const flying=canvas(w,h),fc=flying.getContext('2d');
     const line=shape==='line',smudge=shape==='smudge',pixelSource=line?canvas(w,h):null;
@@ -17123,6 +17135,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgGrowthOptions').hidden=!growth;
     $('bgFragmentTargetRow').hidden=growth;
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode)||pickedColor;
+    $('bgFragmentColorShapeRow').hidden=!pickedColor;
     $('bgFragmentPigmentUndo').hidden=mode!=='pigmentLine'||!session?.pigmentPaths.length;
     $('bgFragmentPigmentUndo').disabled=busy;
     $('bgPigmentDirectionRow').hidden=!active||mode!=='pigmentLine'||!session?.pigmentPaths.length;
@@ -17138,7 +17151,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentPointClear').hidden=pickedColor||!session?.start;
     $('bgFragmentSeparateRow').hidden=growth||!fragmentCanSeparate(mode);
     $('bgFragmentApply').textContent=growth?'Struktur als Ebene übernehmen':fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
-    $('bgFragmentSizeLabel').textContent=growth?'Reichweite':mode==='pigmentLine'?'Breite':mode==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentSizeLabel').textContent=growth?'Reichweite':mode==='pigmentLine'?'Breite':mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase||(growth&&studyIndex<0);
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length)||(pickedColor&&!session.colorPoint)||(mode==='pigmentLine'&&!session.pigmentPaths.length)||(growth&&session.growthMode!=='auto'&&!session.growthPath.length);
@@ -17172,7 +17185,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       return;
     }
-    const sizeValue=Number($('bgFragmentSize').value),shape=session.mode==='pickedColor'?'ragged':$('bgFragmentShape').value;
+    const sizeValue=Number($('bgFragmentSize').value);
+    const shape=$(session.mode==='pickedColor'?'bgFragmentColorShape':'bgFragmentShape').value;
+    if(shape==='dust')return;
     if(session.sizeValue===sizeValue&&session.shape===shape&&session.cells)return;
     session.sizeValue=sizeValue;
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
@@ -17357,6 +17372,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   $('bgFragmentSize').addEventListener('input',updateFragmentPieces);
   $('bgFragmentShape').addEventListener('change',updateFragmentPieces);
+  $('bgFragmentColorShape').addEventListener('change',()=>{syncFragment();updateFragmentPieces();});
   $('bgFragmentAmount').addEventListener('input',()=>{
     $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
   });
@@ -17863,8 +17879,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const {width,height}=pngFrame();
       const fragmentPreview=fragmentValid()?fragmentSession:null;
       const organic=fragmentPreview&&organicFragmentMode(fragmentPreview.mode);
-      const smudge=fragmentPreview&&!organic&&fragmentPreview.mode!=='pickedColor'&&$('bgFragmentShape').value==='smudge';
-      const previewLimit=smudge?1000:organic||fragmentPreview?.mode==='pickedColor'?1050:1700;
+      const pickedColor=fragmentPreview?.mode==='pickedColor';
+      const smudge=fragmentPreview&&!organic&&$(pickedColor?'bgFragmentColorShape':'bgFragmentShape').value==='smudge';
+      const previewLimit=smudge?1000:organic||pickedColor?1050:1700;
       const scale=Math.min(1,previewLimit/Math.max(width,height));
       pngPreview=composePngLayers(Math.round(width*scale),Math.round(height*scale),true);
     }else{
@@ -18131,7 +18148,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.30':'Hintergrund ersetzen · AtelierAI 6.30');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.31':'Hintergrund ersetzen · AtelierAI 6.31');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
