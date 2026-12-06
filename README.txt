@@ -1,3 +1,5 @@
+6.62 – Beim Fragmentieren können mehrere sichtbare Ebenen markiert und an ihrer jeweiligen Stapelposition bearbeitet werden.
+6.61 – Fragmentieren bearbeitet standardmäßig die gewählte Ebene. Ganzes Bild bleibt als eigener Bereich auswählbar.
 6.60 – Schnee auf hellen Flächen hat weich gefüllte Flocken und Schneespuren.
 6.59 – Schneeflocken und Schneesturm bilden auf hellen Bildflächen weiche blaugraue Konturen.
 6.58 – Ebenen-PNG und Projektübernahme erhalten den sichtbaren Bildaufbau, wenn das Format des eingepassten Hintergrunds sichtbare Bildteile abschneiden würde.
