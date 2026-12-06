@@ -1,4 +1,4 @@
-const VERSION='6.23';
+const VERSION='6.24';
 const PREFIX='atelierai-offline-'+encodeURIComponent(self.registration.scope)+'-';
 const CACHE=PREFIX+VERSION;
 const FILES=['app.html','layer-workspace.html','index.html','START.html','manifest.webmanifest','icon-192.png','icon-512.png'];

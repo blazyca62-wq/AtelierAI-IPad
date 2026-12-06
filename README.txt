@@ -1,3 +1,5 @@
+6.24 – Startpunkte per Antippen in Fragmentieren sowie in Konturen auflösen. Bei Konturen kann die Reichweite um den Punkt geregelt werden.
+
 6.23 – Regler für Fragmentierung und Konturen reagieren am unteren Ende feiner. Verschmelzen blendet den Effekt ab null sanft ein.
 
 6.22 – „Mit Hintergrund verschmelzen“ erzeugt weiche Transparenzverläufe an Fragmenträndern und Löchern.
