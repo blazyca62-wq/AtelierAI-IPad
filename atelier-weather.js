@@ -31,32 +31,35 @@ window.AtelierWeather = (() => {
     return Math.max(0, (luminance - 178) / 77) * d[i + 3] / 255;
   }
 
-  const snowShade = alpha => 'rgba(107,134,161,' + alpha + ')';
+  function snowColor(contrast) {
+    if (!contrast) return white;
+    const rgb = [Math.round(242 - 86 * contrast), Math.round(249 - 69 * contrast),
+      Math.round(255 - 49 * contrast)].join(',');
+    return alpha => 'rgba(' + rgb + ',' + alpha + ')';
+  }
 
   function snowFlake(ctx, x, y, radius, alpha, near, type, drift, contrast) {
-    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
-    light.addColorStop(0, white(alpha));
-    light.addColorStop(near ? .33 : .62, white(alpha * .68));
-    if (contrast > 0) {
-      light.addColorStop(.68, snowShade(alpha * contrast * .67));
-      light.addColorStop(1, snowShade(0));
-    } else {
-      light.addColorStop(1, white(0));
-    }
+    const color = snowColor(contrast);
+    const slope = drift + type * tau;
+    const skew = radius * (.09 + type * .19);
+    const light = ctx.createRadialGradient(x + Math.cos(slope) * skew,
+      y + Math.sin(slope) * skew, 0, x, y, radius);
+    light.addColorStop(0, color(alpha));
+    light.addColorStop(near ? .33 : .56, color(alpha * .68));
+    light.addColorStop(1, color(0));
     ctx.fillStyle = light;
     ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
     if (!near || radius < 2.2 || type < .27) return;
     // Near flakes can tumble as loose, asymmetrical clumps.
-    const slope = drift + type * tau;
     for (let lobe = 0; lobe < (type > .65 ? 3 : 2); lobe++) {
       const angle = slope + lobe * 2.35;
       const offset = radius * (.39 + lobe * .1);
       const px = x + Math.cos(angle) * offset, py = y + Math.sin(angle) * offset;
       const edge = radius * (.57 - lobe * .08);
       const soft = ctx.createRadialGradient(px, py, 0, px, py, edge);
-      soft.addColorStop(0, white(alpha * (.52 - lobe * .11)));
-      soft.addColorStop(.4, white(alpha * (.34 - lobe * .08)));
-      soft.addColorStop(1, white(0));
+      soft.addColorStop(0, color(alpha * (.62 - lobe * .11)));
+      soft.addColorStop(.4, color(alpha * (.38 - lobe * .08)));
+      soft.addColorStop(1, color(0));
       ctx.fillStyle = soft;
       ctx.fillRect(px - edge, py - edge, 2 * edge, 2 * edge);
     }
@@ -136,14 +139,11 @@ window.AtelierWeather = (() => {
   function blowingSnow(ctx, x, y, radius, alpha, direction, length, contrast) {
     const dx = Math.sin(direction) * length, dy = Math.cos(direction) * length;
     const trace = ctx.createLinearGradient(x - dx, y - dy, x, y);
-    trace.addColorStop(0, white(0));
-    trace.addColorStop(.7, white(alpha * .66));
-    if (contrast > 0) {
-      trace.addColorStop(.46, snowShade(alpha * contrast * .57));
-      trace.addColorStop(.82, snowShade(alpha * contrast * .76));
-    }
-    trace.addColorStop(.9, white(alpha));
-    trace.addColorStop(1, white(0));
+    const color = snowColor(contrast);
+    trace.addColorStop(0, color(0));
+    trace.addColorStop(.7, color(alpha * .66));
+    trace.addColorStop(.9, color(alpha));
+    trace.addColorStop(1, color(0));
     const sideX = Math.cos(direction) * radius * .53;
     const sideY = -Math.sin(direction) * radius * .53;
     ctx.fillStyle = trace;

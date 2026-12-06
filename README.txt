@@ -1,3 +1,4 @@
+6.60 – Schnee auf hellen Flächen hat weich gefüllte Flocken und Schneespuren.
 6.59 – Schneeflocken und Schneesturm bilden auf hellen Bildflächen weiche blaugraue Konturen.
 6.58 – Ebenen-PNG und Projektübernahme erhalten den sichtbaren Bildaufbau, wenn das Format des eingepassten Hintergrunds sichtbare Bildteile abschneiden würde.
 
