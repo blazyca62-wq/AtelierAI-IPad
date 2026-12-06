@@ -16767,7 +16767,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.putImageData(image,0,0);
     return out;
   }
-  function renderFragments(source,session,w,h,layers=null){
+  function renderFragments(source,session,w,h,layers=null,preview=false){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
     const amount=fineSlider(Number($('bgFragmentAmount').value));
@@ -16808,7 +16808,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         return renderOrganicFragments(out,pieceSource,null,pigment,amount,fineSlider(Number($('bgFragmentSize').value)),layers,true);
       }
     }
-    setFragmentPieces(session);
+    setFragmentPieces(session,preview&&usesFastWindPreview(session));
     const {cells,columns,rows,origin,direction,bounds,shape,sizeValue}=session;
     const mode=pickedColor?'wind':session.mode;
     const holes=pickedColor?canvas(w,h):null;
@@ -16980,22 +16980,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentGesture').hidden=!active||pigmentLook&&session.target!=='lasso'||(pickedColor&&!session?.colorPoint)||(growth&&session.growthMode==='auto')||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
     $('bgFragmentGesture').textContent=fragmentGesture?(fragmentGesture.kind==='pigmentLine'?'Zeichnen beenden':'Zeichnen abbrechen'):growth?(session?.growthMode==='point'?'Startpunkt antippen':'Linie zeichnen'):session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='pigmentLine'?(session.pigmentPaths.length?'Weitere Linie zeichnen':'Linie zeichnen'):['wind','dust','water','pickedColor'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
-  let windPreviewTimer=0;
-  function queueFragmentSlider(){
-    if(fragmentSession.mode!=='wind'||$('bgFragmentShape').value==='line'){
-      queueFragment();
-      return;
-    }
-    const session=fragmentSession;
-    clearTimeout(windPreviewTimer);
-    windPreviewTimer=setTimeout(()=>{
-      windPreviewTimer=0;
-      if(fragmentSession===session&&fragmentValid())queueFragment();
-    },150);
+  function usesFastWindPreview(session){
+    return session?.mode==='wind'&&$('bgFragmentShape').value!=='line';
   }
   function queueFragment(){
-    clearTimeout(windPreviewTimer);
-    windPreviewTimer=0;
     if(!fragmentFrame)fragmentFrame=requestAnimationFrame(()=>{fragmentFrame=0;renderPngStack();});
   }
   function fragmentBounds(source){
@@ -17012,7 +17000,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(right<=left)return {x:.5,y:.5,rx:.5,ry:.5};
     return {x:(left+right)/128,y:(top+bottom)/128,rx:(right-left)/128,ry:(bottom-top)/128};
   }
-  function setFragmentPieces(session){
+  function setFragmentPieces(session,preview=false){
     if(organicFragmentMode(session.mode)){
       if(session.mode==='rain'&&!session.drops){
         const random=fragmentRandom(72217);
@@ -17025,17 +17013,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const sizeValue=Number($('bgFragmentSize').value);
     const shape=$(session.mode==='pickedColor'?'bgFragmentColorShape':'bgFragmentShape').value;
     if(shape==='dust')return;
-    if(session.sizeValue===sizeValue&&session.shape===shape&&session.cells)return;
     session.sizeValue=sizeValue;
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
     const coarseSize=density*2**(-50/33);
     const fineSize=session.mode==='pickedColor'?78:session.mode==='wind'?205:session.mode==='burst'?194:186;
     const size=fineSize*(coarseSize/fineSize)**fineSlider(sizeValue);
+    // Keep coarse settings exact and compress the fine range for interactive drawing.
+    // The full grid is built when the effect is applied.
+    const extra=Math.max(0,size-20),previewSpan=shape==='smudge'?14:24;
+    const gridSize=preview&&extra?20+extra/(1+extra/previewSpan):size;
     const aspect=Math.sqrt(session.source.width/session.source.height);
-    session.columns=Math.max(3,Math.min(255,Math.round(size*aspect)));
-    session.rows=Math.max(3,Math.min(255,Math.round(size/aspect)));
+    const columns=Math.max(3,Math.min(255,Math.round(gridSize*aspect)));
+    const rows=Math.max(3,Math.min(255,Math.round(gridSize/aspect)));
+    if(session.cells&&session.columns===columns&&session.rows===rows&&session.shape===shape)return;
+    session.columns=columns;
+    session.rows=rows;
     session.shape=shape;
-    session.cells=fragmentCells(session.columns,session.rows,session.shape);
+    session.cells=fragmentCells(columns,rows,shape);
   }
   function startFragment(regionToKeep=null){
     if(busy||!pngMode||!pngBase)return;
@@ -17062,7 +17056,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       bounds:fragmentBounds(source),oilGuides:mode==='pigmentLook'&&previous?.mode===mode?previous.oilGuides??[]:[],pigmentPaths:previous?.target===target?previous.pigmentPaths:[],
       pigmentDirection:previous?.pigmentDirection??null,start:previous?.start??null,origin:previous?.origin??{x:.5,y:.5},
       direction:previous?.mode===mode?previous.direction:mode==='water'?{x:.22,y:.976}:{x:1,y:0},region:target==='lasso'?regionToKeep??previous?.region??[]:[]};
-    if(mode!=='pigmentLook')setFragmentPieces(fragmentSession);
+    if(mode!=='pigmentLook')setFragmentPieces(fragmentSession,usesFastWindPreview(fragmentSession));
     fragmentGesture=null;
     if(growth&&growthMode!=='auto'&&!fragmentSession.growthPath.length||target==='lasso'&&!fragmentSession.region.length||mode==='pigmentLine'&&!fragmentSession.pigmentPaths.length||mode==='pickedColor')armFragment();
     else $('bgFragmentInfo').textContent=growth?'Struktur der sichtbaren Ebenen darunter wächst über die Motivkante hinein.':mode==='soak'?'Pigmente breiten sich weich nach außen und oben aus.':mode==='pigmentLook'?'Wähle Bildfarben und Auftrag. Beim Ölpinsel kannst du den Pinsel direkt in der Vorschau wechseln und den Bereich mit dem Lasso eingrenzen.':'Mit „Zerfall“ die Vorschau verändern.';
@@ -17233,13 +17227,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentCancel').addEventListener('click',()=>{fragmentSession=fragmentGesture=null;$('bgFragmentInfo').textContent='';queueFragment();});
   $('bgFragmentTool').addEventListener('toggle',()=>{if(!$('bgFragmentTool').open&&fragmentSession)$('bgFragmentCancel').click();});
   for(const id of ['bgFragmentTarget','bgFragmentMode'])$(id).addEventListener('change',()=>{if(fragmentValid())startFragment();else syncFragment();});
-  function updateFragmentPieces(event){
+  function updateFragmentPieces(){
     const size=Number($('bgFragmentSize').value);
     $('bgFragmentSizeVal').textContent=size<20?'Sehr fein':size<40?'Fein':size<65?'Mittel':size<85?'Grob':'Sehr grob';
-    if(fragmentValid()){
-      if(event?.target===$('bgFragmentSize')&&event.type==='input')queueFragmentSlider();
-      else queueFragment();
-    }
+    if(fragmentValid())queueFragment();
   }
   $('bgPigmentFinish').addEventListener('change',()=>{
     if(fragmentValid()&&fragmentSession.mode==='pigmentLook')startFragment();
@@ -17284,10 +17275,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentShape').addEventListener('change',updateFragmentPieces);
   $('bgFragmentColorShape').addEventListener('change',()=>{syncFragment();updateFragmentPieces();});
   $('bgFragmentAmount').addEventListener('input',()=>{
-    $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragmentSlider();
-  });
-  for(const id of ['bgFragmentSize','bgFragmentAmount'])$(id).addEventListener('change',()=>{
-    if(windPreviewTimer&&fragmentValid())queueFragment();
+    $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
   });
   $('bgFragmentSeparate').addEventListener('change',syncFragment);
   $('bgFragmentColorTolerance').addEventListener('input',()=>{
@@ -17743,7 +17731,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const fragment=view&&fragmentValid()?fragmentSession:null;
     const growth=fragment?.mode==='growth';
     const fragmented=growth?renderBackgroundGrowth(fragment,w,h,fineSlider(Number($('bgFragmentSize').value)),fineSlider(Number($('bgFragmentAmount').value))):
-      fragment?renderFragments(fragment.source,fragment,w,h):null;
+      fragment?renderFragments(fragment.source,fragment,w,h,null,true):null;
     if(fragment?.target==='whole')return fragmented;
     function drawEntry(ctx,entry,index,w,h,context,view){
       if(fragment?.entry===entry&&!growth)ctx.drawImage(fragmented,0,0);
@@ -17805,7 +17793,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const organic=fragmentPreview&&organicFragmentMode(fragmentPreview.mode);
       const pickedColor=fragmentPreview?.mode==='pickedColor';
       const smudge=fragmentPreview&&!organic&&$(pickedColor?'bgFragmentColorShape':'bgFragmentShape').value==='smudge';
-      const previewLimit=smudge?1000:organic||pickedColor||fragmentPreview?.mode==='pigmentLook'?1050:1700;
+      const previewLimit=usesFastWindPreview(fragmentPreview)?(smudge?640:800):smudge?1000:organic||pickedColor||fragmentPreview?.mode==='pigmentLook'?1050:1700;
       const scale=Math.min(1,previewLimit/Math.max(width,height));
       pngPreview=composePngLayers(Math.round(width*scale),Math.round(height*scale),true);
     }else{

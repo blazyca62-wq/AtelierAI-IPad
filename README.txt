@@ -1,3 +1,5 @@
+6.42 – Wind: Zerfall und Stückgröße nutzen beim Ziehen eine schnelle Vorschau mit vereinfachten feinen Fragmenten. „Übernehmen“ berechnet die gewählte Stückgröße in voller Auflösung.
+
 6.41 – Wind: Zerfall und Stückgröße reagieren beim Ziehen direkt. Die aufwendige Bildvorschau aktualisiert sich in einer kurzen Pause oder beim Loslassen.
 
 6.40 – Richtungslinien für den automatischen Ölpinsel. Mehrere Linien anlegen und einzeln oder gemeinsam löschen. Der Einfluss läuft mit Abstand zu den Linien weich aus.
