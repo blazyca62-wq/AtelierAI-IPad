@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.35</title>
+  <title>AtelierAI iPad 6.36</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.35</div>
+    <div class="title">AtelierAI 6.36</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.35</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.36</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15407,8 +15407,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary>
 <button id="bgPigmentLook" type="button" class="secondary">Pigment-Look automatisch</button>
 <label id="bgPigmentColorsRow" hidden>Bildfarben <select id="bgPigmentColors"><option value="8">8 Farben</option><option value="16">16 Farben</option><option value="32">32 Farben</option><option value="48">48 Farben</option><option value="64" selected>64 Farben</option></select></label>
+<label id="bgPigmentFinishRow" hidden>Auftrag <select id="bgPigmentFinish"><option value="original">Sprenkel</option><option value="oil">Ölpinsel</option></select></label>
 <label id="bgFragmentTargetRow">Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
-<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="pigmentLook">Pigment-Look · Ganzes Bild</option><option value="dust">Pigmentstaub</option><option value="pigmentLine">In Pigment zerfließen</option><option value="growth">Aus dem Hintergrund wachsen</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="pickedColor">Farbe fragmentieren</option><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="pigmentLook">Pigment-Look automatisch</option><option value="dust">Pigmentstaub</option><option value="pigmentLine">In Pigment zerfließen</option><option value="growth">Aus dem Hintergrund wachsen</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="pickedColor">Farbe fragmentieren</option><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
 <div id="bgFragmentColorOptions" hidden>
 <label>Farbähnlichkeit <input id="bgFragmentColorTolerance" type="range" min="0" max="100" value="18"><output id="bgFragmentColorToleranceVal">18 %</output></label>
 <label><input id="bgFragmentColorLocal" type="checkbox" checked> Nur angetippter Bereich</label>
@@ -17053,21 +17054,127 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.putImageData(result,0,0);
     return out;
   }
+  function renderPigmentOil(out,session,amount,size,palette,region,manual){
+    const {width:w,height:h}=out;
+    const ctx=out.getContext('2d',{willReadFrequently:true});
+    const image=ctx.getImageData(0,0,w,h),pixels=image.data;
+    const paint=canvas(w,h),brush=paint.getContext('2d');
+    const spacing=Math.max(1.7,Math.min(w,h)*(.0035+.021*size),Math.sqrt(w*h/16000));
+    const random=fragmentRandom(91071);
+    const pixel=(x,y)=>fragmentPixel(w,h,x,y);
+    const distance=(a,b)=>Math.max(Math.abs(pixels[a]-pixels[b]),Math.abs(pixels[a+1]-pixels[b+1]),Math.abs(pixels[a+2]-pixels[b+2]));
+    const tone=(x,y,fallback)=>{
+      const p=pixel(x,y);
+      return pixels[p+3]>16?.21*pixels[p]+.72*pixels[p+1]+.07*pixels[p+2]:fallback;
+    };
+    if(region)brush.clip(region);
+
+    function stroke(x,y,direction,scale){
+      const p=pixel(x,y);
+      if(pixels[p+3]<8)return;
+      const r=spacing*scale;
+      const mid=tone(x,y,0);
+      // Average across the sample so a single noisy pixel cannot turn a stroke.
+      const gx=tone(x+r,y-r,mid)+2*tone(x+r,y,mid)+tone(x+r,y+r,mid)
+        -tone(x-r,y-r,mid)-2*tone(x-r,y,mid)-tone(x-r,y+r,mid);
+      const gy=tone(x-r,y+r,mid)+2*tone(x,y+r,mid)+tone(x+r,y+r,mid)
+        -tone(x-r,y-r,mid)-2*tone(x,y-r,mid)-tone(x+r,y-r,mid);
+      const edge=fragmentSmooth(14,150,Math.hypot(gx,gy));
+      const angle=(manual?direction:edge>.13?Math.atan2(gy,gx)+Math.PI/2:
+        .32+Math.sin(y/(spacing*12))*.55+Math.cos(x/(spacing*16))*.38)+(random()-.5)*.37;
+      const length=r*(1.55+random()*.85)*(1-.48*edge);
+      const width=r*(.61+random()*.38)*(1-.32*edge);
+      const swatch=palette?fragmentPixel(palette.w,palette.h,(x+.5)*palette.w/w-.5,(y+.5)*palette.h/h-.5):p;
+      const colors=palette?.pixels??pixels;
+      if(!colors[swatch+3])return;
+      const bend=(random()-.5)*width;
+      brush.save();
+      brush.translate(x,y);
+      brush.rotate(angle);
+      brush.beginPath();
+      brush.moveTo(-length,-width*.30);
+      brush.quadraticCurveTo(-length*.35,bend-width*1.25,length*.83,-width*.65);
+      brush.lineTo(length,-width*.22);
+      brush.lineTo(length*.89,width*.05);
+      brush.lineTo(length*.98,width*.38);
+      brush.quadraticCurveTo(-length*.20,bend+width*1.24,-length*.91,width*.57);
+      brush.closePath();
+      brush.fillStyle='rgba('+colors[swatch]+','+colors[swatch+1]+','+colors[swatch+2]+',.85)';
+      brush.fill();
+      brush.clip();
+      for(let hair=0;hair<4;hair++){
+        const offset=(random()-.5)*width*1.45;
+        brush.beginPath();
+        brush.moveTo(-length*(.45+random()*.5),offset);
+        brush.quadraticCurveTo(0,offset+bend,length*(.55+random()*.44),offset*.85);
+        brush.lineWidth=Math.max(.45,width*(.06+random()*.11));
+        brush.strokeStyle=hair%2?'rgba(26,17,10,.23)':'rgba(255,244,218,.31)';
+        brush.stroke();
+      }
+      brush.restore();
+    }
+
+    if(manual){
+      for(const path of session.pigmentPaths){
+        let carried=0;
+        const step=spacing*.72;
+        for(let i=1;i<path.length;i++){
+          const x=path[i-1].x*w,y=path[i-1].y*h;
+          const dx=path[i].x*w-x,dy=path[i].y*h-y;
+          const length=Math.hypot(dx,dy);
+          if(!length)continue;
+          const angle=Math.atan2(dy,dx);
+          for(;carried<length;carried+=step){
+            const t=carried/length,offset=(random()-.5)*spacing*.8;
+            stroke(x+t*dx-Math.sin(angle)*offset,y+t*dy+Math.cos(angle)*offset,angle,1);
+          }
+          carried-=length;
+        }
+      }
+    }else{
+      for(const scale of [1.32,.68]){
+        const step=spacing*scale;
+        for(let top=0;top<h;top+=step)for(let left=0;left<w;left+=step){
+          const x=left+random()*step,y=top+random()*step;
+          if(x>=w||y>=h)continue;
+          const center=pixel(x,y);
+          // Reserve the finer pass for changes of color or tone.
+          if(scale<1&&Math.max(distance(center,pixel(x+step,y)),distance(center,pixel(x,y+step)))<14)continue;
+          stroke(x,y,0,scale);
+        }
+      }
+    }
+
+    // Only the original RGB channels change. Cutouts keep their exact alpha.
+    const marks=brush.getImageData(0,0,w,h).data;
+    for(let i=0;i<pixels.length;i+=4){
+      if(!pixels[i+3]||!marks[i+3])continue;
+      const mix=amount*marks[i+3]/255;
+      for(let c=0;c<3;c++)pixels[i+c]+=(marks[i+c]-pixels[i+c])*mix;
+    }
+    ctx.putImageData(image,0,0);
+    return out;
+  }
   function renderFragments(source,session,w,h,layers=null){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
     const amount=fineSlider(Number($('bgFragmentAmount').value));
     const pickedColor=session.mode==='pickedColor';
     if(!amount||session.target==='lasso'&&!session.region.length||pickedColor&&!session.colorPoint)return out;
-    if(session.mode==='pigmentLook'){
-      const palette=pigmentPaletteMap(session,Number($('bgPigmentColors').value));
-      return renderPigmentLook(out,amount,fineSlider(Number($('bgFragmentSize').value)),palette);
-    }
     let pieceSource=source,regionPath=null;
     if(session.region.length){
       regionPath=new Path2D();
       session.region.forEach((p,i)=>i?regionPath.lineTo(p.x*w,p.y*h):regionPath.moveTo(p.x*w,p.y*h));
       regionPath.closePath();
+    }
+    const oil=$('bgPigmentFinish').value==='oil';
+    const size=fineSlider(Number($('bgFragmentSize').value));
+    if(session.mode==='pigmentLook'){
+      const palette=pigmentPaletteMap(session,Number($('bgPigmentColors').value));
+      return oil?renderPigmentOil(out,session,amount,size,palette,regionPath,false):renderPigmentLook(out,amount,size,palette);
+    }
+    if(session.mode==='pigmentLine'&&oil)return renderPigmentOil(out,session,amount,size,null,regionPath,true);
+    if(regionPath){
       pieceSource=canvas(w,h);
       const pc=pieceSource.getContext('2d');pc.clip(regionPath);pc.drawImage(source,0,0,w,h);
     }
@@ -17202,7 +17309,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       (fragmentSession.target==='whole'||selectedStudyLayer()===fragmentSession.entry&&studyIndex===fragmentSession.index);
   }
   function fragmentCanSeparate(mode){
-    return mode!=='rain'&&mode!=='soak'&&mode!=='pigmentLook';
+    return mode!=='rain'&&mode!=='soak'&&mode!=='pigmentLook'&&(mode!=='pigmentLine'||$('bgPigmentFinish').value!=='oil');
   }
   function fragmentLayerHasPixels(layer){
     if(!layer)return false;
@@ -17220,15 +17327,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const growth=mode==='growth',pickedColor=mode==='pickedColor';
     $('bgFragmentColorOptions').hidden=!pickedColor;
     $('bgGrowthOptions').hidden=!growth;
-    const pigmentLook=mode==='pigmentLook';
+    const pigmentLook=mode==='pigmentLook',manualPigment=mode==='pigmentLine';
+    const oil=(pigmentLook||manualPigment)&&$('bgPigmentFinish').value==='oil';
+    $('bgPigmentFinishRow').hidden=!pigmentLook&&!manualPigment;
+    $('bgPigmentFinish').options[0].textContent=manualPigment?'Zerfließen':'Sprenkel';
     $('bgPigmentColorsRow').hidden=!pigmentLook;
     $('bgPigmentLook').disabled=busy||!pngBase;
-    $('bgFragmentTargetRow').hidden=growth||pigmentLook;
+    $('bgFragmentTargetRow').hidden=growth||pigmentLook&&!oil;
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode)||pickedColor||pigmentLook;
     $('bgFragmentColorShapeRow').hidden=!pickedColor;
     $('bgFragmentPigmentUndo').hidden=mode!=='pigmentLine'||!session?.pigmentPaths.length;
     $('bgFragmentPigmentUndo').disabled=busy;
-    $('bgPigmentDirectionRow').hidden=!active||mode!=='pigmentLine'||!session?.pigmentPaths.length;
+    $('bgPigmentDirectionRow').hidden=!active||!manualPigment||oil||!session?.pigmentPaths.length;
     $('bgPigmentDirection').disabled=busy;
     $('bgPigmentDirection').textContent=fragmentGesture?.kind==='pigmentDirection'?'Wischen abbrechen':session?.pigmentDirection?'Richtung neu wischen':'Richtung wischen';
     $('bgPigmentDirectionClear').hidden=!session?.pigmentDirection;
@@ -17241,13 +17351,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentPointClear').hidden=pickedColor||!session?.start;
     $('bgFragmentSeparateRow').hidden=growth||!fragmentCanSeparate(mode);
     $('bgFragmentApply').textContent=growth?'Struktur als Ebene übernehmen':fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
-    $('bgFragmentSizeLabel').textContent=growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentSizeLabel').textContent=oil?'Strichgröße':growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase||(growth&&studyIndex<0);
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length)||(pickedColor&&!session.colorPoint)||(mode==='pigmentLine'&&!session.pigmentPaths.length)||(growth&&session.growthMode!=='auto'&&!session.growthPath.length);
     $('bgFragmentNextColor').hidden=!pickedColor;
     $('bgFragmentNextColor').disabled=$('bgFragmentApply').disabled;
-    $('bgFragmentGesture').hidden=!active||pigmentLook||(pickedColor&&!session?.colorPoint)||(growth&&session.growthMode==='auto')||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
+    $('bgFragmentGesture').hidden=!active||pigmentLook&&session.target!=='lasso'||(pickedColor&&!session?.colorPoint)||(growth&&session.growthMode==='auto')||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
     $('bgFragmentGesture').textContent=fragmentGesture?(fragmentGesture.kind==='pigmentLine'?'Zeichnen beenden':'Zeichnen abbrechen'):growth?(session?.growthMode==='point'?'Startpunkt antippen':'Linie zeichnen'):session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='pigmentLine'?(session.pigmentPaths.length?'Weitere Linie zeichnen':'Linie zeichnen'):['wind','dust','water','pickedColor'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
   function queueFragment(){
@@ -17295,7 +17405,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function startFragment(regionToKeep=null){
     if(busy||!pngMode||!pngBase)return;
     const previous=fragmentValid()?fragmentSession:null;
-    const mode=$('bgFragmentMode').value,target=mode==='growth'?'layer':mode==='pigmentLook'?'whole':$('bgFragmentTarget').value;
+    const mode=$('bgFragmentMode').value,target=mode==='growth'?'layer':mode==='pigmentLook'&&$('bgPigmentFinish').value!=='oil'?'whole':$('bgFragmentTarget').value;
     const entry=selectedStudyLayer(),index=studyIndex,{width,height}=pngFrame();
     const growth=mode==='growth';
     if(growth&&(index<0||!entry?.visible)){
@@ -17320,7 +17430,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(mode!=='pigmentLook')setFragmentPieces(fragmentSession);
     fragmentGesture=null;
     if(growth&&growthMode!=='auto'&&!fragmentSession.growthPath.length||target==='lasso'&&!fragmentSession.region.length||mode==='pigmentLine'&&!fragmentSession.pigmentPaths.length||mode==='pickedColor')armFragment();
-    else $('bgFragmentInfo').textContent=growth?'Struktur der sichtbaren Ebenen darunter wächst über die Motivkante hinein.':mode==='soak'?'Pigmente breiten sich weich nach außen und oben aus.':mode==='pigmentLook'?'Vorschau fürs ganze Bild. Wähle die Anzahl der Bildfarben für die Pigmentsprenkel.':'Mit „Zerfall“ die Vorschau verändern.';
+    else $('bgFragmentInfo').textContent=growth?'Struktur der sichtbaren Ebenen darunter wächst über die Motivkante hinein.':mode==='soak'?'Pigmente breiten sich weich nach außen und oben aus.':mode==='pigmentLook'?'Wähle die Bildfarben und den Auftrag. Beim Ölpinsel kannst du den Bereich eingrenzen.':'Mit „Zerfall“ die Vorschau verändern.';
     queueFragment();
   }
   function armFragment(){
@@ -17328,9 +17438,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(fragmentGesture){fragmentGesture=null;syncFragment();render();return;}
     stopFxTools();pngMoveMode=false;
     const s=fragmentSession;
-    const kind=s.mode==='growth'?(s.growthMode==='point'?'growthPoint':'growthLine'):s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain'||s.mode==='soak')?'lasso':s.mode==='pigmentLine'?'pigmentLine':s.mode==='pickedColor'?(s.colorPoint?'wind':'colorPoint'):s.mode==='dust'||s.mode==='water'?'wind':s.mode;
+    const kind=s.mode==='growth'?(s.growthMode==='point'?'growthPoint':'growthLine'):s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain'||s.mode==='soak'||s.mode==='pigmentLook')?'lasso':s.mode==='pigmentLine'?'pigmentLine':s.mode==='pickedColor'?(s.colorPoint?'wind':'colorPoint'):s.mode==='dust'||s.mode==='water'?'wind':s.mode;
     fragmentGesture={kind,path:[]};
-    $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in die gewünschte Richtung wischen.':kind==='pigmentLine'?'Zeichne Linien an den Stellen, die zerfließen sollen.':kind==='growthPoint'?'Tippe nahe an der gewünschten Motivkante.':kind==='growthLine'?'Zeichne entlang der gewünschten Motivkante.':kind==='colorPoint'?'Tippe mit Finger oder Pencil auf die Farbe im Bild.':'Auf den Ausgangspunkt im Bild tippen.';
+    $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in die gewünschte Richtung wischen.':kind==='pigmentLine'?$('bgPigmentFinish').value==='oil'?'Führe Finger oder Pencil in der gewünschten Strichrichtung.':'Zeichne Linien an den Stellen, die zerfließen sollen.':kind==='growthPoint'?'Tippe nahe an der gewünschten Motivkante.':kind==='growthLine'?'Zeichne entlang der gewünschten Motivkante.':kind==='colorPoint'?'Tippe mit Finger oder Pencil auf die Farbe im Bild.':'Auf den Ausgangspunkt im Bild tippen.';
     syncFragment();
   }
   function trackFragment(p){
@@ -17367,6 +17477,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           if(d>Math.max(3,Math.min(width,height)*.008))s.direction={x:dx/d,y:dy/d};
         }
       }
+      if(kind==='lasso'&&s.mode==='pigmentLine'&&s.region.length)fragmentGesture={kind:'pigmentLine',path:[]};
       if(kind==='growthPoint')s.growthPath=[b];
       if(kind==='growthLine'&&path.length>=2)s.growthPath=path;
       if(kind==='pigmentLine'){
@@ -17393,7 +17504,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       queueFragment();
       return;
     }
-    $('bgFragmentInfo').textContent=s?.mode==='growth'?(s.growthPath.length?'Verlauf gesetzt. Stelle Reichweite und Stärke ein.':'Lege den gewünschten Verlauf auf dem Bild fest.'):kind==='pigmentDirection'&&s?.pigmentDirection?'Richtung gesetzt. Alle Linien verteilen Pigment in diese Richtung.':s?.mode==='pigmentLine'?(s.pigmentPaths.length===1?'1 Linie. Zeichne weitere Linien oder passe Breite und Stärke an.':s.pigmentPaths.length?s.pigmentPaths.length+' Linien. Du kannst direkt weiterzeichnen.':'Zeichne eine Linie auf dem Bild.'):s?.start?'Startpunkt gesetzt. „Zerfall“ lässt den Effekt von dort weiterlaufen.':'Mit „Zerfall“ die Vorschau verändern.';
+    $('bgFragmentInfo').textContent=s?.mode==='growth'?(s.growthPath.length?'Verlauf gesetzt. Stelle Reichweite und Stärke ein.':'Lege den gewünschten Verlauf auf dem Bild fest.'):kind==='pigmentDirection'&&s?.pigmentDirection?'Richtung gesetzt. Alle Linien verteilen Pigment in diese Richtung.':s?.mode==='pigmentLine'?(s.pigmentPaths.length===1?'1 Linie. Zeichne weitere Linien oder passe Breite und Stärke an.':s.pigmentPaths.length?s.pigmentPaths.length+' Linien. Du kannst direkt weiterzeichnen.':'Zeichne eine Linie auf dem Bild.'):s?.mode==='pigmentLook'?'Lasso gesetzt. Passe Strichgröße und Stärke an.':s?.start?'Startpunkt gesetzt. „Zerfall“ lässt den Effekt von dort weiterlaufen.':'Mit „Zerfall“ die Vorschau verändern.';
     queueFragment();
   }
   function drawFragmentGesture(){
@@ -17426,6 +17537,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgPigmentLook').addEventListener('click',()=>{
     if(busy||!pngMode||!pngBase)return;
     $('bgFragmentMode').value='pigmentLook';
+    $('bgFragmentTarget').value='whole';
     $('bgFragmentSize').value='34';
     $('bgFragmentAmount').value='82';
     $('bgFragmentAmountVal').textContent='82 %';
@@ -17472,6 +17584,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentSizeVal').textContent=size<20?'Sehr fein':size<40?'Fein':size<65?'Mittel':size<85?'Grob':'Sehr grob';
     if(fragmentValid())queueFragment();
   }
+  $('bgPigmentFinish').addEventListener('change',()=>{
+    if(fragmentValid()&&fragmentSession.mode==='pigmentLook')startFragment();
+    else{
+      syncFragment();
+      if(fragmentValid())queueFragment();
+    }
+  });
   $('bgPigmentColors').addEventListener('change',()=>{
     if(fragmentValid()&&fragmentSession.mode==='pigmentLook')queueFragment();
   });
@@ -17512,7 +17631,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         return;
       }
       const sourceName=s.target==='whole'?'Ganzes Bild':s.entry.name.replace(/^Motivrest · Farbe fragmentieren · /,'');
-      const name=s.mode==='pigmentLook'?'Pigment-Look':$('bgFragmentMode').selectedOptions[0].textContent+' · '+sourceName;
+      const name=(s.mode==='pigmentLook'||s.mode==='pigmentLine')&&$('bgPigmentFinish').value==='oil'?'Ölpinsel · '+sourceName:s.mode==='pigmentLook'?'Pigment-Look':$('bgFragmentMode').selectedOptions[0].textContent+' · '+sourceName;
       const separated=nextColor||fragmentCanSeparate(s.mode)&&$('bgFragmentSeparate').checked?{}:null;
       const rest=renderFragments(s.source,s,width,height,separated);
       const particles=separated?.particles;
@@ -18266,7 +18385,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.35':'Hintergrund ersetzen · AtelierAI 6.35');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.36':'Hintergrund ersetzen · AtelierAI 6.36');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
