@@ -1,3 +1,4 @@
+6.33 – „Übernehmen & nächste Farbe“ legt die Teilchen ab und startet die nächste Farbauswahl direkt im Motivrest.
 6.32 – Weichere Farbähnlichkeit und weniger durchscheinende Flächen beim ausgewählten Pigmentstaub.
 6.31 – „Farbe fragmentieren“ mit Pigmentstaub, weichem Verwischen, feinen Linien, Schollen und Fetzen.
 6.30 – „Farbe fragmentieren“ im Kreativstudio: Farbe antippen, Farbähnlichkeit und Stärke einstellen, optional Richtung wischen.
