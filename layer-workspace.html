@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.56</title>
+  <title>AtelierAI iPad 6.57</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -2591,6 +2591,30 @@
           left=Math.min(left,x);right=Math.max(right,x+1);
           top=Math.min(top,start+y);bottom=Math.max(bottom,start+y+1);
         }
+      }
+    }
+    if(left===0&&right===width&&top===0&&bottom===height){
+      // Some image sources store letterboxing as solid pixels instead of alpha.
+      // Require matching flat bands on both sides before treating them as padding.
+      const sample=document.createElement('canvas');
+      sample.width=Math.min(width,48);sample.height=height;
+      const sc=sample.getContext('2d',{willReadFrequently:true});
+      sc.drawImage(c,0,0,sample.width,height);
+      const data=sc.getImageData(0,0,sample.width,height).data,stride=sample.width*4;
+      const matchesRow=y=>{
+        const start=y*stride;
+        for(let i=start;i<start+stride;i+=4){
+          if(data[i+3]!==255||Math.abs(data[i]-data[0])>2||
+            Math.abs(data[i+1]-data[1])>2||Math.abs(data[i+2]-data[2])>2)return false;
+        }
+        return true;
+      };
+      let first=0,last=height;
+      while(first<height&&matchesRow(first))first++;
+      while(last>first&&matchesRow(last-1))last--;
+      const minBand=Math.max(2,height*.02);
+      if(first>=minBand&&height-last>=minBand&&last-first>=height*.5){
+        top=first;bottom=last;
       }
     }
     c.width=c.height=1;
@@ -6086,6 +6110,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     targetCtx.lineWidth=1.05*screenPixel;
     targetCtx.stroke();
     targetCtx.restore();
+  }
+  function clipToOriginalPhoto(ctx,w,h){
+    const photo=originalPhoto;
+    if(!photo||Math.abs(h-w*photo.height/photo.width)>1)return;
+    const b=photoBounds(photo);
+    if(b.x===0&&b.y===0&&b.w===photo.width&&b.h===photo.height)return;
+    const sx=w/photo.width,sy=h/photo.height;
+    ctx.beginPath();
+    ctx.rect(b.x*sx,b.y*sy,b.w*sx,b.h*sy);
+    ctx.clip();
   }
   function drawVisibleGrids(targetCtx,w,h,includeGrid=true,highContrast=false){
     if(!includeGrid)return;
@@ -10804,6 +10838,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   // Shared composition keeps display and export in sync in every photo module.
   function renderCurrentArtwork(ctx,includeGrid=true){
+    ctx.save();
+    clipToOriginalPhoto(ctx,sourceCanvas.width,sourceCanvas.height);
     // 1.13: Original stufenlos über die aktuelle Arbeitsansicht blenden.
     if(build32Active && build32Canvas){
       ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality="high";
@@ -10859,6 +10895,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       ctx.restore();
     }
     drawVisibleGrids(ctx,processedCanvas.width,processedCanvas.height,includeGrid,(build32Active || (!!surfaceMarkCanvas && isolationGray && !sketchActive)));
+    ctx.restore();
   }
 
   function paintArtworkAtView(targetCtx,includeGrid){
@@ -20460,11 +20497,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const photo=fitted?pngBase.image:sameFormat?original:null;
     if(!photo)return {x:0,y:0,w:frame.width,h:frame.height,width:frame.width,height:frame.height};
     const bounds=bridge.photoBounds(photo);
+    const originalBounds=sameFormat&&original!==photo?bridge.photoBounds(original):null;
+    const referenceEdge=originalBounds?{
+      x:originalBounds.x*frame.width/original.width,y:originalBounds.y*frame.height/original.height,
+      w:originalBounds.w*frame.width/original.width,h:originalBounds.h*frame.height/original.height
+    }:null;
     const sx=fitted?pngFit(pngBase,-1):frame.width/photo.width;
     const sy=fitted?sx:frame.height/photo.height;
     const x=(frame.width-photo.width*sx)/2,y=(frame.height-photo.height*sy)/2;
     return {x,y,w:photo.width*sx,h:photo.height*sy,width:photo.width,height:photo.height,
-      edge:{x:x+bounds.x*sx,y:y+bounds.y*sy,w:bounds.w*sx,h:bounds.h*sy}};
+      edge:referenceEdge??{x:x+bounds.x*sx,y:y+bounds.y*sy,w:bounds.w*sx,h:bounds.h*sy}};
   }
   function layerImageEdge(){
     const geometry=layerOutputGeometry();
