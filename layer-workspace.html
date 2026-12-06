@@ -14923,7 +14923,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
-<button id="bgFragmentApply" type="button" disabled>Als Ebene übernehmen</button>
+<label id="bgFragmentSeparateRow"><input id="bgFragmentSeparate" type="checkbox" checked> Teilchen als eigene Ebene</label>
+<button id="bgFragmentApply" type="button" disabled>Als Ebenen übernehmen</button>
 <button id="bgFragmentCancel" type="button" class="secondary" disabled>Vorschau beenden</button>
 <p id="bgFragmentInfo" role="status"></p></details>
 <details data-studio-tool><summary>Farbebenen auseinanderziehen</summary><p class="studio-purpose">Markierte Farbebenen · Versetzte Kopien erstellen.</p><p>Mindestens zwei Farbebenen markieren. Ihre Kopien werden versetzt, die Originale bleiben ausgeblendet erhalten.</p><div id="bgColorShiftTargets"></div><label>Richtung <select id="bgColorShiftDirection"><option value="x">Waagerecht</option><option value="y">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Abstand <input id="bgColorShiftOffset" type="range" min="0" max="100" value="12"><output id="bgColorShiftOffsetVal">12 px</output></label><label>Stärke <input id="bgColorShiftStrength" type="range" min="0" max="100" value="100"><output id="bgColorShiftStrengthVal">100 %</output></label><button id="bgColorShiftCreate" type="button">Markierte Farbebenen versetzen</button><button id="bgColorShiftReset" class="secondary" type="button">Farbebenen-Versatz zurücksetzen</button><p>Richtung, Abstand und Stärke wirken nach dem Erstellen sofort auf die gewählte Versatzgruppe.</p></details><details data-studio-tool><summary>Malerische Spiegelung</summary><p class="studio-purpose">Gewählte Ebene · Spiegelung als neue Ebene.</p><label>Wasserlinie <input id="bgReflectionLine" type="range" min="5" max="95" value="65"><output id="bgReflectionLineVal">65 %</output></label><label>Spiegelhöhe <input id="bgReflectionHeight" type="range" min="10" max="100" value="60"><output id="bgReflectionHeightVal">60 %</output></label><label>Wellen <input id="bgReflectionWaves" type="range" min="0" max="100" value="15"><output id="bgReflectionWavesVal">15 %</output></label><label>Nach unten auflösen <input id="bgReflectionFade" type="range" min="0" max="100" value="70"><output id="bgReflectionFadeVal">70 %</output></label><label>Stärke <input id="bgReflectionStrength" type="range" min="0" max="100" value="55"><output id="bgReflectionStrengthVal">55 %</output></label><button id="bgReflectionCreate" type="button">Spiegelung erstellen / ersetzen</button><button id="bgReflectionReset" class="secondary" type="button">Spiegelung zurücksetzen</button><p>Spiegelt die gewählte Ebene unterhalb der Wasserlinie. Die Linie bezieht sich auf das Gesamtbild. Regler wirken nach dem Erstellen sofort; die Spiegelung bleibt eine eigene Ebene.</p></details></details><details data-studio-category><summary>Farbe &amp; Licht</summary><details data-studio-tool id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><p class="studio-purpose">Gewählte Ebene · Überlagern und lasieren.</p><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option><option value="darken">Abdunkeln</option><option value="lighten">Aufhellen · Maximum</option><option value="hard-light">Hartes Licht</option><option value="color-dodge">Farbig abwedeln</option><option value="color-burn">Farbig nachbelichten</option><option value="difference">Differenz</option><option value="exclusion">Ausschluss</option><option value="hue">Nur Farbton</option><option value="saturation">Nur Sättigung</option></select></label>
@@ -15901,7 +15902,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function fragmentNoise(x,y){
     return .52*Math.sin(x*5.7+y*2.9)+.30*Math.sin(y*12.6-x*7.1)+.18*Math.sin(x*18.3+y*22.2);
   }
-  function renderOrganicFragments(out,source,region,session,amount,grain){
+  function renderOrganicFragments(out,source,region,session,amount,grain,layers){
     const {width:w,height:h}=out,span=Math.min(w,h);
     const ctx=out.getContext('2d');
     const sample=canvas(w,h),sc=sample.getContext('2d',{willReadFrequently:true});
@@ -16119,13 +16120,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       paint.beginPath();paint.arc(0,0,radius,0,Math.PI*2);paint.fill();
       paint.restore();
     }
-    ctx.drawImage(scatter,0,0);
+    if(layers)layers.particles=scatter;
+    else ctx.drawImage(scatter,0,0);
     return out;
   }
   function fragmentPixel(w,h,x,y){
     return (Math.max(0,Math.min(h-1,Math.round(y)))*w+Math.max(0,Math.min(w-1,Math.round(x))))*4;
   }
-  function renderFragments(source,session,w,h){
+  function renderFragments(source,session,w,h,layers=null){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
     const amount=Number($('bgFragmentAmount').value)/100;
@@ -16139,7 +16141,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const pc=pieceSource.getContext('2d');pc.clip(regionPath);pc.drawImage(source,0,0,w,h);
     }
     if(organicFragmentMode(session.mode)){
-      return renderOrganicFragments(out,source,regionPath,session,amount,Number($('bgFragmentSize').value)/100);
+      return renderOrganicFragments(out,source,regionPath,session,amount,Number($('bgFragmentSize').value)/100,layers);
     }
     setFragmentPieces(session);
     const {cells,columns,rows,mode,origin,direction,bounds,shape,sizeValue}=session;
@@ -16230,18 +16232,34 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         fc.restore();
       }
     }
-    ctx.restore();ctx.drawImage(flying,0,0);
+    ctx.restore();
+    if(layers)layers.particles=flying;
+    else ctx.drawImage(flying,0,0);
     return out;
   }
   function fragmentValid(){
     return fragmentSession&&pngMode&&pngBase===fragmentSession.base&&
       (fragmentSession.target==='whole'||selectedStudyLayer()===fragmentSession.entry&&studyIndex===fragmentSession.index);
   }
+  function fragmentCanSeparate(mode){
+    return mode!=='rain'&&mode!=='soak';
+  }
+  function fragmentLayerHasPixels(layer){
+    if(!layer)return false;
+    const ctx=layer.getContext('2d');
+    for(let y=0;y<layer.height;y+=64){
+      const pixels=ctx.getImageData(0,y,layer.width,Math.min(64,layer.height-y)).data;
+      for(let i=3;i<pixels.length;i+=4)if(pixels[i])return true;
+    }
+    return false;
+  }
   function syncFragment(){
     const active=!!fragmentValid();
     if(!active)fragmentSession=fragmentGesture=null;
     const session=fragmentSession,mode=$('bgFragmentMode').value;
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode);
+    $('bgFragmentSeparateRow').hidden=!fragmentCanSeparate(mode);
+    $('bgFragmentApply').textContent=fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
     $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='soak'?'Nassstellen':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase;
     $('bgFragmentCancel').disabled=!active||busy;
@@ -16363,22 +16381,34 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentAmount').addEventListener('input',()=>{
     $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
   });
+  $('bgFragmentSeparate').addEventListener('change',syncFragment);
   $('bgFragmentApply').addEventListener('click',()=>runIdea(async()=>{
     if(!fragmentValid())return;
     const s=fragmentSession,{width,height}=pngFrame();
-    const out=renderFragments(s.source,s,width,height);
     const name=$('bgFragmentMode').selectedOptions[0].textContent+' · '+(s.target==='whole'?'Ganzes Bild':s.entry.name);
-    const copy=frameEntry(s.entry,name,out);
-    Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
-    copy.data=await bridge.encodeCanvas(out);
+    const separated=fragmentCanSeparate(s.mode)&&$('bgFragmentSeparate').checked?{}:null;
+    const rest=renderFragments(s.source,s,width,height,separated);
+    const particles=separated?.particles;
+    const hasParticles=fragmentLayerHasPixels(particles);
+    const results=[];
+    async function addResult(label,image){
+      const copy=frameEntry(s.entry,label,image);
+      Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
+      copy.data=await bridge.encodeCanvas(image);
+      results.push(copy);
+    }
+    await addResult(hasParticles?'Motivrest · '+name:name,rest);
+    if(hasParticles)await addResult('Teilchen · '+name,particles);
     rememberPngScene();
     if(s.target==='whole')for(const entry of [pngBase,...pngLayers])entry.visible=false;
     else s.entry.visible=false;
     const index=s.target==='whole'?pngLayers.length:s.index+1;
-    pngLayers.splice(index,0,copy);studyIndex=index;
+    pngLayers.splice(index,0,...results);studyIndex=index+results.length-1;
     fragmentSession=fragmentGesture=null;
     showStudioComposition();
-    $('bgFragmentInfo').textContent='Als Ebene übernommen. Die Ausgangsebenen sind ausgeblendet und können wieder eingeblendet werden.';
+    $('bgFragmentInfo').textContent=hasParticles?'Teilchen und Motivrest als getrennte Ebenen übernommen. Die Teilchenebene ist ausgewählt.':
+      separated?'Es sind noch keine sichtbaren Teilchen entstanden. Das Ergebnis wurde als Ebene übernommen.':
+      'Als Ebene übernommen. Die Ausgangsebenen sind ausgeblendet und können wieder eingeblendet werden.';
   }));
 
   function showStudioComposition(){soloLayer.checked=paintSequence.checked=false;fxCompare=false;focusControl.value='off';showPngRows();renderPngStack();}

@@ -1,3 +1,5 @@
+6.16 – Fragmentieren kann Teilchen und Motivrest als getrennte Ebenen übernehmen.
+
 6.15 – Kleinere Fragmente, gezeichnete Linien und deckkräftiger Pigmentstaub, der bei höherem Zerfall erhalten bleibt.
 
 6.14 – „Mit Wasser aufweichen“ erzeugt unter Fragmentieren weiche, durchscheinende Nassstellen ohne Fließrichtung. Größe über „Nassstellen“, Stärke über „Zerfall“.
