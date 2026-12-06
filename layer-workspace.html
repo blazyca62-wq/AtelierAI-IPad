@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.46</title>
+  <title>AtelierAI iPad 6.47</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15016,7 +15016,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="100" value="55"><output id="bgWeatherDensityVal">55 %</output></label>
 <label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
 <label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
-<div class="bg-choice"><button id="bgWeatherPreview" type="button">Vorschau zeigen</button><button id="bgWeatherDirection" type="button" class="secondary" aria-pressed="false">Windrichtung wischen</button><button id="bgWeatherShuffle" type="button" class="secondary">Neu verteilen</button></div>
+<label id="bgWeatherRunoffRow" hidden>Verlaufende Tropfen <input id="bgWeatherRunoff" type="range" min="0" max="100" value="24"><output id="bgWeatherRunoffVal">24 %</output></label>
+<label id="bgWeatherSpeedRow">Geschwindigkeit <input id="bgWeatherSpeed" type="range" min="0" max="220" value="100"><output id="bgWeatherSpeedVal">100 %</output></label>
+<label id="bgWeatherAngleRow">Fallrichtung <input id="bgWeatherAngle" type="range" min="-180" max="180" value="14"><output id="bgWeatherAngleVal">14°</output></label>
+<div class="bg-choice"><button id="bgWeatherPreview" type="button">Vorschau zeigen</button><button id="bgWeatherPause" type="button" class="secondary" aria-pressed="false">Bewegung pausieren</button><button id="bgWeatherDirection" type="button" class="secondary" aria-pressed="false">Richtung wischen</button><button id="bgWeatherShuffle" type="button" class="secondary">Neu verteilen</button></div>
 <div class="bg-choice"><button id="bgWeatherApply" type="button">Als Ebene übernehmen</button><button id="bgWeatherClear" type="button" class="secondary">Vorschau aus</button><button id="bgWeatherWipe" type="button" class="secondary" hidden>Beschlag frei wischen</button></div>
 <p id="bgWeatherInfo" role="status">Für Vorschau oder Übernahme eine Ebenenkomposition öffnen.</p>
 </details></details>
@@ -17684,7 +17687,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   configurePaint();
 
   const weatherTool=$('bgWeatherTool'),weatherKind=$('bgWeatherKind');
-  let weatherDraft=null,weatherDirection=false,weatherAngle=.24,weatherSeed=2880329,weatherFrame=0;
+  let weatherDraft=null,weatherDirection=false,weatherSeed=2880329,weatherFrame=0;
+  let weatherClock=0,weatherLast=0,weatherPaused=false;
+  const weatherFalls=()=>['rain','snow'].includes(weatherKind.value);
+  const weatherMoving=()=>weatherFalls()||weatherKind.value==='wet';
+  const weatherGlass=()=>['wet','frost'].includes(weatherKind.value);
   let frostLayer=null;
   function weatherVisible(){
     return !overlay.hidden&&$('bgVariantStudio').open&&weatherTool.parentElement.open&&weatherTool.open;
@@ -17692,28 +17699,58 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function weatherMessage(message){$('bgWeatherInfo').textContent=message;}
   function syncWeather(){
     const kind=weatherKind.value;
-    for(const key of ['Density','Size','Level'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
+    for(const key of ['Density','Size','Level','Speed','Runoff'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
     $('bgWeatherSizeLabel').textContent={rain:'Tropfengröße',snow:'Flockengröße',mist:'Nebelhöhe',wet:'Tropfengröße',frost:'Unschärfe'}[kind];
     $('bgWeatherLevelRow').hidden=kind!=='mist';
-    $('bgWeatherDirection').hidden=kind!=='rain';
+    $('bgWeatherRunoffRow').hidden=kind!=='wet';
+    $('bgWeatherSpeedRow').hidden=!weatherMoving();
+    $('bgWeatherPause').hidden=!weatherMoving();
+    $('bgWeatherPause').textContent=weatherPaused?'Bewegung fortsetzen':'Bewegung pausieren';
+    $('bgWeatherPause').setAttribute('aria-pressed',String(weatherPaused));
+    $('bgWeatherAngleRow').hidden=!weatherFalls();
+    $('bgWeatherAngleVal').textContent=$('bgWeatherAngle').value+'°';
+    $('bgWeatherDirection').hidden=!weatherFalls();
     $('bgWeatherDirection').setAttribute('aria-pressed',String(weatherDirection));
     $('bgWeatherWipe').hidden=kind!=='frost';
   }
   function weatherOptions(){
     return {kind:weatherKind.value,density:Number($('bgWeatherDensity').value)/100,
       size:Number($('bgWeatherSize').value)/100,level:1-Number($('bgWeatherLevel').value)/100,
-      angle:weatherAngle,seed:weatherSeed};
+      angle:Number($('bgWeatherAngle').value)*Math.PI/180,seed:weatherSeed,
+      speed:Number($('bgWeatherSpeed').value)/100,runoff:Number($('bgWeatherRunoff').value)/100};
   }
-  function makeWeather(width,height){
-    const options=weatherOptions();
-    const glass=options.kind==='wet'||options.kind==='frost';
-    const source=glass?composePngLayers(width,height,false,true):null;
-    return window.AtelierWeather.draw(canvas(width,height),source,options);
+  function makeWeather(width,height,time){
+    const settings=weatherOptions();
+    const source=weatherGlass()?composePngLayers(width,height,false,true):null;
+    return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time});
+  }
+  function stopWeatherClock(){
+    clearTimeout(weatherClock);weatherClock=0;weatherLast=0;
   }
   function clearWeather(){
     weatherDraft=null;weatherDirection=false;
     cancelAnimationFrame(weatherFrame);weatherFrame=0;
+    stopWeatherClock();
     syncWeather();
+  }
+  function animateWeather(){
+    if(weatherClock||weatherPaused||!weatherMoving()||!weatherDraft||
+      !weatherVisible()||document.hidden||fxCompare||busy||!Number($('bgWeatherSpeed').value))return;
+    weatherLast=performance.now();
+    function tick(){
+      weatherClock=0;
+      const draft=weatherDraft;
+      if(!draft||weatherPaused||!weatherMoving()||!weatherVisible()||document.hidden||
+        fxCompare||busy||draft.preview!==pngPreview)return;
+      const now=performance.now(),settings=weatherOptions();
+      if(!settings.speed)return;
+      draft.time+=Math.min(.11,(now-weatherLast)/1000)*settings.speed;
+      weatherLast=now;
+      window.AtelierWeather.draw(draft.image,draft.source,{...settings,time:draft.time});
+      weatherClock=setTimeout(tick,settings.kind==='wet'?80:46);
+      render();
+    }
+    weatherClock=setTimeout(tick,weatherKind.value==='wet'?80:46);
   }
   function queueWeather(){
     if(!pngMode||!pngBase||!pngPreview||busy||!window.AtelierWeather){
@@ -17723,32 +17760,52 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     weatherFrame=requestAnimationFrame(()=>{
       weatherFrame=0;
       if(!weatherVisible()||!pngMode||!pngBase||busy)return;
-      const frame=pngFrame(),scale=Math.min(1,1000/Math.max(frame.width,frame.height));
-      const image=makeWeather(Math.max(1,Math.round(frame.width*scale)),Math.max(1,Math.round(frame.height*scale)));
-      weatherDraft={image,preview:pngPreview};
-      weatherMessage('Vorschau aktiv. Mit „Als Ebene übernehmen“ wird der Effekt gespeichert.');
+      const frame=pngFrame(),scale=Math.min(1,850/Math.max(frame.width,frame.height));
+      const settings=weatherOptions();
+      const sameScene=weatherDraft?.preview===pngPreview&&weatherDraft.kind===settings.kind;
+      const w=Math.max(1,Math.round(frame.width*scale)),h=Math.max(1,Math.round(frame.height*scale));
+      const image=sameScene?weatherDraft.image:canvas(w,h);
+      const source=sameScene?weatherDraft.source:weatherGlass()?composePngLayers(w,h,false,true):null;
+      const time=sameScene?weatherDraft.time:0;
+      weatherDraft={image,source,time,kind:settings.kind,preview:pngPreview};
+      window.AtelierWeather.draw(image,source,{...settings,time});
+      stopWeatherClock();animateWeather();
+      weatherMessage('Mit „Als Ebene übernehmen“ wird der aktuelle Moment als Standbild gespeichert.');
       render();
     });
   }
   function drawWeatherPreview(v){
-    if(!weatherVisible()||fxCompare||weatherDraft?.preview!==pngPreview||!weatherDraft)return;
+    if(!weatherVisible()||fxCompare||!weatherDraft)return;
+    if(weatherDraft.preview!==pngPreview){if(!busy)queueWeather();return;}
+    animateWeather();
     screenCtx.drawImage(weatherDraft.image,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
   }
   function finishWeatherDirection(start,end){
     const dx=end.x-start.x,dy=end.y-start.y;
     if(Math.hypot(dx,dy)<10)return;
     weatherDirection=false;
-    weatherAngle=Math.atan2(dx,dy);
+    $('bgWeatherAngle').value=String(Math.round(Math.atan2(dx,dy)*180/Math.PI));
     syncWeather();queueWeather();
   }
-  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel']){
+  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel','bgWeatherSpeed','bgWeatherAngle','bgWeatherRunoff']){
     $(id).addEventListener('input',()=>{
-      if(weatherKind.value!=='rain')weatherDirection=false;
+      if(!weatherFalls())weatherDirection=false;
       syncWeather();
       if(weatherDraft)queueWeather();
     });
   }
   $('bgWeatherPreview').onclick=queueWeather;
+  $('bgWeatherPause').onclick=()=>{
+    weatherPaused=!weatherPaused;
+    syncWeather();
+    if(weatherPaused)stopWeatherClock();
+    else if(weatherDraft)animateWeather();
+    else queueWeather();
+  };
+  document.addEventListener('visibilitychange',()=>{
+    if(document.hidden)stopWeatherClock();
+    else if(weatherDraft)animateWeather();
+  });
   $('bgWeatherClear').onclick=()=>{clearWeather();weatherMessage('Vorschau ausgeblendet.');render();};
   $('bgWeatherShuffle').onclick=()=>{weatherSeed=(weatherSeed+2654435761)>>>0;queueWeather();};
   $('bgWeatherDirection').onclick=()=>{
@@ -17756,14 +17813,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const activate=!weatherDirection;
     stopFxTools();weatherDirection=activate;
     syncWeather();
-    weatherMessage(activate?'Wische im Bild in die Richtung, in die der Regen fallen soll.':'Windrichtung einstellen beendet.');
+    weatherMessage(activate?'Wische im Bild in die gewünschte Fallrichtung.':'Windrichtung einstellen beendet.');
   };
   weatherTool.addEventListener('toggle',()=>{if(!weatherTool.open){clearWeather();if(pngMode&&pngPreview)render();}});
   $('bgWeatherApply').onclick=()=>{
     if(!pngMode||!pngBase||!window.AtelierWeather||busy)return;
     const kind=weatherKind.value,name=weatherKind.selectedOptions[0].textContent;
+    const time=weatherDraft?.kind===kind&&weatherDraft.preview===pngPreview?weatherDraft.time:0;
+    stopWeatherClock();
     runIdea(async()=>{
-      const frame=pngFrame(),out=makeWeather(frame.width,frame.height);
+      const frame=pngFrame(),out=makeWeather(frame.width,frame.height,time);
       const copy=frameEntry(pngBase,name,out);
       Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
       copy.data=await bridge.encodeCanvas(out);
