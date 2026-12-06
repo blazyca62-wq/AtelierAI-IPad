@@ -1,3 +1,7 @@
+6.21 – Konturen auflösen: „Nur Innenlöcher“ weicht eingeschlossene Lücken gezielt auf, auch bei halbtransparenten Löchern.
+
+6.20 – Konturen auflösen: „Auch Farbkanten“ bearbeitet zusätzlich deutliche Farbgrenzen in deckenden Bildteilen.
+
 6.19 – „Aquarell im Wasser“ ersetzt „Mit Wasser aufweichen“. Pigmente verteilen sich weich um das Motiv und steigen als Farbwolke nach oben.
 
 6.18 – „Verwischen“ blendet Wischspuren weicher ein und aktualisiert die Vorschau mit geringerem Rechenaufwand.
