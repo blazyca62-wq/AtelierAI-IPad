@@ -1,3 +1,4 @@
+6.30 – „Farbe fragmentieren“ im Kreativstudio: Farbe antippen, Farbähnlichkeit und Stärke einstellen, optional Richtung wischen.
 6.29 – „Aus dem Hintergrund wachsen“ zeichnet einzelne, weich auslaufende Strähnen aus den Farben unmittelbar neben der Motivkante.
 
 6.28 – „Aus dem Hintergrund wachsen“ übernimmt Struktur aus sichtbaren unteren Ebenen. Automatisch, per Startpunkt oder Linie. Die Struktur bleibt eine eigene Ebene.
