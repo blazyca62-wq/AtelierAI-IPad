@@ -1,3 +1,5 @@
+6.58 – Ebenen-PNG und Projektübernahme erhalten den sichtbaren Bildaufbau, wenn das Format des eingepassten Hintergrunds sichtbare Bildteile abschneiden würde.
+
 6.57 – Foto, kreative Ausgabe und Raster werden auch in der Hauptansicht an derselben ursprünglichen Fotokante begrenzt. Das Raster wird vor dem Begrenzen in den bisherigen Bildkoordinaten berechnet.
 
 6.56 – Überstehende Ganzbild-Effekte werden an den ursprünglichen Bildkanten abgeschnitten. Transparente Foto-Ränder bleiben transparent. Ausgabeformat und Rastergeometrie bleiben erhalten.
