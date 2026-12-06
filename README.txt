@@ -1,3 +1,5 @@
+6.25 – „In Pigment zerfließen“ unter Fragmentieren. Eine gezeichnete Linie löst Pigmentkörner und einen weichen Farbschleier aus.
+
 6.24 – Startpunkte per Antippen in Fragmentieren sowie in Konturen auflösen. Bei Konturen kann die Reichweite um den Punkt geregelt werden.
 
 6.23 – Regler für Fragmentierung und Konturen reagieren am unteren Ende feiner. Verschmelzen blendet den Effekt ab null sanft ein.
