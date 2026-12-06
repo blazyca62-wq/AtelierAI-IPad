@@ -1,3 +1,5 @@
+6.43 – Pigmentstaub und Farbe fragmentieren → Pigmentstaub: Staubmenge von 25 bis 300 Prozent mit Vorschau. 100 Prozent entsprechen der bisherigen Partikeldichte.
+
 6.42 – Wind: Zerfall und Stückgröße nutzen beim Ziehen eine schnelle Vorschau mit vereinfachten feinen Fragmenten. „Übernehmen“ berechnet die gewählte Stückgröße in voller Auflösung.
 
 6.41 – Wind: Zerfall und Stückgröße reagieren beim Ziehen direkt. Die aufwendige Bildvorschau aktualisiert sich in einer kurzen Pause oder beim Loslassen.

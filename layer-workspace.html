@@ -14944,6 +14944,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
 <label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="3"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label><span id="bgFragmentAmountLabel">Zerfall</span> <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
+<label id="bgDustDensityRow" hidden>Staubmenge <input id="bgDustDensity" type="range" min="25" max="300" step="5" value="100"><output id="bgDustDensityVal">100 %</output></label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <div class="bg-choice"><button id="bgFragmentPoint" type="button" class="secondary" disabled>Startpunkt setzen</button><button id="bgFragmentPointClear" type="button" class="secondary" hidden>Startpunkt entfernen</button></div>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
@@ -16174,7 +16175,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
     const random=fragmentRandom(3639);
     const dust=mode==='dust',scatter=canvas(w,h),paint=scatter.getContext('2d');
-    const density=dust?Math.round(25500-11500*grain):180;
+    const density=dust?Math.round((25500-11500*grain)*Number($('bgDustDensity').value)/100):180;
+    const angle=Math.atan2(direction.y,direction.x);
     const left=Math.max(0,mx-bounds.rx),top=Math.max(0,my-bounds.ry);
     // Color is sampled from the original where each grain or drop lifts.
     for(let n=0;n<density;n++){
@@ -16202,20 +16204,25 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const radius=span*(dust?.00068+.0010*grain+(.0028+.014*grain)*speck**5:
         .0007+(.002+.047*grain**1.8)*speck);
       const alpha=local*pixels[i+3]/255*fragmentSmooth(-.11,.035,edge)*(dust?.88+.12*variation:.20+.24*variation);
+      const color=pixels[i]+','+pixels[i+1]+','+pixels[i+2];
+      const stretch=dust?1+travel*.36:1.55+variation;
+      if(dust&&(speck<.94||radius<2)){
+        paint.fillStyle='rgba('+color+','+alpha+')';
+        paint.beginPath();
+        paint.ellipse(x,y,radius*stretch,radius,angle+spread,0,Math.PI*2);
+        paint.fill();
+        continue;
+      }
       paint.save();
       paint.translate(x,y);
-      paint.rotate(Math.atan2(direction.y,direction.x)+spread);
-      paint.scale(dust?1+travel*.36:1.55+variation,1);
-      const color=pixels[i]+','+pixels[i+1]+','+pixels[i+2];
-      if(dust&&(speck<.94||radius<2))paint.fillStyle='rgba('+color+','+alpha+')';
-      else{
-        const wash=paint.createRadialGradient(0,0,0,0,0,radius);
-        wash.addColorStop(0,'rgba('+color+','+alpha*.55+')');
-        wash.addColorStop(.63,'rgba('+color+','+alpha*.66+')');
-        wash.addColorStop(.83,'rgba('+color+','+alpha+')');
-        wash.addColorStop(1,'rgba('+color+',0)');
-        paint.fillStyle=wash;
-      }
+      paint.rotate(angle+spread);
+      paint.scale(stretch,1);
+      const wash=paint.createRadialGradient(0,0,0,0,0,radius);
+      wash.addColorStop(0,'rgba('+color+','+alpha*.55+')');
+      wash.addColorStop(.63,'rgba('+color+','+alpha*.66+')');
+      wash.addColorStop(.83,'rgba('+color+','+alpha+')');
+      wash.addColorStop(1,'rgba('+color+',0)');
+      paint.fillStyle=wash;
       paint.beginPath();paint.arc(0,0,radius,0,Math.PI*2);paint.fill();
       paint.restore();
     }
@@ -16956,6 +16963,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentTargetRow').hidden=growth||pigmentLook&&!oil;
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode)||pickedColor||pigmentLook;
     $('bgFragmentColorShapeRow').hidden=!pickedColor;
+    const dust=mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust';
+    $('bgDustDensityRow').hidden=!dust;
+    $('bgDustDensity').disabled=busy;
     $('bgFragmentPigmentUndo').hidden=mode!=='pigmentLine'||!session?.pigmentPaths.length;
     $('bgFragmentPigmentUndo').disabled=busy;
     $('bgPigmentDirectionRow').hidden=!active||!manualPigment||oil||!session?.pigmentPaths.length;
@@ -16971,7 +16981,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentPointClear').hidden=pickedColor||!session?.start;
     $('bgFragmentSeparateRow').hidden=growth||!fragmentCanSeparate(mode);
     $('bgFragmentApply').textContent=growth?'Struktur als Ebene übernehmen':fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
-    $('bgFragmentSizeLabel').textContent=oil?'Strichgröße':growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust'?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentSizeLabel').textContent=oil?'Strichgröße':growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||dust?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase||(growth&&studyIndex<0);
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length)||(pickedColor&&!session.colorPoint)||(mode==='pigmentLine'&&!session.pigmentPaths.length)||(growth&&session.growthMode!=='auto'&&!session.growthPath.length);
@@ -17276,6 +17286,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentColorShape').addEventListener('change',()=>{syncFragment();updateFragmentPieces();});
   $('bgFragmentAmount').addEventListener('input',()=>{
     $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
+  });
+  $('bgDustDensity').addEventListener('input',()=>{
+    $('bgDustDensityVal').textContent=$('bgDustDensity').value+' %';
+    if(fragmentValid())queueFragment();
   });
   $('bgFragmentSeparate').addEventListener('change',syncFragment);
   $('bgFragmentColorTolerance').addEventListener('input',()=>{
