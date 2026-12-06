@@ -16531,12 +16531,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return out;
   }
   const oilBrushes={
-    adaptive:{length:1.30,width:.61,opacity:.67,relief:.022,edge:.86},
-    soft:{length:1.08,width:.76,opacity:.59,relief:.019,edge:.95},
-    water:{length:2.55,width:.25,opacity:.48,relief:.014,edge:.92},
-    bristle:{length:1.88,width:.47,opacity:.80,relief:.040,edge:.72},
-    dab:{length:.76,width:.78,opacity:.84,relief:.043,edge:.69},
-    impasto:{length:1.19,width:.78,opacity:.90,relief:.13,edge:.64}
+    adaptive:{length:1.38,width:.70,opacity:.94,relief:.055,edge:.67,base:.53},
+    soft:{length:1.12,width:.82,opacity:.83,relief:.034,edge:.88,base:.40},
+    water:{length:2.84,width:.27,opacity:.73,relief:.046,edge:.92,base:0},
+    bristle:{length:1.92,width:.57,opacity:1,relief:.092,edge:.48,base:.68},
+    dab:{length:.90,width:.90,opacity:1,relief:.070,edge:.51,base:.67},
+    impasto:{length:1.24,width:.91,opacity:1,relief:.17,edge:.46,base:.72}
   };
   function renderPigmentOil(out,session,amount,size,palette,region,manual,kind='adaptive'){
     const profile=oilBrushes[kind];
@@ -16546,7 +16546,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const ctx=out.getContext('2d',{willReadFrequently:true});
     const image=ctx.getImageData(0,0,w,h),pixels=image.data;
     const paint=canvas(w,h),brush=paint.getContext('2d');
-    const spacing=Math.max(2.1,Math.min(w,h)*(.0048+.015*size),Math.sqrt(w*h/11500));
+    const spacing=Math.max(2.1,Math.min(w,h)*(.0048+(water?.014:.024)*size),Math.sqrt(w*h/11500));
+    let underpaint=null;
+    if(!manual&&profile.base){
+      // Downsample to average photo detail over a brush footprint, then soften the enlarged color fields.
+      const cell=Math.max(2,spacing*(soft?.67:.85));
+      const small=canvas(Math.max(1,Math.round(w/cell)),Math.max(1,Math.round(h/cell)));
+      const smallCtx=small.getContext('2d');
+      smallCtx.imageSmoothingQuality='high';
+      smallCtx.drawImage(out,0,0,small.width,small.height);
+      brush.drawImage(small,0,0,w,h);
+      underpaint=brush.getImageData(0,0,w,h).data;
+      brush.clearRect(0,0,w,h);
+    }
     const random=fragmentRandom(91071);
     const pixel=(x,y)=>fragmentPixel(w,h,x,y);
     const distance=(a,b)=>Math.max(Math.abs(pixels[a]-pixels[b]),Math.abs(pixels[a+1]-pixels[b+1]),Math.abs(pixels[a+2]-pixels[b+2]));
@@ -16584,11 +16596,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const colors=palette?.pixels??pixels;
       if(!colors[swatch+3])return;
       const bend=(random()-.5)*width*.65;
-      const paletteMix=manual?1:water?.23:soft?.32:kind==='adaptive'?.36:.78;
-      const body=[0,1,2].map(c=>pixels[p+c]+(colors[swatch+c]-pixels[p+c])*paletteMix);
+      const paletteMix=manual?0:water?.28:soft?.36:kind==='adaptive'?.48:.73;
+      const body=[0,1,2].map(c=>{
+        const local=underpaint?.[p+3]>16?pixels[p+c]+(underpaint[p+c]-pixels[p+c])*(soft?.48:.61):pixels[p+c];
+        return local+(colors[swatch+c]-local)*paletteMix;
+      });
       const quiet=water||soft||kind==='adaptive';
-      const opacity=manual?Math.max(.69,profile.opacity):
-        profile.opacity*(quiet?(water?.27:.36)+(water?.46:.57)*contrast:1);
+      const opacity=manual?Math.max(.87,profile.opacity):
+        profile.opacity*(quiet?(water?.50:.59)+(water?.43:.37)*contrast:1);
       // Shade with the sampled paint color. Dark strokes never receive white bristle marks.
       const relief=profile.relief*(.70+.50*random())*(quiet&&!manual?.56+.44*detail:1);
       function paintColor(light,alpha){
@@ -16612,8 +16627,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       brush.closePath();
       const load=brush.createLinearGradient(-length*.24,-width,length*.24,width);
       load.addColorStop(0,paintColor(relief*.36,.12));
-      load.addColorStop(.24,paintColor(relief,manual?.91:.79));
-      load.addColorStop(.57,paintColor(0,manual?.98:.89));
+      load.addColorStop(.24,paintColor(relief,soft?.69:.96));
+      load.addColorStop(.57,paintColor(0,soft?.86:1));
       load.addColorStop(.83,paintColor(-relief,.72));
       load.addColorStop(1,paintColor(-relief,.10));
       brush.fillStyle=load;
@@ -16625,7 +16640,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           brush.beginPath();
           brush.moveTo(-length*(.38+.53*random()),across);
           brush.quadraticCurveTo(0,across+bend,length*(.40+.54*random()),across*.9);
-          brush.lineWidth=Math.max(.35,width*(bristle?.085:.19));
+          brush.lineWidth=Math.max(.38,width*(bristle?.13:.19));
           brush.strokeStyle=paintColor(relief*(hair%2?-.72:.68),bristle?.43:.52);
           brush.stroke();
         }
@@ -16651,7 +16666,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
       }
     }else{
-      for(const scale of water?[1]:[1.42,.78]){
+      for(const scale of water?[1]:[1.39,.88]){
         const step=spacing*scale;
         const dx=step*(water?1.55:1),dy=step*(water?.72:1);
         for(let top=0;top<h;top+=dy)for(let left=0;left<w;left+=dx){
@@ -16659,20 +16674,37 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           const center=pixel(x,y);
           const variation=Math.max(distance(center,pixel(x+step,y)),distance(center,pixel(x,y+step)));
           if(scale<1&&variation<(soft?14:20))continue;
-          if(water&&(variation<6||random()<.23))continue;
+          if(water&&(variation<4||random()<.16))continue;
           stroke(x,y,0,scale);
         }
       }
     }
 
-    // Only the original RGB channels change. Cutouts keep their exact alpha.
+    // Blend in an underpainting and strokes while retaining the original alpha and silhouette.
     const marks=brush.getImageData(0,0,w,h).data;
+    let coverage=null;
+    if(underpaint&&region){
+      const selection=canvas(w,h),mask=selection.getContext('2d');
+      mask.fill(region);
+      coverage=mask.getImageData(0,0,w,h).data;
+    }
+    const strength=amount**.72;
     for(let i=0;i<pixels.length;i+=4){
-      if(!pixels[i+3]||!marks[i+3])continue;
-      // Large color differences usually mark a silhouette or a narrow detail.
-      const delta=Math.max(Math.abs(marks[i]-pixels[i]),Math.abs(marks[i+1]-pixels[i+1]),Math.abs(marks[i+2]-pixels[i+2]));
-      const mix=amount*(marks[i+3]/255)*(1-profile.edge*fragmentSmooth(15,67,delta));
-      for(let c=0;c<3;c++)pixels[i+c]+=(marks[i+c]-pixels[i+c])*mix;
+      if(!pixels[i+3])continue;
+      let baseMix=0,strokeMix=0;
+      if(underpaint?.[i+3]){
+        const d=Math.max(Math.abs(underpaint[i]-pixels[i]),Math.abs(underpaint[i+1]-pixels[i+1]),Math.abs(underpaint[i+2]-pixels[i+2]));
+        baseMix=profile.base*(coverage?coverage[i+3]/255:1)*(underpaint[i+3]/255)*(1-profile.edge*fragmentSmooth(17,77,d));
+      }
+      if(marks[i+3]){
+        const d=Math.max(Math.abs(marks[i]-pixels[i]),Math.abs(marks[i+1]-pixels[i+1]),Math.abs(marks[i+2]-pixels[i+2]));
+        strokeMix=marks[i+3]/255*(1-profile.edge*fragmentSmooth(14,80,d));
+      }
+      for(let c=0;c<3;c++){
+        const original=pixels[i+c];
+        const ground=baseMix?original+(underpaint[i+c]-original)*baseMix:original;
+        pixels[i+c]=original+(ground+(marks[i+c]-ground)*strokeMix-original)*strength;
+      }
     }
     ctx.putImageData(image,0,0);
     return out;
