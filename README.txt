@@ -1,3 +1,5 @@
+6.11 – Fragmentieren mit Stückgröße und Stückform. Schollen, unregelmäßige Fetzen, Linien und Verwischen lassen sich mit allen drei Zerfallseffekten kombinieren.
+
 6.10 – Ebenen → Kreativstudio → Bildaufbau → Fragmentieren. Wind, Sprengung und Abblättern mit Vorschau und Übernahme als neue Ebene.
 
 6.09 – KI-Parameter werden gespeichert. Die Anzeige am Startknopf nennt Modus, Stärke und Parameterprofil. Das Scriptable-Skript 6.08 ist kompatibel.
