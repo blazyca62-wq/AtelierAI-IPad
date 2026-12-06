@@ -1,3 +1,7 @@
+6.46 – Ebenen → Kreativstudio → Wetter & Scheibe. Regen, Schnee, Bodennebel, nasse und beschlagene Scheibe. Dichte und Größe einstellen, mit „Vorschau zeigen“ ansehen und als eigene Ebene übernehmen.
+
+Beim Regen „Windrichtung wischen“ antippen und die Fallrichtung im Bild vorgeben. Bodennebel lässt sich zwischen die Motivebenen schieben. Die Scheibeneffekte rechnen mit der sichtbaren Komposition zum Zeitpunkt der Übernahme. Für ein Sichtfenster bei der beschlagenen Scheibe „Beschlag frei wischen“ wählen und mit Finger oder Pencil über das Bild malen.
+
 6.45 – Ebenen → Kreativstudio → Malen & Farbauftrag. Farben ineinanderziehen (weich oder kämmen), Farbe spritzen (Nebel, Pinselspritzer oder nasse Kleckse), Schabespuren, Farbe auftupfen, Pigment an Kanten, Monotypie, Spachtelkante und trockener Leinwandpinsel.
 
 Pinsel einschalten und direkt ins Bild malen. Zwei Finger zoomen und verschieben. Vor dem Übernehmen lassen sich der letzte Strich oder alle Vorschau-Striche zurücknehmen. Farbaufträge werden als transparente Ebene übernommen, Schabespuren als Maske auf der gewählten Ebene.

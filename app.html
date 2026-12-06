@@ -11,7 +11,8 @@
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
-  <title>AtelierAI iPad 6.45</title>
+  <script src="./atelier-weather.js"></script>
+  <title>AtelierAI iPad 6.46</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1308,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.45</div>
+    <div class="title">AtelierAI 6.46</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15280,7 +15281,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.45</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.46</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15498,7 +15499,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Untere Ebenen durchmalen</summary><p class="studio-purpose">Gewählte Motivebene · Untere Bildteile gezielt hineinmalen.</p><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Mit den Reglern hier einstellen. Zwei Finger zoomen weiterhin die Ansicht.</p><label>Pinselgröße <input id="bgRevealBrushSize" type="range" min="2" max="600" value="100"><output id="bgRevealBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgRevealBrushStrength" type="range" min="1" max="100" value="40"><output id="bgRevealBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgRevealBrushEdge" type="range" min="0" max="100" value="75"><output id="bgRevealBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Zwei Varianten zusammenmalen</summary><p class="studio-purpose">Gewählte Ebene · Zwei Fassungen mit dem Pencil mischen.</p><p>Die zu bearbeitende Ebene wählen. Als zweite Fassung ein Bild laden oder eine gesicherte Kompositionsvariante wählen. Mit dem weichen Pinsel nur die gewünschten Stellen sichtbar machen.</p><label>Gesicherte Variante <select id="bgVariantPaintSelect"><option value="">Variante wählen</option></select></label><button id="bgVariantPaintUse" type="button">Gewählte Variante als Pinselfarbe laden</button><button id="bgVariantPaintLoad" type="button">Zweite Fassung als Bild laden</button><input id="bgVariantPaintInput" type="file" accept="image/*" hidden><p id="bgVariantPaintInfo">Noch keine zweite Fassung geladen.</p><div class="bg-choice"><button id="bgVariantPaintBrush" type="button" aria-pressed="false">Varianten-Pinsel einschalten</button><button id="bgVariantPaintOff" class="secondary" type="button">Pinsel aus</button></div><label>Pinselgröße <input id="bgVariantBrushSize" type="range" min="2" max="600" value="100"><output id="bgVariantBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgVariantBrushStrength" type="range" min="1" max="100" value="40"><output id="bgVariantBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgVariantBrushEdge" type="range" min="0" max="100" value="75"><output id="bgVariantBrushEdgeVal">75 %</output></label><label>Gesamtwirkung <input id="bgVariantPaintStrength" type="range" min="0" max="100" value="100"><output id="bgVariantPaintStrengthVal">100 %</output></label><button id="bgVariantPaintReset" class="secondary" type="button">Gemalte Varianten-Mischung zurücksetzen</button><p>Die äußere Motivform bleibt erhalten. Zwei Finger zoomen. „Aufbau-Schritt zurück“ nimmt den letzten Pinselstrich zurück. Die zweite Fassung und die gemalten Stellen werden im Projekt gespeichert.</p></details></details><details data-studio-category><summary>Malerische Oberfläche</summary><details data-studio-tool id="bgColorBreakTool"><summary>Farben durchbrechen lassen</summary><p class="studio-purpose">Gesamtbild · Farbflecken verbinden Motive und Hintergrund.</p><p>Verteilt Farben der sichtbaren Ebenen an anderen Stellen im Bild. Das Ergebnis liegt als transparente Ebene über dem Aufbau.</p>
 <label>Farbquelle <select id="bgColorBreakSource"><option value="layers">Farben zwischen Ebenen austauschen</option><option value="base">Farben des Hintergrunds verteilen</option></select></label>
 <label>Fleckengröße <input id="bgColorBreakSize" type="range" min="1" max="30" value="9"><output id="bgColorBreakSizeVal">9 %</output></label><label>Anzahl <input id="bgColorBreakCount" type="range" min="8" max="160" value="40"><output id="bgColorBreakCountVal">40</output></label><label>Stärke <input id="bgColorBreakStrength" type="range" min="0" max="100" value="25"><output id="bgColorBreakStrengthVal">25 %</output></label>
-<button id="bgColorBreakCreate" type="button">Farbflecken erstellen / aktualisieren</button><button id="bgColorBreakShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgColorBreakReset" class="secondary" type="button">Farbflecken zurücksetzen</button><p>Größe, Anzahl oder Farbquelle ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort auf die erstellte Ebene. Freie Bildstellen bleiben transparent. Mit „Weich radieren &amp; malen“ lassen sich einzelne Flecken entfernen.</p></details><details data-studio-tool id="bgPaletteKnifeTool"><summary>Spachtelflächen über das Bild</summary><p class="studio-purpose">Gesamtbild · Breite Farbzüge verbinden mehrere Ebenen.</p><p>Nimmt Farben aus deinem Bild auf und verteilt unregelmäßige, längliche Farbzüge als eigene transparente Ebene.</p><label>Flächengröße <input id="bgPaletteKnifeSize" type="range" min="1" max="30" value="12"><output id="bgPaletteKnifeSizeVal">12 %</output></label><label>Anzahl <input id="bgPaletteKnifeCount" type="range" min="8" max="160" value="28"><output id="bgPaletteKnifeCountVal">28</output></label><label>Richtung <select id="bgPaletteKnifeDirection"><option value="mixed">Frei gemischt</option><option value="horizontal">Waagerecht</option><option value="vertical">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Stärke <input id="bgPaletteKnifeStrength" type="range" min="0" max="100" value="35"><output id="bgPaletteKnifeStrengthVal">35 %</output></label><button id="bgPaletteKnifeCreate" type="button">Spachtelflächen erstellen / aktualisieren</button><button id="bgPaletteKnifeShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgPaletteKnifeReset" class="secondary" type="button">Spachtelflächen zurücksetzen</button><p>Größe, Anzahl oder Richtung ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort. Die neue Ebene kannst du verschieben, radieren und in anderen Modulen bearbeiten. Die ursprünglichen Ebenen bleiben erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Kontur als eigene Ebene</summary><p class="studio-purpose">Gewählte Ebene · Umriss als neue Ebene.</p><label>Breite <input id="bgOutlineWidth" type="range" min="1" max="30" value="4"><output id="bgOutlineWidthVal">4 px</output></label><label>Konturfarbe <input id="bgOutlineColor" type="color" value="#334f73"></label><button id="bgOutlineCreate" type="button">Konturebene erstellen</button><button id="bgOutlineReset" class="secondary" type="button">Kontur zurücksetzen</button><p>Erzeugt den äußeren Umriss und die Ränder transparenter Lücken. Die neue Kontur lässt sich einfärben oder über Doppelbelichtung mit einem Bild füllen.</p></details><details data-lab-idea data-studio-tool><summary>Farbige Versatzkopie</summary><p class="studio-purpose">Gewählte Ebene · Farbige Kopie dahinterlegen.</p><label>Farbe <input id="bgEchoColor" type="color" value="#bd6485"></label><label>Richtung <select id="bgEchoDirection"><option value="se">Rechts unten</option><option value="ne">Rechts oben</option><option value="sw">Links unten</option><option value="nw">Links oben</option></select></label><label>Versatz <input id="bgEchoOffset" type="range" min="1" max="100" value="12"><output id="bgEchoOffsetVal">12 px</output></label><button id="bgEchoCreate" type="button">Farbkopie hinter das Motiv legen</button><button id="bgEchoReset" class="secondary" type="button">Farbversatz zurücksetzen</button><p>Die Kopie startet mit 55 % Deckkraft. Danach wie jede andere Ebene verschieben, radieren oder gestalten.</p></details><details data-lab-idea data-studio-tool><summary>Streifengruppen gegeneinander versetzen</summary><p class="studio-purpose">Gewählte Streifenebene · Bildausschnitte verschieben.</p><p>Für bereits freigestellte, getrennte Streifen. Zusammenhängende Streifen werden abwechselnd auf Gruppen verteilt; nur die Bildausschnitte werden versetzt.</p><label>Gruppen <select id="bgStripeCount"><option value="2">2 Gruppen</option><option value="3" selected>3 Gruppen</option></select></label><label>Bildversatz <input id="bgStripeOffset" type="range" min="0" max="10" value="2"><output id="bgStripeOffsetVal">2 %</output></label><button id="bgStripeCreate" type="button">Streifengruppen erstellen</button><button id="bgStripeReset" class="secondary" type="button">Streifengruppen zurücksetzen</button><p>Die Originalebene bleibt ausgeblendet erhalten. Jede Gruppe lässt sich anschließend mit Doppelbelichtung separat füllen oder verschieben.</p></details></details><details data-studio-category><summary>Varianten</summary><details data-studio-tool><summary>Kompositionsvarianten</summary><p class="studio-purpose">Gesamtbild · Fassungen sichern und vergleichen.</p><label>Name <input id="bgVariantName" type="text" maxlength="60" placeholder="z. B. Abendlicht"></label>
+<button id="bgColorBreakCreate" type="button">Farbflecken erstellen / aktualisieren</button><button id="bgColorBreakShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgColorBreakReset" class="secondary" type="button">Farbflecken zurücksetzen</button><p>Größe, Anzahl oder Farbquelle ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort auf die erstellte Ebene. Freie Bildstellen bleiben transparent. Mit „Weich radieren &amp; malen“ lassen sich einzelne Flecken entfernen.</p></details><details data-studio-tool id="bgPaletteKnifeTool"><summary>Spachtelflächen über das Bild</summary><p class="studio-purpose">Gesamtbild · Breite Farbzüge verbinden mehrere Ebenen.</p><p>Nimmt Farben aus deinem Bild auf und verteilt unregelmäßige, längliche Farbzüge als eigene transparente Ebene.</p><label>Flächengröße <input id="bgPaletteKnifeSize" type="range" min="1" max="30" value="12"><output id="bgPaletteKnifeSizeVal">12 %</output></label><label>Anzahl <input id="bgPaletteKnifeCount" type="range" min="8" max="160" value="28"><output id="bgPaletteKnifeCountVal">28</output></label><label>Richtung <select id="bgPaletteKnifeDirection"><option value="mixed">Frei gemischt</option><option value="horizontal">Waagerecht</option><option value="vertical">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Stärke <input id="bgPaletteKnifeStrength" type="range" min="0" max="100" value="35"><output id="bgPaletteKnifeStrengthVal">35 %</output></label><button id="bgPaletteKnifeCreate" type="button">Spachtelflächen erstellen / aktualisieren</button><button id="bgPaletteKnifeShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgPaletteKnifeReset" class="secondary" type="button">Spachtelflächen zurücksetzen</button><p>Größe, Anzahl oder Richtung ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort. Die neue Ebene kannst du verschieben, radieren und in anderen Modulen bearbeiten. Die ursprünglichen Ebenen bleiben erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Kontur als eigene Ebene</summary><p class="studio-purpose">Gewählte Ebene · Umriss als neue Ebene.</p><label>Breite <input id="bgOutlineWidth" type="range" min="1" max="30" value="4"><output id="bgOutlineWidthVal">4 px</output></label><label>Konturfarbe <input id="bgOutlineColor" type="color" value="#334f73"></label><button id="bgOutlineCreate" type="button">Konturebene erstellen</button><button id="bgOutlineReset" class="secondary" type="button">Kontur zurücksetzen</button><p>Erzeugt den äußeren Umriss und die Ränder transparenter Lücken. Die neue Kontur lässt sich einfärben oder über Doppelbelichtung mit einem Bild füllen.</p></details><details data-lab-idea data-studio-tool><summary>Farbige Versatzkopie</summary><p class="studio-purpose">Gewählte Ebene · Farbige Kopie dahinterlegen.</p><label>Farbe <input id="bgEchoColor" type="color" value="#bd6485"></label><label>Richtung <select id="bgEchoDirection"><option value="se">Rechts unten</option><option value="ne">Rechts oben</option><option value="sw">Links unten</option><option value="nw">Links oben</option></select></label><label>Versatz <input id="bgEchoOffset" type="range" min="1" max="100" value="12"><output id="bgEchoOffsetVal">12 px</output></label><button id="bgEchoCreate" type="button">Farbkopie hinter das Motiv legen</button><button id="bgEchoReset" class="secondary" type="button">Farbversatz zurücksetzen</button><p>Die Kopie startet mit 55 % Deckkraft. Danach wie jede andere Ebene verschieben, radieren oder gestalten.</p></details><details data-lab-idea data-studio-tool><summary>Streifengruppen gegeneinander versetzen</summary><p class="studio-purpose">Gewählte Streifenebene · Bildausschnitte verschieben.</p><p>Für bereits freigestellte, getrennte Streifen. Zusammenhängende Streifen werden abwechselnd auf Gruppen verteilt; nur die Bildausschnitte werden versetzt.</p><label>Gruppen <select id="bgStripeCount"><option value="2">2 Gruppen</option><option value="3" selected>3 Gruppen</option></select></label><label>Bildversatz <input id="bgStripeOffset" type="range" min="0" max="10" value="2"><output id="bgStripeOffsetVal">2 %</output></label><button id="bgStripeCreate" type="button">Streifengruppen erstellen</button><button id="bgStripeReset" class="secondary" type="button">Streifengruppen zurücksetzen</button><p>Die Originalebene bleibt ausgeblendet erhalten. Jede Gruppe lässt sich anschließend mit Doppelbelichtung separat füllen oder verschieben.</p></details></details><details data-studio-category><summary>Wetter &amp; Scheibe</summary>
+<details id="bgWeatherTool" data-studio-tool><summary>Regen, Schnee, Nebel &amp; Fensterscheibe</summary>
+<p class="studio-purpose">Neue Ebene · Wetter und Scheibeneffekte kombinieren.</p>
+<label>Effekt <select id="bgWeatherKind"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="mist">Bodennebel</option><option value="wet">Nasse Scheibe</option><option value="frost">Beschlagene Scheibe</option></select></label>
+<label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="100" value="55"><output id="bgWeatherDensityVal">55 %</output></label>
+<label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
+<label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
+<div class="bg-choice"><button id="bgWeatherPreview" type="button">Vorschau zeigen</button><button id="bgWeatherDirection" type="button" class="secondary" aria-pressed="false">Windrichtung wischen</button><button id="bgWeatherShuffle" type="button" class="secondary">Neu verteilen</button></div>
+<div class="bg-choice"><button id="bgWeatherApply" type="button">Als Ebene übernehmen</button><button id="bgWeatherClear" type="button" class="secondary">Vorschau aus</button><button id="bgWeatherWipe" type="button" class="secondary" hidden>Beschlag frei wischen</button></div>
+<p id="bgWeatherInfo" role="status">Für Vorschau oder Übernahme eine Ebenenkomposition öffnen.</p>
+</details></details>
+<details data-studio-category><summary>Varianten</summary><details data-studio-tool><summary>Kompositionsvarianten</summary><p class="studio-purpose">Gesamtbild · Fassungen sichern und vergleichen.</p><label>Name <input id="bgVariantName" type="text" maxlength="60" placeholder="z. B. Abendlicht"></label>
 <button id="bgVariantSave" type="button">Aktuellen Aufbau als Variante sichern</button>
 <label>Gesicherte Varianten <select id="bgVariantSelect"><option value="">Noch keine Variante</option></select></label>
 <button id="bgVariantLoad" class="secondary" type="button">Variante anzeigen</button><button id="bgVariantDelete" class="secondary" type="button">Gewählte Variante löschen</button>
@@ -18203,6 +18215,110 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   configurePaint();
 
+  const weatherTool=$('bgWeatherTool'),weatherKind=$('bgWeatherKind');
+  let weatherDraft=null,weatherDirection=false,weatherAngle=.24,weatherSeed=2880329,weatherFrame=0;
+  let frostLayer=null;
+  function weatherVisible(){
+    return !overlay.hidden&&$('bgVariantStudio').open&&weatherTool.parentElement.open&&weatherTool.open;
+  }
+  function weatherMessage(message){$('bgWeatherInfo').textContent=message;}
+  function syncWeather(){
+    const kind=weatherKind.value;
+    for(const key of ['Density','Size','Level'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
+    $('bgWeatherSizeLabel').textContent={rain:'Tropfengröße',snow:'Flockengröße',mist:'Nebelhöhe',wet:'Tropfengröße',frost:'Unschärfe'}[kind];
+    $('bgWeatherLevelRow').hidden=kind!=='mist';
+    $('bgWeatherDirection').hidden=kind!=='rain';
+    $('bgWeatherDirection').setAttribute('aria-pressed',String(weatherDirection));
+    $('bgWeatherWipe').hidden=kind!=='frost';
+  }
+  function weatherOptions(){
+    return {kind:weatherKind.value,density:Number($('bgWeatherDensity').value)/100,
+      size:Number($('bgWeatherSize').value)/100,level:1-Number($('bgWeatherLevel').value)/100,
+      angle:weatherAngle,seed:weatherSeed};
+  }
+  function makeWeather(width,height){
+    const options=weatherOptions();
+    const glass=options.kind==='wet'||options.kind==='frost';
+    const source=glass?composePngLayers(width,height,false,true):null;
+    return window.AtelierWeather.draw(canvas(width,height),source,options);
+  }
+  function clearWeather(){
+    weatherDraft=null;weatherDirection=false;
+    cancelAnimationFrame(weatherFrame);weatherFrame=0;
+    syncWeather();
+  }
+  function queueWeather(){
+    if(!pngMode||!pngBase||!pngPreview||busy||!window.AtelierWeather){
+      weatherMessage('Öffne zuerst ein Bild im Ebenenmodus.');return;
+    }
+    if(weatherFrame)return;
+    weatherFrame=requestAnimationFrame(()=>{
+      weatherFrame=0;
+      if(!weatherVisible()||!pngMode||!pngBase||busy)return;
+      const frame=pngFrame(),scale=Math.min(1,1000/Math.max(frame.width,frame.height));
+      const image=makeWeather(Math.max(1,Math.round(frame.width*scale)),Math.max(1,Math.round(frame.height*scale)));
+      weatherDraft={image,preview:pngPreview};
+      weatherMessage('Vorschau aktiv. Mit „Als Ebene übernehmen“ wird der Effekt gespeichert.');
+      render();
+    });
+  }
+  function drawWeatherPreview(v){
+    if(!weatherVisible()||fxCompare||weatherDraft?.preview!==pngPreview||!weatherDraft)return;
+    screenCtx.drawImage(weatherDraft.image,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
+  }
+  function finishWeatherDirection(start,end){
+    const dx=end.x-start.x,dy=end.y-start.y;
+    if(Math.hypot(dx,dy)<10)return;
+    weatherDirection=false;
+    weatherAngle=Math.atan2(dx,dy);
+    syncWeather();queueWeather();
+  }
+  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel']){
+    $(id).addEventListener('input',()=>{
+      if(weatherKind.value!=='rain')weatherDirection=false;
+      syncWeather();
+      if(weatherDraft)queueWeather();
+    });
+  }
+  $('bgWeatherPreview').onclick=queueWeather;
+  $('bgWeatherClear').onclick=()=>{clearWeather();weatherMessage('Vorschau ausgeblendet.');render();};
+  $('bgWeatherShuffle').onclick=()=>{weatherSeed=(weatherSeed+2654435761)>>>0;queueWeather();};
+  $('bgWeatherDirection').onclick=()=>{
+    if(!pngMode||!pngBase||busy)return;
+    const activate=!weatherDirection;
+    stopFxTools();weatherDirection=activate;
+    syncWeather();
+    weatherMessage(activate?'Wische im Bild in die Richtung, in die der Regen fallen soll.':'Windrichtung einstellen beendet.');
+  };
+  weatherTool.addEventListener('toggle',()=>{if(!weatherTool.open){clearWeather();if(pngMode&&pngPreview)render();}});
+  $('bgWeatherApply').onclick=()=>{
+    if(!pngMode||!pngBase||!window.AtelierWeather||busy)return;
+    const kind=weatherKind.value,name=weatherKind.selectedOptions[0].textContent;
+    runIdea(async()=>{
+      const frame=pngFrame(),out=makeWeather(frame.width,frame.height);
+      const copy=frameEntry(pngBase,name,out);
+      Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
+      copy.data=await bridge.encodeCanvas(out);
+      rememberPngScene();pngLayers.push(copy);studyIndex=pngLayers.length-1;
+      if(kind==='frost')frostLayer=copy;
+      clearWeather();showStudioComposition();
+      weatherMessage(kind==='frost'?'Scheibe übernommen. Tippe auf „Beschlag frei wischen“ und zeichne im Bild.':'Wettereffekt als Ebene übernommen.');
+    });
+  };
+  $('bgWeatherWipe').onclick=()=>{
+    if(busy||!pngMode)return;
+    const selected=selectedStudyLayer();
+    const layer=pngLayers.includes(frostLayer)?frostLayer:
+      pngLayers.includes(selected)&&selected.name==='Beschlagene Scheibe'?selected:null;
+    if(!layer){weatherMessage('Übernimm zuerst eine beschlagene Scheibe als Ebene.');return;}
+    clearWeather();selectStudyLayer(pngLayers.indexOf(layer));
+    $('bgSoftSize').value=String(Math.max(35,Math.round(Math.min(layer.image.width,layer.image.height)*.07)));
+    $('bgSoftStrength').value='100';$('bgSoftEdge').value='45';
+    setLayerBrush('erase');
+    weatherMessage('Mit Pencil oder Finger ein Sichtfenster in den Beschlag wischen.');
+  };
+  syncWeather();
+
   function showStudioComposition(){soloLayer.checked=paintSequence.checked=false;fxCompare=false;focusControl.value='off';showPngRows();renderPngStack();}
   $('bgGapLoad').addEventListener('click',()=>{if(!busy)$('bgGapInput').click()});
   $('bgGapInput').addEventListener('change',()=>{const input=$('bgGapInput'),file=input.files?.[0];input.value='';if(!file)return;runIdea(async()=>{
@@ -18921,7 +19037,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.45':'Hintergrund ersetzen · AtelierAI 6.45');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.46':'Hintergrund ersetzen · AtelierAI 6.46');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -19726,7 +19842,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let active=v.scene;
     try{if(!pngMode&&working()&&!maskView&&!$('bgOriginal').checked&&(kind.value!=='photo'||photo))active=composedPreview();}catch(_e){}
     screenCtx.imageSmoothingEnabled=true;screenCtx.imageSmoothingQuality='high';screenCtx.drawImage(active,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
-    if(pngMode){drawPaintPreview(v);drawAiLasso(v);drawFragmentGesture();return;}
+    if(pngMode){drawPaintPreview(v);drawWeatherPreview(v);drawAiLasso(v);drawFragmentGesture();return;}
     if(maskView&&working()){
       const tint=canvas(preview.width,preview.height),tc=tint.getContext('2d');
       tc.drawImage(preview,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#24e890';tc.fillRect(0,0,tint.width,tint.height);
@@ -20454,7 +20570,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   stage.addEventListener('pointerdown',e=>{if(!(pngMode?pngPreview:preview)||busy||e.pointerType==='mouse'&&e.button!==0)return;stage.setPointerCapture(e.pointerId);const p=point(e);gestures.set(e.pointerId,p);
     if(gestures.size===2){endPaintStroke(false);if(gest?.type==='edgePoint')edgePointEntry=null;if(gest?.type==='fragment')finishFragment(p,false);if(gest?.type==='aiLasso'){aiLassoPath=[];render();}finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
-    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode&&startPaintStroke(p,e)){gest={type:'studioPaint',start:p};}else if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(aiLassoArmed&&sameAiLassoKey()&&!aiJob){aiLassoPath=[];appendAiLasso(p);gest={type:'aiLasso'};render();}else if(pngMode){
+    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode&&weatherDirection&&weatherVisible()){gest={type:'weatherDirection',start:p};}else if(pngMode&&startPaintStroke(p,e)){gest={type:'studioPaint',start:p};}else if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(aiLassoArmed&&sameAiLassoKey()&&!aiJob){aiLassoPath=[];appendAiLasso(p);gest={type:'aiLasso'};render();}else if(pngMode){
       const layer=selectedStudyLayer();
       if(layerBrushMode&&layer){beginLayerStroke(p);gest={type:"softBrush",start:p};}
       else if(pngMoveMode&&layer){
@@ -20527,7 +20643,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(was==='studioPaint'){
+    if(isLast){if(was==='weatherDirection'){if(e.type==='pointerup'&&weatherVisible())finishWeatherDirection(gest.start,p);}else if(was==='studioPaint'){
       const commit=e.type==='pointerup';
       if(commit&&paintPicking&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)pickPaintColor(p,e);
       if(commit)movePaintStroke(p,e);
