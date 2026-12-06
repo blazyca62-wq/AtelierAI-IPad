@@ -1,3 +1,4 @@
+6.34 – „Pigment-Look automatisch“ unter Fragmentieren startet eine Vorschau für das ganze Bild. Stärke und Körnung einstellen und als Ebene übernehmen.
 6.33 – „Übernehmen & nächste Farbe“ legt die Teilchen ab und startet die nächste Farbauswahl direkt im Motivrest.
 6.32 – Weichere Farbähnlichkeit und weniger durchscheinende Flächen beim ausgewählten Pigmentstaub.
 6.31 – „Farbe fragmentieren“ mit Pigmentstaub, weichem Verwischen, feinen Linien, Schollen und Fetzen.
