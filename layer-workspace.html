@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.50</title>
+  <title>AtelierAI iPad 6.51</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15019,6 +15019,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <div class="bg-choice" id="bgWeatherStormPresetRow"><button id="bgWeatherStormPreset" type="button" class="secondary">Starkregen</button></div>
 <label id="bgWeatherStormRow">Sturmstärke <input id="bgWeatherStorm" type="range" min="0" max="100" value="0"><output id="bgWeatherStormVal">0 %</output></label>
 <label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
+<label id="bgWeatherFogRow" hidden>Beschlag <input id="bgWeatherFog" type="range" min="0" max="100" value="44"><output id="bgWeatherFogVal">44 %</output></label>
 <label id="bgWeatherRunoffRow" hidden>Verlaufende Tropfen <input id="bgWeatherRunoff" type="range" min="0" max="100" value="24"><output id="bgWeatherRunoffVal">24 %</output></label>
 <label id="bgWeatherSpeedRow">Geschwindigkeit <input id="bgWeatherSpeed" type="range" min="0" max="220" value="100"><output id="bgWeatherSpeedVal">100 %</output></label>
 <label id="bgWeatherAngleRow">Fallrichtung <input id="bgWeatherAngle" type="range" min="-180" max="180" value="14"><output id="bgWeatherAngleVal">14°</output></label>
@@ -17711,12 +17712,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgWeatherDensity').max=weatherFalls()?'650':'250';
     $('bgWeatherStormRow').hidden=$('bgWeatherStormPresetRow').hidden=!weatherFalls();
     $('bgWeatherStormPreset').textContent=kind==='snow'?'Schneesturm':'Starkregen';
-    for(const key of ['Density','Size','Level','Speed','Runoff','Strength','Storm'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
+    for(const key of ['Density','Size','Level','Speed','Runoff','Strength','Storm','Fog'])$('bgWeather'+key+'Val').textContent=$('bgWeather'+key).value+' %';
     $('bgWeatherSizeLabel').textContent={rain:'Tropfengröße',snow:'Flockengröße',mist:'Nebelhöhe',wet:'Tropfengröße',frost:'Unschärfe'}[kind];
     $('bgWeatherLevelRow').hidden=kind!=='mist';
     $('bgWeatherStrengthRow').hidden=kind!=='rain';
     $('bgWeatherApply').textContent=rainTarget()?'Regenebene aktualisieren':'Als Ebene übernehmen';
-    $('bgWeatherRunoffRow').hidden=kind!=='wet';
+    $('bgWeatherRunoffRow').hidden=$('bgWeatherFogRow').hidden=kind!=='wet';
     $('bgWeatherSpeedRow').hidden=!weatherMoving();
     $('bgWeatherPause').hidden=!weatherMoving();
     $('bgWeatherPause').textContent=weatherPaused?'Bewegung fortsetzen':'Bewegung pausieren';
@@ -17730,7 +17731,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function weatherOptions(){
     return {kind:weatherKind.value,density:Number($('bgWeatherDensity').value)/100,
       size:Number($('bgWeatherSize').value)/100,level:1-Number($('bgWeatherLevel').value)/100,
-      angle:Number($('bgWeatherAngle').value)*Math.PI/180,seed:weatherSeed,
+      angle:Number($('bgWeatherAngle').value)*Math.PI/180,seed:weatherSeed,fog:Number($('bgWeatherFog').value)/100,
       storm:weatherFalls()?Number($('bgWeatherStorm').value)/100:0,strength:Number($('bgWeatherStrength').value)/100,speed:Number($('bgWeatherSpeed').value)/100,runoff:Number($('bgWeatherRunoff').value)/100};
   }
   function weatherRainLight(width,height,exclude){
@@ -17810,11 +17811,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgWeatherAngle').value=String(Math.round(Math.atan2(dx,dy)*180/Math.PI));
     syncWeather();queueWeather();
   }
-  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel','bgWeatherSpeed','bgWeatherAngle','bgWeatherRunoff','bgWeatherStrength','bgWeatherStorm']){
+  for(const id of ['bgWeatherKind','bgWeatherDensity','bgWeatherSize','bgWeatherLevel','bgWeatherSpeed','bgWeatherAngle','bgWeatherRunoff','bgWeatherStrength','bgWeatherStorm','bgWeatherFog']){
     $(id).addEventListener('input',()=>{
       if(!weatherFalls())weatherDirection=false;
       syncWeather();
-      if(weatherDraft||['bgWeatherDensity','bgWeatherStorm'].includes(id)||weatherKind.value==='rain')queueWeather();
+      if(weatherDraft||['bgWeatherDensity','bgWeatherStorm','bgWeatherFog'].includes(id)||weatherKind.value==='rain')queueWeather();
     });
   }
   $('bgWeatherStormPreset').onclick=()=>{

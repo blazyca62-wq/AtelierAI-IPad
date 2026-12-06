@@ -260,6 +260,63 @@ window.AtelierWeather = (() => {
     }
   }
 
+  // The fine condensation stays on the pane while the large drops move.
+  const wetFogCache = new WeakMap();
+
+  function wetFog(source, width, height, amount, seed) {
+    const cached = wetFogCache.get(source);
+    if (cached?.amount === amount && cached.seed === seed &&
+        cached.image.width === width && cached.image.height === height) return cached.image;
+    const image = document.createElement('canvas');
+    image.width = width;
+    image.height = height;
+    const ctx = image.getContext('2d');
+    const random = randomFrom(seed ^ 0x9e3779b9);
+    const unit = Math.min(width, height) / 850;
+    const soften = document.createElement('canvas');
+    const ratio = 1 / Math.max(2, (9 + amount * 31) * unit);
+    soften.width = Math.max(1, Math.round(width * ratio));
+    soften.height = Math.max(1, Math.round(height * ratio));
+    const blurCtx = soften.getContext('2d');
+    blurCtx.imageSmoothingQuality = 'high';
+    blurCtx.drawImage(source, 0, 0, soften.width, soften.height);
+    ctx.drawImage(soften, 0, 0, width, height);
+    ctx.fillStyle = white(.36 + amount * .3);
+    ctx.fillRect(0, 0, width, height);
+
+    const mask = document.createElement('canvas');
+    mask.width = 180;
+    mask.height = 180;
+    const fog = mask.getContext('2d');
+    fog.fillStyle = white(amount * .49);
+    fog.fillRect(0, 0, 180, 180);
+    for (let i = 0; i < 32; i++) {
+      const x = random() * 180, y = random() * 180, radius = 23 + random() * 66;
+      const patch = fog.createRadialGradient(x, y, 0, x, y, radius);
+      patch.addColorStop(0, white(amount * (.31 + random() * .25)));
+      patch.addColorStop(.55, white(amount * .2));
+      patch.addColorStop(1, white(0));
+      fog.fillStyle = patch;
+      fog.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+    }
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(mask, 0, 0, width, height);
+    ctx.globalCompositeOperation = 'source-over';
+
+    for (let i = 0; i < 5200 * amount; i++) {
+      const x = random() * width, y = random() * height;
+      const radius = Math.max(.19, unit * (.25 + random() ** 3 * 1.65));
+      ctx.fillStyle = 'rgba(27,36,46,' + amount * .18 + ')';
+      oval(ctx, x + radius * .32, y + radius * .25, radius, radius * 1.09);
+      ctx.fill();
+      ctx.fillStyle = white(amount * (.22 + random() * .26));
+      oval(ctx, x, y, radius * .86, radius * .9);
+      ctx.fill();
+    }
+    wetFogCache.set(source, {amount, seed, image});
+    return image;
+  }
+
   function condensation(ctx, w, h, unit, source, random, {density, size}) {
     // Downsampling gives a soft pane on browsers without Canvas filter support.
     const soft = document.createElement('canvas');
@@ -295,7 +352,11 @@ window.AtelierWeather = (() => {
     const unit = Math.min(w, h) / 850;
     const random = randomFrom(options.seed);
     if (options.kind === 'mist') mist(ctx, w, h, random, options);
-    else if (options.kind === 'wet') wetGlass(ctx, w, h, unit, source, random, options);
+    else if (options.kind === 'wet') {
+      const fog = Math.max(0, Math.min(1, Number(options.fog) || 0));
+      if (fog) ctx.drawImage(wetFog(source, w, h, fog, options.seed), 0, 0);
+      wetGlass(ctx, w, h, unit, source, random, options);
+    }
     else if (options.kind === 'frost') condensation(ctx, w, h, unit, source, random, options);
     else {
       stormVeil(ctx,w,h,options);
