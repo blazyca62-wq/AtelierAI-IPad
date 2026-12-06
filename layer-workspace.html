@@ -14919,7 +14919,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
 <label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
 <label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
-<label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="5" value="50"><output id="bgFragmentSizeVal">Mittel</output></label>
+<label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="10"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
@@ -15938,11 +15938,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
         const mixing=fragmentSmooth(-.22,.19,edge)*amount;
         if(!mixing)continue;
-        const channel=fragmentNoise(across*(4+grain*5),along*1.35);
+        const channel=fragmentNoise(across*(14-9*grain),along*1.35);
         const flow=span*mixing*(.037+.105*(channel*.5+.5));
         const pool=span*mixing*texture*.038;
         const sx=x-direction.x*flow-crossX*pool,sy=y-direction.y*flow-crossY*pool;
-        const blur=span*mixing*(.005+grain*.013);
+        const blur=span*mixing*(.002+grain*.016);
         // Mix pigment along the flow and lighten the center of the wet channels.
         const center=fragmentPixel(w,h,sx,sy);
         const left=fragmentPixel(w,h,sx-crossX*blur,sy-crossY*blur);
@@ -15962,7 +15962,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(drop.order>=amount)continue;
         const growth=fragmentSmooth(drop.order,Math.min(1.05,drop.order+.34),amount);
         const cx=(mx+(2*drop.x-1)*bounds.rx)*w,cy=(my+(2*drop.y-1)*bounds.ry)*h;
-        const radius=Math.max(2,span*drop.size*(.42+.85*grain)*(.38+.62*growth));
+        const radius=Math.max(.65,span*drop.size*(.13+1.14*grain**1.5)*(.38+.62*growth));
         const extent=radius*1.55;
         for(let y=Math.max(0,Math.floor(cy-extent));y<Math.min(h,cy+extent);y++){
           for(let x=Math.max(0,Math.floor(cx-extent));x<Math.min(w,cx+extent);x++){
@@ -15998,7 +15998,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
     const random=fragmentRandom(3639);
     const dust=mode==='dust',scatter=canvas(w,h),paint=scatter.getContext('2d');
-    const density=dust?Math.round(4900-2250*grain):110;
+    const density=dust?Math.round(25500-11500*grain):180;
     const left=Math.max(0,mx-bounds.rx),top=Math.max(0,my-bounds.ry);
     // Color is sampled from the original where each grain or drop lifts.
     for(let n=0;n<density;n++){
@@ -16014,14 +16014,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const scatterWidth=span*spread*amount*(.02+.27*travel);
       const x=ox*w+direction.x*flight+crossX*scatterWidth;
       const y=oy*h+direction.y*flight+crossY*scatterWidth;
-      const radius=span*(dust?.0010+(.002+.013*grain)*speck**4:.006+(.020+.024*grain)*speck);
+      const radius=span*(dust?.00028+.0010*grain+(.0015+.014*grain)*speck**5:
+        .0015+(.004+.045*grain**1.5)*speck);
       const alpha=pixels[i+3]/255*fragmentSmooth(-.11,.07,edge)*(dust?.35+.58*variation:.20+.24*variation);
       paint.save();
       paint.translate(x,y);
       paint.rotate(Math.atan2(direction.y,direction.x)+spread);
       paint.scale(dust?1+travel*.36:1.55+variation,1);
       const color=pixels[i]+','+pixels[i+1]+','+pixels[i+2];
-      if(dust&&speck<.83)paint.fillStyle='rgba('+color+','+alpha+')';
+      if(dust&&(speck<.94||radius<2))paint.fillStyle='rgba('+color+','+alpha+')';
       else{
         const wash=paint.createRadialGradient(0,0,0,0,0,radius);
         wash.addColorStop(0,'rgba('+color+','+alpha*.55+')');
@@ -16055,7 +16056,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(organicFragmentMode(session.mode)){
       return renderOrganicFragments(out,source,regionPath,session,amount,Number($('bgFragmentSize').value)/100);
     }
-    const {cells,columns,rows,mode,origin,direction,bounds,shape}=session;
+    setFragmentPieces(session);
+    const {cells,columns,rows,mode,origin,direction,bounds,shape,sizeValue}=session;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
     const flying=canvas(w,h),fc=flying.getContext('2d');
     ctx.save();if(regionPath)ctx.clip(regionPath);
@@ -16093,7 +16095,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         fc.translate(x+vx*offset-direction.y*drift,y+vy*offset+direction.x*drift);
         if(shape==='line'||shape==='smudge'){
           fc.rotate(angle);
-          fc.scale(scale*(1+travel*(shape==='line'?6:4)),scale*(1-travel*(shape==='line'?.88:.38)));
+          const reach=.30+.70*sizeValue/100;
+          fc.scale(scale*(1+travel*reach*(shape==='line'?6:4)),scale*(1-travel*(shape==='line'?.88:.38)));
           fc.rotate(-angle);
         }else{
           fc.rotate(cell.rotation*travel*(mode==='wind'?1.4:2.7));
@@ -16151,13 +16154,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       return;
     }
-    const sizeValue=Number($('bgFragmentSize').value);
+    const sizeValue=Number($('bgFragmentSize').value),shape=$('bgFragmentShape').value;
+    if(session.sizeValue===sizeValue&&session.shape===shape&&session.cells)return;
+    session.sizeValue=sizeValue;
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
-    const size=density*2**((50-sizeValue)/33);
+    const coarseSize=density*2**(-50/33);
+    const fineSize=session.mode==='wind'?88:session.mode==='burst'?80:72;
+    const size=fineSize*(coarseSize/fineSize)**(sizeValue/100);
     const aspect=Math.sqrt(session.source.width/session.source.height);
-    session.columns=Math.max(3,Math.min(70,Math.round(size*aspect)));
-    session.rows=Math.max(3,Math.min(70,Math.round(size/aspect)));
-    session.shape=$('bgFragmentShape').value;
+    session.columns=Math.max(3,Math.min(115,Math.round(size*aspect)));
+    session.rows=Math.max(3,Math.min(115,Math.round(size/aspect)));
+    session.shape=shape;
     session.cells=fragmentCells(session.columns,session.rows,session.shape);
   }
   function startFragment(){
@@ -16227,10 +16234,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function updateFragmentPieces(){
     const size=Number($('bgFragmentSize').value);
     $('bgFragmentSizeVal').textContent=size<20?'Sehr fein':size<40?'Fein':size<65?'Mittel':size<85?'Grob':'Sehr grob';
-    if(fragmentValid()){
-      setFragmentPieces(fragmentSession);
-      queueFragment();
-    }
+    if(fragmentValid())queueFragment();
   }
   $('bgFragmentSize').addEventListener('input',updateFragmentPieces);
   $('bgFragmentShape').addEventListener('change',updateFragmentPieces);

@@ -1,3 +1,5 @@
+6.13 – Feinere Startgröße bei allen Fragmentierungseffekten und mehr Teilchen bei Pigmentstaub.
+
 6.12 – Drei malerische Effekte unter Fragmentieren. Pigmentstaub, mit Wasser verlaufen und Regentropfen.
 
 6.11 – Fragmentieren mit Stückgröße und Stückform. Schollen, unregelmäßige Fetzen, Linien und Verwischen lassen sich mit allen drei Zerfallseffekten kombinieren.
