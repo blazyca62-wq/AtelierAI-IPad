@@ -1,3 +1,4 @@
+6.38 – Ölpinsel: Automatisch nach Bildstruktur, Weichpinsel, Flachpinsel für Wasser, Borstenpinsel, Tupfpinsel und Pastos. In automatischer und manueller Vorschau auswählbar.
 6.37 – Ölpinsel mit weicherem Farbauftrag, ruhigeren Strichen in glatten Flächen und besser geschützten Konturen. Gilt für automatische und manuelle Pinselstriche.
 6.36 – Ölpinsel für „Pigment-Look automatisch“ und „In Pigment zerfließen“. Automatisch mit Bildfarben und optionalem Lasso; manuell folgt der Ölpinsel den gezeichneten Linien.
 6.35 – „Pigment-Look automatisch“ setzt Sprenkel aus 8, 16, 32, 48 oder 64 Bildfarben. Gleichmäßige Flächen bleiben weitgehend glatt.
