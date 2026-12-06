@@ -1,3 +1,5 @@
+6.27 – „Richtung wischen“ gibt bei „In Pigment zerfließen“ allen gezeichneten Linien dieselbe Fließrichtung. „Rundum verteilen“ setzt sie zurück.
+
 6.26 – „In Pigment zerfließen“ unterstützt mehrere Linien in derselben Vorschau und kann die letzte Linie zurücknehmen.
 
 6.25 – „In Pigment zerfließen“ unter Fragmentieren. Eine gezeichnete Linie löst Pigmentkörner und einen weichen Farbschleier aus.

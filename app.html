@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.26</title>
+  <title>AtelierAI iPad 6.27</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.26</div>
+    <div class="title">AtelierAI 6.27</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.26</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.27</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15414,6 +15414,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <div class="bg-choice"><button id="bgFragmentPoint" type="button" class="secondary" disabled>Startpunkt setzen</button><button id="bgFragmentPointClear" type="button" class="secondary" hidden>Startpunkt entfernen</button></div>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
 <button id="bgFragmentPigmentUndo" type="button" class="secondary" hidden>Letzte Linie zurücknehmen</button>
+<div class="bg-choice" id="bgPigmentDirectionRow" hidden><button id="bgPigmentDirection" type="button" class="secondary">Richtung wischen</button><button id="bgPigmentDirectionClear" type="button" class="secondary" hidden>Rundum verteilen</button></div>
 <label id="bgFragmentSeparateRow"><input id="bgFragmentSeparate" type="checkbox" checked> <span id="bgFragmentSeparateLabel">Teilchen als eigene Ebene</span></label>
 <button id="bgFragmentApply" type="button" disabled>Als Ebenen übernehmen</button>
 <button id="bgFragmentCancel" type="button" class="secondary" disabled>Vorschau beenden</button>
@@ -16736,6 +16737,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function renderPigmentStroke(out,source,region,session,amount,grain,layers){
     const {width:w,height:h}=out,span=Math.min(w,h),paths=session.pigmentPaths;
+    const direction=session.pigmentDirection;
+    const directionAngle=direction?Math.atan2(direction.y,direction.x):0;
     if(!paths.length)return out;
     const radius=span*(.019+.13*grain),band=canvas(w,h),bc=band.getContext('2d',{willReadFrequently:true});
     const line=new Path2D();
@@ -16768,7 +16771,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(weight<.05||pixels[p+3]<25||region&&!ctx.isPointInPath(region,x,y))continue;
       const gx=original[fragmentPixel(w,h,x-2,y)+3]-original[fragmentPixel(w,h,x+2,y)+3];
       const gy=original[fragmentPixel(w,h,x,y-2)+3]-original[fragmentPixel(w,h,x,y+2)+3];
-      const angle=Math.abs(gx)+Math.abs(gy)>1?Math.atan2(gy,gx)+spread*.8:spread*Math.PI*2;
+      const angle=direction?directionAngle+spread*(.30+distance*.72):
+        Math.abs(gx)+Math.abs(gy)>1?Math.atan2(gy,gx)+spread*.8:spread*Math.PI*2;
       const flight=radius*(.12+distance**1.65*(2.5+2*amount))*Math.sqrt(amount);
       const px=x+Math.cos(angle)*flight,py=y+Math.sin(angle)*flight;
       const haze=distance>.69&&size>.69;
@@ -16931,6 +16935,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode);
     $('bgFragmentPigmentUndo').hidden=mode!=='pigmentLine'||!session?.pigmentPaths.length;
     $('bgFragmentPigmentUndo').disabled=busy;
+    $('bgPigmentDirectionRow').hidden=!active||mode!=='pigmentLine'||!session?.pigmentPaths.length;
+    $('bgPigmentDirection').disabled=busy;
+    $('bgPigmentDirection').textContent=fragmentGesture?.kind==='pigmentDirection'?'Wischen abbrechen':session?.pigmentDirection?'Richtung neu wischen':'Richtung wischen';
+    $('bgPigmentDirectionClear').hidden=!session?.pigmentDirection;
+    $('bgPigmentDirectionClear').disabled=busy;
     $('bgFragmentAmountLabel').textContent=mode==='pigmentLine'?'Stärke':'Zerfall';
     $('bgFragmentSeparateLabel').textContent=mode==='pigmentLine'?'Farbschleier als eigene Ebene':'Teilchen als eigene Ebene';
     $('bgFragmentPoint').parentElement.hidden=mode==='pigmentLine';
@@ -16994,7 +17003,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const source=target==='whole'?composePngLayers(width,height,false,true):canvas(width,height);
     if(target!=='whole')drawCreativePlaced(source.getContext('2d'),entry,index,width,height);
     fragmentSession={base:pngBase,entry,index,target,mode,source,
-      bounds:fragmentBounds(source),pigmentPaths:previous?.target===target?previous.pigmentPaths:[],start:previous?.start??null,origin:previous?.origin??{x:.5,y:.5},
+      bounds:fragmentBounds(source),pigmentPaths:previous?.target===target?previous.pigmentPaths:[],
+      pigmentDirection:previous?.pigmentDirection??null,start:previous?.start??null,origin:previous?.origin??{x:.5,y:.5},
       direction:previous?.mode===mode?previous.direction:mode==='water'?{x:.22,y:.976}:{x:1,y:0},region:target==='lasso'?previous?.region??[]:[]};
     setFragmentPieces(fragmentSession);
     fragmentGesture=null;
@@ -17024,7 +17034,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function finishFragment(p,commit){
     if(!fragmentGesture)return;
     if(commit)trackFragment(p);
-    const {kind,path}=fragmentGesture;
+    const {kind,path,resumeDrawing}=fragmentGesture;
     fragmentGesture=null;
     const s=fragmentSession,a=path[0],b=path[path.length-1];
     if(commit&&a&&b&&fragmentValid()){
@@ -17039,12 +17049,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(kind==='start'||kind==='burst'){
         s.start=b;s.origin=b;
       }
-      if(kind==='wind'){
+      if(kind==='wind'||kind==='pigmentDirection'){
         const dx=(b.x-a.x)*s.source.width,dy=(b.y-a.y)*s.source.height,d=Math.hypot(dx,dy);
-        if(d>3)s.direction={x:dx/d,y:dy/d};
+        if(kind==='pigmentDirection'){
+          if(d>Math.max(3,Math.min(s.source.width,s.source.height)*.008))s.pigmentDirection={x:dx/d,y:dy/d};
+          if(resumeDrawing)fragmentGesture={kind:'pigmentLine',path:[]};
+        }else if(d>3)s.direction={x:dx/d,y:dy/d};
       }
     }
-    $('bgFragmentInfo').textContent=s?.mode==='pigmentLine'?(s.pigmentPaths.length===1?'1 Linie. Zeichne weitere Linien oder passe Breite und Stärke an.':s.pigmentPaths.length?s.pigmentPaths.length+' Linien. Du kannst direkt weiterzeichnen.':'Zeichne eine Linie auf dem Bild.'):s?.start?'Startpunkt gesetzt. „Zerfall“ lässt den Effekt von dort weiterlaufen.':'Mit „Zerfall“ die Vorschau verändern.';
+    $('bgFragmentInfo').textContent=kind==='pigmentDirection'&&s?.pigmentDirection?'Richtung gesetzt. Alle Linien verteilen Pigment in diese Richtung.':s?.mode==='pigmentLine'?(s.pigmentPaths.length===1?'1 Linie. Zeichne weitere Linien oder passe Breite und Stärke an.':s.pigmentPaths.length?s.pigmentPaths.length+' Linien. Du kannst direkt weiterzeichnen.':'Zeichne eine Linie auf dem Bild.'):s?.start?'Startpunkt gesetzt. „Zerfall“ lässt den Effekt von dort weiterlaufen.':'Mit „Zerfall“ die Vorschau verändern.';
     queueFragment();
   }
   function drawFragmentGesture(){
@@ -17075,6 +17088,28 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   });
   $('bgFragmentStart').addEventListener('click',startFragment);
   $('bgFragmentGesture').addEventListener('click',armFragment);
+  $('bgPigmentDirection').addEventListener('click',()=>{
+    if(!fragmentValid()||busy||fragmentSession.mode!=='pigmentLine'||!fragmentSession.pigmentPaths.length)return;
+    const current=fragmentGesture;
+    if(current?.kind==='pigmentDirection'){
+      fragmentGesture=current.resumeDrawing?{kind:'pigmentLine',path:[]}:null;
+      $('bgFragmentInfo').textContent='Richtungswahl beendet.';
+    }else{
+      stopFxTools();pngMoveMode=false;
+      fragmentGesture={kind:'pigmentDirection',path:[],resumeDrawing:current?.kind==='pigmentLine'};
+      $('bgFragmentInfo').textContent='Wische einmal auf dem Bild in die gewünschte Fließrichtung.';
+    }
+    syncFragment();render();
+  });
+  $('bgPigmentDirectionClear').addEventListener('click',()=>{
+    if(!fragmentValid()||busy||fragmentSession.mode!=='pigmentLine')return;
+    if(fragmentGesture?.kind==='pigmentDirection'){
+      fragmentGesture=fragmentGesture.resumeDrawing?{kind:'pigmentLine',path:[]}:null;
+    }
+    fragmentSession.pigmentDirection=null;
+    $('bgFragmentInfo').textContent='Pigment verteilt sich wieder rund um die Linien.';
+    queueFragment();
+  });
   $('bgFragmentPigmentUndo').addEventListener('click',()=>{
     if(!fragmentValid()||busy||fragmentSession.mode!=='pigmentLine')return;
     fragmentSession.pigmentPaths.pop();
@@ -17833,7 +17868,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.26':'Hintergrund ersetzen · AtelierAI 6.26');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.27':'Hintergrund ersetzen · AtelierAI 6.27');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
