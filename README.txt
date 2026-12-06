@@ -1,3 +1,5 @@
+6.28 – „Aus dem Hintergrund wachsen“ übernimmt Struktur aus sichtbaren unteren Ebenen. Automatisch, per Startpunkt oder Linie. Die Struktur bleibt eine eigene Ebene.
+
 6.27 – „Richtung wischen“ gibt bei „In Pigment zerfließen“ allen gezeichneten Linien dieselbe Fließrichtung. „Rundum verteilen“ setzt sie zurück.
 
 6.26 – „In Pigment zerfließen“ unterstützt mehrere Linien in derselben Vorschau und kann die letzte Linie zurücknehmen.
