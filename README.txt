@@ -1,3 +1,5 @@
+6.26 – „In Pigment zerfließen“ unterstützt mehrere Linien in derselben Vorschau und kann die letzte Linie zurücknehmen.
+
 6.25 – „In Pigment zerfließen“ unter Fragmentieren. Eine gezeichnete Linie löst Pigmentkörner und einen weichen Farbschleier aus.
 
 6.24 – Startpunkte per Antippen in Fragmentieren sowie in Konturen auflösen. Bei Konturen kann die Reichweite um den Punkt geregelt werden.
