@@ -1,3 +1,5 @@
+6.50 – Wetter & Scheibe. Bei Regen und Schnee reicht die Dichte bis 650 %. Die Taste „Starkregen“ oder „Schneesturm“ setzt Dichte, Größe, Tempo, Fallrichtung und Sturmstärke zusammen. Mit „Sturmstärke“ lassen sich Böen und Wetterschleier anschließend abstimmen. Beim Übernehmen wird der sichtbare Moment als Ebene gespeichert.
+
 6.49 – Wetter & Scheibe. Die Dichte reicht bei allen fünf Effekten bis 250 %. Sie startet in einer neuen Sitzung bei 85 %. Bereits gespeicherte Regenebenen behalten ihren Dichtewert. Schnee besteht aus feinen Partikeln, weichen Flocken und unregelmäßigen kleinen Flockengruppen. Regen und Schnee fallen in drei Tiefenschichten. Im Hintergrund sind sie kleiner und langsamer, im Vordergrund größer und schneller.
 
 6.48 – Regen im Kreativstudio. Weiche, durchscheinende Spuren passen sich der Helligkeit des Bildes an. Dichte, Größe, Kontrast, Tempo und Richtung wirken beim Verstellen direkt in der Vorschau. „Regenebene aktualisieren“ ersetzt das Standbild in derselben Ebene. Eine Regenebene aus 6.46 oder 6.47 dafür zuerst auswählen.

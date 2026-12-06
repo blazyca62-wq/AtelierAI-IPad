@@ -92,10 +92,53 @@ window.AtelierWeather = (() => {
     ctx.restore();
   }
 
-  function particles(ctx, w, h, unit, random, {kind, density, size, angle, speed, time, light, strength}) {
+  function stormVeil(ctx, w, h, settings) {
+    const {kind, density, angle, time, storm} = settings;
+    const power = storm * Math.min(1, density / 4.5);
+    const rain = kind === 'rain';
+    if (power <= 0) return;
+    if (rain) {
+      ctx.fillStyle = 'rgba(24,38,53,' + power * .24 + ')';
+      ctx.fillRect(0, 0, w, h);
+    }
+    const nx = Math.cos(angle), ny = -Math.sin(angle);
+    const span = (Math.abs(nx) * w + Math.abs(ny) * h) * .5;
+    const bands = ctx.createLinearGradient(w / 2 - nx * span, h / 2 - ny * span,
+      w / 2 + nx * span, h / 2 + ny * span);
+    for (let i = 0; i <= 28; i++) {
+      const along = i / 28;
+      const billow = .5 + .5 * Math.sin(along * tau * 3.2 + time * .36
+        + .8 * Math.sin(along * tau * 2 - time * .24));
+      const opacity = power * (rain ? .04 + .14 * billow ** 2 : .13 + .41 * billow ** 2);
+      bands.addColorStop(along, rain ? 'rgba(180,198,215,' + opacity + ')' : white(opacity));
+    }
+    ctx.fillStyle = bands;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  function blowingSnow(ctx, x, y, radius, alpha, direction, length) {
+    const dx = Math.sin(direction) * length, dy = Math.cos(direction) * length;
+    const trace = ctx.createLinearGradient(x - dx, y - dy, x, y);
+    trace.addColorStop(0, white(0));
+    trace.addColorStop(.7, white(alpha * .66));
+    trace.addColorStop(.9, white(alpha));
+    trace.addColorStop(1, white(0));
+    const sideX = Math.cos(direction) * radius * .53;
+    const sideY = -Math.sin(direction) * radius * .53;
+    ctx.fillStyle = trace;
+    ctx.beginPath();
+    ctx.moveTo(x - dx, y - dy);
+    ctx.bezierCurveTo(x - dx * .68 + sideX * .27, y - dy * .68 + sideY * .27,
+      x + sideX, y + sideY, x, y);
+    ctx.bezierCurveTo(x - sideX, y - sideY,
+      x - dx * .68 - sideX * .27, y - dy * .68 - sideY * .27, x - dx, y - dy);
+    ctx.fill();
+  }
+
+  function particles(ctx, w, h, unit, random, {kind, density, size, angle, speed, time, light, strength, storm}) {
     const rain = kind === 'rain';
     const count = Math.round(density * (rain ? 950 : 780));
-    const margin = 180 * unit * size;
+    const margin = (180 + storm * 190) * unit * size;
     for (let i = 0; i < count; i++) {
       // More particles lie in the distance; the closest pass in front of both other groups.
       const position = i / count;
@@ -104,22 +147,27 @@ window.AtelierWeather = (() => {
       const originX = random() * w, originY = random() * h;
       const layerSize = rain ? [.62, 1.48, 3.35][plane] : [1, 3.4, 8.3][plane];
       const radius = unit * size * layerSize * (.58 + variation * .66) * (.8 + random() * .48);
-      const alpha = (.24 + random() * .46) * [.48, .72, .91][plane];
+      const alpha = (.24 + random() * .46) * [.48, .72, .91][plane] * (1 + storm * .66);
       const type = random();
       const phase = random() * tau;
-      const direction = angle + (type - .5) * (rain ? .29 : .65);
+      const band = .5 + .5 * Math.sin((originX / w * .79 - originY / h * .33) * tau * 2.4 + time * .75);
+      const gust = storm * (.31 + .69 * band);
+      const direction = angle + (type - .5) * ((rain ? .29 : .65) + gust * .41);
       const layerSpeed = rain ? [106, 282, 635][plane] : [16, 44, 102][plane];
-      const travel = unit * layerSpeed * (.78 + variation * .44) * time;
+      const travel = unit * layerSpeed * (.78 + variation * .44) * (1 + storm * .63) * time;
       const flutter = rain ? 0 : (Math.sin(phase + time * (1.3 + type * 3)) - Math.sin(phase)) * radius * 2.4;
       const x = wrapped(originX + Math.sin(direction) * travel + flutter, w, margin);
       const y = wrapped(originY + Math.cos(direction) * travel, h, margin);
       if (rain) {
-        const length = Math.max(.55, radius * (11 + phase * 2.8) * (.59 + speed * .41));
+        const length = Math.max(.55, radius * (11 + phase * 2.8) * (.59 + speed * .41) * (1 + gust * 1.65));
         const width = Math.max(.52, radius * (.62 + type * .54));
         rainStreak(ctx, light, w, h, x, y, length, width, direction,
           Math.min(.9, alpha * strength * 2.2), type);
+      } else if (gust > .22 && type < .46 && plane > 0) {
+        const length = Math.max(.7, radius * (1.2 + gust * (1.65 + type * 2.35)) * (.72 + speed * .32));
+        blowingSnow(ctx, x, y, radius, Math.min(.95, alpha), direction, length);
       } else {
-        snowFlake(ctx, x, y, Math.max(.1, radius), alpha, plane > 0, type, phase + time * (type - .6));
+        snowFlake(ctx, x, y, Math.max(.1, radius), Math.min(.95, alpha), plane > 0, type, phase + time * (type - .6));
       }
     }
   }
@@ -239,8 +287,8 @@ window.AtelierWeather = (() => {
     }
   }
 
-  function draw(out, source, {speed = 1, time = 0, runoff = .24, strength = .55, ...settings}) {
-    const options = {...settings, speed, time, runoff, strength};
+  function draw(out, source, {speed = 1, time = 0, runoff = .24, strength = .55, storm = 0, ...settings}) {
+    const options = {...settings, speed, time, runoff, strength, storm};
     const ctx = out.getContext('2d');
     const {width: w, height: h} = out;
     ctx.clearRect(0, 0, w, h);
@@ -249,7 +297,10 @@ window.AtelierWeather = (() => {
     if (options.kind === 'mist') mist(ctx, w, h, random, options);
     else if (options.kind === 'wet') wetGlass(ctx, w, h, unit, source, random, options);
     else if (options.kind === 'frost') condensation(ctx, w, h, unit, source, random, options);
-    else particles(ctx, w, h, unit, random, options);
+    else {
+      stormVeil(ctx,w,h,options);
+      particles(ctx,w,h,unit,random,options);
+    }
     return out;
   }
 
