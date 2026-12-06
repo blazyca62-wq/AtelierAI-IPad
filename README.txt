@@ -1,3 +1,5 @@
+6.22 – „Mit Hintergrund verschmelzen“ erzeugt weiche Transparenzverläufe an Fragmenträndern und Löchern.
+
 6.21 – Konturen auflösen: „Nur Innenlöcher“ weicht eingeschlossene Lücken gezielt auf, auch bei halbtransparenten Löchern.
 
 6.20 – Konturen auflösen: „Auch Farbkanten“ bearbeitet zusätzlich deutliche Farbgrenzen in deckenden Bildteilen.

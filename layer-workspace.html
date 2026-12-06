@@ -14946,9 +14946,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Lichtfarbe <input id="bgSceneLightColor" type="color" value="#ffe6bd"></label><label>Schattenfarbe <input id="bgSceneShadowColor" type="color" value="#667da6"></label>
 <label>Farbigkeit <input id="bgSceneLightColorAmount" type="range" min="0" max="100" value="35"><output id="bgSceneLightColorAmountVal">35 %</output></label>
 <button id="bgSceneLightApply" type="button">Gemeinsames Licht anwenden</button><button id="bgSceneLightClear" class="secondary" type="button">Gemeinsames Licht zurücksetzen</button>
-<p>Eine Lichtquelle für Hintergrund und alle Motive. Nach dem Einschalten wirken die Regler sofort. Position im Gesamtbild und vorhandene Tonwerte bestimmen die Wirkung: Lichter bleiben differenziert, Schatten erhalten eine eigene Farbe. Auch neu eingefügte Ebenen bekommen dasselbe Licht. Transparenz, Projekt und Varianten bleiben erhalten.</p><p>Malerische 2D-Beleuchtung: Vorhandene Fotoschatten werden nicht räumlich neu berechnet; es entstehen keine Schlagschatten.</p></details></details><details data-studio-category><summary>Motive verbinden</summary><details data-studio-tool><summary>Konturen auflösen</summary><p class="studio-purpose">Gewählte Ebene · Kanten automatisch oder mit Pencil auflösen.</p><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="broken">Teilweise auflösen</option></select></label>
+<p>Eine Lichtquelle für Hintergrund und alle Motive. Nach dem Einschalten wirken die Regler sofort. Position im Gesamtbild und vorhandene Tonwerte bestimmen die Wirkung: Lichter bleiben differenziert, Schatten erhalten eine eigene Farbe. Auch neu eingefügte Ebenen bekommen dasselbe Licht. Transparenz, Projekt und Varianten bleiben erhalten.</p><p>Malerische 2D-Beleuchtung: Vorhandene Fotoschatten werden nicht räumlich neu berechnet; es entstehen keine Schlagschatten.</p></details></details><details data-studio-category><summary>Motive verbinden</summary><details data-studio-tool><summary>Konturen auflösen</summary><p class="studio-purpose">Gewählte Ebene · Kanten automatisch oder mit Pencil auflösen.</p><label>Kantenwirkung <select id="bgEdgeMode"><option value="off">Aus</option><option value="soft">Sanft auslaufen</option><option value="blend">Mit Hintergrund verschmelzen</option><option value="broken">Teilweise auflösen</option></select></label>
 <label>Kantenbereich <select id="bgEdgeSide"><option value="all">Alle Kanten</option><option value="holes">Nur Innenlöcher</option><option value="color">Auch Farbkanten</option><option value="left">Links</option><option value="right">Rechts</option><option value="top">Oben</option><option value="bottom">Unten</option></select></label><button id="bgEdgeReset" class="secondary" type="button">Konturen auflösen zurücksetzen</button><label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
-<label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>„Nur Innenlöcher“ weicht eingeschlossene transparente Lücken gezielt auf. „Alle Kanten“ schließt auch die Außenkontur ein. „Auch Farbkanten“ erfasst zusätzlich Farbgrenzen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
+<label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>„Mit Hintergrund verschmelzen“ macht die Transparenz an Fragmenträndern weich. „Nur Innenlöcher“ beschränkt die Wirkung auf eingeschlossene Lücken. „Alle Kanten“ schließt auch die Außenkontur ein. „Auch Farbkanten“ erfasst zusätzlich Farbgrenzen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
 <button id="bgDissolvePick" class="secondary" type="button" aria-pressed="false">Farbe im Motiv aufnehmen</button><label>Aufgenommene Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
 <label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Untere Ebenen durchmalen</summary><p class="studio-purpose">Gewählte Motivebene · Untere Bildteile gezielt hineinmalen.</p><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Mit den Reglern hier einstellen. Zwei Finger zoomen weiterhin die Ansicht.</p><label>Pinselgröße <input id="bgRevealBrushSize" type="range" min="2" max="600" value="100"><output id="bgRevealBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgRevealBrushStrength" type="range" min="1" max="100" value="40"><output id="bgRevealBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgRevealBrushEdge" type="range" min="0" max="100" value="75"><output id="bgRevealBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Zwei Varianten zusammenmalen</summary><p class="studio-purpose">Gewählte Ebene · Zwei Fassungen mit dem Pencil mischen.</p><p>Die zu bearbeitende Ebene wählen. Als zweite Fassung ein Bild laden oder eine gesicherte Kompositionsvariante wählen. Mit dem weichen Pinsel nur die gewünschten Stellen sichtbar machen.</p><label>Gesicherte Variante <select id="bgVariantPaintSelect"><option value="">Variante wählen</option></select></label><button id="bgVariantPaintUse" type="button">Gewählte Variante als Pinselfarbe laden</button><button id="bgVariantPaintLoad" type="button">Zweite Fassung als Bild laden</button><input id="bgVariantPaintInput" type="file" accept="image/*" hidden><p id="bgVariantPaintInfo">Noch keine zweite Fassung geladen.</p><div class="bg-choice"><button id="bgVariantPaintBrush" type="button" aria-pressed="false">Varianten-Pinsel einschalten</button><button id="bgVariantPaintOff" class="secondary" type="button">Pinsel aus</button></div><label>Pinselgröße <input id="bgVariantBrushSize" type="range" min="2" max="600" value="100"><output id="bgVariantBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgVariantBrushStrength" type="range" min="1" max="100" value="40"><output id="bgVariantBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgVariantBrushEdge" type="range" min="0" max="100" value="75"><output id="bgVariantBrushEdgeVal">75 %</output></label><label>Gesamtwirkung <input id="bgVariantPaintStrength" type="range" min="0" max="100" value="100"><output id="bgVariantPaintStrengthVal">100 %</output></label><button id="bgVariantPaintReset" class="secondary" type="button">Gemalte Varianten-Mischung zurücksetzen</button><p>Die äußere Motivform bleibt erhalten. Zwei Finger zoomen. „Aufbau-Schritt zurück“ nimmt den letzten Pinselstrich zurück. Die zweite Fassung und die gemalten Stellen werden im Projekt gespeichert.</p></details></details><details data-studio-category><summary>Malerische Oberfläche</summary><details data-studio-tool id="bgColorBreakTool"><summary>Farben durchbrechen lassen</summary><p class="studio-purpose">Gesamtbild · Farbflecken verbinden Motive und Hintergrund.</p><p>Verteilt Farben der sichtbaren Ebenen an anderen Stellen im Bild. Das Ergebnis liegt als transparente Ebene über dem Aufbau.</p>
 <label>Farbquelle <select id="bgColorBreakSource"><option value="layers">Farben zwischen Ebenen austauschen</option><option value="base">Farben des Hintergrunds verteilen</option></select></label>
@@ -15272,7 +15272,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     doubleData:typeof f?.doubleData==='string'&&/^data:image\/[a-z0-9.+-]+;base64,/i.test(f.doubleData)?f.doubleData:null,doubleName:String(f?.doubleName||'').slice(0,100),doubleStrength:fxNumber(f?.doubleStrength,0,100),doubleTone:fxNumber(f?.doubleTone,0,100),doubleX:fxNumber(f?.doubleX,-300,300),doubleY:fxNumber(f?.doubleY,-300,300),doubleScale:fxNumber(f?.doubleScale,.1,30,1),
     lightColor:fxHex(f?.lightColor,'#f3c382'),darkColor:fxHex(f?.darkColor,'#58658e'),splitStrength:fxNumber(f?.splitStrength,0,100),
     variantStrength:fxNumber(f?.variantStrength,0,100,100),edgeSide:['left','right','top','bottom','color','holes'].includes(f?.edgeSide)?f.edgeSide:'all',
-    edge:['soft','broken'].includes(f?.edge)?f.edge:'off',edgeWidth:fxNumber(f?.edgeWidth,1,100,20),edgeStrength:fxNumber(f?.edgeStrength,0,100)
+    edge:['soft','broken','blend'].includes(f?.edge)?f.edge:'off',edgeWidth:fxNumber(f?.edgeWidth,1,100,20),edgeStrength:fxNumber(f?.edgeStrength,0,100)
   });
   const fxControlMap={bgGlazePreset:'glazePreset',bgGlazeStrength:'glazeStrength',bgDissolveMode:'dissolve',bgDissolveColor:'dissolveColor',bgDissolveRange:'dissolveRange',bgDissolveStrength:'dissolveStrength',bgDoubleStrength:'doubleStrength',bgSplitLight:'lightColor',bgSplitDark:'darkColor',bgSplitStrength:'splitStrength',bgEdgeSide:'edgeSide',bgEdgeMode:'edge',bgEdgeWidth:'edgeWidth',bgEdgeStrength:'edgeStrength'};
   function syncVariantList(){
@@ -16607,17 +16607,69 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       d[i]*=1-f.edgeStrength/100*variation*side*falloff;
     }
   }
+  function blendLayerEdges(d,w,h,f){
+    const strength=f.edgeStrength/100;
+    const feather=Math.max(1.5,Math.min(w,h)*f.edgeWidth/1000*(.32+strength*1.68));
+    const radius=Math.max(1,Math.round(feather/3));
+    const distance=fxDistance(d,w,h,true,f.edgeSide==='color',f.edgeSide==='holes');
+    const pigment=new Uint8ClampedArray(d.length),buffer=new Uint8ClampedArray(d.length);
+    const smooth=value=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
+    for(let p=0;p<distance.length;p++){
+      const i=p*4;
+      const erosion=1-strength*.68*(1-smooth(Math.max(0,distance[p]-1)/(feather*.72)));
+      const alpha=d[i+3]*erosion/255;
+      pigment[i]=d[i]*alpha;pigment[i+1]=d[i+1]*alpha;pigment[i+2]=d[i+2]*alpha;
+      pigment[i+3]=255*alpha;
+    }
+    function blurLines(input,output,count,length,stride,lineStride){
+      const size=radius*2+1;
+      for(let line=0;line<count;line++){
+        const start=line*lineStride;
+        let red=0,green=0,blue=0,alpha=0;
+        for(let x=0;x<=radius&&x<length;x++){
+          const i=start+x*stride;
+          red+=input[i];green+=input[i+1];blue+=input[i+2];alpha+=input[i+3];
+        }
+        for(let x=0;x<length;x++){
+          const i=start+x*stride;
+          output[i]=red/size;output[i+1]=green/size;output[i+2]=blue/size;output[i+3]=alpha/size;
+          if(x>=radius){
+            const j=i-radius*stride;
+            red-=input[j];green-=input[j+1];blue-=input[j+2];alpha-=input[j+3];
+          }
+          if(x+radius+1<length){
+            const j=i+(radius+1)*stride;
+            red+=input[j];green+=input[j+1];blue+=input[j+2];alpha+=input[j+3];
+          }
+        }
+      }
+    }
+    for(let pass=0;pass<3;pass++){
+      blurLines(pigment,buffer,h,w,4,w*4);
+      blurLines(buffer,pigment,w,h,w*4,4);
+    }
+    for(let p=0;p<distance.length;p++){
+      if(distance[p]>=3*feather)continue;
+      const i=p*4,x=p%w,y=Math.floor(p/w);
+      const side=f.edgeSide==='left'?1-smooth(x/Math.max(1,w-1)):f.edgeSide==='right'?smooth(x/Math.max(1,w-1)):f.edgeSide==='top'?1-smooth(y/Math.max(1,h-1)):f.edgeSide==='bottom'?smooth(y/Math.max(1,h-1)):1;
+      const mix=side*(1-smooth((distance[p]-feather*1.15)/(feather*1.85)));
+      const original=d[i+3]*(1-mix),alpha=original+pigment[i+3]*mix;
+      for(let c=0;c<3;c++)d[i+c]=alpha?(d[i+c]*original+pigment[i+c]*mix*255)/alpha:0;
+      d[i+3]=alpha;
+    }
+  }
   function renderLayerEdges(image,entry,view){
     const {edge,edgeStrength,edgeWidth,edgeSide}=normalizeFx(entry.fx);
     if(edge==='off'||!edgeStrength)return image;
-    const factor=view?Math.min(1,1800/Math.max(image.width,image.height)):1;
+    const factor=view?Math.min(1,(edge==='blend'?1400:1800)/Math.max(image.width,image.height)):1;
     const key=[edge,edgeStrength,edgeWidth,edgeSide,factor].join(':');
     if(entry.edgeCanvas&&entry.edgeSource===image&&entry.edgeKey===key)return entry.edgeCanvas;
     const out=canvas(Math.max(1,Math.round(image.width*factor)),Math.max(1,Math.round(image.height*factor)));
     const ctx=out.getContext('2d',{willReadFrequently:true});
     ctx.drawImage(image,0,0,out.width,out.height);
     const pixels=ctx.getImageData(0,0,out.width,out.height);
-    fadeLayerEdges(pixels.data,out.width,out.height,{edge,edgeStrength,edgeWidth,edgeSide});
+    const apply=edge==='blend'?blendLayerEdges:fadeLayerEdges;
+    apply(pixels.data,out.width,out.height,{edge,edgeStrength,edgeWidth,edgeSide});
     ctx.putImageData(pixels,0,0);
     entry.edgeSource=image;entry.edgeKey=key;entry.edgeCanvas=out;
     return out;
