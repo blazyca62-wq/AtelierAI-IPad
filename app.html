@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.48</title>
+  <title>AtelierAI iPad 6.49</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.48</div>
+    <div class="title">AtelierAI 6.49</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15281,7 +15281,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.48</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.49</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15503,7 +15503,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details id="bgWeatherTool" data-studio-tool><summary>Regen, Schnee, Nebel &amp; Fensterscheibe</summary>
 <p class="studio-purpose">Neue Ebene · Wetter und Scheibeneffekte kombinieren.</p>
 <label>Effekt <select id="bgWeatherKind"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="mist">Bodennebel</option><option value="wet">Nasse Scheibe</option><option value="frost">Beschlagene Scheibe</option></select></label>
-<label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="100" value="55"><output id="bgWeatherDensityVal">55 %</output></label>
+<label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="250" value="85"><output id="bgWeatherDensityVal">85 %</output></label>
 <label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
 <label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
 <label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
@@ -18341,7 +18341,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $(id).addEventListener('input',()=>{
       if(!weatherFalls())weatherDirection=false;
       syncWeather();
-      if(weatherDraft||weatherKind.value==='rain')queueWeather();
+      if(weatherDraft||id==='bgWeatherDensity'||weatherKind.value==='rain')queueWeather();
     });
   }
   $('bgWeatherPreview').onclick=queueWeather;
@@ -19145,7 +19145,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.48':'Hintergrund ersetzen · AtelierAI 6.48');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.49':'Hintergrund ersetzen · AtelierAI 6.49');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}

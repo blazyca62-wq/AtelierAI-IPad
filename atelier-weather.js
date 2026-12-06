@@ -21,23 +21,28 @@ window.AtelierWeather = (() => {
     return ((value + margin) % range + range) % range - margin;
   }
 
-  function crystal(ctx, x, y, radius, rotation, alpha, branched) {
-    ctx.strokeStyle = white(alpha);
-    ctx.lineWidth = Math.max(.45, radius * .12);
-    ctx.beginPath();
-    for (let arm = 0; arm < 6; arm++) {
-      const angle = rotation + arm * tau / 6;
-      const dx = Math.cos(angle), dy = Math.sin(angle);
-      ctx.moveTo(x, y);
-      ctx.lineTo(x + dx * radius, y + dy * radius);
-      if (!branched) continue;
-      for (const sign of [-1, 1]) {
-        ctx.moveTo(x + dx * radius * .57, y + dy * radius * .57);
-        ctx.lineTo(x + radius * (dx * .8 - dy * sign * .24),
-          y + radius * (dy * .8 + dx * sign * .24));
-      }
+  function snowFlake(ctx, x, y, radius, alpha, near, type, drift) {
+    const light = ctx.createRadialGradient(x, y, 0, x, y, radius);
+    light.addColorStop(0, white(alpha));
+    light.addColorStop(near ? .33 : .62, white(alpha * .68));
+    light.addColorStop(1, white(0));
+    ctx.fillStyle = light;
+    ctx.fillRect(x - radius, y - radius, 2 * radius, 2 * radius);
+    if (!near || radius < 2.2 || type < .27) return;
+    // Near flakes can tumble as loose, asymmetrical clumps.
+    const slope = drift + type * tau;
+    for (let lobe = 0; lobe < (type > .65 ? 3 : 2); lobe++) {
+      const angle = slope + lobe * 2.35;
+      const offset = radius * (.39 + lobe * .1);
+      const px = x + Math.cos(angle) * offset, py = y + Math.sin(angle) * offset;
+      const edge = radius * (.57 - lobe * .08);
+      const soft = ctx.createRadialGradient(px, py, 0, px, py, edge);
+      soft.addColorStop(0, white(alpha * (.52 - lobe * .11)));
+      soft.addColorStop(.4, white(alpha * (.34 - lobe * .08)));
+      soft.addColorStop(1, white(0));
+      ctx.fillStyle = soft;
+      ctx.fillRect(px - edge, py - edge, 2 * edge, 2 * edge);
     }
-    ctx.stroke();
   }
 
   function rainLight(source) {
@@ -90,18 +95,21 @@ window.AtelierWeather = (() => {
   function particles(ctx, w, h, unit, random, {kind, density, size, angle, speed, time, light, strength}) {
     const rain = kind === 'rain';
     const count = Math.round(density * (rain ? 950 : 780));
-    const depths = 3;
     const margin = 180 * unit * size;
     for (let i = 0; i < count; i++) {
-      // Draw foreground last so close flakes can overlap the finer snow behind them.
-      const distance = (Math.floor(i * depths / count) + random()) / depths;
+      // More particles lie in the distance; the closest pass in front of both other groups.
+      const position = i / count;
+      const plane = position < .53 ? 0 : position < .85 ? 1 : 2;
+      const variation = random();
       const originX = random() * w, originY = random() * h;
-      const radius = unit * size * (.5 + (rain ? 3.2 : 8) * distance ** 2) * (.55 + random() * .85);
-      const alpha = (.24 + random() * .58) * (.52 + distance * .48);
+      const layerSize = rain ? [.62, 1.48, 3.35][plane] : [1, 3.4, 8.3][plane];
+      const radius = unit * size * layerSize * (.58 + variation * .66) * (.8 + random() * .48);
+      const alpha = (.24 + random() * .46) * [.48, .72, .91][plane];
       const type = random();
       const phase = random() * tau;
       const direction = angle + (type - .5) * (rain ? .29 : .65);
-      const travel = unit * (rain ? 160 + distance * 510 : 21 + distance * 88) * time;
+      const layerSpeed = rain ? [106, 282, 635][plane] : [16, 44, 102][plane];
+      const travel = unit * layerSpeed * (.78 + variation * .44) * time;
       const flutter = rain ? 0 : (Math.sin(phase + time * (1.3 + type * 3)) - Math.sin(phase)) * radius * 2.4;
       const x = wrapped(originX + Math.sin(direction) * travel + flutter, w, margin);
       const y = wrapped(originY + Math.cos(direction) * travel, h, margin);
@@ -110,27 +118,16 @@ window.AtelierWeather = (() => {
         const width = Math.max(.52, radius * (.62 + type * .54));
         rainStreak(ctx, light, w, h, x, y, length, width, direction,
           Math.min(.9, alpha * strength * 2.2), type);
-      } else if (type > .53 && distance > .57 && radius > 2.4) {
-        crystal(ctx, x, y, radius, phase + time * (type - .74), alpha, type > .74);
       } else {
-        const large = type > .24 && distance > .45;
-        const light = ctx.createRadialGradient(x, y, 0, x, y, Math.max(.1, radius));
-        light.addColorStop(0, white(alpha));
-        light.addColorStop(large ? .36 : .7, white(alpha * .71));
-        light.addColorStop(1, white(0));
-        ctx.fillStyle = light;
-        ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
-        if (large && type < .43) {
-          ctx.fillStyle = white(alpha * .45);
-          oval(ctx, x + radius * .4, y - radius * .28, radius * .53, radius * .38);
-          ctx.fill();
-        }
+        snowFlake(ctx, x, y, Math.max(.1, radius), alpha, plane > 0, type, phase + time * (type - .6));
       }
     }
   }
 
   function mist(ctx, w, h, random, {density, size, level}) {
-    for (let i = 0; i < 80; i++) {
+    const count = Math.round(80 * Math.max(1, density));
+    const opacity = Math.min(1, density);
+    for (let i = 0; i < count; i++) {
       const x = random() * w;
       const y = h * (level + (random() - .28) * .28 * size);
       const rx = w * (.12 + random() * .29);
@@ -139,8 +136,8 @@ window.AtelierWeather = (() => {
       ctx.translate(x, y);
       ctx.scale(rx, ry);
       const cloud = ctx.createRadialGradient(0, 0, 0, 0, 0, 1);
-      cloud.addColorStop(0, white(density * (.065 + random() * .075)));
-      cloud.addColorStop(.45, white(density * .04));
+      cloud.addColorStop(0, white(opacity * (.065 + random() * .075)));
+      cloud.addColorStop(.45, white(opacity * .04));
       cloud.addColorStop(1, white(0));
       ctx.fillStyle = cloud;
       ctx.fillRect(-1, -1, 2, 2);
@@ -227,10 +224,11 @@ window.AtelierWeather = (() => {
     ctx.globalAlpha = Math.min(1, density * 1.6);
     ctx.drawImage(soft, 0, 0, w, h);
     ctx.globalAlpha = 1;
+    const coating = density <= 1 ? density : 1 + .26 * (1 - Math.exp(1 - density));
     const haze = ctx.createLinearGradient(0, 0, 0, h);
-    haze.addColorStop(0, white(density * .74));
-    haze.addColorStop(.55, white(density * .45));
-    haze.addColorStop(1, white(density * .64));
+    haze.addColorStop(0, white(coating * .74));
+    haze.addColorStop(.55, white(coating * .45));
+    haze.addColorStop(1, white(coating * .64));
     ctx.fillStyle = haze;
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < density * 950; i++) {

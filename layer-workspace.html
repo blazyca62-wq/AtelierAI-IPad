@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.48</title>
+  <title>AtelierAI iPad 6.49</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15013,7 +15013,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <details id="bgWeatherTool" data-studio-tool><summary>Regen, Schnee, Nebel &amp; Fensterscheibe</summary>
 <p class="studio-purpose">Neue Ebene · Wetter und Scheibeneffekte kombinieren.</p>
 <label>Effekt <select id="bgWeatherKind"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="mist">Bodennebel</option><option value="wet">Nasse Scheibe</option><option value="frost">Beschlagene Scheibe</option></select></label>
-<label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="100" value="55"><output id="bgWeatherDensityVal">55 %</output></label>
+<label>Dichte <input id="bgWeatherDensity" type="range" min="1" max="250" value="85"><output id="bgWeatherDensityVal">85 %</output></label>
 <label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
 <label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
 <label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
@@ -17809,7 +17809,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $(id).addEventListener('input',()=>{
       if(!weatherFalls())weatherDirection=false;
       syncWeather();
-      if(weatherDraft||weatherKind.value==='rain')queueWeather();
+      if(weatherDraft||id==='bgWeatherDensity'||weatherKind.value==='rain')queueWeather();
     });
   }
   $('bgWeatherPreview').onclick=queueWeather;
