@@ -1,3 +1,5 @@
+6.54 – Hintergrund öffnen / wechseln passt standardmäßig das ganze Foto ein. Checkbox deaktivieren, um die Projektfläche zu füllen.
+
 6.53 – Wettereffekte werden in Vorschau und Ebenenübernahme auf die Bildflächen der sichtbaren Komposition begrenzt. Durchsichtige Ränder und Löcher bleiben frei. Unter Ebenen → Ansicht & Auswahl kann „Transparente Ränder zuschneiden“ den Rahmen aller Werkzeuge an den sichtbaren Aufbau anpassen. Die Ebenen bleiben bearbeitbar. Rückgängig über „Aufbau-Schritt zurück“. Vorhandene Regenebene auswählen und mit „Regenebene aktualisieren“ neu berechnen.
 
 6.52 – Der Beschlag bei „Nasse Scheibe“ streut Bilddetails deutlich stärker und reagiert bereits beim Auswählen des Effekts in der Vorschau. Bei 0 % bleiben nur Tropfen und Rinnsale. Vorhandene Ebene „Nasse Scheibe“ wählen und mit „Scheibenebene aktualisieren“ ersetzen.

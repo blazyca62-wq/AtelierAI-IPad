@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.53</title>
+  <title>AtelierAI iPad 6.54</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -14861,7 +14861,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">PNG-Ebenen</button>
         </div>
         <div id="bgLayerControls" hidden>
-        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgNewComposition" class="secondary" type="button">Neue Komposition</button><p class="tiny">Weitere Fotos im Hauptfenster öffnen: Der Ebenenaufbau bleibt erhalten. Schließen sichert die Ebenen.</p><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button>
+        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgNewComposition" class="secondary" type="button">Neue Komposition</button><p class="tiny">Weitere Fotos im Hauptfenster öffnen: Der Ebenenaufbau bleibt erhalten. Schließen sichert die Ebenen.</p><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button><label class="tiny"><input id="bgLayerBaseFit" type="checkbox" checked> Ganzes Foto einpassen</label>
           <input id="bgLayerBaseInput" type="file" accept="image/*" hidden><div class="bg-choice bg-ui-quick"><button id="bgLayerAdd" class="secondary" type="button" disabled>+ PNG-Motiv</button><button id="bgLayerUndoScene" class="secondary" type="button" disabled>Aufbau zurück</button></div><details class="bg-ui-group"><summary>Einfügeoptionen</summary><div class="bg-ui-inner"><label>Neues Motiv einfügen <select id="bgLayerInsertWhere">
             <option value="after">Vor gewählter Ebene</option><option value="before">Hinter gewählter Ebene</option>
             <option value="front">Ganz vorne</option><option value="back">Direkt vor Hintergrund</option>
@@ -15299,7 +15299,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const pngFit=(entry,index)=>{
     const {width,height}=pngFrame();
     const x=width/entry.image.width,y=height/entry.image.height;
-    return index<0?Math.max(x,y):Math.min(x,y);
+    return index<0&&!entry.fitWholePhoto?Math.max(x,y):Math.min(x,y);
   };
   const selectedStudyLayer=()=>studyIndex<0?pngBase:pngLayers[studyIndex];
   const savedControls=[
@@ -18515,6 +18515,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const file=input.files?.[0];
     input.value='';
     if(!file||busy||!pngMode||(!isBase&&!pngBase))return;
+    const fitBase=isBase&&$('bgLayerBaseFit').checked;
     busy=true;ui();
     say(isBase?'Hintergrundbild wird geladen …':'PNG-Ebene wird geladen …');
     const url=URL.createObjectURL(file);
@@ -18531,6 +18532,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           const {width,height}=pngFrame();
           rememberPngScene();
           entry.frame={width,height};
+          entry.fitWholePhoto=fitBase;
         }
         pngBase=entry;studyIndex=-1;
       }else if(intent?.kind==='replace'){
@@ -18548,7 +18550,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       paintSequence.checked=soloLayer.checked=false;studyCompare.checked=harmonyCompare.checked=false;
       showPngRows();renderPngStack();if(isBase)fit();
-      say((isBase?'Hintergrundbild geladen und an die Projektfläche angepasst. Die Ebenen bleiben unverändert.':intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
+      say((isBase?(fitBase?'Hintergrundbild vollständig eingepasst.':'Hintergrundbild füllt die Projektfläche.'):intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
     }catch(error){
       say('Bild konnte nicht importiert werden. '+error.message);
     }finally{
@@ -18559,7 +18561,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   async function capturePngStack(includeVariants=true){
     flushReflection();
-    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings})=>({rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data:data??(file?await bridge.encodeFile(file):await bridge.encodeCanvas(image)),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:shared?{id:shared.id,data:shared.data,name:shared.name,x:shared.x,y:shared.y,scale:shared.scale}:null,clip:clip?{maskData:clip.maskData,x:clip.x,y:clip.y,scale:clip.scale,baseScale:clip.baseScale,name:clip.name}:null,softMask:softMask?{data:softMask.data??await bridge.encodeCanvas(softMask.image)}:null,paintOverlay:paintOverlay?{data:paintOverlay.data??await bridge.encodeCanvas(paintOverlay.image)}:null,revealOverlay:revealOverlay?{data:revealOverlay.data??await bridge.encodeCanvas(revealOverlay.image)}:null,variantSource:variantSource?{name:variantSource.name,data:variantSource.data??await bridge.encodeCanvas(variantSource.image)}:null,variantOverlay:variantOverlay?{data:variantOverlay.data??await bridge.encodeCanvas(variantOverlay.image)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
@@ -18569,7 +18571,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return includeVariants?{...scene,variants:compositionVariants.map(v=>v.id===activeVariantId?{...v,scene,thumb}:v),activeVariantId}:scene;
   }
 
-  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings})=>({rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
       name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:normalizeShared(shared),clip:normalizeClip(clip),softMask:softMask&&isImageData(softMask.data)?{data:softMask.data,image:await bridge.decodeImage(softMask.data)}:null,paintOverlay:paintOverlay&&isImageData(paintOverlay.data)?{data:paintOverlay.data,image:await bridge.decodeImage(paintOverlay.data)}:null,revealOverlay:revealOverlay&&isImageData(revealOverlay.data)?{data:revealOverlay.data,image:await bridge.decodeImage(revealOverlay.data)}:null,variantSource:variantSource&&isImageData(variantSource.data)?{name:String(variantSource.name||"Zweite Fassung").slice(0,100),data:variantSource.data,image:await bridge.decodeImage(variantSource.data)}:null,variantOverlay:variantOverlay&&isImageData(variantOverlay.data)?{data:variantOverlay.data,image:await bridge.decodeImage(variantOverlay.data)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
 
