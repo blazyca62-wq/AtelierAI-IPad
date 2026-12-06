@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.54</title>
+  <title>AtelierAI iPad 6.55</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -2723,6 +2723,7 @@
   let sourceCtx = sourceCanvas.getContext('2d', { colorSpace:'srgb', willReadFrequently: true });
   window.__atelierArtBridge = {
     photo:()=>({loaded,canvas:sourceCanvas}),
+    originalImage:()=>originalPhoto,
     layerMainCanvas:()=>{
       if(formsApplyBusy||sketchBusy||isolationBusy||applyAllModulesBtn.dataset.busy==='true')throw Error('Bitte die laufende Berechnung abwarten.');
       flushToneImage();
@@ -14861,7 +14862,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">PNG-Ebenen</button>
         </div>
         <div id="bgLayerControls" hidden>
-        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgNewComposition" class="secondary" type="button">Neue Komposition</button><p class="tiny">Weitere Fotos im Hauptfenster öffnen: Der Ebenenaufbau bleibt erhalten. Schließen sichert die Ebenen.</p><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button><label class="tiny"><input id="bgLayerBaseFit" type="checkbox" checked> Ganzes Foto einpassen</label>
+        <div class="bg-ui-card"><div class="bg-ui-title">1 · Ebenenaufbau</div><button id="bgNewComposition" class="secondary" type="button">Neue Komposition</button><p class="tiny">Weitere Fotos im Hauptfenster öffnen: Der Ebenenaufbau bleibt erhalten. Schließen sichert die Ebenen.</p><button id="bgLayerBaseOpen" type="button">Hintergrund öffnen / wechseln</button><label class="tiny"><input id="bgLayerBaseFit" type="checkbox" checked> Originalformat ohne Rand</label>
           <input id="bgLayerBaseInput" type="file" accept="image/*" hidden><div class="bg-choice bg-ui-quick"><button id="bgLayerAdd" class="secondary" type="button" disabled>+ PNG-Motiv</button><button id="bgLayerUndoScene" class="secondary" type="button" disabled>Aufbau zurück</button></div><details class="bg-ui-group"><summary>Einfügeoptionen</summary><div class="bg-ui-inner"><label>Neues Motiv einfügen <select id="bgLayerInsertWhere">
             <option value="after">Vor gewählter Ebene</option><option value="before">Hinter gewählter Ebene</option>
             <option value="front">Ganz vorne</option><option value="back">Direkt vor Hintergrund</option>
@@ -17126,6 +17127,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     const source=target==='whole'?composePngLayers(width,height,false,true):canvas(width,height);
     if(target!=='whole')drawCreativePlaced(source.getContext('2d'),entry,index,width,height);
+    if(target==='whole'&&pngBase.fitWholePhoto){
+      const bounds=layerOutputGeometry(),ctx=source.getContext('2d');
+      ctx.clearRect(0,0,width,bounds.y);
+      ctx.clearRect(0,bounds.y+bounds.h,width,height-bounds.y-bounds.h);
+      ctx.clearRect(0,0,bounds.x,height);
+      ctx.clearRect(bounds.x+bounds.w,0,width-bounds.x-bounds.w,height);
+    }
     const growthMode=$('bgGrowthMode').value;
     fragmentSession={base:pngBase,entry,index,target,mode,source,backdrop,growthMode,
       colorPoint:null,colorMask:null,growthInner:$('bgGrowthInner').checked,growthPath:previous?.growthMode===growthMode?previous.growthPath??[]:[],
@@ -18532,8 +18540,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           const {width,height}=pngFrame();
           rememberPngScene();
           entry.frame={width,height};
-          entry.fitWholePhoto=fitBase;
         }
+        entry.fitWholePhoto=fitBase;
         pngBase=entry;studyIndex=-1;
       }else if(intent?.kind==='replace'){
         const index=pngLayers.indexOf(intent.anchor);
@@ -18550,7 +18558,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       paintSequence.checked=soloLayer.checked=false;studyCompare.checked=harmonyCompare.checked=false;
       showPngRows();renderPngStack();if(isBase)fit();
-      say((isBase?(fitBase?'Hintergrundbild vollständig eingepasst.':'Hintergrundbild füllt die Projektfläche.'):intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
+      say((isBase?(fitBase?'Hintergrund eingepasst. Die Ausgabe verwendet seine Originalmaße.':'Hintergrundbild füllt die Projektfläche.'):intent?.kind==='replace'?'Ebene ersetzt: '+entry.name:'Motiv eingefügt. Mit Verschieben, Größe und Spiegelung platzieren.')+harmonyMessage);
     }catch(error){
       say('Bild konnte nicht importiert werden. '+error.message);
     }finally{
@@ -20407,11 +20415,39 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }catch(error){say('Auswahl konnte nicht als Ebene übernommen werden. '+error.message);}
     finally{busy=false;ui();render();}
   }
+  function layerOutputGeometry(){
+    const frame=pngFrame();
+    if(pngBase.fitWholePhoto){
+      // Use the fitted photo's rectangle in frame coordinates, including when
+      // the background is hidden beneath a rendered effect.
+      const {width,height}=pngBase.image;
+      const scale=pngFit(pngBase,-1);
+      const w=width*scale,h=height*scale;
+      return {x:(frame.width-w)/2,y:(frame.height-h)/2,w,h,width,height};
+    }
+    const original=bridge.originalImage();
+    // Working canvases may be downsampled. Restore native dimensions for
+    // the same aspect ratio and leave deliberate crops in their own format.
+    const sameFormat=original&&Math.abs(frame.height-frame.width*original.height/original.width)<=1;
+    return {x:0,y:0,w:frame.width,h:frame.height,
+      width:sameFormat?original.width:frame.width,height:sameFormat?original.height:frame.height};
+  }
+  function exportLayerComposition(){
+    const frame=pngFrame(),geometry=layerOutputGeometry();
+    const scene=composePngLayers(frame.width,frame.height);
+    const {x,y,w,h,width,height}=geometry;
+    if(x===0&&y===0&&w===width&&h===height&&width===frame.width&&height===frame.height)return scene;
+    const out=canvas(width,height),ctx=out.getContext('2d');
+    ctx.imageSmoothingQuality='high';
+    ctx.drawImage(scene,x,y,w,h,0,0,width,height);
+    scene.width=scene.height=1;
+    return out;
+  }
   async function save(apply,motifOnly=false){
     if(busy||brushStroke||(pngMode?!pngBase:!working()))return;
     busy=true;ui();say('Bild wird in Originalauflösung erstellt …');
     try{
-      const composite=motifOnly?exportSelectedMotif():pngMode?composePngLayers(pngFrame().width,pngFrame().height):exportCanvas();
+      const composite=motifOnly?exportSelectedMotif():pngMode?exportLayerComposition():exportCanvas();
       const blobJob=blobOf(composite);
       if(apply){
         const [blob,background]=await Promise.all([blobJob,pngMode?capturePngStack():captureBackground()]);
