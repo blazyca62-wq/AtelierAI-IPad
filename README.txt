@@ -1,3 +1,7 @@
+6.15 – Kleinere Fragmente, gezeichnete Linien und deckkräftiger Pigmentstaub, der bei höherem Zerfall erhalten bleibt.
+
+6.14 – „Mit Wasser aufweichen“ erzeugt unter Fragmentieren weiche, durchscheinende Nassstellen ohne Fließrichtung. Größe über „Nassstellen“, Stärke über „Zerfall“.
+
 6.13 – Feinere Startgröße bei allen Fragmentierungseffekten und mehr Teilchen bei Pigmentstaub.
 
 6.12 – Drei malerische Effekte unter Fragmentieren. Pigmentstaub, mit Wasser verlaufen und Regentropfen.

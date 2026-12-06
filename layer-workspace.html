@@ -14917,9 +14917,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
 <button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary>
 <label>Bereich <select id="bgFragmentTarget"><option value="whole">Ganzes Bild</option><option value="layer">Gewählte Ebene</option><option value="lasso">Lasso auf gewählter Ebene</option></select></label>
-<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="dust">Pigmentstaub</option><option value="soak">Mit Wasser aufweichen</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
 <label id="bgFragmentShapeRow">Stückform <select id="bgFragmentShape"><option value="chunk">Schollen</option><option value="ragged">Unregelmäßige Fetzen</option><option value="line">Linien</option><option value="smudge">Verwischen</option></select></label>
-<label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="10"><output id="bgFragmentSizeVal">Sehr fein</output></label>
+<label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="3"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label>Zerfall <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
@@ -15844,12 +15844,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       x:i%columns+.16+.68*random(), y:Math.floor(i/columns)+.16+.68*random(),
       spread:random(), drift:random()-.5, rotation:random()-.5, order:random()
     }));
+    const fine=columns*rows>12000;
+    const stride=columns+1;
+    const corners=fine?Array.from({length:stride*(rows+1)},(_,i)=>{
+      const x=i%stride,y=Math.floor(i/stride);
+      return [x+(x&&x<columns?(random()-.5)*.62:0),y+(y&&y<rows?(random()-.5)*.62:0)];
+    }):null;
     return sites.map((site,i)=>{
       const col=i%columns,row=Math.floor(i/columns);
       const left=Math.max(0,col-2),right=Math.min(columns,col+3);
       const top=Math.max(0,row-2),bottom=Math.min(rows,row+3);
-      let polygon=[[left,top],[right,top],[right,bottom],[left,bottom]];
-      for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+      const corner=row*stride+col;
+      let polygon=fine?[corners[corner],corners[corner+1],corners[corner+stride+1],corners[corner+stride]]:
+        [[left,top],[right,top],[right,bottom],[left,bottom]];
+      if(fine){
+        site.x=polygon.reduce((center,p)=>center+p[0],0)/4;
+        site.y=polygon.reduce((center,p)=>center+p[1],0)/4;
+      }
+      if(!fine)for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
         const other=sites[y*columns+x];
         if(other===site)continue;
         const dx=other.x-site.x,dy=other.y-site.y;
@@ -15877,7 +15889,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     });
   }
   function organicFragmentMode(mode){
-    return mode==='dust'||mode==='water'||mode==='rain';
+    return mode==='dust'||mode==='water'||mode==='rain'||mode==='soak';
   }
   function fragmentRandom(seed){
     return ()=>((seed=Math.imul(seed,1664525)+1013904223|0)>>>0)/4294967296;
@@ -15962,7 +15974,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(drop.order>=amount)continue;
         const growth=fragmentSmooth(drop.order,Math.min(1.05,drop.order+.34),amount);
         const cx=(mx+(2*drop.x-1)*bounds.rx)*w,cy=(my+(2*drop.y-1)*bounds.ry)*h;
-        const radius=Math.max(.65,span*drop.size*(.13+1.14*grain**1.5)*(.38+.62*growth));
+        const radius=Math.max(.65,span*drop.size*(.065+1.205*grain**1.65)*(.38+.62*growth));
         const extent=radius*1.55;
         for(let y=Math.max(0,Math.floor(cy-extent));y<Math.min(h,cy+extent);y++){
           for(let x=Math.max(0,Math.floor(cx-extent));x<Math.min(w,cx+extent);x++){
@@ -15986,7 +15998,73 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
       }
     }
-    if(mode==='rain')renderRain();
+    function renderSoak(){
+      // Overlapping wet spots grow radially. The seed keeps their positions fixed as Zerfall changes.
+      const maskScale=Math.min(1,270/Math.max(w,h));
+      const mw=Math.max(1,Math.round(w*maskScale)),mh=Math.max(1,Math.round(h*maskScale));
+      const moisture=canvas(mw,mh),mc=moisture.getContext('2d',{willReadFrequently:true});
+      const random=fragmentRandom(91037);
+      const wetSpan=Math.min(bounds.rx*w*2,bounds.ry*h*2,span);
+      const count=Math.round(110-55*grain);
+      for(let n=0;n<count;n++){
+        const x=(mx+(random()*2-1)*bounds.rx*1.12)*mw;
+        const y=(my+(random()*2-1)*bounds.ry*1.12)*mh;
+        const size=random(),start=random()*.60;
+        const growth=fragmentSmooth(start,start+.40,amount);
+        if(!growth)continue;
+        const radius=Math.max(1,wetSpan*maskScale*(.013+.125*grain+size*(.020+.035*grain))*(.33+.67*growth));
+        const pool=mc.createRadialGradient(x,y,0,x,y,radius);
+        pool.addColorStop(0,'rgba(0,0,0,'+(.82*growth)+')');
+        pool.addColorStop(.42,'rgba(0,0,0,'+(.71*growth)+')');
+        pool.addColorStop(.72,'rgba(0,0,0,'+(.31*growth)+')');
+        pool.addColorStop(1,'rgba(0,0,0,0)');
+        mc.fillStyle=pool;
+        mc.fillRect(x-radius,y-radius,2*radius,2*radius);
+      }
+      const field=mc.getImageData(0,0,mw,mh).data;
+      const saturation=fragmentSmooth(.15,1,amount),neighbors=new Int32Array(8);
+      for(let y=0;y<h;y++){
+        const fy=y*(mh-1)/h,gy=Math.floor(fy),ty=fy-gy,below=Math.min(mh-1,gy+1);
+        for(let x=0;x<w;x++){
+          const fx=x*(mw-1)/w,gx=Math.floor(fx),tx=fx-gx,right=Math.min(mw-1,gx+1);
+          const top=field[(gy*mw+gx)*4+3]*(1-tx)+field[(gy*mw+right)*4+3]*tx;
+          const bottom=field[(below*mw+gx)*4+3]*(1-tx)+field[(below*mw+right)*4+3]*tx;
+          const pool=(top*(1-ty)+bottom*ty)/255;
+          const wetness=pool+(1-pool)*saturation*.61;
+          if(wetness<.012)continue;
+          const i=(y*w+x)*4;
+          const radius=wetSpan*wetness*(.018+.12*grain);
+          const diagonal=radius*.7071;
+          neighbors[0]=fragmentPixel(w,h,x-radius,y);
+          neighbors[1]=fragmentPixel(w,h,x+radius,y);
+          neighbors[2]=fragmentPixel(w,h,x,y-radius);
+          neighbors[3]=fragmentPixel(w,h,x,y+radius);
+          neighbors[4]=fragmentPixel(w,h,x-diagonal,y-diagonal);
+          neighbors[5]=fragmentPixel(w,h,x+diagonal,y-diagonal);
+          neighbors[6]=fragmentPixel(w,h,x-diagonal,y+diagonal);
+          neighbors[7]=fragmentPixel(w,h,x+diagonal,y+diagonal);
+          let alpha=0,red=0,green=0,blue=0;
+          for(const j of neighbors){
+            const a=pixels[j+3];
+            alpha+=a;red+=pixels[j]*a;green+=pixels[j+1]*a;blue+=pixels[j+2]*a;
+          }
+          if(!pixels[i+3]&&!alpha)continue;
+          const mix=fragmentSmooth(.02,.84,wetness);
+          const dilution=fragmentSmooth(.10,.99,wetness)*(.62+.38*amount);
+          const spread=alpha/8;
+          const blendedAlpha=pixels[i+3]*(1-mix)+spread*mix;
+          if(!blendedAlpha)continue;
+          const originalWeight=pixels[i+3]*(1-mix);
+          const neighborWeight=mix/8;
+          result[i]=(pixels[i]*originalWeight+red*neighborWeight)/blendedAlpha;
+          result[i+1]=(pixels[i+1]*originalWeight+green*neighborWeight)/blendedAlpha;
+          result[i+2]=(pixels[i+2]*originalWeight+blue*neighborWeight)/blendedAlpha;
+          result[i+3]=blendedAlpha*(1-dilution);
+        }
+      }
+    }
+    if(mode==='soak')renderSoak();
+    else if(mode==='rain')renderRain();
     else renderDirectional();
     sc.putImageData(wet,0,0);
     ctx.save();
@@ -15994,7 +16072,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.clearRect(0,0,w,h);
     ctx.drawImage(sample,0,0);
     ctx.restore();
-    if(mode==='rain')return out;
+    if(mode==='rain'||mode==='soak')return out;
 
     const random=fragmentRandom(3639);
     const dust=mode==='dust',scatter=canvas(w,h),paint=scatter.getContext('2d');
@@ -16006,17 +16084,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const {along,across}=flowCoordinates(ox,oy);
       const speck=random(),travel=random(),spread=random()-.5,variation=random();
       const edge=along-front+fragmentNoise(along*4,across*4)*.11;
-      if(edge<-.11||edge>.28||(!dust&&speck>.46))continue;
+      if(edge<-.11||(!dust&&(edge>.28||speck>.46)))continue;
       if(region&&!ctx.isPointInPath(region,ox*w,oy*h))continue;
       const i=fragmentPixel(w,h,ox*w,oy*h);
       if(pixels[i+3]<25)continue;
-      const flight=span*(.013+travel**2*.35)*amount;
-      const scatterWidth=span*spread*amount*(.02+.27*travel);
-      const x=ox*w+direction.x*flight+crossX*scatterWidth;
-      const y=oy*h+direction.y*flight+crossY*scatterWidth;
-      const radius=span*(dust?.00028+.0010*grain+(.0015+.014*grain)*speck**5:
-        .0015+(.004+.045*grain**1.5)*speck);
-      const alpha=pixels[i+3]/255*fragmentSmooth(-.11,.07,edge)*(dust?.35+.58*variation:.20+.24*variation);
+      const drift=dust?fragmentSmooth(-.11,.65,edge):amount;
+      const flight=span*(.013+travel**2*.35)*drift;
+      const scatterWidth=span*spread*drift*(.02+.27*travel);
+      const dx=direction.x*flight+crossX*scatterWidth,dy=direction.y*flight+crossY*scatterWidth;
+      const px=ox*w,py=oy*h;
+      // Keep released pigment on the canvas, with some room from the edge.
+      const limitX=dx>0?(w-px)*.96:dx<0?-px*.96:0;
+      const limitY=dy>0?(h-py)*.96:dy<0?-py*.96:0;
+      const adjustedX=dust&&limitX?limitX*Math.tanh(Math.abs(dx/limitX)):dx;
+      const adjustedY=dust&&limitY?limitY*Math.tanh(Math.abs(dy/limitY)):dy;
+      const x=px+adjustedX,y=py+adjustedY;
+      const radius=span*(dust?.00068+.0010*grain+(.0028+.014*grain)*speck**5:
+        .0007+(.002+.047*grain**1.8)*speck);
+      const alpha=pixels[i+3]/255*fragmentSmooth(-.11,.035,edge)*(dust?.88+.12*variation:.20+.24*variation);
       paint.save();
       paint.translate(x,y);
       paint.rotate(Math.atan2(direction.y,direction.x)+spread);
@@ -16060,6 +16145,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const {cells,columns,rows,mode,origin,direction,bounds,shape,sizeValue}=session;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
     const flying=canvas(w,h),fc=flying.getContext('2d');
+    const line=shape==='line',pixelSource=line?canvas(w,h):null;
+    let linePixels=null;
+    if(line){
+      const pc=pixelSource.getContext('2d',{willReadFrequently:true});
+      pc.drawImage(pieceSource,0,0,w,h);
+      linePixels=pc.getImageData(0,0,w,h).data;
+      fc.lineCap='round';
+    }
+    const maskSize=220,mask=canvas(maskSize,maskSize),mc=mask.getContext('2d',{willReadFrequently:true});
+    mc.drawImage(pieceSource,0,0,maskSize,maskSize);
+    const maskPixels=mc.getImageData(0,0,maskSize,maskSize).data;
     ctx.save();if(regionPath)ctx.clip(regionPath);
     ctx.globalCompositeOperation='destination-out';
     // Feather the holes into the original at the moment each piece breaks away.
@@ -16071,6 +16167,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const progression=mode==='wind'?edge*.45+(1-windSide)*.30:mode==='burst'?Math.min(1,radius/span)*.70:cell.order*.65;
       const threshold=.025+progression+cell.order*.23;
       if(amount<=threshold)continue;
+      const mx=Math.max(0,Math.min(maskSize-1,Math.floor(x/w*maskSize)));
+      const my=Math.max(0,Math.min(maskSize-1,Math.floor(y/h*maskSize)));
+      let occupied=false;
+      for(let iy=Math.max(0,my-2);iy<=Math.min(maskSize-1,my+2)&&!occupied;iy++)
+        for(let ix=Math.max(0,mx-2);ix<=Math.min(maskSize-1,mx+2)&&!occupied;ix++)
+          occupied=maskPixels[(iy*maskSize+ix)*4+3]>0;
+      if(!occupied)continue;
       const travel=Math.min(1,(amount-threshold)/(1-threshold));
       const distance=span*(.12+cell.spread*.33)*travel;
       const vx=mode==='wind'?direction.x:mode==='burst'?dx/radius:cell.drift;
@@ -16084,8 +16187,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const top=Math.max(0,Math.floor(Math.min(...cell.polygon.map(p=>p[1]*sy))));
       const bottom=Math.min(h,Math.ceil(Math.max(...cell.polygon.map(p=>p[1]*sy))));
       if(right<=left||bottom<=top)continue;
-      const scale=1-travel*(mode==='wind'?.72:.24);
-      const alpha=ctx.globalAlpha*(1-(mode==='wind'?.58:.19)*travel);
+      if(line){
+        let color=fragmentPixel(w,h,x,y);
+        if(!linePixels[color+3]){
+          for(const [px,py] of cell.polygon){
+            const candidate=fragmentPixel(w,h,(x+px*sx)/2,(y+py*sy)/2);
+            if(linePixels[candidate+3]>linePixels[color+3])color=candidate;
+          }
+        }
+        if(!linePixels[color+3])continue;
+        const centerX=x+vx*distance-direction.y*drift,centerY=y+vy*distance+direction.x*drift;
+        const angle=Math.atan2(vy,vx),ux=Math.cos(angle),uy=Math.sin(angle);
+        const length=Math.min(sx,sy)*(1.8+cell.spread*2.8+travel*2.4);
+        fc.lineWidth=Math.max(span*.00055,Math.min(sx,sy)*(.13+.19*sizeValue/100));
+        fc.globalAlpha=ctx.globalAlpha*linePixels[color+3]/255;
+        fc.strokeStyle='rgb('+linePixels[color]+','+linePixels[color+1]+','+linePixels[color+2]+')';
+        fc.beginPath();fc.moveTo(centerX-ux*length*.64,centerY-uy*length*.64);
+        fc.lineTo(centerX+ux*length*.36,centerY+uy*length*.36);fc.stroke();
+        continue;
+      }
+      const scale=1-travel*(mode==='wind'?.42:.20);
+      const alpha=ctx.globalAlpha;
       const copies=shape==='smudge'?5:1;
       const angle=Math.atan2(vy,vx);
       for(let trail=copies-1;trail>=0;trail--){
@@ -16093,10 +16215,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         fc.save();
         fc.globalAlpha=shape==='smudge'?alpha*(.43-trail*.075):alpha;
         fc.translate(x+vx*offset-direction.y*drift,y+vy*offset+direction.x*drift);
-        if(shape==='line'||shape==='smudge'){
+        if(shape==='smudge'){
           fc.rotate(angle);
           const reach=.30+.70*sizeValue/100;
-          fc.scale(scale*(1+travel*reach*(shape==='line'?6:4)),scale*(1-travel*(shape==='line'?.88:.38)));
+          fc.scale(scale*(1+travel*reach*4),scale*(1-travel*.38));
           fc.rotate(-angle);
         }else{
           fc.rotate(cell.rotation*travel*(mode==='wind'?1.4:2.7));
@@ -16120,11 +16242,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!active)fragmentSession=fragmentGesture=null;
     const session=fragmentSession,mode=$('bgFragmentMode').value;
     $('bgFragmentShapeRow').hidden=organicFragmentMode(mode);
-    $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentSizeLabel').textContent=mode==='dust'?'Körnung':mode==='soak'?'Nassstellen':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
     $('bgFragmentStart').disabled=busy||!pngBase;
     $('bgFragmentCancel').disabled=!active||busy;
     $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length);
-    $('bgFragmentGesture').hidden=!active||(session.mode==='flake'||session.mode==='rain')&&session.target!=='lasso';
+    $('bgFragmentGesture').hidden=!active||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
     $('bgFragmentGesture').textContent=fragmentGesture?'Zeichnen abbrechen':session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':['wind','dust','water'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
   function queueFragment(){
@@ -16159,11 +16281,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     session.sizeValue=sizeValue;
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
     const coarseSize=density*2**(-50/33);
-    const fineSize=session.mode==='wind'?88:session.mode==='burst'?80:72;
+    const fineSize=session.mode==='wind'?205:session.mode==='burst'?194:186;
     const size=fineSize*(coarseSize/fineSize)**(sizeValue/100);
     const aspect=Math.sqrt(session.source.width/session.source.height);
-    session.columns=Math.max(3,Math.min(115,Math.round(size*aspect)));
-    session.rows=Math.max(3,Math.min(115,Math.round(size/aspect)));
+    session.columns=Math.max(3,Math.min(255,Math.round(size*aspect)));
+    session.rows=Math.max(3,Math.min(255,Math.round(size/aspect)));
     session.shape=shape;
     session.cells=fragmentCells(session.columns,session.rows,session.shape);
   }
@@ -16188,7 +16310,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(fragmentGesture){fragmentGesture=null;syncFragment();render();return;}
     stopFxTools();pngMoveMode=false;
     const s=fragmentSession;
-    const kind=s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain')?'lasso':s.mode==='dust'||s.mode==='water'?'wind':s.mode;
+    const kind=s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain'||s.mode==='soak')?'lasso':s.mode==='dust'||s.mode==='water'?'wind':s.mode;
     fragmentGesture={kind,path:[]};
     $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in die gewünschte Richtung wischen.':'Auf den Ausgangspunkt im Bild tippen.';
     syncFragment();
