@@ -1,3 +1,5 @@
+6.23 – Regler für Fragmentierung und Konturen reagieren am unteren Ende feiner. Verschmelzen blendet den Effekt ab null sanft ein.
+
 6.22 – „Mit Hintergrund verschmelzen“ erzeugt weiche Transparenzverläufe an Fragmenträndern und Löchern.
 
 6.21 – Konturen auflösen: „Nur Innenlöcher“ weicht eingeschlossene Lücken gezielt auf, auch bei halbtransparenten Löchern.

@@ -16142,10 +16142,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function fragmentPixel(w,h,x,y){
     return (Math.max(0,Math.min(h-1,Math.round(y)))*w+Math.max(0,Math.min(w-1,Math.round(x))))*4;
   }
+  function fineSlider(value){
+    const t=Math.max(0,Math.min(1,value/100));
+    // Below 60%, give the low end more room while joining the normal range smoothly.
+    return t<.60?t*(1-.88*(1-t/.60)**2):t;
+  }
+  function fineEdgeWidth(value){
+    return 1+99*fineSlider((value-1)*100/99);
+  }
   function renderFragments(source,session,w,h,layers=null){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
-    const amount=Number($('bgFragmentAmount').value)/100;
+    const amount=fineSlider(Number($('bgFragmentAmount').value));
     if(!amount||session.target==='lasso'&&!session.region.length)return out;
     let pieceSource=source,regionPath=null;
     if(session.region.length){
@@ -16156,7 +16164,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const pc=pieceSource.getContext('2d');pc.clip(regionPath);pc.drawImage(source,0,0,w,h);
     }
     if(organicFragmentMode(session.mode)){
-      return renderOrganicFragments(out,source,regionPath,session,amount,Number($('bgFragmentSize').value)/100,layers);
+      return renderOrganicFragments(out,source,regionPath,session,amount,fineSlider(Number($('bgFragmentSize').value)),layers);
     }
     setFragmentPieces(session);
     const {cells,columns,rows,mode,origin,direction,bounds,shape,sizeValue}=session;
@@ -16218,7 +16226,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         const centerX=x+vx*distance-direction.y*drift,centerY=y+vy*distance+direction.x*drift;
         const angle=Math.atan2(vy,vx),ux=Math.cos(angle),uy=Math.sin(angle);
         const length=Math.min(sx,sy)*(1.8+cell.spread*2.8+travel*2.4);
-        fc.lineWidth=Math.max(span*.00055,Math.min(sx,sy)*(.13+.19*sizeValue/100));
+        fc.lineWidth=Math.max(span*.00055,Math.min(sx,sy)*(.13+.19*fineSlider(sizeValue)));
         fc.globalAlpha=ctx.globalAlpha*linePixels[color+3]/255;
         fc.strokeStyle='rgb('+linePixels[color]+','+linePixels[color+1]+','+linePixels[color+2]+')';
         fc.beginPath();fc.moveTo(centerX-ux*length*.64,centerY-uy*length*.64);
@@ -16236,7 +16244,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         fc.translate(x+vx*offset-direction.y*drift,y+vy*offset+direction.x*drift);
         if(smudge){
           fc.rotate(angle);
-          const reach=.30+.70*sizeValue/100;
+          const reach=.30+.70*fineSlider(sizeValue);
           fc.scale(scale*(1+motion*reach*5),scale*(1-motion*.38));
           fc.rotate(-angle);
         }else{
@@ -16317,7 +16325,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const density=session.mode==='wind'?29:session.mode==='burst'?15:11;
     const coarseSize=density*2**(-50/33);
     const fineSize=session.mode==='wind'?205:session.mode==='burst'?194:186;
-    const size=fineSize*(coarseSize/fineSize)**(sizeValue/100);
+    const size=fineSize*(coarseSize/fineSize)**fineSlider(sizeValue);
     const aspect=Math.sqrt(session.source.width/session.source.height);
     session.columns=Math.max(3,Math.min(255,Math.round(size*aspect)));
     session.rows=Math.max(3,Math.min(255,Math.round(size/aspect)));
@@ -16593,7 +16601,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function fadeLayerEdges(d,w,h,f){
     const distance=fxDistance(d,w,h,true,f.edgeSide==='color',f.edgeSide==='holes');
-    const radius=Math.max(1.5,Math.min(w,h)*f.edgeWidth/1000);
+    const radius=Math.max(1.5,Math.min(w,h)*fineEdgeWidth(f.edgeWidth)/1000);
+    const strength=fineSlider(f.edgeStrength);
     const smooth=v=>{v=Math.max(0,Math.min(1,v));return v*v*(3-2*v);};
     for(let p=0;p<w*h;p++){
       const i=p*4+3;
@@ -16604,13 +16613,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       // The first solid pixel borders the gap, so let it receive the full edge strength.
       const offset=Math.max(0,distance[p]-1);
       const falloff=1-smooth(offset/(radius*(f.edge==='broken'?.4+1.6*noise:1)));
-      d[i]*=1-f.edgeStrength/100*variation*side*falloff;
+      d[i]*=1-strength*variation*side*falloff;
     }
   }
   function blendLayerEdges(d,w,h,f){
-    const strength=f.edgeStrength/100;
-    const feather=Math.max(1.5,Math.min(w,h)*f.edgeWidth/1000*(.32+strength*1.68));
-    const radius=Math.max(1,Math.round(feather/3));
+    const strength=fineSlider(f.edgeStrength);
+    if(!strength)return;
+    const fade=Math.min(1,strength/.60);
+    const influence=fade*(2-fade);
+    const feather=Math.max(1.5,Math.min(w,h)*fineEdgeWidth(f.edgeWidth)/1000*(.32+strength*1.68));
+    const taps=feather/3,radius=Math.floor(taps),fraction=taps-radius;
     const distance=fxDistance(d,w,h,true,f.edgeSide==='color',f.edgeSide==='holes');
     const pigment=new Uint8ClampedArray(d.length),buffer=new Uint8ClampedArray(d.length);
     const smooth=value=>{const t=Math.max(0,Math.min(1,value));return t*t*(3-2*t);};
@@ -16622,7 +16634,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       pigment[i+3]=255*alpha;
     }
     function blurLines(input,output,count,length,stride,lineStride){
-      const size=radius*2+1;
+      const size=radius*2+1+2*fraction;
       for(let line=0;line<count;line++){
         const start=line*lineStride;
         let red=0,green=0,blue=0,alpha=0;
@@ -16632,7 +16644,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
         for(let x=0;x<length;x++){
           const i=start+x*stride;
-          output[i]=red/size;output[i+1]=green/size;output[i+2]=blue/size;output[i+3]=alpha/size;
+          const left=x>radius?i-(radius+1)*stride:-1;
+          const right=x+radius+1<length?i+(radius+1)*stride:-1;
+          output[i]=(red+fraction*((input[left]||0)+(input[right]||0)))/size;
+          output[i+1]=(green+fraction*((left<0?0:input[left+1])+(right<0?0:input[right+1])))/size;
+          output[i+2]=(blue+fraction*((left<0?0:input[left+2])+(right<0?0:input[right+2])))/size;
+          output[i+3]=(alpha+fraction*((left<0?0:input[left+3])+(right<0?0:input[right+3])))/size;
           if(x>=radius){
             const j=i-radius*stride;
             red-=input[j];green-=input[j+1];blue-=input[j+2];alpha-=input[j+3];
@@ -16652,7 +16669,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(distance[p]>=3*feather)continue;
       const i=p*4,x=p%w,y=Math.floor(p/w);
       const side=f.edgeSide==='left'?1-smooth(x/Math.max(1,w-1)):f.edgeSide==='right'?smooth(x/Math.max(1,w-1)):f.edgeSide==='top'?1-smooth(y/Math.max(1,h-1)):f.edgeSide==='bottom'?smooth(y/Math.max(1,h-1)):1;
-      const mix=side*(1-smooth((distance[p]-feather*1.15)/(feather*1.85)));
+      const mix=influence*side*(1-smooth((distance[p]-feather*1.15)/(feather*1.85)));
       const original=d[i+3]*(1-mix),alpha=original+pigment[i+3]*mix;
       for(let c=0;c<3;c++)d[i+c]=alpha?(d[i+c]*original+pigment[i+c]*mix*255)/alpha:0;
       d[i+3]=alpha;
