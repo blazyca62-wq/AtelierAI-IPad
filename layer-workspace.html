@@ -10,7 +10,8 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 5.86</title>
+  <script src="./atelier-paint.js"></script>
+  <title>AtelierAI iPad 6.45</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -14908,7 +14909,29 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <button id="bgHarmonyReset" class="secondary" type="button" disabled>Anpassung zurücksetzen</button>
             <p id="bgHarmonyStatus">Passt Licht und Farbstimmung an die übrigen sichtbaren Ebenen an. Nach Verschieben oder Hintergrundwechsel erneut anpassen.</p></div></details>
 
-<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Bereich öffnen, dann eine Funktion wählen. Der Hinweis unter dem Namen zeigt, welche Ebenen sie verändert. Immer nur ein Werkzeug ist geöffnet.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Kontur, Licht, Spachtel"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><details data-studio-category><summary>Bildaufbau</summary><details data-studio-tool><summary>Farbe &amp; Bildstruktur als Kopie</summary><p class="studio-purpose">Gewählte Motivebene · Farb- oder Strukturvariante als neue Ebene.</p><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
+<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Bereich öffnen, dann eine Funktion wählen. Der Hinweis unter dem Namen zeigt, welche Ebenen sie verändert. Immer nur ein Werkzeug ist geöffnet.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Kontur, Licht, Spachtel"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><details data-studio-category><summary>Malen &amp; Farbauftrag</summary>
+<details id="bgPaintTools" data-studio-tool><summary>Farbe ziehen, spritzen &amp; bearbeiten</summary>
+<p class="studio-purpose">Direkt im Bild malen. Zwei Finger verschieben und zoomen die Ansicht.</p>
+<label>Werkzeug <select id="bgPaintMode">
+<option value="pull">Farben ineinanderziehen</option>
+<option value="spray">Farbe spritzen</option>
+<option value="scrape">Schabespuren</option>
+<option value="dab">Frische Farbe auftupfen</option>
+<option value="edge">Pigment an Kanten</option>
+<option value="print">Farbabdruck · Monotypie</option>
+<option value="knife">Spachtelkante</option>
+<option value="canvas">Trockener Pinsel · Leinwand</option>
+</select></label>
+<label id="bgPaintStyleRow"><span id="bgPaintStyleLabel">Pinselspitze</span> <select id="bgPaintStyle"></select></label>
+<label><span id="bgPaintWidthLabel">Pinselbreite</span> <input id="bgPaintWidth" type="range" min="2" max="180" value="44"> <output id="bgPaintWidthVal">44 px</output></label>
+<label><span id="bgPaintAmountLabel">Farbmitnahme</span> <input id="bgPaintAmount" type="range" min="0" max="100" value="72"> <output id="bgPaintAmountVal">72 %</output></label>
+<label id="bgPaintSampleRow"><input id="bgPaintSample" type="checkbox" checked> Bildfarben</label>
+<label id="bgPaintColorRow">Farbe <input id="bgPaintColor" type="color" value="#d0a259"> <button id="bgPaintPick" type="button" class="secondary" aria-pressed="false">Farbe im Bild aufnehmen</button></label>
+<div class="bg-choice"><button id="bgPaintOn" type="button" aria-pressed="false">Pinsel einschalten</button><button id="bgPaintUndo" type="button" class="secondary" disabled>Letzten Strich zurück</button></div>
+<div class="bg-choice"><button id="bgPaintApply" type="button" disabled>Als Ebene übernehmen</button><button id="bgPaintReset" type="button" class="secondary" disabled>Vorschau zurücksetzen</button></div>
+<p id="bgPaintInfo" role="status"></p>
+</details></details>
+<details data-studio-category><summary>Bildaufbau</summary><details data-studio-tool><summary>Farbe &amp; Bildstruktur als Kopie</summary><p class="studio-purpose">Gewählte Motivebene · Farb- oder Strukturvariante als neue Ebene.</p><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
             <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
             <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
             <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
@@ -15346,7 +15369,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // Finger transforms are stored in the motif's local coordinates, independent of view zoom.
   let fxPickArmed=false,doubleMoveEntry=null,doubleGesture=null,edgePointEntry=null;
   const doublePointers=new Map();
-  function stopFxTools(){finishLayerStroke(false);layerBrushMode=null;fxPickArmed=false;edgePointEntry=null;doubleMoveEntry=null;doubleGesture=null;doublePointers.clear();}
+  function stopFxTools(){pausePaint();finishLayerStroke(false);layerBrushMode=null;fxPickArmed=false;edgePointEntry=null;doubleMoveEntry=null;doubleGesture=null;doublePointers.clear();}
   function setEdgePoint(p,commit){
     const entry=edgePointEntry;
     edgePointEntry=null;
@@ -15571,6 +15594,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const normalizeShared=v=>v&&typeof v.data==='string'&&typeof v.id==='string'?{id:v.id,data:v.data,image:v.image||null,name:String(v.name||'Gemeinsames Bild').slice(0,100),x:fxNumber(v.x,-300,300),y:fxNumber(v.y,-300,300),scale:fxNumber(v.scale,.1,30,1)}:null;
   function ideaMessage(message){$('bgIdeasStatus').textContent=message;say(message);}
   function syncIdeas(){
+    syncPaint();
     syncSurfaceTools();
     syncStudioReset();
     syncMoreStudio();
@@ -17391,6 +17415,262 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentApply').addEventListener('click',()=>applyFragment());
   $('bgFragmentNextColor').addEventListener('click',()=>applyFragment(true));
 
+  // Malwerkzeuge arbeiten in Bildkoordinaten, Schabespuren in lokalen Ebenenkoordinaten.
+  const paintModes={
+    pull:{width:44,amount:72,label:'Farbmitnahme',styles:[['soft','Weich'],['comb','Kämmen']],
+      help:'In einer Farbe ansetzen und in die nächste ziehen. Hohe Farbmitnahme trägt die Startfarbe weiter.'},
+    spray:{width:13,amount:70,label:'Menge',styles:[['mist','Feiner Nebel'],['flick','Pinselspritzer'],['wet','Nasse Kleckse']],
+      help:'Tippen spritzt rundum. Ein Schnipp spritzt in Strichrichtung. „Bildfarben“ nimmt mehrere Töne am Startpunkt auf.'},
+    scrape:{width:34,amount:78,label:'Abtrag',
+      help:'Die gewählte sichtbare Ebene mit dem Pencil anritzen. Darunter erscheinen tiefer liegende Ebenen oder Transparenz.'},
+    dab:{width:64,amount:70,label:'Deckkraft',color:true,
+      help:'Farbe im Bild aufnehmen oder wählen. Durch Antippen entstehen einzelne Schwammabdrücke.'},
+    edge:{width:82,amount:83,label:'Pigmentmenge',
+      help:'Über eine Bildkante streichen. An Farb- und Tonwertkanten sammeln sich dunklere Pigmente.'},
+    print:{width:110,amount:75,label:'Druckstärke',
+      help:'Bildfarben lokal als körnigen Abdruck setzen. Beim Ziehen überlappen sich die Druckstellen.'},
+    knife:{width:30,amount:78,label:'Deckkraft',color:true,
+      help:'Eine Kante mit dem Pencil nachziehen. Der Farbauftrag bekommt eine scharfe Lichtseite und einen weichen Auslauf.'},
+    canvas:{width:78,amount:78,label:'Deckkraft',color:true,
+      help:'Trocken über das Bild streichen. Die Farbe sitzt auf einzelnen Fäden der Leinwandstruktur.'},
+  };
+  let paintSession=null, paintStroke=null, paintArmed=false, paintPicking=false, paintRenderFrame=0;
+  let paintModeKey='pull';
+  const paintSettings={};
+  function validPaint(){
+    const s=paintSession;
+    if(!s||!pngMode||s.base!==pngBase)return false;
+    const frame=pngFrame();
+    return frame.width===s.frame.width&&frame.height===s.frame.height
+      &&(s.mode!=='scrape'||s.entry===selectedStudyLayer()&&s.originalMask===s.entry.softMask
+        &&s.work.width===s.entry.image.width&&s.work.height===s.entry.image.height);
+  }
+  function paintToolVisible(){
+    return !overlay.hidden&&$('bgVariantStudio').open&&$('bgPaintTools').parentElement.open&&$('bgPaintTools').open;
+  }
+  function syncPaint(){
+    const mode=$('bgPaintMode').value,info=paintModes[mode],hasColor=mode==='spray'||info.color;
+    const hasDraft=validPaint()&&paintSession.strokes.length>0;
+    $('bgPaintMode').disabled=busy||hasDraft||!!paintStroke;
+    $('bgPaintStyleRow').hidden=!info.styles;
+    $('bgPaintStyleLabel').textContent=mode==='spray'?'Spritzart':'Pinselspitze';
+    $('bgPaintWidthLabel').textContent=mode==='spray'?'Tropfengröße':mode==='scrape'?'Breite':'Pinselbreite';
+    $('bgPaintWidthVal').textContent=$('bgPaintWidth').value+' px';
+    $('bgPaintAmountLabel').textContent=info.label;
+    $('bgPaintAmountVal').textContent=$('bgPaintAmount').value+' %';
+    $('bgPaintSampleRow').hidden=!hasColor;
+    $('bgPaintColorRow').hidden=!hasColor||$('bgPaintSample').checked;
+    $('bgPaintOn').setAttribute('aria-pressed',String(paintArmed));
+    $('bgPaintOn').textContent=paintArmed?'Pinsel pausieren':'Pinsel einschalten';
+    $('bgPaintPick').setAttribute('aria-pressed',String(paintPicking));
+    $('bgPaintPick').disabled=busy||!pngBase;
+    $('bgPaintOn').disabled=busy||!pngMode||!pngBase||!window.AtelierPaint;
+    $('bgPaintUndo').disabled=busy||!hasDraft||!!paintStroke;
+    $('bgPaintReset').disabled=busy||!hasDraft||!!paintStroke;
+    $('bgPaintApply').disabled=busy||!hasDraft||!!paintStroke;
+    $('bgPaintApply').textContent=mode==='scrape'?'Schabespuren übernehmen':'Als Ebene übernehmen';
+  }
+  function paintMessage(message){$('bgPaintInfo').textContent=message;}
+  function configurePaint(){
+    const info=paintModes[paintModeKey],saved=paintSettings[paintModeKey];
+    $('bgPaintWidth').value=saved?.width??info.width;
+    $('bgPaintAmount').value=saved?.amount??info.amount;
+    $('bgPaintSample').checked=saved?.sample??paintModeKey!=='dab';
+    $('bgPaintColor').value=saved?.color??'#d0a259';
+    $('bgPaintStyle').replaceChildren(...(info.styles||[]).map(([id,label])=>new Option(label,id)));
+    if(saved?.style)$('bgPaintStyle').value=saved.style;
+    paintMessage(info.help);
+    syncPaint();
+  }
+  $('bgPaintMode').addEventListener('change',()=>{
+    paintSettings[paintModeKey]={width:$('bgPaintWidth').value,amount:$('bgPaintAmount').value,
+      sample:$('bgPaintSample').checked,color:$('bgPaintColor').value,style:$('bgPaintStyle').value};
+    resetPaint();
+    paintModeKey=$('bgPaintMode').value;
+    configurePaint();
+  });
+  for(const id of ['bgPaintWidth','bgPaintAmount','bgPaintSample'])$(id).addEventListener('input',()=>{
+    if(id==='bgPaintSample')paintPicking=false;
+    syncPaint();
+  });
+  function pausePaint(){
+    const active=!!paintStroke||paintArmed||paintPicking;
+    paintStroke=null;paintArmed=paintPicking=false;
+    syncPaint();
+    if(active)queuePaint();
+  }
+  function resetPaint(){
+    pausePaint();
+    paintSession=null;
+    syncPaint();
+    queuePaint();
+  }
+  function queuePaint(){
+    if(paintRenderFrame)return;
+    paintRenderFrame=requestAnimationFrame(()=>{
+      paintRenderFrame=0;
+      if(!pngMode||!pngBase||!pngPreview||overlay.hidden)return;
+      if(paintSession?.mode==='scrape'||$('bgPaintMode').value==='scrape')renderPngStack();
+      else render();
+    });
+  }
+  function openPaintInput(picker){
+    if(busy||!pngMode||!pngBase||!window.AtelierPaint)return;
+    if(picker?paintPicking:paintArmed){pausePaint();return;}
+    const mode=$('bgPaintMode').value,entry=selectedStudyLayer();
+    if(mode==='scrape'&&!entry?.visible){paintMessage('Wähle zuerst eine sichtbare Ebene.');return;}
+    stopFxTools();
+    fragmentSession=fragmentGesture=null;
+    pngMoveMode=false;
+    paintPicking=picker;paintArmed=!picker;
+    if(!validPaint()||paintSession.mode!==mode)paintSession=null;
+    syncPaint();
+    paintMessage(picker?'Tippe die gewünschte Farbe im Bild an.':paintModes[mode].help);
+    queuePaint();
+  }
+  $('bgPaintOn').onclick=()=>openPaintInput(false);
+  $('bgPaintPick').onclick=()=>openPaintInput(true);
+  $('bgPaintTools').addEventListener('toggle',()=>{
+    if(!$('bgPaintTools').open)pausePaint();
+    syncPaint();
+    queuePaint();
+  });
+  function makePaintSession(mode){
+    const frame=pngFrame(),entry=selectedStudyLayer(),scratch=mode==='scrape';
+    const width=scratch?entry.image.width:frame.width,height=scratch?entry.image.height:frame.height;
+    const scale=Math.min(1,1100/Math.max(frame.width,frame.height));
+    const sw=Math.max(1,Math.round(frame.width*scale)),sh=Math.max(1,Math.round(frame.height*scale));
+    const source=scratch?null:composePngLayers(sw,sh,false);
+    return {base:pngBase,entry,mode,frame,source,originalMask:entry?.softMask,
+      work:canvas(width,height),live:canvas(width,height),strokes:[]};
+  }
+  function paintPoint(p,event,s){
+    viewport();
+    const q=s?.mode==='scrape'?fxLocalPoint(p,s.entry):toImage(p);
+    if(!q)return null;
+    const frame=s?.frame??pngFrame();
+    const x=s?.mode==='scrape'?q.x:q.x*frame.width/pngPreview.width;
+    const y=s?.mode==='scrape'?q.y:q.y*frame.height/pngPreview.height;
+    const w=s?.work.width??frame.width,h=s?.work.height??frame.height;
+    return {x:Math.max(-80,Math.min(w+80,x)),y:Math.max(-80,Math.min(h+80,y)),
+      pressure:event.pointerType==='pen'&&event.pressure?event.pressure:.65,time:event.timeStamp};
+  }
+  function paintSampler(s,pull){
+    if(!s.source)return ()=>null;
+    const {width,height}=s.source;
+    if((!pull||!s.strokes.length)&&s.baseSample)return s.baseSample;
+    const input=canvas(width,height),ctx=input.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(s.source,0,0);
+    if(pull&&s.strokes.length)ctx.drawImage(s.work,0,0,width,height);
+    const sample=window.AtelierPaint.sampler(ctx.getImageData(0,0,width,height),s.work.width,s.work.height);
+    if(!pull||!s.strokes.length)s.baseSample=sample;
+    return sample;
+  }
+  function startPaintStroke(p,event){
+    if(!(paintArmed||paintPicking)||!paintToolVisible())return false;
+    if(paintPicking)return true;
+    const mode=$('bgPaintMode').value;
+    if(!validPaint())paintSession=makePaintSession(mode);
+    const s=paintSession,first=paintPoint(p,event,s);
+    if(!first||first.x<0||first.y<0||first.x>=s.work.width||first.y>=s.work.height)return true;
+    const ctx=s.live.getContext('2d');ctx.clearRect(0,0,s.live.width,s.live.height);
+    const localScale=mode==='scrape'?layerGeometry(s.entry,studyIndex).scale:1;
+    const options={mode,style:$('bgPaintStyle').value,radius:Math.min(160,Number($('bgPaintWidth').value)/2/localScale),
+      strength:Number($('bgPaintAmount').value)/100,color:fxRgb($('bgPaintColor').value),useImage:$('bgPaintSample').checked||mode==='edge'||mode==='print'};
+    const seed=Math.floor(Math.random()*4294967296),sample=paintSampler(s,mode==='pull');
+    paintStroke={options,seed,points:[first],engine:window.AtelierPaint.newStroke(ctx,options,sample,first,seed)};
+    syncPaint();
+    return true;
+  }
+  function pickPaintColor(p,event){
+    if(!paintPicking||!paintToolVisible())return;
+    const mode=$('bgPaintMode').value;
+    if(!validPaint())paintSession=makePaintSession(mode);
+    const q=paintPoint(p,event,paintSession),color=q&&paintSampler(paintSession,true)(q.x,q.y);
+    if(!color){paintMessage('Bitte auf eine sichtbare Farbe tippen.');return;}
+    $('bgPaintColor').value='#'+color.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
+    paintPicking=false;paintArmed=true;syncPaint();
+    paintMessage('Farbe aufgenommen. '+paintModes[mode].help);
+  }
+  function movePaintStroke(p,event){
+    if(!paintStroke||!validPaint())return;
+    const q=paintPoint(p,event,paintSession);
+    if(!q)return;
+    paintStroke.points.push(q);
+    paintStroke.engine.move(q);
+    queuePaint();
+  }
+  function endPaintStroke(commit){
+    if(!paintStroke)return;
+    const {engine,...stroke}=paintStroke;
+    paintStroke=null;
+    if(commit&&validPaint()&&engine.finish()){
+      const s=paintSession;
+      s.work.getContext('2d').drawImage(s.live,0,0);
+      s.strokes.push(stroke);
+    }
+    syncPaint();
+    queuePaint();
+  }
+  $('bgPaintUndo').onclick=()=>{
+    if(!validPaint()||busy||paintStroke)return;
+    const s=paintSession,ctx=s.work.getContext('2d'),live=s.live.getContext('2d');
+    const keep=s.strokes.slice(0,-1);
+    ctx.clearRect(0,0,s.work.width,s.work.height);
+    s.strokes=[];
+    for(const stroke of keep){
+      live.clearRect(0,0,s.live.width,s.live.height);
+      const engine=window.AtelierPaint.newStroke(live,stroke.options,paintSampler(s,s.mode==='pull'),stroke.points[0],stroke.seed);
+      for(const q of stroke.points.slice(1))engine.move(q);
+      if(engine.finish())ctx.drawImage(s.live,0,0);
+      s.strokes.push(stroke);
+    }
+    syncPaint();queuePaint();
+  };
+  $('bgPaintReset').onclick=()=>{
+    if(busy)return;
+    resetPaint();
+    paintMessage('Vorschau zurückgesetzt. '+paintModes[$('bgPaintMode').value].help);
+  };
+  function paintMask(s,includeLive){
+    const mask=canvas(s.work.width,s.work.height),ctx=mask.getContext('2d');
+    if(s.originalMask?.image)ctx.drawImage(s.originalMask.image,0,0,mask.width,mask.height);
+    else{ctx.fillStyle='#fff';ctx.fillRect(0,0,mask.width,mask.height);}
+    ctx.globalCompositeOperation='destination-out';
+    ctx.drawImage(s.work,0,0);
+    if(includeLive&&paintStroke)ctx.drawImage(s.live,0,0);
+    return {image:mask,data:null};
+  }
+  $('bgPaintApply').onclick=()=>runIdea(async()=>{
+    if(!validPaint()||paintStroke||!paintSession.strokes.length)return;
+    const s=paintSession,mode=s.mode;
+    if(mode==='scrape'){
+      const mask=paintMask(s,false);mask.data=await bridge.encodeCanvas(mask.image);
+      rememberPngScene();s.entry.softMask=mask;s.entry.hitCanvas=s.entry.focusCanvas=null;
+    }else{
+      const select=$('bgPaintMode'),name=select.selectedOptions[0].textContent;
+      const copy=frameEntry(s.entry,name,s.work);
+      Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:!!sceneLight.amount});
+      copy.data=await bridge.encodeCanvas(s.work);
+      rememberPngScene();pngLayers.push(copy);studyIndex=pngLayers.length-1;
+    }
+    resetPaint();
+    if(mode==='scrape'){showPngRows();renderPngStack();}
+    else showStudioComposition();
+    paintMessage(mode==='scrape'?'Schabespuren auf der gewählten Ebene übernommen.':'Farbauftrag als transparente Ebene übernommen.');
+  });
+  function paintPreview(){
+    return validPaint()&&paintToolVisible()&&!fxCompare&&(paintSession.strokes.length||paintStroke)?paintSession:null;
+  }
+  function drawPaintPreview(v){
+    const s=paintPreview();
+    if(!s||s.mode==='scrape'||fragmentValid())return;
+    const w=v.scene.width*drawScale,h=v.scene.height*drawScale;
+    screenCtx.drawImage(s.work,drawX,drawY,w,h);
+    if(paintStroke)screenCtx.drawImage(s.live,drawX,drawY,w,h);
+  }
+  configurePaint();
+
   function showStudioComposition(){soloLayer.checked=paintSequence.checked=false;fxCompare=false;focusControl.value='off';showPngRows();renderPngStack();}
   $('bgGapLoad').addEventListener('click',()=>{if(!busy)$('bgGapInput').click()});
   $('bgGapInput').addEventListener('change',()=>{const input=$('bgGapInput'),file=input.files?.[0];input.value='';if(!file)return;runIdea(async()=>{
@@ -17771,6 +18051,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const showPngBase=()=>soloLayer.checked?studyIndex<0:pngBase.visible;
 
   function composePngLayers(w,h,view=false,allVisible=false){
+    const paint=view?paintPreview():null;
+    const scratch=paint?.mode==='scrape'?paintMask(paint,true):null;
     const fragment=view&&fragmentValid()?fragmentSession:null;
     const growth=fragment?.mode==='growth';
     const fragmented=growth?renderBackgroundGrowth(fragment,w,h,fineSlider(Number($('bgFragmentSize').value)),fineSlider(Number($('bgFragmentAmount').value))):
@@ -17779,7 +18061,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     function drawEntry(ctx,entry,index,w,h,context,view){
       if(fragment?.entry===entry&&!growth)ctx.drawImage(fragmented,0,0);
       else{
-        drawCreativePlaced(ctx,entry,index,w,h,context,view);
+        const masked=scratch&&entry===paint.entry?{...entry,softMask:scratch,focusCanvas:null,hitCanvas:null}:entry;
+        drawCreativePlaced(ctx,masked,index,w,h,context,view);
         if(growth&&fragment.entry===entry)ctx.drawImage(fragmented,0,0);
       }
     }
@@ -17881,6 +18164,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   function setPngMode(on){
+    resetPaint();
     fragmentSession=fragmentGesture=null;
     stopFxTools();
     finishBrush(false);
@@ -18905,7 +19189,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let active=v.scene;
     try{if(!pngMode&&working()&&!maskView&&!$('bgOriginal').checked&&(kind.value!=='photo'||photo))active=composedPreview();}catch(_e){}
     screenCtx.imageSmoothingEnabled=true;screenCtx.imageSmoothingQuality='high';screenCtx.drawImage(active,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
-    if(pngMode){drawFragmentGesture();return;}
+    if(pngMode){drawPaintPreview(v);drawFragmentGesture();return;}
     if(maskView&&working()){
       const tint=canvas(preview.width,preview.height),tc=tint.getContext('2d');
       tc.drawImage(preview,0,0);tc.globalCompositeOperation='source-in';tc.fillStyle='#24e890';tc.fillRect(0,0,tint.width,tint.height);
@@ -19350,7 +19634,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       alert('Hintergrund konnte nicht geöffnet werden. '+error.message);
     }finally{launcher.disabled=false;}
   }
-  function close(){resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
+  function close(){resetPaint();resetLassoEditing();resetDesignPreview();designSettings=null;clearTaps();clearBrush();resetPlacement();edgeMaskCache=previewMatte=compositeCache=motifTintCache=null;overlay.hidden=true;gestures.clear();draft=null;original=null;preview=null;previewData=null;mask=null;photo=null;points=null;sourceData=photoData=photoFile=null;photoRevision++;
     stopFxTools();sceneLight={direction:'nw',amount:0};sharedTargets.clear();sharedTargetsKey='';compositionVariants=[];activeVariantId=null;fxCompare=false;fxHistory.clear();syncVariantList();
     pngMode=false;pngBase=pngPreview=null;pngLayers=[];
     studyIndex=-1;pngMoveMode=false;pngSceneHistory.length=0;pendingLayerImport=null;scaleHistorySaved=false;cancelAnimationFrame(pngMoveRaf);pngMoveRaf=0;stage.style.cursor='';paintSequence.checked=soloLayer.checked=false;
@@ -19630,8 +19914,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
 
   stage.addEventListener('pointerdown',e=>{if(!(pngMode?pngPreview:preview)||busy||e.pointerType==='mouse'&&e.button!==0)return;stage.setPointerCapture(e.pointerId);const p=point(e);gestures.set(e.pointerId,p);
-    if(gestures.size===2){if(gest?.type==='edgePoint')edgePointEntry=null;if(gest?.type==='fragment')finishFragment(p,false);finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
-    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(pngMode){
+    if(gestures.size===2){endPaintStroke(false);if(gest?.type==='edgePoint')edgePointEntry=null;if(gest?.type==='fragment')finishFragment(p,false);finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
+    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode&&startPaintStroke(p,e)){gest={type:'studioPaint',start:p};}else if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(pngMode){
       const layer=selectedStudyLayer();
       if(layerBrushMode&&layer){beginLayerStroke(p);gest={type:"softBrush",start:p};}
       else if(pngMoveMode&&layer){
@@ -19674,6 +19958,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     gestures.set(e.pointerId,p);
     if(gestures.size>=2){const a=[...gestures.values()],dist=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};if(pngMode&&pngMoveMode&&selectedStudyLayer()){if(gest?.type!=='pngPinch')beginPngPinch(mid,dist);updatePngPinch(mid,dist);e.preventDefault();return;}if(gest?.type!=='pinch'){viewport();gest={type:'pinch',dist,zoom,mid,focus:toImage(mid)};}zoom=Math.max(1,Math.min(10,gest.zoom*dist/gest.dist));const base=Math.min(stage.clientWidth/scene.width,stage.clientHeight/scene.height)*zoom;panX=mid.x-(stage.clientWidth-scene.width*base)/2-gest.focus.x*base;panY=mid.y-(stage.clientHeight-scene.height*base)/2-gest.focus.y*base;render();}
+    else if(gest?.type==='studioPaint'){movePaintStroke(p,e);}
     else if(gest?.type==='fragment'){trackFragment(p);}
     else if(gest?.type==='softBrush'&&layerBrushStroke){updateLayerStroke(p);}
     else if(gest?.type==='brush'&&brushStroke){
@@ -19702,7 +19987,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(was==='edgePoint'){setEdgePoint(p,e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<18);}else if(was==='fragment'){finishFragment(p,e.type==='pointerup');}else if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
+    if(isLast){if(was==='studioPaint'){
+      const commit=e.type==='pointerup';
+      if(commit&&paintPicking&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)pickPaintColor(p,e);
+      if(commit)movePaintStroke(p,e);
+      endPaintStroke(commit);
+    }else if(was==='edgePoint'){setEdgePoint(p,e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<18);}else if(was==='fragment'){finishFragment(p,e.type==='pointerup');}else if(was==='softBrush'){if(e.type==='pointerup')updateLayerStroke(p);finishLayerStroke(e.type==='pointerup');renderPngStack();}else if(e.type==='pointerup'&&was==='fxPick'){sampleDissolveColor(p);}else if(e.type==='pointerup'&&was==='pngTap'){viewport();pickPngLayer(toImage(p));}else if(was==='brush'){viewport();finishBrush(e.type==='pointerup',brushPoint(p));}else if(was==='lassoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)chooseLassoCorrection(p);
     }else if(was==='lasso'){if(e.type==='pointerup')appendLassoPoint(p,true);say('Kontur bleibt offen. Mit zwei Fingern verschieben oder zoomen, am Linienende weiterzeichnen. Zum Abschluss „Auswahl schließen“.');}else if(e.type==='pointerup'&&was==='tap'&&tool==='tap'){viewport();selectTap(toImage(p));}gest=null;ui();render();}
     else if(gestures.size===1){
       const q=[...gestures.values()][0],layer=selectedStudyLayer();

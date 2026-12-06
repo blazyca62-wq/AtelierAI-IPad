@@ -1,3 +1,7 @@
+6.45 – Ebenen → Kreativstudio → Malen & Farbauftrag. Farben ineinanderziehen (weich oder kämmen), Farbe spritzen (Nebel, Pinselspritzer oder nasse Kleckse), Schabespuren, Farbe auftupfen, Pigment an Kanten, Monotypie, Spachtelkante und trockener Leinwandpinsel.
+
+Pinsel einschalten und direkt ins Bild malen. Zwei Finger zoomen und verschieben. Vor dem Übernehmen lassen sich der letzte Strich oder alle Vorschau-Striche zurücknehmen. Farbaufträge werden als transparente Ebene übernommen, Schabespuren als Maske auf der gewählten Ebene.
+
 6.44 – Fragmentieren: Verschiebung von 0 bis 300 Prozent. Wind, Sprengung, Abblättern, Pigmentstaub und Mit Wasser verlaufen können über den ganzen gewählten Bereich verteilt werden. Gesetzte Startpunkte haben Vorrang.
 
 6.43 – Pigmentstaub und Farbe fragmentieren → Pigmentstaub: Staubmenge von 25 bis 300 Prozent mit Vorschau. 100 Prozent entsprechen der bisherigen Partikeldichte.
