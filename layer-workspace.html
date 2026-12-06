@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.51</title>
+  <title>AtelierAI iPad 6.52</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -17697,9 +17697,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const weatherMoving=()=>weatherFalls()||weatherKind.value==='wet';
   const weatherGlass=()=>['wet','frost'].includes(weatherKind.value);
   let frostLayer=null;
-  function rainTarget(){
-    if(weatherKind.value!=='rain')return null;
+  function weatherLayerTarget(){
     const selected=selectedStudyLayer();
+    if(weatherKind.value==='wet')return pngLayers.includes(selected)&&selected?.name==='Nasse Scheibe'?selected:null;
+    if(weatherKind.value!=='rain')return null;
     if(pngLayers.includes(selected)&&(selected.rainSettings||selected.name==='Regen'))return selected;
     return pngLayers.findLast(layer=>layer.rainSettings)||null;
   }
@@ -17716,7 +17717,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgWeatherSizeLabel').textContent={rain:'Tropfengröße',snow:'Flockengröße',mist:'Nebelhöhe',wet:'Tropfengröße',frost:'Unschärfe'}[kind];
     $('bgWeatherLevelRow').hidden=kind!=='mist';
     $('bgWeatherStrengthRow').hidden=kind!=='rain';
-    $('bgWeatherApply').textContent=rainTarget()?'Regenebene aktualisieren':'Als Ebene übernehmen';
+    $('bgWeatherApply').textContent=weatherLayerTarget()?(kind==='wet'?'Scheibenebene aktualisieren':'Regenebene aktualisieren'):'Als Ebene übernehmen';
     $('bgWeatherRunoffRow').hidden=$('bgWeatherFogRow').hidden=kind!=='wet';
     $('bgWeatherSpeedRow').hidden=!weatherMoving();
     $('bgWeatherPause').hidden=!weatherMoving();
@@ -17741,7 +17742,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function makeWeather(width,height,time){
     const settings=weatherOptions();
-    const source=weatherGlass()?composePngLayers(width,height,false,true):null;
+    const source=weatherGlass()?composePngLayers(width,height,false,true,weatherTarget):null;
     const light=settings.kind==='rain'?weatherRainLight(width,height,weatherTarget):null;
     return window.AtelierWeather.draw(canvas(width,height),source,{...settings,time,light});
   }
@@ -17781,20 +17782,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     weatherFrame=requestAnimationFrame(()=>{
       weatherFrame=0;
       if(!weatherVisible()||!pngMode||!pngBase||busy)return;
-      const target=rainTarget();
+      const target=weatherLayerTarget();
       if(target!==weatherTarget){weatherTarget=target;renderPngStack();}
       const frame=pngFrame(),scale=Math.min(1,(weatherKind.value==='rain'?1450:850)/Math.max(frame.width,frame.height));
       const settings=weatherOptions();
       const sameScene=weatherDraft?.preview===pngPreview&&weatherDraft.kind===settings.kind;
       const w=Math.max(1,Math.round(frame.width*scale)),h=Math.max(1,Math.round(frame.height*scale));
       const image=sameScene?weatherDraft.image:canvas(w,h);
-      const source=sameScene?weatherDraft.source:weatherGlass()?composePngLayers(w,h,false,true):null;
+      const source=sameScene?weatherDraft.source:weatherGlass()?composePngLayers(w,h,false,true,target):null;
       const time=sameScene?weatherDraft.time:0;
       const light=sameScene?weatherDraft.light:settings.kind==='rain'?weatherRainLight(w,h,target):null;
       weatherDraft={image,source,light,time,kind:settings.kind,preview:pngPreview};
       window.AtelierWeather.draw(image,source,{...settings,time,light});
       stopWeatherClock();animateWeather();
-      weatherMessage(target?'Regler ändern die Vorschau. „Regenebene aktualisieren“ speichert sie in derselben Ebene.':'Alle Regler wirken direkt. Beim Übernehmen wird der aktuelle Moment gespeichert.');
+      weatherMessage(target?'Regler ändern die Vorschau. „Ebene aktualisieren“ speichert sie in derselben Ebene.':'Alle Regler wirken direkt. Beim Übernehmen wird der aktuelle Moment gespeichert.');
       render();
     });
   }
@@ -17815,7 +17816,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $(id).addEventListener('input',()=>{
       if(!weatherFalls())weatherDirection=false;
       syncWeather();
-      if(weatherDraft||['bgWeatherDensity','bgWeatherStorm','bgWeatherFog'].includes(id)||weatherKind.value==='rain')queueWeather();
+      if(weatherDraft||['bgWeatherDensity','bgWeatherStorm','bgWeatherFog'].includes(id)||['rain','wet'].includes(weatherKind.value))queueWeather();
     });
   }
   $('bgWeatherStormPreset').onclick=()=>{
@@ -17862,7 +17863,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const hadTarget=weatherTarget;clearWeather();
       if(pngMode&&pngPreview){if(hadTarget)renderPngStack();else render();}
     }else{
-      const saved=rainTarget()?.rainSettings;
+      const saved=weatherLayerTarget()?.rainSettings;
       if(saved){
         $('bgWeatherDensity').max='650';
         const values={Storm:(saved.storm??0)*100,Density:saved.density*100,Size:saved.size*100,Speed:saved.speed*100,
@@ -17878,7 +17879,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const kind=weatherKind.value,name=weatherKind.selectedOptions[0].textContent;
     const time=weatherDraft?.kind===kind&&weatherDraft.preview===pngPreview?weatherDraft.time:0;
     stopWeatherClock();
-    const target=rainTarget();
+    const target=weatherLayerTarget();
     weatherTarget=target;
     runIdea(async()=>{
       const frame=pngFrame(),out=makeWeather(frame.width,frame.height,time);
@@ -17894,7 +17895,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }else{pngLayers.push(copy);studyIndex=pngLayers.length-1;}
       if(kind==='frost')frostLayer=copy;
       clearWeather();showStudioComposition();
-      weatherMessage(target?'Dieselbe Regenebene wurde aktualisiert.':kind==='frost'?'Scheibe übernommen. Tippe auf „Beschlag frei wischen“ und zeichne im Bild.':'Wettereffekt als Ebene übernommen.');
+      weatherMessage(target?'Die gewählte Ebene wurde aktualisiert.':kind==='frost'?'Scheibe übernommen. Tippe auf „Beschlag frei wischen“ und zeichne im Bild.':'Wettereffekt als Ebene übernommen.');
     });
   };
   $('bgWeatherWipe').onclick=()=>{

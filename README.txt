@@ -1,3 +1,5 @@
+6.52 – Der Beschlag bei „Nasse Scheibe“ streut Bilddetails deutlich stärker und reagiert bereits beim Auswählen des Effekts in der Vorschau. Bei 0 % bleiben nur Tropfen und Rinnsale. Vorhandene Ebene „Nasse Scheibe“ wählen und mit „Scheibenebene aktualisieren“ ersetzen.
+
 6.51 – Nasse Scheibe mit Beschlag. „Beschlag“ regelt die weiche Trübung und feine Kondensation unabhängig von großen Tropfen und Rinnsalen. Bei 0 % ist die Scheibe klar und zeigt nur den Regen. Vorschau und Ebenenübernahme kombinieren beide Wirkungen.
 
 6.50 – Wetter & Scheibe. Bei Regen und Schnee reicht die Dichte bis 650 %. Die Taste „Starkregen“ oder „Schneesturm“ setzt Dichte, Größe, Tempo, Fallrichtung und Sturmstärke zusammen. Mit „Sturmstärke“ lassen sich Böen und Wetterschleier anschließend abstimmen. Beim Übernehmen wird der sichtbare Moment als Ebene gespeichert.

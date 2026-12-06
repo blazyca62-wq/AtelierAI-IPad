@@ -274,21 +274,34 @@ window.AtelierWeather = (() => {
     const random = randomFrom(seed ^ 0x9e3779b9);
     const unit = Math.min(width, height) / 850;
     const soften = document.createElement('canvas');
-    const ratio = 1 / Math.max(2, (9 + amount * 31) * unit);
+    const ratio = 1 / Math.max(2, (14 + amount * 95) * unit);
     soften.width = Math.max(1, Math.round(width * ratio));
     soften.height = Math.max(1, Math.round(height * ratio));
+    let reduced = source;
+    while (reduced.width > soften.width * 2 || reduced.height > soften.height * 2) {
+      const step = document.createElement('canvas');
+      step.width = Math.max(soften.width, Math.ceil(reduced.width / 2));
+      step.height = Math.max(soften.height, Math.ceil(reduced.height / 2));
+      const stepCtx = step.getContext('2d');
+      stepCtx.imageSmoothingQuality = 'high';
+      stepCtx.drawImage(reduced, 0, 0, step.width, step.height);
+      reduced = step;
+    }
     const blurCtx = soften.getContext('2d');
     blurCtx.imageSmoothingQuality = 'high';
-    blurCtx.drawImage(source, 0, 0, soften.width, soften.height);
-    ctx.drawImage(soften, 0, 0, width, height);
-    ctx.fillStyle = white(.36 + amount * .3);
+    blurCtx.drawImage(reduced, 0, 0, soften.width, soften.height);
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = white(.77 + amount * .23);
     ctx.fillRect(0, 0, width, height);
+    ctx.globalAlpha = .72 - amount * .42;
+    ctx.drawImage(soften, 0, 0, width, height);
+    ctx.globalAlpha = 1;
 
     const mask = document.createElement('canvas');
     mask.width = 180;
     mask.height = 180;
     const fog = mask.getContext('2d');
-    fog.fillStyle = white(amount * .49);
+    fog.fillStyle = white(1 - (1 - amount) ** 2.45);
     fog.fillRect(0, 0, 180, 180);
     for (let i = 0; i < 32; i++) {
       const x = random() * 180, y = random() * 180, radius = 23 + random() * 66;
@@ -305,7 +318,7 @@ window.AtelierWeather = (() => {
 
     for (let i = 0; i < 5200 * amount; i++) {
       const x = random() * width, y = random() * height;
-      const radius = Math.max(.19, unit * (.25 + random() ** 3 * 1.65));
+      const radius = Math.max(.19, unit * (.34 + random() ** 3 * 2.1));
       ctx.fillStyle = 'rgba(27,36,46,' + amount * .18 + ')';
       oval(ctx, x + radius * .32, y + radius * .25, radius, radius * 1.09);
       ctx.fill();
