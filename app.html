@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.43</title>
+  <title>AtelierAI iPad 6.44</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.43</div>
+    <div class="title">AtelierAI 6.44</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.43</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.44</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15434,6 +15434,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label><span id="bgFragmentSizeLabel">Körnung</span> <input id="bgFragmentSize" type="range" min="0" max="100" step="1" value="3"><output id="bgFragmentSizeVal">Sehr fein</output></label>
 <label><span id="bgFragmentAmountLabel">Zerfall</span> <input id="bgFragmentAmount" type="range" min="0" max="100" value="35"><output id="bgFragmentAmountVal">35 %</output></label>
 <label id="bgDustDensityRow" hidden>Staubmenge <input id="bgDustDensity" type="range" min="25" max="300" step="5" value="100"><output id="bgDustDensityVal">100 %</output></label>
+<label>Verschiebung <input id="bgFragmentTravel" type="range" min="0" max="300" step="5" value="100"><output id="bgFragmentTravelVal">100 %</output></label>
+<label id="bgFragmentAcrossRow" hidden><input id="bgFragmentAcross" type="checkbox"> Ganzen Bereich erfassen</label>
 <button id="bgFragmentStart" type="button" class="secondary">Vorschau starten</button>
 <div class="bg-choice"><button id="bgFragmentPoint" type="button" class="secondary" disabled>Startpunkt setzen</button><button id="bgFragmentPointClear" type="button" class="secondary" hidden>Startpunkt entfernen</button></div>
 <button id="bgFragmentGesture" type="button" class="secondary" hidden>Richtung wischen</button>
@@ -16502,6 +16504,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const reach=.035+amount*1.18;
     return 1-fragmentSmooth(reach*.36,reach,distance);
   }
+  function fragmentTravel(){
+    return Number($('bgFragmentTravel').value)/100;
+  }
+  function canFragmentAcross(mode){
+    return ['dust','water','wind','burst','flake'].includes(mode);
+  }
+  function fragmentAcross(session){
+    return !session.start&&canFragmentAcross(session.mode)&&$('bgFragmentAcross').checked;
+  }
   function renderOrganicFragments(out,source,region,session,amount,grain,layers,protectOriginal=false){
     const {width:w,height:h}=out,span=Math.min(w,h);
     const ctx=out.getContext('2d');
@@ -16524,6 +16535,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const reach=Math.max(.025,Math.abs(direction.x)*bounds.rx+Math.abs(direction.y)*bounds.ry);
     const mx=bounds.x,my=bounds.y;
     const front=1.03-1.10*amount;
+    const movement=fragmentTravel(),acrossRegion=!protectOriginal&&fragmentAcross(session);
+    const evenEdge=.38*amount+.02;
     function flowCoordinates(x,y){
       return {
         along:.5+((x-mx)*direction.x+(y-my)*direction.y)/(2*reach),
@@ -16536,27 +16549,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         const i=(y*w+x)*4;
         const nx=x/w-mx,ny=y/h-my;
         const along=.5+(nx*direction.x+ny*direction.y)/(2*reach);
-        if(!session.start&&along<front-.38||dust&&!pixels[i+3])continue;
+        if(!acrossRegion&&!session.start&&along<front-.38||dust&&!pixels[i+3])continue;
         const across=(nx*crossX+ny*crossY)/reach;
         const texture=fragmentNoise(along*4,across*4);
         const local=fragmentReach(session.start,x,y,w,h,amount);
-        const edge=(session.start?(local*amount-.07)*.85:along-front)+texture*(dust?.11:.14);
+        const edge=(acrossRegion?evenEdge:session.start?(local*amount-.07)*.85:along-front)+texture*(dust?.11:.14);
         if(dust){
           const coverage=fragmentSmooth(-.13,.14,edge);
           if(!coverage)continue;
           // Granulate the erosion front so the first loose pigment is at its edge.
           const grainNoise=((Math.imul(x+1,374761393)^Math.imul(y+1,668265263))>>>8)%997/997;
-          const holes=fragmentSmooth(.12,.85,coverage*.75+grainNoise*.30);
+          const holes=fragmentSmooth(.12,.85,coverage*.75+grainNoise*.30)*(acrossRegion?amount:1);
           result[i+3]=pixels[i+3]*(1-holes);
           continue;
         }
         const mixing=fragmentSmooth(-.22,.19,edge)*amount;
         if(!mixing)continue;
         const channel=fragmentNoise(across*(14-9*grain),along*1.35);
-        const flow=span*mixing*(.037+.105*(channel*.5+.5));
-        const pool=span*mixing*texture*.038;
+        const flow=span*mixing*(.037+.105*(channel*.5+.5))*movement;
+        const pool=span*mixing*texture*.038*movement;
         const sx=x-direction.x*flow-crossX*pool,sy=y-direction.y*flow-crossY*pool;
-        const blur=span*mixing*(.002+grain*.016);
+        const blur=span*mixing*(.002+grain*.016)*movement;
         // Mix pigment along the flow and lighten the center of the wet channels.
         const center=fragmentPixel(w,h,sx,sy);
         const left=fragmentPixel(w,h,sx-crossX*blur,sy-crossY*blur);
@@ -16586,7 +16599,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             const pool=1-fragmentSmooth(.08,.98,r);
             const rim=fragmentSmooth(.66,.93,r)*(1-fragmentSmooth(.94,1.14,r));
             const wave=fragmentSmooth(1.08,1.29,r)*(1-fragmentSmooth(1.29,1.50,r));
-            const shift=growth*(pool*.23-rim*.21+wave*.15);
+            const shift=growth*(pool*.23-rim*.21+wave*.15)*movement;
             const i=(y*w+x)*4;
             const j=fragmentPixel(w,h,x+(x-cx)*shift,y+(y-cy)*shift);
             if(!pixels[i+3]&&!pixels[j+3])continue;
@@ -16615,7 +16628,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       const spanInWater=Math.min(bounds.rx*mw*2,bounds.ry*mh*2,mw,mh);
       const spread=spanInWater*amount*(.045+.15*grain);
-      const radius=Math.max(1,Math.round(spread*.40));
+      const radius=movement?Math.max(1,Math.round(spread*.40*movement)):0;
       function diffuse(input,output,rows,length,stride,lineStride,r){
         const diameter=2*r+1;
         for(let row=0;row<rows;row++){
@@ -16646,7 +16659,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         diffuse(buffer,color,mw,mh,4*mw,4,radius);
       }
       // Gather the continuous color wash from below each point, with less pigment farther from its source.
-      const lift=Math.max(1,Math.round(mh*bounds.ry*2*amount*(.12+.25*grain)));
+      const lift=movement?Math.max(1,Math.round(mh*bounds.ry*2*amount*(.12+.25*grain)*movement)):0;
       const weights=new Float32Array(lift+1);
       let total=0;
       for(let j=0;j<=lift;j++){weights[j]=(1-j/(lift+1))**1.4;total+=weights[j];}
@@ -16717,14 +16730,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const speck=random(),travel=random(),spread=random()-.5,variation=random();
       const local=fragmentReach(session.start,ox*w,oy*h,w,h,amount);
       if(!local)continue;
-      const edge=(session.start?(local*amount-.09)*.70:along-front)+fragmentNoise(along*4,across*4)*.11;
-      if(edge<-.11||(!dust&&(edge>.28||speck>.46)))continue;
+      const edge=(acrossRegion?evenEdge:session.start?(local*amount-.09)*.70:along-front)+fragmentNoise(along*4,across*4)*.11;
+      if(edge<-.11||(!dust&&(!acrossRegion&&edge>.28||speck>.46)))continue;
       if(region&&!ctx.isPointInPath(region,ox*w,oy*h))continue;
       const i=fragmentPixel(w,h,ox*w,oy*h);
       if(pixels[i+3]<(protectOriginal?1:25))continue;
       const drift=dust?fragmentSmooth(-.11,.65,edge):amount;
-      const flight=span*(.013+travel**2*.35)*drift;
-      const scatterWidth=span*spread*drift*(.02+.27*travel);
+      const flight=span*(.013+travel**2*.35)*drift*movement;
+      const scatterWidth=span*spread*drift*(.02+.27*travel)*movement;
       const dx=direction.x*flight+crossX*scatterWidth,dy=direction.y*flight+crossY*scatterWidth;
       const px=ox*w,py=oy*h;
       // Keep released pigment on the canvas, with some room from the edge.
@@ -16735,7 +16748,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const x=px+adjustedX,y=py+adjustedY;
       const radius=span*(dust?.00068+.0010*grain+(.0028+.014*grain)*speck**5:
         .0007+(.002+.047*grain**1.8)*speck);
-      const alpha=local*pixels[i+3]/255*fragmentSmooth(-.11,.035,edge)*(dust?.88+.12*variation:.20+.24*variation);
+      const alpha=local*pixels[i+3]/255*fragmentSmooth(-.11,.035,edge)*(dust?.88+.12*variation:.20+.24*variation)*(acrossRegion?amount:1);
       const color=pixels[i]+','+pixels[i+1]+','+pixels[i+2];
       const stretch=dust?1+travel*.36:1.55+variation;
       if(dust&&(speck<.94||radius<2)){
@@ -16775,7 +16788,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function renderPigmentStroke(out,source,region,session,amount,grain,layers){
     const {width:w,height:h}=out,span=Math.min(w,h),paths=session.pigmentPaths;
-    const direction=session.pigmentDirection;
+    const direction=session.pigmentDirection,movement=fragmentTravel();
     const directionAngle=direction?Math.atan2(direction.y,direction.x):0;
     if(!paths.length)return out;
     const radius=span*(.019+.13*grain),band=canvas(w,h),bc=band.getContext('2d',{willReadFrequently:true});
@@ -16811,7 +16824,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const gy=original[fragmentPixel(w,h,x,y-2)+3]-original[fragmentPixel(w,h,x,y+2)+3];
       const angle=direction?directionAngle+spread*(.30+distance*.72):
         Math.abs(gx)+Math.abs(gy)>1?Math.atan2(gy,gx)+spread*.8:spread*Math.PI*2;
-      const flight=radius*(.12+distance**1.65*(2.5+2*amount))*Math.sqrt(amount);
+      const flight=radius*(.12+distance**1.65*(2.5+2*amount))*Math.sqrt(amount)*movement;
       const px=x+Math.cos(angle)*flight,py=y+Math.sin(angle)*flight;
       const haze=distance>.69&&size>.69;
       const r=haze?radius*(.15+.52*size):span*(.00048+.0031*size**3);
@@ -16850,7 +16863,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       for(let i=0;i<holes.length;i++)if(holes[i])distanceInput[i*4+3]=255;
     }
     const distance=fxDistance(distanceInput,w,h,true);
-    const reach=Math.min(w,h)*(.016+.26*width);
+    const reach=Math.min(w,h)*(.016+.26*width),movement=fragmentTravel();
     let focus=null;
     if(session.growthMode!=='auto'){
       bc.clearRect(0,0,w,h);
@@ -16893,7 +16906,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!n)continue;
       const nx=dx/n,ny=dy/n,tx=-ny,ty=nx;
       const local=focus?focus[at+3]/255:1;
-      const planned=reach*(.25+.75*random())*(.64+.36*local);
+      const planned=reach*(.25+.75*random())*(.64+.36*local)*movement;
       if(planned<1)continue;
       const bend=(random()-.5)*.8;
       let length=0;
@@ -17024,7 +17037,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     result.data.set(pixels);
     const span=Math.min(w,h);
     const spacing=Math.max(1.5,span*(.0038+.014*grain));
-    const random=fragmentRandom(31479);
+    const random=fragmentRandom(31479),movement=fragmentTravel();
 
     function colorDistance(a,b){
       return Math.max(Math.abs(pixels[a]-pixels[b]),
@@ -17039,7 +17052,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           const x=col+(random()-.2)*step,y=row+(random()-.2)*step;
           const rx=step*(.39+random()*.72),ry=step*(.34+random()*.62);
           const angle=random()*Math.PI,cos=Math.cos(angle),sin=Math.sin(angle);
-          const reach=spacing*(2.5+random()*3.2);
+          const reach=spacing*(2.5+random()*3.2)*(.35+.65*movement)+span*.07*Math.max(0,movement-1);
           const sourceAngle=random()*Math.PI*2;
           const center=fragmentPixel(w,h,x,y);
           const source=fragmentPixel(w,h,x+Math.cos(sourceAngle)*reach,y+Math.sin(sourceAngle)*reach);
@@ -17061,7 +17074,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
               const a=((px-x)*cos+(py-y)*sin)/rx;
               const b=(-(px-x)*sin+(py-y)*cos)/ry;
               const shape=a*a+b*b+twist*a*b+.25*a*b*b;
-              if(shape>=1||colorDistance(i,center)>55)continue;
+              if(shape>=1||colorDistance(i,center)>55+35*Math.max(0,movement-1))continue;
               const blend=opacity*(1-fragmentSmooth(.55,1,shape));
               for(let c=0;c<3;c++){
                 result.data[i+c]+=(palette.pixels[swatch+c]-result.data[i+c])*blend;
@@ -17154,7 +17167,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       underpaint=brush.getImageData(0,0,w,h).data;
       brush.clearRect(0,0,w,h);
     }
-    const random=fragmentRandom(91071);
+    const random=fragmentRandom(91071),movement=fragmentTravel();
+    const carry=Math.min(w,h)*.07*Math.max(0,movement-1);
     const pixel=(x,y)=>fragmentPixel(w,h,x,y);
     const distance=(a,b)=>Math.max(Math.abs(pixels[a]-pixels[b]),Math.abs(pixels[a+1]-pixels[b+1]),Math.abs(pixels[a+2]-pixels[b+2]));
     const tone=(x,y,fallback)=>{
@@ -17187,7 +17201,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const jitter=(random()-.5)*(water?.025:dab?1.8:.14);
       const angle=guidedAngle?guidedAngle(x,y,naturalAngle+jitter):naturalAngle+jitter;
       const detail=fragmentSmooth(14,72,Math.sqrt((xx+yy)/5));
-      const length=r*profile.length*(.80+.42*random())*(1-.38*contrast);
+      const length=r*profile.length*(.80+.42*random())*(1-.38*contrast)*Math.min(1,.35+.65*movement);
       const width=r*profile.width*(.78+.44*random())*(1-.28*contrast);
       const swatch=palette?fragmentPixel(palette.w,palette.h,(x+.5)*palette.w/w-.5,(y+.5)*palette.h/h-.5):p;
       const colors=palette?.pixels??pixels;
@@ -17208,7 +17222,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         return 'rgba('+rgb.join(',')+','+alpha+')';
       }
       brush.save();
-      brush.translate(x,y);
+      if(carry){
+        const offset=carry*Math.sin(13*x/w+19*y/h);
+        brush.translate(Math.max(0,Math.min(w,x+Math.cos(angle)*offset)),
+          Math.max(0,Math.min(h,y+Math.sin(angle)*offset)));
+      }else brush.translate(x,y);
       brush.rotate(angle);
       brush.globalAlpha=opacity;
       brush.beginPath();
@@ -17353,6 +17371,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const holes=pickedColor?canvas(w,h):null;
     const holeCtx=holes?holes.getContext('2d'):ctx;
     const sx=w/columns,sy=h/rows,span=Math.min(w,h);
+    const movement=fragmentTravel(),acrossRegion=fragmentAcross(session);
     const flying=canvas(w,h),fc=flying.getContext('2d');
     const line=shape==='line',smudge=shape==='smudge',pixelSource=line?canvas(w,h):null;
     let linePixels=null;
@@ -17375,7 +17394,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const windSide=.5+(x/w-.5)*direction.x+(y/h-.5)*direction.y;
       const progression=mode==='wind'?edge*.45+(1-windSide)*.30:mode==='burst'?Math.min(1,radius/span)*.70:cell.order*.65;
       const local=fragmentReach(session.start,x,y,w,h,amount);
-      const threshold=.025+(pickedColor?cell.order*.20:session.start?(1-local)*.92:progression)+cell.order*.23;
+      const threshold=.025+(pickedColor?cell.order*.20:session.start?(1-local)*.92:acrossRegion?0:progression)+cell.order*.23;
       if(amount<=threshold)continue;
       const mx=Math.max(0,Math.min(maskSize-1,Math.floor(x/w*maskSize)));
       const my=Math.max(0,Math.min(maskSize-1,Math.floor(y/h*maskSize)));
@@ -17386,7 +17405,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!occupied)continue;
       const travel=Math.min(1,(amount-threshold)/(smudge?Math.max(.38,1-threshold):1-threshold));
       const motion=smudge?travel*travel*(2-travel):travel;
-      const distance=span*(.12+cell.spread*.33)*motion*(pickedColor?.6:1);
+      const distance=span*(.12+cell.spread*.33)*motion*(pickedColor?.6:1)*movement;
       const vx=mode==='wind'?direction.x:mode==='burst'?dx/radius:cell.drift;
       const vy=mode==='wind'?direction.y:mode==='burst'?dy/radius:.68;
       const drift=mode==='wind'?cell.drift*distance*.7:0;
@@ -17498,6 +17517,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const dust=mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust';
     $('bgDustDensityRow').hidden=!dust;
     $('bgDustDensity').disabled=busy;
+    $('bgFragmentTravel').disabled=busy;
+    $('bgFragmentAcrossRow').hidden=!canFragmentAcross(mode);
+    $('bgFragmentAcross').disabled=busy||!!session?.start;
     $('bgFragmentPigmentUndo').hidden=mode!=='pigmentLine'||!session?.pigmentPaths.length;
     $('bgFragmentPigmentUndo').disabled=busy;
     $('bgPigmentDirectionRow').hidden=!active||!manualPigment||oil||!session?.pigmentPaths.length;
@@ -17818,6 +17840,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgFragmentColorShape').addEventListener('change',()=>{syncFragment();updateFragmentPieces();});
   $('bgFragmentAmount').addEventListener('input',()=>{
     $('bgFragmentAmountVal').textContent=$('bgFragmentAmount').value+' %';syncFragment();if(fragmentValid())queueFragment();
+  });
+  $('bgFragmentTravel').addEventListener('input',()=>{
+    $('bgFragmentTravelVal').textContent=$('bgFragmentTravel').value+' %';
+    if(fragmentValid())queueFragment();
+  });
+  $('bgFragmentAcross').addEventListener('change',()=>{
+    if(fragmentValid())queueFragment();
   });
   $('bgDustDensity').addEventListener('input',()=>{
     $('bgDustDensityVal').textContent=$('bgDustDensity').value+' %';
@@ -18608,7 +18637,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.43':'Hintergrund ersetzen · AtelierAI 6.43');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.44':'Hintergrund ersetzen · AtelierAI 6.44');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
