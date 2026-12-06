@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.28</title>
+  <title>AtelierAI iPad 6.29</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.28</div>
+    <div class="title">AtelierAI 6.29</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.28</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.29</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16834,28 +16834,68 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       focus=bc.getImageData(0,0,w,h).data;
     }
-    const result=ctx.createImageData(w,h),overlay=result.data;
-    const span=Math.min(w,h);
-    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
-      const p=y*w+x,i=p*4,d=distance[p];
-      if(!motif[i+3]||d>reach*1.35||focus&&!focus[i+3])continue;
-      const dx=distance[y*w+Math.min(w-1,x+1)]-distance[y*w+Math.max(0,x-1)];
-      const dy=distance[Math.min(h-1,y+1)*w+x]-distance[Math.max(0,y-1)*w+x];
-      const n=Math.max(.001,Math.hypot(dx,dy)),nx=dx/n,ny=dy/n;
-      // Variation is anchored near the silhouette, forming strands that run inward.
-      const edgeX=(x-nx*d)/span,edgeY=(y-ny*d)/span;
-      const grain=fragmentNoise(edgeX*8.6,edgeY*8.6);
-      const strand=reach*(.62+.48*grain+.22*fragmentNoise(edgeX*21,edgeY*21));
-      const coverage=1-fragmentSmooth(strand*.24,Math.max(strand,1),d);
-      if(!coverage)continue;
-      const cross=grain*d*.30;
-      let j=fragmentPixel(w,h,x-nx*d*.66-ny*cross,y-ny*d*.66+nx*cross);
-      if(!background[j+3])j=i;
-      const opacity=amount*coverage*(.73+.27*grain)*(focus?focus[i+3]/255:1);
-      overlay[i]=background[j];overlay[i+1]=background[j+1];overlay[i+2]=background[j+2];
-      overlay[i+3]=opacity*background[j+3]*motif[i+3]/255;
+    // Pick staggered roots along actual alpha boundaries; the gaps keep the motif visible.
+    ctx.clearRect(0,0,w,h);
+    const span=Math.min(w,h),spacing=Math.max(2,Math.round(span*.009));
+    const random=fragmentRandom(239241);
+    const sampleAlpha=(x,y)=>x<0||x>=w||y<0||y>=h?0:distanceInput[fragmentPixel(w,h,x,y)+3];
+    for(let top=0;top<h;top+=spacing)for(let left=0;left<w;left+=spacing){
+      let root=-1,best=0;
+      for(let y=top;y<Math.min(h,top+spacing);y++)for(let x=left;x<Math.min(w,left+spacing);x++){
+        const p=y*w+x,i=p*4;
+        if(!motif[i+3]||distance[p]>1.5||focus&&focus[i+3]<8)continue;
+        if(sampleAlpha(x-1,y)>50&&sampleAlpha(x+1,y)>50&&sampleAlpha(x,y-1)>50&&sampleAlpha(x,y+1)>50)continue;
+        const score=random()*(.42+.58*motif[i+3]/255);
+        if(score>best){best=score;root=p;}
+      }
+      if(root<0)continue;
+      const x=root%w,y=Math.floor(root/w),at=root*4;
+      const step=Math.max(1,Math.round(spacing*.4));
+      const dx=sampleAlpha(x+step,y)-sampleAlpha(x-step,y);
+      const dy=sampleAlpha(x,y+step)-sampleAlpha(x,y-step);
+      const n=Math.hypot(dx,dy);
+      if(!n)continue;
+      const nx=dx/n,ny=dy/n,tx=-ny,ty=nx;
+      const local=focus?focus[at+3]/255:1;
+      const planned=reach*(.25+.75*random())*(.64+.36*local);
+      if(planned<1)continue;
+      const bend=(random()-.5)*.8;
+      let length=0;
+      for(let t=1;t<=planned;t+=Math.max(1,spacing*.23)){
+        const curve=bend*t*t/planned;
+        if(sampleAlpha(x+nx*t+tx*curve,y+ny*t+ty*curve)<55)break;
+        length=t;
+      }
+      if(!length)continue;
+      const count=2+Math.floor(random()*4);
+      for(let strand=0;strand<count;strand++){
+        const spread=(random()-.5)*spacing*.9;
+        const outward=.8+spacing*(.12+random()*.72);
+        const sx=x-nx*outward+tx*spread,sy=y-ny*outward+ty*spread;
+        if(sx<0||sy<0||sx>=w||sy>=h||sampleAlpha(sx,sy)>120)continue;
+        const j=fragmentPixel(w,h,sx,sy);
+        if(background[j+3]<10)continue;
+        const run=length*(.38+.62*random()),curve=bend*run+(random()-.5)*spacing*.7;
+        const rx=x+tx*spread,ry=y+ty*spread;
+        const ex=rx+nx*run+tx*curve,ey=ry+ny*run+ty*curve;
+        if(Math.hypot(ex-rx,ey-ry)<1)continue;
+        const widthAtRoot=Math.max(.35,spacing*(.07+.19*random()));
+        const density=amount*local*(.64+.36*random())*background[j+3]/255;
+        const rgb=background[j]+','+background[j+1]+','+background[j+2];
+        const shade=ctx.createLinearGradient(rx,ry,ex,ey);
+        shade.addColorStop(0,'rgba('+rgb+','+density+')');
+        shade.addColorStop(.64,'rgba('+rgb+','+density*.81+')');
+        shade.addColorStop(1,'rgba('+rgb+',0)');
+        ctx.fillStyle=shade;
+        ctx.beginPath();ctx.moveTo(rx-tx*widthAtRoot,ry-ty*widthAtRoot);
+        ctx.quadraticCurveTo(rx+nx*run*.57+tx*(curve*.20-widthAtRoot*.63),ry+ny*run*.57+ty*(curve*.20-widthAtRoot*.63),ex,ey);
+        ctx.quadraticCurveTo(rx+nx*run*.57+tx*(curve*.20+widthAtRoot*.63),ry+ny*run*.57+ty*(curve*.20+widthAtRoot*.63),rx+tx*widthAtRoot,ry+ty*widthAtRoot);
+        ctx.closePath();ctx.fill();
+      }
     }
-    ctx.putImageData(result,0,0);
+    ctx.globalCompositeOperation='destination-in';
+    ctx.drawImage(session.source,0,0,w,h);
+    ctx.globalCompositeOperation='source-over';
     return out;
   }
 
@@ -17980,7 +18020,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.28':'Hintergrund ersetzen · AtelierAI 6.28');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.29':'Hintergrund ersetzen · AtelierAI 6.29');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
