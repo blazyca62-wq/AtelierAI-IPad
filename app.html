@@ -10,7 +10,7 @@
   <meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate" />
   <meta http-equiv="Pragma" content="no-cache" />
   <meta http-equiv="Expires" content="0" />
-  <title>AtelierAI iPad 6.36</title>
+  <title>AtelierAI iPad 6.37</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1307,7 +1307,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.36</div>
+    <div class="title">AtelierAI 6.37</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15279,7 +15279,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.36</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.37</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -17059,7 +17059,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const ctx=out.getContext('2d',{willReadFrequently:true});
     const image=ctx.getImageData(0,0,w,h),pixels=image.data;
     const paint=canvas(w,h),brush=paint.getContext('2d');
-    const spacing=Math.max(1.7,Math.min(w,h)*(.0035+.021*size),Math.sqrt(w*h/16000));
+    const spacing=Math.max(2.2,Math.min(w,h)*(.0055+.027*size),Math.sqrt(w*h/13000));
     const random=fragmentRandom(91071);
     const pixel=(x,y)=>fragmentPixel(w,h,x,y);
     const distance=(a,b)=>Math.max(Math.abs(pixels[a]-pixels[b]),Math.abs(pixels[a+1]-pixels[b+1]),Math.abs(pixels[a+2]-pixels[b+2]));
@@ -17074,43 +17074,53 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(pixels[p+3]<8)return;
       const r=spacing*scale;
       const mid=tone(x,y,0);
-      // Average across the sample so a single noisy pixel cannot turn a stroke.
-      const gx=tone(x+r,y-r,mid)+2*tone(x+r,y,mid)+tone(x+r,y+r,mid)
-        -tone(x-r,y-r,mid)-2*tone(x-r,y,mid)-tone(x-r,y+r,mid);
-      const gy=tone(x-r,y+r,mid)+2*tone(x,y+r,mid)+tone(x+r,y+r,mid)
-        -tone(x-r,y-r,mid)-2*tone(x,y-r,mid)-tone(x+r,y-r,mid);
-      const edge=fragmentSmooth(14,150,Math.hypot(gx,gy));
-      const angle=(manual?direction:edge>.13?Math.atan2(gy,gx)+Math.PI/2:
-        .32+Math.sin(y/(spacing*12))*.55+Math.cos(x/(spacing*16))*.38)+(random()-.5)*.37;
-      const length=r*(1.55+random()*.85)*(1-.48*edge);
-      const width=r*(.61+random()*.38)*(1-.32*edge);
+      let xx=0,xy=0,yy=0;
+      // Average edge directions over the brush footprint instead of following individual pixels.
+      for(const [ox,oy] of [[0,0],[-r,0],[r,0],[0,-r],[0,r]]){
+        const sx=x+ox,sy=y+oy;
+        const gx=tone(sx+r,sy,mid)-tone(sx-r,sy,mid);
+        const gy=tone(sx,sy+r,mid)-tone(sx,sy-r,mid);
+        xx+=gx*gx;
+        xy+=gx*gy;
+        yy+=gy*gy;
+      }
+      const contrast=fragmentSmooth(7,46,Math.sqrt((xx+yy)/5));
+      const coherence=Math.hypot(xx-yy,2*xy)/(xx+yy+1);
+      const contour=.5*Math.atan2(2*xy,xx-yy)+Math.PI/2;
+      const calm=.11*Math.sin(y/(spacing*19))+.10*Math.cos(x/(spacing*23));
+      const turn=.5*Math.atan2(Math.sin(2*(contour-calm)),Math.cos(2*(contour-calm)));
+      const angle=(manual?direction:calm+turn*contrast*coherence)+(random()-.5)*.12;
+      const length=r*(1.22+random()*.95)*(1-.32*contrast);
+      const width=r*(.53+random()*.37)*(1-.20*contrast);
       const swatch=palette?fragmentPixel(palette.w,palette.h,(x+.5)*palette.w/w-.5,(y+.5)*palette.h/h-.5):p;
       const colors=palette?.pixels??pixels;
       if(!colors[swatch+3])return;
-      const bend=(random()-.5)*width;
+      const bend=(random()-.5)*width*.65;
+      const body=[0,1,2].map(c=>colors[swatch+c]);
+      // Shade with the sampled paint color. Dark strokes never receive white bristle marks.
+      const relief=(.018+.046*contrast)*(.65+.7*random());
+      function paintColor(light,alpha){
+        const rgb=body.map(channel=>Math.round(channel+(light<0?channel:255-channel)*light));
+        return 'rgba('+rgb.join(',')+','+alpha+')';
+      }
       brush.save();
       brush.translate(x,y);
       brush.rotate(angle);
       brush.beginPath();
-      brush.moveTo(-length,-width*.30);
-      brush.quadraticCurveTo(-length*.35,bend-width*1.25,length*.83,-width*.65);
-      brush.lineTo(length,-width*.22);
-      brush.lineTo(length*.89,width*.05);
-      brush.lineTo(length*.98,width*.38);
-      brush.quadraticCurveTo(-length*.20,bend+width*1.24,-length*.91,width*.57);
+      brush.moveTo(-length,-width*.04);
+      brush.bezierCurveTo(-length*.95,-width*.66,-length*.49,-width*.98,-length*.08,-width*.77+bend);
+      brush.bezierCurveTo(length*.34,-width*.92,length*.88,-width*.70,length,-width*.22);
+      brush.bezierCurveTo(length*1.08,width*.31,length*.68,width*.64,length*.27,width*.61+bend);
+      brush.bezierCurveTo(-length*.19,width*.87,-length*.91,width*.65,-length,-width*.04);
       brush.closePath();
-      brush.fillStyle='rgba('+colors[swatch]+','+colors[swatch+1]+','+colors[swatch+2]+',.85)';
+      const load=brush.createLinearGradient(-length*.24,-width,length*.24,width);
+      load.addColorStop(0,paintColor(relief*.36,.12));
+      load.addColorStop(.24,paintColor(relief,manual?.91:.79));
+      load.addColorStop(.57,paintColor(0,manual?.98:.89));
+      load.addColorStop(.83,paintColor(-relief,.72));
+      load.addColorStop(1,paintColor(-relief,.10));
+      brush.fillStyle=load;
       brush.fill();
-      brush.clip();
-      for(let hair=0;hair<4;hair++){
-        const offset=(random()-.5)*width*1.45;
-        brush.beginPath();
-        brush.moveTo(-length*(.45+random()*.5),offset);
-        brush.quadraticCurveTo(0,offset+bend,length*(.55+random()*.44),offset*.85);
-        brush.lineWidth=Math.max(.45,width*(.06+random()*.11));
-        brush.strokeStyle=hair%2?'rgba(26,17,10,.23)':'rgba(255,244,218,.31)';
-        brush.stroke();
-      }
       brush.restore();
     }
 
@@ -17132,14 +17142,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
       }
     }else{
-      for(const scale of [1.32,.68]){
+      for(const scale of [1.65,1]){
         const step=spacing*scale;
         for(let top=0;top<h;top+=step)for(let left=0;left<w;left+=step){
           const x=left+random()*step,y=top+random()*step;
           if(x>=w||y>=h)continue;
           const center=pixel(x,y);
           // Reserve the finer pass for changes of color or tone.
-          if(scale<1&&Math.max(distance(center,pixel(x+step,y)),distance(center,pixel(x,y+step)))<14)continue;
+          if(scale<1&&Math.max(distance(center,pixel(x+step,y)),distance(center,pixel(x,y+step)))<20)continue;
           stroke(x,y,0,scale);
         }
       }
@@ -17149,7 +17159,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const marks=brush.getImageData(0,0,w,h).data;
     for(let i=0;i<pixels.length;i+=4){
       if(!pixels[i+3]||!marks[i+3])continue;
-      const mix=amount*marks[i+3]/255;
+      // Large color differences usually mark a silhouette or a narrow detail.
+      const delta=Math.max(Math.abs(marks[i]-pixels[i]),Math.abs(marks[i+1]-pixels[i+1]),Math.abs(marks[i+2]-pixels[i+2]));
+      const mix=amount*(marks[i+3]/255)*(1-.68*fragmentSmooth(24,87,delta));
       for(let c=0;c<3;c++)pixels[i+c]+=(marks[i+c]-pixels[i+c])*mix;
     }
     ctx.putImageData(image,0,0);
@@ -18385,7 +18397,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.36':'Hintergrund ersetzen · AtelierAI 6.36');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.37':'Hintergrund ersetzen · AtelierAI 6.37');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
