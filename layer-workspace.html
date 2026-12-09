@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.62</title>
+  <title>AtelierAI iPad 6.63</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -14870,6 +14870,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgStatus{margin-right:auto;flex:1 1 225px;font-size:13px;line-height:1.3}
 #bgSide .bg-choice{display:grid;grid-template-columns:1fr 1fr;gap:7px}
 #bgSide .bg-choice button{min-width:0}
+#bgPaintEcho[hidden],#bgPaintEcho button[hidden]{display:none!important}
 #bgFileName{word-break:break-word}
 @media(max-width:730px){#bgEditorWork{grid-template-columns:1fr;grid-template-rows:minmax(200px,1fr) auto}#bgSide{max-height:40vh;border-left:0;border-top:1px solid #ddd}#bgEditorFooter{padding:7px}#bgEditorFooter button{font-size:12px}}
 
@@ -14988,6 +14989,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="print">Farbabdruck · Monotypie</option>
 <option value="knife">Spachtelkante</option>
 <option value="canvas">Trockener Pinsel · Leinwand</option>
+<optgroup label="Feine Malwerkzeuge">
+<option value="carry">Farbe über Kanten ziehen</option>
+<option value="bounce">Lichtreflexe malen</option>
+<option value="paletteScrape">Spachtelabzug</option>
+<option value="lost">Verlorene Kanten</option>
+<option value="echo">Farbe als Echo</option>
+</optgroup>
 </select></label>
 <label id="bgPaintStyleRow"><span id="bgPaintStyleLabel">Pinselspitze</span> <select id="bgPaintStyle"></select></label>
 <label><span id="bgPaintWidthLabel">Pinselbreite</span> <input id="bgPaintWidth" type="range" min="2" max="180" value="44"> <output id="bgPaintWidthVal">44 px</output></label>
@@ -14996,6 +15004,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgPaintColorRow">Farbe <input id="bgPaintColor" type="color" value="#d0a259"> <button id="bgPaintPick" type="button" class="secondary" aria-pressed="false">Farbe im Bild aufnehmen</button></label>
 <div class="bg-choice"><button id="bgPaintOn" type="button" aria-pressed="false">Pinsel einschalten</button><button id="bgPaintUndo" type="button" class="secondary" disabled>Letzten Strich zurück</button></div>
 <div class="bg-choice"><button id="bgPaintApply" type="button" disabled>Als Ebene übernehmen</button><button id="bgPaintReset" type="button" class="secondary" disabled>Vorschau zurücksetzen</button></div>
+<div id="bgPaintEcho" class="bg-choice" hidden></div>
 <p id="bgPaintInfo" role="status"></p>
 </details></details>
 <details data-studio-category><summary>Bildaufbau</summary><details data-studio-tool><summary>Farbe &amp; Bildstruktur als Kopie</summary><p class="studio-purpose">Gewählte Motivebene · Farb- oder Strukturvariante als neue Ebene.</p><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
@@ -17624,7 +17633,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       help:'Eine Kante mit dem Pencil nachziehen. Der Farbauftrag bekommt eine scharfe Lichtseite und einen weichen Auslauf.'},
     canvas:{width:78,amount:78,label:'Deckkraft',color:true,
       help:'Trocken über das Bild streichen. Die Farbe sitzt auf einzelnen Fäden der Leinwandstruktur.'},
+    carry:{width:32,amount:42,label:'Farbmenge',fine:true,
+      help:'In einer Farbe ansetzen und in die Nachbarfläche ziehen. Die Startfarbe läuft entlang des Strichs aus.'},
+    bounce:{width:55,amount:42,label:'Stärke',fine:true,pick:true,
+      help:'Mit der Pipette eine Lichtfarbe aufnehmen. Über den Schatten streichen, um einen farbigen Reflex zu malen.'},
+    paletteScrape:{width:30,amount:55,label:'Abtrag',fine:true,
+      help:'Auf der gewählten Ebene ziehen. Leichter Pencil-Druck ritzt die Farbe, höherer Druck legt breitere Spuren frei. Der Abtrag bleibt in der Ebenenmaske bearbeitbar.'},
+    lost:{width:40,amount:60,label:'Stärke',fine:true,
+      help:'Über einen kurzen Abschnitt der Kontur streichen. Atelier gleicht die Tonwerte entlang der Kante sanft an.'},
+    echo:{width:65,amount:45,label:'Stärke',fine:true,pick:true,
+      help:'Farbe mit der Pipette aufnehmen. Die nummerierten Vorschläge im Bild zeigen, wo du sie mit den Schaltflächen als kleine Lasur wiederholen kannst. Du kannst auch direkt malen.'},
   };
+  const isPaintMask=mode=>mode==='scrape'||mode==='paletteScrape';
   let paintSession=null, paintStroke=null, paintArmed=false, paintPicking=false, paintRenderFrame=0;
   let paintModeKey='pull';
   const paintSettings={};
@@ -17633,7 +17653,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!s||!pngMode||s.base!==pngBase)return false;
     const frame=pngFrame();
     return frame.width===s.frame.width&&frame.height===s.frame.height
-      &&(s.mode!=='scrape'||s.entry===selectedStudyLayer()&&s.originalMask===s.entry.softMask
+      &&(!isPaintMask(s.mode)||s.entry===selectedStudyLayer()&&s.originalMask===s.entry.softMask
         &&s.work.width===s.entry.image.width&&s.work.height===s.entry.image.height);
   }
   function paintToolVisible(){
@@ -17645,12 +17665,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgPaintMode').disabled=busy||hasDraft||!!paintStroke;
     $('bgPaintStyleRow').hidden=!info.styles;
     $('bgPaintStyleLabel').textContent=mode==='spray'?'Spritzart':'Pinselspitze';
-    $('bgPaintWidthLabel').textContent=mode==='spray'?'Tropfengröße':mode==='scrape'?'Breite':'Pinselbreite';
+    $('bgPaintWidthLabel').textContent=mode==='spray'?'Tropfengröße':isPaintMask(mode)?'Breite':'Pinselbreite';
     $('bgPaintWidthVal').textContent=$('bgPaintWidth').value+' px';
     $('bgPaintAmountLabel').textContent=info.label;
-    $('bgPaintAmountVal').textContent=$('bgPaintAmount').value+' %';
-    $('bgPaintSampleRow').hidden=!hasColor;
-    $('bgPaintColorRow').hidden=!hasColor||$('bgPaintSample').checked;
+    $('bgPaintAmountVal').textContent=(info.fine?Number((100*(Number($('bgPaintAmount').value)/100)**2).toFixed(1)):$('bgPaintAmount').value)+' %';
+    $('bgPaintSampleRow').hidden=!hasColor||info.pick;
+    $('bgPaintColorRow').hidden=!info.pick&&(!hasColor||$('bgPaintSample').checked);
+    $('bgPaintEcho').hidden=mode!=='echo'||!validPaint()||!paintSession.suggestions?.some(Boolean);
+    Array.from($('bgPaintEcho').children).forEach((button,index)=>{
+      button.disabled=busy||!!paintStroke;
+      button.hidden=hasDraft&&paintSession.strokes.some(stroke=>stroke.points[0]===paintSession.suggestions?.[index]);
+    });
     $('bgPaintOn').setAttribute('aria-pressed',String(paintArmed));
     $('bgPaintOn').textContent=paintArmed?'Pinsel pausieren':'Pinsel einschalten';
     $('bgPaintPick').setAttribute('aria-pressed',String(paintPicking));
@@ -17659,7 +17684,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgPaintUndo').disabled=busy||!hasDraft||!!paintStroke;
     $('bgPaintReset').disabled=busy||!hasDraft||!!paintStroke;
     $('bgPaintApply').disabled=busy||!hasDraft||!!paintStroke;
-    $('bgPaintApply').textContent=mode==='scrape'?'Schabespuren übernehmen':'Als Ebene übernehmen';
+    $('bgPaintApply').textContent=isPaintMask(mode)?'Schabespuren übernehmen':'Als Ebene übernehmen';
   }
   function paintMessage(message){$('bgPaintInfo').textContent=message;}
   function configurePaint(){
@@ -17701,7 +17726,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     paintRenderFrame=requestAnimationFrame(()=>{
       paintRenderFrame=0;
       if(!pngMode||!pngBase||!pngPreview||overlay.hidden)return;
-      if(paintSession?.mode==='scrape'||$('bgPaintMode').value==='scrape')renderPngStack();
+      if(isPaintMask(paintSession?.mode)||isPaintMask($('bgPaintMode').value))renderPngStack();
       else render();
     });
   }
@@ -17709,7 +17734,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(busy||!pngMode||!pngBase||!window.AtelierPaint)return;
     if(picker?paintPicking:paintArmed){pausePaint();return;}
     const mode=$('bgPaintMode').value,entry=selectedStudyLayer();
-    if(mode==='scrape'&&!entry?.visible){paintMessage('Wähle zuerst eine sichtbare Ebene.');return;}
+    if(isPaintMask(mode)&&!entry?.visible){paintMessage('Wähle zuerst eine sichtbare Ebene.');return;}
     stopFxTools();
     fragmentSession=fragmentGesture=null;
     pngMoveMode=false;
@@ -17727,7 +17752,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     queuePaint();
   });
   function makePaintSession(mode){
-    const frame=pngFrame(),entry=selectedStudyLayer(),scratch=mode==='scrape';
+    const frame=pngFrame(),entry=selectedStudyLayer(),scratch=isPaintMask(mode);
     const width=scratch?entry.image.width:frame.width,height=scratch?entry.image.height:frame.height;
     const scale=Math.min(1,1100/Math.max(frame.width,frame.height));
     const sw=Math.max(1,Math.round(frame.width*scale)),sh=Math.max(1,Math.round(frame.height*scale));
@@ -17737,11 +17762,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function paintPoint(p,event,s){
     viewport();
-    const q=s?.mode==='scrape'?fxLocalPoint(p,s.entry):toImage(p);
+    const q=isPaintMask(s?.mode)?fxLocalPoint(p,s.entry):toImage(p);
     if(!q)return null;
     const frame=s?.frame??pngFrame();
-    const x=s?.mode==='scrape'?q.x:q.x*frame.width/pngPreview.width;
-    const y=s?.mode==='scrape'?q.y:q.y*frame.height/pngPreview.height;
+    const x=isPaintMask(s?.mode)?q.x:q.x*frame.width/pngPreview.width;
+    const y=isPaintMask(s?.mode)?q.y:q.y*frame.height/pngPreview.height;
     const w=s?.work.width??frame.width,h=s?.work.height??frame.height;
     return {x:Math.max(-80,Math.min(w+80,x)),y:Math.max(-80,Math.min(h+80,y)),
       pressure:event.pointerType==='pen'&&event.pressure?event.pressure:.65,time:event.timeStamp};
@@ -17764,14 +17789,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!validPaint())paintSession=makePaintSession(mode);
     const s=paintSession,first=paintPoint(p,event,s);
     if(!first||first.x<0||first.y<0||first.x>=s.work.width||first.y>=s.work.height)return true;
+    const localScale=isPaintMask(mode)?layerGeometry(s.entry,studyIndex).scale:1;
+    beginPaintMark(s,first,localScale);
+    return true;
+  }
+  function beginPaintMark(s,first,localScale=1){
+    const mode=s.mode,info=paintModes[mode],amount=Number($('bgPaintAmount').value)/100;
     const ctx=s.live.getContext('2d');ctx.clearRect(0,0,s.live.width,s.live.height);
-    const localScale=mode==='scrape'?layerGeometry(s.entry,studyIndex).scale:1;
     const options={mode,style:$('bgPaintStyle').value,radius:Math.min(160,Number($('bgPaintWidth').value)/2/localScale),
-      strength:Number($('bgPaintAmount').value)/100,color:fxRgb($('bgPaintColor').value),useImage:$('bgPaintSample').checked||mode==='edge'||mode==='print'};
+      strength:info.fine?amount**2:amount,color:fxRgb($('bgPaintColor').value),useImage:$('bgPaintSample').checked||mode==='edge'||mode==='print'};
     const seed=Math.floor(Math.random()*4294967296),sample=paintSampler(s,mode==='pull');
     paintStroke={options,seed,points:[first],engine:window.AtelierPaint.newStroke(ctx,options,sample,first,seed)};
     syncPaint();
-    return true;
   }
   function pickPaintColor(p,event){
     if(!paintPicking||!paintToolVisible())return;
@@ -17780,8 +17809,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const q=paintPoint(p,event,paintSession),color=q&&paintSampler(paintSession,true)(q.x,q.y);
     if(!color){paintMessage('Bitte auf eine sichtbare Farbe tippen.');return;}
     $('bgPaintColor').value='#'+color.slice(0,3).map(v=>v.toString(16).padStart(2,'0')).join('');
-    paintPicking=false;paintArmed=true;syncPaint();
+    if(mode==='echo')showPaintEcho(paintSession,q,color);
+    paintPicking=false;paintArmed=true;syncPaint();queuePaint();
     paintMessage('Farbe aufgenommen. '+paintModes[mode].help);
+  }
+  function showPaintEcho(s,origin,color){
+    const sample=paintSampler(s,false);
+    s.suggestions=window.AtelierPaint.echoPoints(sample,s.frame,origin,color);
+    $('bgPaintEcho').replaceChildren(...s.suggestions.map((point,index)=>{
+      const button=document.createElement('button');
+      button.type='button';button.className='secondary';button.textContent='Lasur bei '+(index+1);
+      button.onclick=()=>{
+        if(busy||paintStroke||!validPaint()||paintSession!==s)return;
+        beginPaintMark(s,point);
+        endPaintStroke(true);
+      };
+      return button;
+    }));
   }
   function movePaintStroke(p,event){
     if(!paintStroke||!validPaint())return;
@@ -17835,7 +17879,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgPaintApply').onclick=()=>runIdea(async()=>{
     if(!validPaint()||paintStroke||!paintSession.strokes.length)return;
     const s=paintSession,mode=s.mode;
-    if(mode==='scrape'){
+    if(isPaintMask(mode)){
       const mask=paintMask(s,false);mask.data=await bridge.encodeCanvas(mask.image);
       rememberPngScene();s.entry.softMask=mask;s.entry.hitCanvas=s.entry.focusCanvas=null;
     }else{
@@ -17846,19 +17890,34 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       rememberPngScene();pngLayers.push(copy);studyIndex=pngLayers.length-1;
     }
     resetPaint();
-    if(mode==='scrape'){showPngRows();renderPngStack();}
+    if(isPaintMask(mode)){showPngRows();renderPngStack();}
     else showStudioComposition();
-    paintMessage(mode==='scrape'?'Schabespuren auf der gewählten Ebene übernommen.':'Farbauftrag als transparente Ebene übernommen.');
+    paintMessage(isPaintMask(mode)?'Schabespuren auf der gewählten Ebene übernommen.':'Farbauftrag als transparente Ebene übernommen.');
   });
   function paintPreview(){
     return validPaint()&&paintToolVisible()&&!fxCompare&&(paintSession.strokes.length||paintStroke)?paintSession:null;
   }
   function drawPaintPreview(v){
     const s=paintPreview();
-    if(!s||s.mode==='scrape'||fragmentValid())return;
+    if(fragmentValid())return;
+    if(!s&&(!validPaint()||!paintToolVisible()||fxCompare))return;
+    const draft=s||paintSession;
+    if(isPaintMask(draft.mode))return;
     const w=v.scene.width*drawScale,h=v.scene.height*drawScale;
-    screenCtx.drawImage(s.work,drawX,drawY,w,h);
-    if(paintStroke)screenCtx.drawImage(s.live,drawX,drawY,w,h);
+    if(s){
+      screenCtx.drawImage(s.work,drawX,drawY,w,h);
+      if(paintStroke)screenCtx.drawImage(s.live,drawX,drawY,w,h);
+    }
+    draft.suggestions?.forEach((point,index)=>{
+      if(draft.strokes.some(stroke=>stroke.points[0]===point))return;
+      const x=drawX+point.x*w/draft.frame.width,y=drawY+point.y*h/draft.frame.height;
+      screenCtx.save();
+      screenCtx.fillStyle='#24201d';screenCtx.strokeStyle='#fff';screenCtx.lineWidth=1.5;
+      screenCtx.beginPath();screenCtx.arc(x,y,11,0,Math.PI*2);screenCtx.fill();screenCtx.stroke();
+      screenCtx.fillStyle='#fff';screenCtx.font='bold 12px sans-serif';screenCtx.textAlign='center';screenCtx.textBaseline='middle';
+      screenCtx.fillText(String(index+1),x,y);
+      screenCtx.restore();
+    });
   }
   configurePaint();
 
@@ -18459,7 +18518,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   function composePngLayers(w,h,view=false,allVisible=false,exclude=null){
     const paint=view?paintPreview():null;
-    const scratch=paint?.mode==='scrape'?paintMask(paint,true):null;
+    const scratch=isPaintMask(paint?.mode)?paintMask(paint,true):null;
     const fragment=view&&fragmentValid()?fragmentSession:null;
     const growth=fragment?.mode==='growth';
     const fragmented=growth?renderBackgroundGrowth(fragment,w,h,fineSlider(Number($('bgFragmentSize').value)),fineSlider(Number($('bgFragmentAmount').value))):

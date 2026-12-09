@@ -37,6 +37,87 @@ window.AtelierPaint = (() => {
     return loaded.map((v, k) => v + (picked[k] - v) * fraction);
   }
 
+  const lightness = ([r, g, b]) => .2126 * r + .7152 * g + .0722 * b;
+
+  function echoPoints(sample, {width, height}, origin, color) {
+    const candidates = [], separation = Math.min(width, height) * .27;
+    for (let row = 1; row < 9; row++) {
+      for (let col = 1; col < 9; col++) {
+        const x = col * width / 9, y = row * height / 9;
+        if (Math.hypot(x - origin.x, y - origin.y) < separation) continue;
+        const pixel = sample(x, y);
+        if (!pixel) continue;
+        const y0 = lightness(pixel), y1 = lightness(color);
+        const hueDifference = Math.hypot(...color.slice(0, 3).map((v, i) => (v - y1) - (pixel[i] - y0)));
+        const score = Math.abs(hueDifference - 40) + .25 * Math.abs(y0 - y1);
+        candidates.push({x, y, score, pressure:.65, time:0});
+      }
+    }
+    const selected = [];
+    for (const point of candidates.sort((a, b) => a.score - b.score)) {
+      if (selected.every(p => Math.hypot(p.x - point.x, p.y - point.y) >= separation)) selected.push(point);
+      if (selected.length === 3) break;
+    }
+    return selected;
+  }
+
+  function tonalBrush(ctx, sample, mode, color, initial) {
+    const stamp = ctx.canvas.ownerDocument.createElement('canvas');
+    const ink = stamp.getContext('2d');
+    return (x, y, r, pressure, strength, distance) => {
+      const bleed = mode === 'carry' ? Math.exp(-distance / (r * (1 + 6 * strength))) : 1;
+      const opacity = strength * bleed * (.46 + .25 * pressure);
+      if (opacity < .001 || (mode === 'carry' && !initial)) return false;
+      const size = 2 * Math.ceil(r) + 1;
+      if (stamp.width !== size || stamp.height !== size) stamp.width = stamp.height = size;
+      const image = ink.createImageData(size, size), data = image.data;
+      const left = Math.round(x) - (size >> 1), top = Math.round(y) - (size >> 1);
+      const reach = r * .55, inner = r * .18;
+      const tint = mode === 'carry' ? initial : color;
+      const tintLight = lightness(tint);
+      let visible = false;
+      for (let v = 0; v < size; v++) {
+        for (let u = 0; u < size; u++) {
+          const px = left + u, py = top + v;
+          const weight = 1 - ((px - x)**2 + (py - y)**2) / r**2;
+          if (weight <= 0) continue;
+          const pixel = sample(px, py);
+          if (!pixel) continue;
+          const luminance = lightness(pixel);
+          let target = tint;
+          if (mode === 'bounce') {
+            const lift = Math.min(42, Math.max(0, tintLight - luminance)) * (1 - luminance / 255);
+            target = color.map(v => luminance + lift + (v - tintLight) * .8);
+          } else if (mode === 'echo') {
+            target = color.map(v => luminance + (v - tintLight) * .85);
+          } else if (mode === 'lost') {
+            // Apply the difference between two local averages, retaining fine detail.
+            const outerSum = lightness(sample(px - reach, py) || pixel) + lightness(sample(px + reach, py) || pixel)
+              + lightness(sample(px, py - reach) || pixel) + lightness(sample(px, py + reach) || pixel);
+            const innerSum = lightness(sample(px - inner, py) || pixel) + lightness(sample(px + inner, py) || pixel)
+              + lightness(sample(px, py - inner) || pixel) + lightness(sample(px, py + inner) || pixel);
+            const delta = (outerSum - innerSum) / 4;
+            if (Math.abs(delta) < 1) continue;
+            target = pixel.map(v => v + delta);
+          } else {
+            target = initial.map(v => v + (luminance - tintLight) * .36);
+          }
+          const i = (v * size + u) * 4;
+          data[i] = target[0];
+          data[i + 1] = target[1];
+          data[i + 2] = target[2];
+          data[i + 3] = 255 * opacity * weight**2 * (pixel[3] / 255);
+          visible ||= data[i + 3] > 0;
+        }
+      }
+      if (visible) {
+        ink.putImageData(image, 0, 0);
+        ctx.drawImage(stamp, left, top);
+      }
+      return visible;
+    };
+  }
+
   function newStroke(ctx, options, sample, first, seed) {
     const {mode, style, radius, strength, color, useImage} = options;
     const random = randomFrom(seed);
@@ -44,12 +125,35 @@ window.AtelierPaint = (() => {
     const initial = sample(first.x, first.y);
     const carried = Array.from({length: 7}, () => initial);
     const step = Math.max(.75, radius * (mode === 'spray' ? .85 : mode === 'pull' ? .16 : .35));
+    const tonal = ['carry', 'bounce', 'lost', 'echo'].includes(mode)
+      ? tonalBrush(ctx, sample, mode, color, initial) : null;
+    let travelled = 0;
     let last = first, lastMark = first, remainder = 0, marked = false, didMove = false;
 
     function spot(p, angle, speed) {
       const {x, y} = p;
       const c = Math.cos(angle), s = Math.sin(angle), pressure = p.pressure || .65;
       const r = Math.max(.75, radius * (.66 + pressure * .48));
+
+      if (tonal) {
+        if (strength && tonal(x, y, r, pressure, strength, travelled)) marked = true;
+        travelled += step;
+        return;
+      }
+
+      if (mode === 'paletteScrape') {
+        if (!strength) return;
+        const blade = r * (.22 + pressure * .95);
+        const tracks = 2 + Math.floor(pressure * 6);
+        for (let j = 0; j < tracks; j++) {
+          const offset = (j / (tracks - 1) - .5) * blade;
+          dot(ctx, x - s * offset, y + c * offset, r * (.24 + random() * .28),
+            blade * (.035 + random() * (.05 + pressure * .14)), angle,
+            rgb([0, 0, 0], 0, strength * (.42 + pressure * .58)));
+        }
+        marked = true;
+        return;
+      }
 
       if (mode === 'pull') {
         const comb = style === 'comb', count = comb ? carried.length : 1;
@@ -194,12 +298,12 @@ window.AtelierPaint = (() => {
         last = p;
       },
       finish() {
-        if (!didMove && mode !== 'pull') spot(last, 0, 0);
+        if (!didMove && mode !== 'pull' && mode !== 'carry' && mode !== 'lost') spot(last, 0, 0);
         else if (didMove && remainder > step * .35) spot(last, Math.atan2(last.y - lastMark.y, last.x - lastMark.x), 0);
         return marked;
       },
     };
   }
 
-  return {newStroke, sampler};
+  return {newStroke, sampler, echoPoints};
 })();

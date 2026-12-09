@@ -1,3 +1,13 @@
+AtelierAI iPad 6.63 – Feine Malwerkzeuge
+
+Ebenen → Kreativstudio → Malen & Farbauftrag → Farbe ziehen, spritzen & bearbeiten.
+Unter „Feine Malwerkzeuge“ findest du fünf neue Werkzeuge. Vor dem Malen „Pinsel
+einschalten“ oder bei Lichtreflexen und Farbe als Echo die Bildfarbe per Pipette
+aufnehmen. Bei Farbe als Echo zeigen die Nummern mögliche Stellen für die Lasur.
+Mit zwei Fingern verschiebst und zoomst du das Bild. Fertige Striche kannst du
+als transparente Bildebene übernehmen. Der Spachtelabzug wirkt auf die Maske
+der gewählten Ebene und kann über „Aufbau-Schritt zurück“ rückgängig gemacht werden.
+
 6.62 – Beim Fragmentieren können mehrere sichtbare Ebenen markiert und an ihrer jeweiligen Stapelposition bearbeitet werden.
 6.61 – Fragmentieren bearbeitet standardmäßig die gewählte Ebene. Ganzes Bild bleibt als eigener Bereich auswählbar.
 6.60 – Schnee auf hellen Flächen hat weich gefüllte Flocken und Schneespuren.
