@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.63</title>
+  <title>AtelierAI iPad 6.64</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,7 +1309,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.63</div>
+    <div class="title">AtelierAI 6.64</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15348,7 +15348,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.63</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.64</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -18166,13 +18166,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     canvas:{width:78,amount:78,label:'Deckkraft',color:true,
       help:'Trocken über das Bild streichen. Die Farbe sitzt auf einzelnen Fäden der Leinwandstruktur.'},
     carry:{width:32,amount:42,label:'Farbmenge',fine:true,
-      help:'In einer Farbe ansetzen und in die Nachbarfläche ziehen. Die Startfarbe läuft entlang des Strichs aus.'},
+      help:'In einer Farbe ansetzen und in die Nachbarfläche ziehen. Die Startfarbe folgt dem Pencil als schmale Borstenspur und läuft beim Ziehen aus.'},
     bounce:{width:55,amount:42,label:'Stärke',fine:true,pick:true,
       help:'Mit der Pipette eine Lichtfarbe aufnehmen. Über den Schatten streichen, um einen farbigen Reflex zu malen.'},
     paletteScrape:{width:30,amount:55,label:'Abtrag',fine:true,
       help:'Auf der gewählten Ebene ziehen. Leichter Pencil-Druck ritzt die Farbe, höherer Druck legt breitere Spuren frei. Der Abtrag bleibt in der Ebenenmaske bearbeitbar.'},
     lost:{width:40,amount:60,label:'Stärke',fine:true,
-      help:'Über einen kurzen Abschnitt der Kontur streichen. Atelier gleicht die Tonwerte entlang der Kante sanft an.'},
+      help:'Über einen kurzen Abschnitt der Kontur streichen. Atelier mischt die Farben auf beiden Seiten nur direkt an der Kontur.'},
     echo:{width:65,amount:45,label:'Stärke',fine:true,pick:true,
       help:'Farbe mit der Pipette aufnehmen. Die nummerierten Vorschläge im Bild zeigen, wo du sie mit den Schaltflächen als kleine Lasur wiederholen kannst. Du kannst auch direkt malen.'},
   };
@@ -19395,7 +19395,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.63':'Hintergrund ersetzen · AtelierAI 6.63');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.64':'Hintergrund ersetzen · AtelierAI 6.64');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}

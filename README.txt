@@ -1,4 +1,7 @@
-AtelierAI iPad 6.63 – Feine Malwerkzeuge
+AtelierAI iPad 6.64 – Kantenwerkzeuge
+
+Der Farbzug folgt der Pencil-Bewegung als auslaufende Borstenspur. Verlorene
+Kanten mischen die Nachbarfarben in einem schmalen Bereich direkt an der Kontur.
 
 Ebenen → Kreativstudio → Malen & Farbauftrag → Farbe ziehen, spritzen & bearbeiten.
 Unter „Feine Malwerkzeuge“ findest du fünf neue Werkzeuge. Vor dem Malen „Pinsel

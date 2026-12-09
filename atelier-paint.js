@@ -61,20 +61,85 @@ window.AtelierPaint = (() => {
     return selected;
   }
 
-  function tonalBrush(ctx, sample, mode, color, initial) {
+  function directionalPull(ctx, sample, first, radius, strength, random) {
+    const pigment = sample(first.x, first.y);
+    const lanes = Array.from({length: 9}, (_, index) => ({
+      offset: (index - 4) / 4,
+      width: .075 + random() * .035,
+      load: .60 + random() * .40,
+    }));
+    let travelled = 0, marked = false;
+    const reach = radius * (1.3 + 5.2 * strength);
+    const loadAt = distance => {
+      const pickup = Math.min(1, distance / Math.max(1, radius * .24));
+      return strength * pickup * Math.exp(-distance / reach);
+    };
+    return {
+      move(from, to, angle, distance) {
+        if (!pigment || !strength || travelled > reach * 6) return;
+        // Bound each segment so sparse Pencil events still produce a gradual fade.
+        const pieces = Math.ceil(distance / Math.max(1, radius * .32));
+        const nx = -Math.sin(angle), ny = Math.cos(angle);
+        for (let i = 0; i < pieces; i++) {
+          const t0 = i / pieces, t1 = (i + 1) / pieces;
+          const x0 = from.x + (to.x - from.x) * t0, y0 = from.y + (to.y - from.y) * t0;
+          const x1 = from.x + (to.x - from.x) * t1, y1 = from.y + (to.y - from.y) * t1;
+          const d0 = travelled + distance * t0, d1 = travelled + distance * t1;
+          const a0 = loadAt(d0), a1 = loadAt(d1);
+          if (Math.max(a0, a1) < .002) continue;
+          const widthAt = (t, d) => radius * (.57 + .43 * (from.pressure + (to.pressure - from.pressure) * t))
+            * (.34 + .66 * Math.exp(-d / (2 * reach)));
+          const w0 = widthAt(t0, d0), w1 = widthAt(t1, d1);
+          for (const lane of lanes) {
+            const opacity = lane.load * (.85 - .44 * Math.abs(lane.offset));
+            const gradient = ctx.createLinearGradient(x0, y0, x1, y1);
+            gradient.addColorStop(0, rgb(pigment, 0, a0 * opacity));
+            gradient.addColorStop(1, rgb(pigment, 0, a1 * opacity));
+            const low = lane.offset - lane.width, high = lane.offset + lane.width;
+            ctx.fillStyle = gradient;
+            ctx.beginPath();
+            ctx.moveTo(x0 + nx * w0 * low, y0 + ny * w0 * low);
+            ctx.lineTo(x1 + nx * w1 * low, y1 + ny * w1 * low);
+            ctx.lineTo(x1 + nx * w1 * high, y1 + ny * w1 * high);
+            ctx.lineTo(x0 + nx * w0 * high, y0 + ny * w0 * high);
+            ctx.closePath();
+            ctx.fill();
+          }
+          marked = true;
+        }
+        travelled += distance;
+      },
+      finish() { return marked; },
+    };
+  }
+
+  function softenEdge(sample, pixel, x, y, reach) {
+    // All weights are positive. A flat patch stays flat, and the result cannot
+    // overshoot the dark or light colors sampled beside a contour.
+    const total = pixel.slice(0, 3).map(v => 4 * v);
+    for (let row = -1; row <= 1; row++) {
+      for (let col = -1; col <= 1; col++) {
+        if (!row && !col) continue;
+        const neighbor = sample(x + col * reach, y + row * reach) || pixel;
+        const weight = row && col ? 1 : 2;
+        for (let channel = 0; channel < 3; channel++) total[channel] += weight * neighbor[channel];
+      }
+    }
+    return total.map(v => v / 16);
+  }
+
+  function tonalBrush(ctx, sample, mode, color) {
     const stamp = ctx.canvas.ownerDocument.createElement('canvas');
     const ink = stamp.getContext('2d');
-    return (x, y, r, pressure, strength, distance) => {
-      const bleed = mode === 'carry' ? Math.exp(-distance / (r * (1 + 6 * strength))) : 1;
-      const opacity = strength * bleed * (.46 + .25 * pressure);
-      if (opacity < .001 || (mode === 'carry' && !initial)) return false;
+    return (x, y, r, pressure, strength) => {
+      const opacity = strength * (.46 + .25 * pressure);
+      if (opacity < .001) return false;
       const size = 2 * Math.ceil(r) + 1;
       if (stamp.width !== size || stamp.height !== size) stamp.width = stamp.height = size;
       const image = ink.createImageData(size, size), data = image.data;
       const left = Math.round(x) - (size >> 1), top = Math.round(y) - (size >> 1);
-      const reach = r * .55, inner = r * .18;
-      const tint = mode === 'carry' ? initial : color;
-      const tintLight = lightness(tint);
+      const reach = bound(r * .17, 1, 4);
+      const tintLight = lightness(color);
       let visible = false;
       for (let v = 0; v < size; v++) {
         for (let u = 0; u < size; u++) {
@@ -84,23 +149,15 @@ window.AtelierPaint = (() => {
           const pixel = sample(px, py);
           if (!pixel) continue;
           const luminance = lightness(pixel);
-          let target = tint;
+          let target;
           if (mode === 'bounce') {
             const lift = Math.min(42, Math.max(0, tintLight - luminance)) * (1 - luminance / 255);
             target = color.map(v => luminance + lift + (v - tintLight) * .8);
           } else if (mode === 'echo') {
             target = color.map(v => luminance + (v - tintLight) * .85);
-          } else if (mode === 'lost') {
-            // Apply the difference between two local averages, retaining fine detail.
-            const outerSum = lightness(sample(px - reach, py) || pixel) + lightness(sample(px + reach, py) || pixel)
-              + lightness(sample(px, py - reach) || pixel) + lightness(sample(px, py + reach) || pixel);
-            const innerSum = lightness(sample(px - inner, py) || pixel) + lightness(sample(px + inner, py) || pixel)
-              + lightness(sample(px, py - inner) || pixel) + lightness(sample(px, py + inner) || pixel);
-            const delta = (outerSum - innerSum) / 4;
-            if (Math.abs(delta) < 1) continue;
-            target = pixel.map(v => v + delta);
           } else {
-            target = initial.map(v => v + (luminance - tintLight) * .36);
+            target = softenEdge(sample, pixel, px, py, reach);
+            if (target.every((value, channel) => Math.abs(value - pixel[channel]) < 1)) continue;
           }
           const i = (v * size + u) * 4;
           data[i] = target[0];
@@ -121,13 +178,13 @@ window.AtelierPaint = (() => {
   function newStroke(ctx, options, sample, first, seed) {
     const {mode, style, radius, strength, color, useImage} = options;
     const random = randomFrom(seed);
+    const pull = mode === 'carry' ? directionalPull(ctx, sample, first, radius, strength, random) : null;
     const startPoint = first;
     const initial = sample(first.x, first.y);
     const carried = Array.from({length: 7}, () => initial);
     const step = Math.max(.75, radius * (mode === 'spray' ? .85 : mode === 'pull' ? .16 : .35));
-    const tonal = ['carry', 'bounce', 'lost', 'echo'].includes(mode)
-      ? tonalBrush(ctx, sample, mode, color, initial) : null;
-    let travelled = 0;
+    const tonal = ['bounce', 'lost', 'echo'].includes(mode)
+      ? tonalBrush(ctx, sample, mode, color) : null;
     let last = first, lastMark = first, remainder = 0, marked = false, didMove = false;
 
     function spot(p, angle, speed) {
@@ -136,8 +193,7 @@ window.AtelierPaint = (() => {
       const r = Math.max(.75, radius * (.66 + pressure * .48));
 
       if (tonal) {
-        if (strength && tonal(x, y, r, pressure, strength, travelled)) marked = true;
-        travelled += step;
+        if (strength && tonal(x, y, r, pressure, strength)) marked = true;
         return;
       }
 
@@ -287,6 +343,11 @@ window.AtelierPaint = (() => {
         const dx = p.x - last.x, dy = p.y - last.y, distance = Math.hypot(dx, dy);
         if (distance < .02) return;
         const angle = Math.atan2(dy, dx);
+        if (pull) {
+          pull.move(last, p, angle, distance);
+          last = p;
+          return;
+        }
         const speed = distance / Math.max(8, p.time - last.time) / Math.max(1, radius / 5);
         if (!didMove) { didMove = true; spot(last, angle, speed); }
         for (let next = step - remainder; next <= distance; next += step) {
@@ -298,7 +359,8 @@ window.AtelierPaint = (() => {
         last = p;
       },
       finish() {
-        if (!didMove && mode !== 'pull' && mode !== 'carry' && mode !== 'lost') spot(last, 0, 0);
+        if (pull) return pull.finish();
+        if (!didMove && mode !== 'pull' && mode !== 'lost') spot(last, 0, 0);
         else if (didMove && remainder > step * .35) spot(last, Math.atan2(last.y - lastMark.y, last.x - lastMark.x), 0);
         return marked;
       },
