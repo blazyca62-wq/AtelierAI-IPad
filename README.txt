@@ -1,3 +1,5 @@
+6.65 – Ebenen: Unter „Position, Größe, Drehung & Spiegelung“ lässt sich die gewählte Ebene drehen. Die Tasten drehen jeweils um 5°, der Regler in 1°-Schritten. Der Winkel wird im Projekt gespeichert.
+
 AtelierAI iPad 6.64 – Kantenwerkzeuge
 
 Der Farbzug folgt der Pencil-Bewegung als auslaufende Borstenspur. Verlorene

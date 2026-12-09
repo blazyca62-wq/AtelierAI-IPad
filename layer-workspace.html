@@ -12,7 +12,7 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <title>AtelierAI iPad 6.64</title>
+  <title>AtelierAI iPad 6.65</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -14956,12 +14956,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <button id="bgLayerEditModule" type="button">Ebene im Modul bearbeiten</button>
             <button id="bgLayerUndoModule" type="button" class="secondary" disabled>Letzte Modulbearbeitung rückgängig</button>
             <p>Nur die gewählte Ebene wird bearbeitet. Die Modulansicht zeigt das ganze Bild mit allen Ebenen. Du kannst dort die vorhandenen Werkzeuge wechseln.</p></div></details>
-<details class="bg-ui-group"><summary>Position, Größe &amp; Spiegelung</summary><div class="bg-ui-inner"><label>Position X <input id="bgLayerPositionX" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
+<details class="bg-ui-group"><summary>Position, Größe, Drehung &amp; Spiegelung</summary><div class="bg-ui-inner"><label>Position X <input id="bgLayerPositionX" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
             <label>Position Y <input id="bgLayerPositionY" type="number" step="1" min="-100000" max="100000" value="0" style="width:100px"> px</label>
             <button id="bgLayerResetPosition" class="secondary" type="button">Position zurücksetzen</button>
             <label>Motivgröße <input id="bgLayerScale" type="range" min="5" max="500" step="1" value="100"><output id="bgLayerScaleVal">100 %</output></label>
+            <label>Drehwinkel <input id="bgLayerAngle" type="range" min="-180" max="180" step="1" value="0"><output id="bgLayerAngleVal">0°</output></label>
+            <div class="bg-choice">
+              <button id="bgLayerRotateLeft" class="secondary" type="button">↶ Links 5°</button>
+              <button id="bgLayerRotateRight" class="secondary" type="button">↷ Rechts 5°</button>
+              <button id="bgLayerRotateReset" class="secondary" type="button">Drehung auf 0°</button>
+            </div>
             <div class="bg-choice"><button id="bgLayerFlipX" class="secondary" type="button" aria-pressed="false">Links ↔ rechts</button><button id="bgLayerFlipY" class="secondary" type="button" aria-pressed="false">Oben ↔ unten</button></div>
-            <button id="bgLayerResetTransform" class="secondary" type="button">Größe &amp; Spiegelung zurücksetzen</button><details class="bg-ui-help"><summary>Hinweise</summary><p>Ebene auswählen und „Ebene verschieben & Größe“ einschalten. Mit einem Finger verschieben, mit zwei Fingern größer oder kleiner ziehen. Ausgeschaltet zoomen zwei Finger nur die Ansicht. Größe und Position werden im Projekt gespeichert.</p></details></div></details>
+            <button id="bgLayerResetTransform" class="secondary" type="button">Größe &amp; Spiegelung zurücksetzen</button><details class="bg-ui-help"><summary>Hinweise</summary><p>Ebene auswählen und „Ebene verschieben & Größe“ einschalten. Mit einem Finger verschieben, mit zwei Fingern größer oder kleiner ziehen. Ausgeschaltet zoomen zwei Finger nur die Ansicht. Größe, Position und Drehung werden im Projekt gespeichert.</p></details></div></details>
 <details class="bg-ui-group"><summary>Reihenfolge &amp; Ebene ersetzen</summary><div class="bg-ui-inner"><button id="bgLayerReplace" class="secondary" type="button" disabled>Gewählte PNG-Ebene ersetzen</button>
             <label>Stapelplatz <select id="bgLayerOrder" aria-label="Stapelplatz von hinten nach vorne"></select></label>
             <div class="bg-choice"><button id="bgLayerBackward" class="secondary" type="button">Weiter nach hinten</button><button id="bgLayerForward" class="secondary" type="button">Weiter nach vorne</button></div>
@@ -15231,7 +15237,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {ready:settings?.ready===true,amount:number('amount',0,0,100),light:number('light',0,-.4,.4),
       tintR:number('tintR',0,-160,160),tintB:number('tintB',0,-160,160),saturation:number('saturation',1,.65,1.1),lift:number('lift',0,-12,12)};
   };
-  const normalizeTransform=(t={})=>({scale:Number.isFinite(t?.scale)?Math.max(.05,Math.min(5,t.scale)):1,flipX:t?.flipX===true,flipY:t?.flipY===true});
+  const normalizeTransform=(t={})=>({scale:Number.isFinite(t?.scale)?Math.max(.05,Math.min(5,t.scale)):1,flipX:t?.flipX===true,flipY:t?.flipY===true,
+    angle:Number.isFinite(t?.angle)?((t.angle%360+540)%360)-180:0});
   const normalizePosition=(p={})=>({x:Number.isFinite(p?.x)?Math.max(-100000,Math.min(100000,p.x)):0,y:Number.isFinite(p?.y)?Math.max(-100000,Math.min(100000,p.y)):0});
   const creativeModes=['source-over','multiply','screen','soft-light','overlay','color','luminosity','darken','lighten','hard-light','color-dodge','color-burn','difference','exclusion','hue','saturation'];
   const normalizeCreative=(c={})=>({opacity:Number.isFinite(c?.opacity)?Math.max(0,Math.min(100,c.opacity)):100,blend:creativeModes.includes(c?.blend)?c.blend:'source-over',blendStrength:Number.isFinite(c?.blendStrength)?Math.max(0,Math.min(100,c.blendStrength)):100});
@@ -15335,6 +15342,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const transform=normalizeTransform(layer?.transform);
     $('bgLayerScale').value=String(Math.round(transform.scale*100));
     $('bgLayerScaleVal').textContent=Math.round(transform.scale*100)+' %';
+    // Keep the thumb under the finger when +180° normalizes to -180°.
+    const angle=transform.angle===-180&&$('bgLayerAngle').value==='180'?180:transform.angle;
+    $('bgLayerAngle').value=String(angle);
+    $('bgLayerAngleVal').textContent=angle+'°';
+    for(const id of ['bgLayerAngle','bgLayerRotateLeft','bgLayerRotateRight','bgLayerRotateReset']){
+      $(id).disabled=!layer||busy;
+    }
     for(const [id,key] of [['bgLayerFlipX','flipX'],['bgLayerFlipY','flipY']]){
       $(id).setAttribute('aria-pressed',String(transform[key]));$(id).classList.toggle('secondary',!transform[key]);
     }
@@ -15495,8 +15509,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function fxLocalPoint(p,entry){
     if(!pngPreview||!pngBase)return null;
     viewport();const q=toImage(p),g=layerGeometry(entry,entry===pngBase?-1:pngLayers.indexOf(entry));
-    let x=(q.x*pngFrame().width/pngPreview.width-g.x)/g.scale,y=(q.y*pngFrame().height/pngPreview.height-g.y)/g.scale;
-    if(g.flipX)x=entry.image.width-x;if(g.flipY)y=entry.image.height-y;
+    const {x,y}=g.matrix.inverse().transformPoint({x:q.x*pngFrame().width/pngPreview.width,y:q.y*pngFrame().height/pngPreview.height});
     return {x,y};
   }
   function sampleDissolveColor(p){
@@ -15748,8 +15761,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return out;
   }
   function sceneToLocal(frame,entry,index){
-    const out=canvas(entry.image.width,entry.image.height),ctx=out.getContext('2d'),g=layerGeometry(entry,index),sx=g.flipX?-1:1,sy=g.flipY?-1:1;
-    ctx.setTransform(sx/g.scale,0,0,sy/g.scale,-(g.x+(g.flipX?out.width*g.scale:0))*sx/g.scale,-(g.y+(g.flipY?out.height*g.scale:0))*sy/g.scale);ctx.drawImage(frame,0,0);return out;
+    const out=canvas(entry.image.width,entry.image.height),ctx=out.getContext('2d');
+    ctx.setTransform(layerGeometry(entry,index).matrix.inverse());
+    ctx.drawImage(frame,0,0);
+    return out;
   }
   async function bakeSharedEntry(entry,index,remember=true){
     if(!entry.shared)return;const frame=renderIdeaFrame(entry,index,pngFrame().width,pngFrame().height,false,true),out=sceneToLocal(frame,entry,index),data=await bridge.encodeCanvas(out);
@@ -20218,6 +20233,29 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(saved.toneReset){soloLayer.checked=saved.solo;paintSequence.checked=saved.sequence;hiddenBaseFill.value=saved.fill;focusControl.value=saved.focus;capturePngStack().then(state=>bridge.setBackgroundState(state)).catch(error=>say('Aufbau nicht gespeichert: '+error.message));}
     showPngRows();renderPngStack();say('Letzten Aufbau-Schritt rückgängig gemacht.');
   });
+  const layerAngle=$('bgLayerAngle');
+  let angleHistoryEntry=null;
+  function setLayerAngle(angle,continuous=false){
+    const entry=selectedStudyLayer();
+    if(!entry||busy||moduleWorkspace)return;
+    const transform=normalizeTransform({...entry.transform,angle});
+    if(transform.angle===normalizeTransform(entry.transform).angle)return;
+    if(!continuous||angleHistoryEntry!==entry){
+      stopFxTools();
+      rememberPngScene();
+      fragmentSession=fragmentGesture=null;
+    }
+    angleHistoryEntry=continuous?entry:null;
+    entry.transform=transform;
+    renderPngStack();
+  }
+  layerAngle.addEventListener('input',()=>setLayerAngle(Number(layerAngle.value),true));
+  for(const event of ['change','blur','pointercancel']){
+    layerAngle.addEventListener(event,()=>{angleHistoryEntry=null;});
+  }
+  $('bgLayerRotateLeft').onclick=()=>setLayerAngle(Number(layerAngle.value)-5);
+  $('bgLayerRotateRight').onclick=()=>setLayerAngle(Number(layerAngle.value)+5);
+  $('bgLayerRotateReset').onclick=()=>setLayerAngle(0);
   const layerScale=$('bgLayerScale');
   layerScale.addEventListener('input',()=>{
     const entry=selectedStudyLayer();if(!entry||busy)return;
@@ -20231,7 +20269,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const t=normalizeTransform(entry.transform);entry.transform={...t,[key]:!t[key]};syncPngPosition();renderPngStack();
   });
   $('bgLayerResetTransform').addEventListener('click',()=>{
-    const entry=selectedStudyLayer();if(!entry||busy)return;rememberPngScene();entry.transform=normalizeTransform();syncPngPosition();renderPngStack();
+    const entry=selectedStudyLayer();if(!entry||busy)return;rememberPngScene();entry.transform=normalizeTransform({angle:entry.transform?.angle});syncPngPosition();renderPngStack();
   });
   $('bgLayerFit').addEventListener('click',fit);
   $('bgLayerMove').addEventListener('click',()=>{
@@ -20500,9 +20538,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const x=q.x*pngFrame().width/pngPreview.width,y=q.y*pngFrame().height/pngPreview.height;
     const hit=(entry,isBase)=>{
       const g=layerGeometry(entry,isBase?-1:pngLayers.indexOf(entry));
-      const lx=(x-g.x)/g.scale,ly=(y-g.y)/g.scale;
-      if(lx<0||ly<0||lx>=entry.image.width||ly>=entry.image.height)return false;
-      const px=g.flipX?entry.image.width-1-Math.floor(lx):Math.floor(lx),py=g.flipY?entry.image.height-1-Math.floor(ly):Math.floor(ly);
+      const {x:px,y:py}=g.matrix.inverse().transformPoint({x,y});
+      if(px<0||py<0||px>=entry.image.width||py>=entry.image.height)return false;
       if(!entry.hitCanvas){entry.hitCanvas=canvas(entry.image.width,entry.image.height);if(entry.clip||entry.softMask||entry.paintOverlay||entry.revealOverlay)drawStudyLayer(entry.hitCanvas.getContext('2d'),entry,0,0,entry.image.width,entry.image.height);else entry.hitCanvas.getContext('2d').drawImage(entry.image,0,0);}
       return entry.hitCanvas.getContext('2d').getImageData(Math.floor(px),Math.floor(py),1,1).data[3]>16;
     };
@@ -20760,14 +20797,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const transform=normalizeTransform(entry.transform);
     const scale=pngFit(entry,index)*transform.scale;
     const pos=normalizePosition(entry.position);
-    return {scale,x:(pngFrame().width-entry.image.width*scale)/2+pos.x,
-      y:(pngFrame().height-entry.image.height*scale)/2+pos.y,flipX:transform.flipX,flipY:transform.flipY};
+    const centerX=pngFrame().width/2+pos.x,centerY=pngFrame().height/2+pos.y;
+    const halfWidth=entry.image.width/2,halfHeight=entry.image.height/2;
+    const matrix=new DOMMatrix()
+      .translateSelf(centerX,centerY)
+      .rotateSelf(transform.angle)
+      .scaleSelf(transform.flipX?-scale:scale,transform.flipY?-scale:scale)
+      .translateSelf(-halfWidth,-halfHeight);
+    return {scale,x:centerX-halfWidth*scale,y:centerY-halfHeight*scale,matrix};
   }
   function drawPlacedStudyLayer(ctx,entry,index,w,h,context=false,view=false,skipHarmony=false){
     const g=layerGeometry(entry,index),rx=w/pngFrame().width,ry=h/pngFrame().height;
-    const width=entry.image.width*g.scale,height=entry.image.height*g.scale;
-    ctx.save();ctx.translate((g.x+(g.flipX?width:0))*rx,(g.y+(g.flipY?height:0))*ry);
-    ctx.scale((g.flipX?-1:1)*g.scale*rx,(g.flipY?-1:1)*g.scale*ry);
+    const {a,b,c,d,e,f}=g.matrix;
+    ctx.save();
+    ctx.transform(a*rx,b*ry,c*rx,d*ry,e*rx,f*ry);
     drawStudyLayer(ctx,entry,0,0,entry.image.width,entry.image.height,context,view,skipHarmony);ctx.restore();
   }
   function fullStudyLayer(entry,index){
@@ -20792,12 +20835,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     drawStudyLayer(ctx,entry,0,0,out.width,out.height);
     const original=ctx.getImageData(0,0,out.width,out.height);
     const candidate=canvas(out.width,out.height),cc=candidate.getContext('2d');
-    const sx=g.flipX?-1:1,sy=g.flipY?-1:1;
-    cc.setTransform(sx/g.scale,0,0,sy/g.scale,-(g.x+(g.flipX?out.width*g.scale:0))*sx/g.scale,-(g.y+(g.flipY?out.height*g.scale:0))*sy/g.scale);
+    const {a,b,c,d,e,f}=g.matrix;
+    cc.setTransform(g.matrix.inverse());
     cc.drawImage(edited,0,0);
     const change=cc.getImageData(0,0,out.width,out.height).data;
     for(let y=0;y<out.height;y++)for(let x=0;x<out.width;x++){
-      const i=(y*out.width+x)*4,fx=(g.flipX?out.width-x-.5:x+.5)*g.scale+g.x,fy=(g.flipY?out.height-y-.5:y+.5)*g.scale+g.y;
+      const i=(y*out.width+x)*4;
+      const fx=a*(x+.5)+c*(y+.5)+e,fy=b*(x+.5)+d*(y+.5)+f;
       if(fx<0||fy<0||fx>=edited.width||fy>=edited.height||(!allowAlpha&&(!original.data[i+3]||!change[i+3])))continue;
       for(let c=0;c<3;c++)original.data[i+c]=change[i+c];
       if(allowAlpha)original.data[i+3]=change[i+3];
