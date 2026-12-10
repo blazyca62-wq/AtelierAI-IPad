@@ -1,3 +1,5 @@
+6.70 – Farbtoleranz: 1 % für sehr ähnliche Farben, 100 % für alle sichtbaren Farben in der Pinselspur. Ausgewählte Pixel werden mit Umgebungsfarbe aufgefüllt.
+
 6.69 – Farbe radieren: Farbschattierungen besser erfassen, Verläufe aus der Umgebung auffüllen. Ganze Pinselspur für mehrfarbige Störstellen.
 
 6.68 – Farbe radieren im Hauptfenster und unter Gewählte Ebene. Farbe im Bild aufnehmen, über die Stelle streichen und mit benachbarten Farben auffüllen.

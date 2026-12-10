@@ -10,7 +10,7 @@ window.AtelierColorEraser = (() => {
     return Math.sqrt(((r-mean)**2 + (g-mean)**2 + (b-mean)**2) / 3 + mean**2 * shadeWeight);
   }
 
-  function heal(ctx, points, radius, rgb, tolerance) {
+  function heal(ctx, points, radius, rgb, tolerancePercent) {
     const {width, height} = ctx.canvas;
     const reach = Math.min(420, Math.max(100, Math.ceil(radius * 5)));
     const pad = reach + radius + 2;
@@ -47,24 +47,39 @@ window.AtelierColorEraser = (() => {
     const isDonor = new Uint8Array(w * h);
     const strength = new Uint8Array(w * h);
     const shadeWeight = rgb && Math.max(...rgb) - Math.min(...rgb) > 24 ? .18 : 1;
-    const fringe = Math.min(12, tolerance * .7);
+    const allColors = !rgb || tolerancePercent >= 100;
+    const tolerance = 5 + 210 * ((tolerancePercent - 1) / 99) ** 1.15;
+    const keyU = rgb ? rgb[0] - rgb[1] : 0;
+    const keyV = rgb ? rgb[2] - rgb[1] : 0;
+    const keyChroma = Math.hypot(keyU, keyV);
+    const donorDistance = allColors ? 37 : Math.min(tolerance + 14, Math.max(37, tolerance));
     for (let p = 0; p < strength.length; p++) {
       const i = p * 4;
       if (!src[i + 3]) continue;
       const d = rgb ? distance(src, i, rgb, shadeWeight) : 0;
       const alpha = cover[i + 3];
-      if (alpha) strength[p] = rgb ? alpha * Math.max(0, Math.min(1, (tolerance + fringe - d) / fringe)) : alpha;
-      isDonor[p] = rgb ? d > tolerance + fringe : !alpha;
+      if (allColors || d <= tolerance) strength[p] = alpha;
+      // Prefer clean source pixels. The edge of the brush stays available
+      // when no cleaner surroundings are reachable.
+      const u = src[i] - src[i+1], v = src[i+2] - src[i+1];
+      const chroma = Math.hypot(u,v);
+      const sameHue = keyChroma > 30 && chroma > 12 &&
+        u * keyU + v * keyV > .94 * chroma * keyChroma;
+      if (!sameHue && !strength[p] && (!rgb || d > donorDistance) && (!allColors || !alpha)) {
+        isDonor[p] = 2;
+      } else if (!alpha || (!allColors && !strength[p])) {
+        isDonor[p] = 1;
+      }
     }
 
     // Sample both sides of each gap and interpolate between them to carry
     // brightness and color gradients across the repaired area.
-    function sample(x, y, dx, dy, minAlpha) {
+    function sample(x, y, dx, dy, minAlpha, minQuality) {
       for (let step = 1; step <= reach; step += step < 32 ? 1 : step < 100 ? 2 : 4) {
         const sx = x + step * dx, sy = y + step * dy;
         if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
         const p = sy * w + sx;
-        if (isDonor[p] && src[p * 4 + 3] >= minAlpha) return {i:p * 4, step};
+        if (isDonor[p] >= minQuality && src[p * 4 + 3] >= minAlpha) return {i:p * 4, step};
       }
       return null;
     }
@@ -75,20 +90,22 @@ window.AtelierColorEraser = (() => {
       const minAlpha = Math.min(96, src[i+3]);
       const sum = [0,0,0];
       let total = 0;
-      for (const [dx,dy] of axes) {
-        const a = sample(x,y,dx,dy,minAlpha), b = sample(x,y,-dx,-dy,minAlpha);
-        if (!a && !b) continue;
-        const length = dx && dy ? Math.SQRT2 : 1;
-        if (a && b) {
-          const span = a.step + b.step;
-          const weight = 1 / (span * length + 4) ** 2;
-          for (let c = 0; c < 3; c++) sum[c] += (src[a.i+c] * b.step + src[b.i+c] * a.step) / span * weight;
-          total += weight;
-        } else {
-          const side = a || b;
-          const weight = .07 / (2 * side.step * length + 4) ** 2;
-          for (let c = 0; c < 3; c++) sum[c] += src[side.i+c] * weight;
-          total += weight;
+      for (let quality = 2; quality >= 1 && !total; quality--) {
+        for (const [dx,dy] of axes) {
+          const a = sample(x,y,dx,dy,minAlpha,quality), b = sample(x,y,-dx,-dy,minAlpha,quality);
+          if (!a && !b) continue;
+          const length = dx && dy ? Math.SQRT2 : 1;
+          if (a && b) {
+            const span = a.step + b.step;
+            const weight = 1 / (span * length + 4) ** 2;
+            for (let c = 0; c < 3; c++) sum[c] += (src[a.i+c] * b.step + src[b.i+c] * a.step) / span * weight;
+            total += weight;
+          } else {
+            const side = a || b;
+            const weight = .07 / (2 * side.step * length + 4) ** 2;
+            for (let c = 0; c < 3; c++) sum[c] += src[side.i+c] * weight;
+            total += weight;
+          }
         }
       }
       if (!total) continue;
@@ -229,7 +246,7 @@ window.AtelierColorEraser = (() => {
         status('Streiche über die Farbe, die du entfernen möchtest.');
       } else {
         if (inside(end)) points.push(end);
-        const patch = heal(ctx, points, radius(), wholeArea ? null : rgb, Number(get('tolerance').value) * 2.55);
+        const patch = heal(ctx, points, radius(), wholeArea ? null : rgb, Number(get('tolerance').value));
         if (patch) {
           history.push(patch);
           historyBytes += patch.before.data.byteLength;
