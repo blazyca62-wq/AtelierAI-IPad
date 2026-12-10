@@ -1,3 +1,4 @@
+6.71 – Die Vorschau für Artisan Titanweiß verwendet neutrales Bildschirmweiß (#FFFFFF).
 6.70 – Farbtoleranz: 1 % für sehr ähnliche Farben, 100 % für alle sichtbaren Farben in der Pinselspur. Ausgewählte Pixel werden mit Umgebungsfarbe aufgefüllt.
 
 6.69 – Farbe radieren: Farbschattierungen besser erfassen, Verläufe aus der Umgebung auffüllen. Ganze Pinselspur für mehrfarbige Störstellen.
