@@ -13,7 +13,8 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <title>AtelierAI iPad 6.67</title>
+  <script src="./atelier-color-eraser.js"></script>
+  <title>AtelierAI iPad 6.68</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1310,12 +1311,13 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 6.67</div>
+    <div class="title">AtelierAI 6.68</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
     <button id="applyAllModulesBtn" type="button" class="secondary" disabled title="Aktuelle Farbdarstellung ohne Raster als gemeinsame Bildvorlage verwenden">Für alle Module übernehmen</button>
     <button id="mainExportBtn" type="button">Bild exportieren</button>
+    <button id="colorEraserOpen" class="secondary" type="button">Farbe radieren</button>
     <button id="artOpenBtn" class="secondary" type="button">Künstlerische Gestaltung</button>
     <div id="pendingToolActions" hidden>
         <button id="saveCurrentViewBtn" type="button">Ansicht speichern</button>
@@ -12426,6 +12428,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     photo.onerror=()=>{clearTimeout(loadTimer);URL.revokeObjectURL(url);if(token===photoLoadRevision)hint.textContent='Das Foto konnte nicht geladen werden.';onComplete?.(Error('Das Foto konnte nicht geladen werden.'));};
     photo.src=url;
   }
+  document.getElementById('colorEraserOpen').addEventListener('click',()=>{
+    if(!loaded){alert('Bitte zuerst ein Foto öffnen.');return;}
+    const bridge=window.__atelierArtBridge;
+    try{
+      window.AtelierColorEraser.open(bridge.layerMainCanvas(),'Aktuelle Bildansicht',async result=>{
+        const blob=await new Promise((resolve,reject)=>result.toBlob(
+          value=>value?resolve(value):reject(Error('Bild konnte nicht übernommen werden.')),'image/png'));
+        await new Promise((resolve,reject)=>bridge.load(blob,error=>error?reject(error):resolve()));
+      });
+    }catch(error){alert(error.message);}
+  });
   fileInput.addEventListener('change',e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
     studioRun(async()=>{
@@ -15349,7 +15362,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.67</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 6.68</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15436,7 +15449,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Beim Bearbeiten bleibt die Originalebene erhalten. Die Transparenzmaske kann übernommen werden; neu erfundene Konturen werden dadurch abgeschnitten.</p>
 </div></details>
 
-<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgLightPaintPanel"><summary>Mit Licht malen</summary><div class="bg-ui-inner"><p>Male Licht und Schatten direkt auf die gewählte Motivebene. Die Wirkung bleibt separat, folgt der Objektform und lässt sich jederzeit zurücksetzen.</p><div class="bg-choice"><button id="bgLightPaintOn" type="button" class="secondary" aria-pressed="false">Licht malen</button><button id="bgShadowPaintOn" type="button" class="secondary" aria-pressed="false">Schatten malen</button></div><div class="bg-choice" role="group" aria-label="Lichtwirkung"><button id="bgLightStyleNatural" type="button" aria-pressed="true">Farbabhängig</button><button id="bgLightStyleSun" type="button" class="secondary" aria-pressed="false">Sonnenlicht</button></div><label>Lichtfarbe <input id="bgLightPaintColor" type="color" value="#ffe4a8"></label><label>Schattenfarbe <input id="bgShadowPaintColor" type="color" value="#526b91"></label><label>Pinselgröße <input id="bgLightPaintSize" type="range" min="2" max="600" step="1" value="110"><output id="bgLightPaintSizeVal">110 px</output></label><div class="bg-brush-fine" role="group" aria-label="Pinselgröße fein einstellen"><button type="button" data-light-size="-5" class="secondary">−5</button><button type="button" data-light-size="-1" class="secondary">−1</button><span>Pixel</span><button type="button" data-light-size="1" class="secondary">+1</button><button type="button" data-light-size="5" class="secondary">+5</button></div><label>Stärke <input id="bgLightPaintStrength" type="range" min="1" max="100" value="28"><output id="bgLightPaintStrengthVal">28 %</output></label><label>Weiche Kante <input id="bgLightPaintEdge" type="range" min="0" max="100" value="85"><output id="bgLightPaintEdgeVal">85 %</output></label><div class="bg-choice"><button id="bgLightPaintOff" class="secondary" type="button">Lichtpinsel aus</button><button id="bgLightPaintReset" class="secondary" type="button">Lichtmalerei löschen</button></div><p>Das Licht verändert die vorhandenen Bildfarben statt eine helle Farbe darüberzulegen. „Farbabhängig“ hellt möglichst farbtreu auf; „Sonnenlicht“ bringt warme, goldene Lichtwirkung. Schatten werden farbig und kühl abgetönt. Zwei Finger zoomen weiterhin.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
+<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgLightPaintPanel"><summary>Mit Licht malen</summary><div class="bg-ui-inner"><p>Male Licht und Schatten direkt auf die gewählte Motivebene. Die Wirkung bleibt separat, folgt der Objektform und lässt sich jederzeit zurücksetzen.</p><div class="bg-choice"><button id="bgLightPaintOn" type="button" class="secondary" aria-pressed="false">Licht malen</button><button id="bgShadowPaintOn" type="button" class="secondary" aria-pressed="false">Schatten malen</button></div><div class="bg-choice" role="group" aria-label="Lichtwirkung"><button id="bgLightStyleNatural" type="button" aria-pressed="true">Farbabhängig</button><button id="bgLightStyleSun" type="button" class="secondary" aria-pressed="false">Sonnenlicht</button></div><label>Lichtfarbe <input id="bgLightPaintColor" type="color" value="#ffe4a8"></label><label>Schattenfarbe <input id="bgShadowPaintColor" type="color" value="#526b91"></label><label>Pinselgröße <input id="bgLightPaintSize" type="range" min="2" max="600" step="1" value="110"><output id="bgLightPaintSizeVal">110 px</output></label><div class="bg-brush-fine" role="group" aria-label="Pinselgröße fein einstellen"><button type="button" data-light-size="-5" class="secondary">−5</button><button type="button" data-light-size="-1" class="secondary">−1</button><span>Pixel</span><button type="button" data-light-size="1" class="secondary">+1</button><button type="button" data-light-size="5" class="secondary">+5</button></div><label>Stärke <input id="bgLightPaintStrength" type="range" min="1" max="100" value="28"><output id="bgLightPaintStrengthVal">28 %</output></label><label>Weiche Kante <input id="bgLightPaintEdge" type="range" min="0" max="100" value="85"><output id="bgLightPaintEdgeVal">85 %</output></label><div class="bg-choice"><button id="bgLightPaintOff" class="secondary" type="button">Lichtpinsel aus</button><button id="bgLightPaintReset" class="secondary" type="button">Lichtmalerei löschen</button></div><p>Das Licht verändert die vorhandenen Bildfarben statt eine helle Farbe darüberzulegen. „Farbabhängig“ hellt möglichst farbtreu auf; „Sonnenlicht“ bringt warme, goldene Lichtwirkung. Schatten werden farbig und kühl abgetönt. Zwei Finger zoomen weiterhin.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
               <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
@@ -19554,7 +19567,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.67':'Hintergrund ersetzen · AtelierAI 6.67');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 6.68':'Hintergrund ersetzen · AtelierAI 6.68');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -20908,6 +20921,22 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     for(const {entry,transform,position} of layout)Object.assign(entry,{transform,position});
     showPngRows();renderPngStack();fit();
     say('Transparente Außenränder zugeschnitten. Die Ebenen bleiben einzeln bearbeitbar.');
+  });
+
+  $('bgColorEraserOpen').addEventListener('click',()=>{
+    const entry=selectedStudyLayer();
+    if(!entry||busy||moduleWorkspace)return;
+    try{
+      window.AtelierColorEraser.open(entry.image,entry.name,async result=>{
+        const data=await bridge.encodeCanvas(result);
+        if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
+        rememberPngScene();
+        Object.assign(entry,{image:result,data,file:null,studyCanvas:null,hitCanvas:null,focusCanvas:null,
+          harmonyCanvas:null,harmonySource:null,fxCanvas:null,fxSource:null});
+        renderPngStack();
+        say('Farbe in „'+entry.name+'“ radiert.');
+      });
+    }catch(error){say(error.message);}
   });
 
   $('bgLayerUndoScene').addEventListener('click',()=>{
