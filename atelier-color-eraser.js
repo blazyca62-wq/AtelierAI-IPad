@@ -1,18 +1,30 @@
 'use strict';
 
 window.AtelierColorEraser = (() => {
-  const directions = [[1,0],[-1,0],[0,1],[0,-1],[.707,.707],[-.707,.707],[.707,-.707],[-.707,-.707]];
-  const distance = (data, i, rgb) =>
-    Math.hypot(data[i] - rgb[0], data[i + 1] - rgb[1], data[i + 2] - rgb[2]) / Math.sqrt(3);
+  const axes = [[1,0],[0,1],[1,1],[1,-1]];
+
+  function distance(data, i, rgb, shadeWeight) {
+    const r = data[i] - rgb[0], g = data[i + 1] - rgb[1], b = data[i + 2] - rgb[2];
+    // Downweight shading differences for chromatic colors.
+    const mean = (r + g + b) / 3;
+    return Math.sqrt(((r-mean)**2 + (g-mean)**2 + (b-mean)**2) / 3 + mean**2 * shadeWeight);
+  }
 
   function heal(ctx, points, radius, rgb, tolerance) {
     const {width, height} = ctx.canvas;
-    const reach = Math.max(24, Math.ceil(radius * 3));
+    const reach = Math.min(420, Math.max(100, Math.ceil(radius * 5)));
     const pad = reach + radius + 2;
-    const left = Math.max(0, Math.floor(Math.min(...points.map(p => p.x)) - pad));
-    const top = Math.max(0, Math.floor(Math.min(...points.map(p => p.y)) - pad));
-    const w = Math.min(width, Math.ceil(Math.max(...points.map(p => p.x)) + pad)) - left;
-    const h = Math.min(height, Math.ceil(Math.max(...points.map(p => p.y)) + pad)) - top;
+    let minX = width, minY = height, maxX = 0, maxY = 0;
+    for (const {x,y} of points) {
+      minX = Math.min(minX,x);
+      minY = Math.min(minY,y);
+      maxX = Math.max(maxX,x);
+      maxY = Math.max(maxY,y);
+    }
+    const left = Math.max(0, Math.floor(minX - pad));
+    const top = Math.max(0, Math.floor(minY - pad));
+    const w = Math.min(width, Math.ceil(maxX + pad)) - left;
+    const h = Math.min(height, Math.ceil(maxY + pad)) - top;
     if (w <= 0 || h <= 0) return null;
     const mask = document.createElement('canvas');
     mask.width = w;
@@ -32,38 +44,59 @@ window.AtelierColorEraser = (() => {
     const src = before.data;
     const out = new ImageData(new Uint8ClampedArray(src), w, h);
     const cover = m.getImageData(0, 0, w, h).data;
-    const matching = new Float32Array(w * h);
-    for (let p = 0; p < matching.length; p++) {
+    const isDonor = new Uint8Array(w * h);
+    const strength = new Uint8Array(w * h);
+    const shadeWeight = rgb && Math.max(...rgb) - Math.min(...rgb) > 24 ? .18 : 1;
+    const fringe = Math.min(12, tolerance * .7);
+    for (let p = 0; p < strength.length; p++) {
       const i = p * 4;
-      matching[p] = src[i + 3] ? distance(src, i, rgb) : Infinity;
+      if (!src[i + 3]) continue;
+      const d = rgb ? distance(src, i, rgb, shadeWeight) : 0;
+      const alpha = cover[i + 3];
+      if (alpha) strength[p] = rgb ? alpha * Math.max(0, Math.min(1, (tolerance + fringe - d) / fringe)) : alpha;
+      isDonor[p] = rgb ? d > tolerance + fringe : !alpha;
     }
-    const feather = Math.min(7, tolerance * .35);
+
+    // Sample both sides of each gap and interpolate between them to carry
+    // brightness and color gradients across the repaired area.
+    function sample(x, y, dx, dy, minAlpha) {
+      for (let step = 1; step <= reach; step += step < 32 ? 1 : step < 100 ? 2 : 4) {
+        const sx = x + step * dx, sy = y + step * dy;
+        if (sx < 0 || sx >= w || sy < 0 || sy >= h) break;
+        const p = sy * w + sx;
+        if (isDonor[p] && src[p * 4 + 3] >= minAlpha) return {i:p * 4, step};
+      }
+      return null;
+    }
     let changed = false;
-    for (let p = 0; p < matching.length; p++) {
-      const i = p * 4;
-      if (!cover[i + 3] || matching[p] >= tolerance || !src[i + 3]) continue;
-      const x = p % w, y = Math.floor(p / w);
-      let red = 0, green = 0, blue = 0, weight = 0;
-      for (const [dx, dy] of directions) {
-        for (let step = 1; step <= reach; step += step < 12 ? 1 : 3) {
-          const sx = Math.round(x + step * dx), sy = Math.round(y + step * dy);
-          if (sx < 0 || sy < 0 || sx >= w || sy >= h) break;
-          const q = sy * w + sx, j = q * 4;
-          if (src[j + 3] < Math.min(96, src[i + 3]) || matching[q] <= tolerance) continue;
-          const amount = src[j + 3] / ((step + 2) ** 2);
-          red += src[j] * amount;
-          green += src[j + 1] * amount;
-          blue += src[j + 2] * amount;
-          weight += amount;
-          break;
+    for (let p = 0; p < strength.length; p++) {
+      if (!strength[p]) continue;
+      const i = p * 4, x = p % w, y = Math.floor(p / w);
+      const minAlpha = Math.min(96, src[i+3]);
+      const sum = [0,0,0];
+      let total = 0;
+      for (const [dx,dy] of axes) {
+        const a = sample(x,y,dx,dy,minAlpha), b = sample(x,y,-dx,-dy,minAlpha);
+        if (!a && !b) continue;
+        const length = dx && dy ? Math.SQRT2 : 1;
+        if (a && b) {
+          const span = a.step + b.step;
+          const weight = 1 / (span * length + 4) ** 2;
+          for (let c = 0; c < 3; c++) sum[c] += (src[a.i+c] * b.step + src[b.i+c] * a.step) / span * weight;
+          total += weight;
+        } else {
+          const side = a || b;
+          const weight = .07 / (2 * side.step * length + 4) ** 2;
+          for (let c = 0; c < 3; c++) sum[c] += src[side.i+c] * weight;
+          total += weight;
         }
       }
-      if (!weight) continue;
-      const blend = cover[i + 3] / 255 * Math.min(1, (tolerance - matching[p]) / feather);
-      out.data[i] += (red / weight - src[i]) * blend;
-      out.data[i + 1] += (green / weight - src[i + 1]) * blend;
-      out.data[i + 2] += (blue / weight - src[i + 2]) * blend;
-      changed = true;
+      if (!total) continue;
+      const blend = strength[p] / 255;
+      for (let c = 0; c < 3; c++) {
+        out.data[i+c] += (sum[c] / total - src[i+c]) * blend;
+        changed ||= out.data[i+c] !== src[i+c];
+      }
     }
     if (!changed) return null;
     ctx.putImageData(out, left, top);
@@ -81,14 +114,16 @@ window.AtelierColorEraser = (() => {
       <div class="eraser-head">
         <button type="button" data-pick aria-pressed="true">Farbe aufnehmen</button>
         <span data-swatch aria-hidden="true"></span>
-        <label>Pinselgröße <input data-size type="range" min="4" max="220" value="44"> <output data-size-value>44 px</output></label>
-        <label>Farbtoleranz <input data-tolerance type="range" min="1" max="100" value="18"> <output data-tolerance-value>18 %</output></label>
+        <button type="button" class="secondary" data-area aria-pressed="false">Ganze Pinselspur</button>
+        <label>Pinselgröße <input data-size type="range" min="4" max="420" value="64"> <output data-size-value>64 px</output></label>
+        <label>Farbtoleranz <input data-tolerance type="range" min="1" max="100" value="23"> <output data-tolerance-value>23 %</output></label>
         <button type="button" class="secondary" data-undo disabled>Strich zurück</button>
         <button type="button" class="secondary" data-fit>Einpassen</button>
       </div>
       <p data-status role="status">Tippe die Farbe an, die du entfernen möchtest. Zwei Finger zoomen und verschieben.</p>
       <div data-stage><canvas aria-label="Bild zum Farbe aufnehmen und Radieren"></canvas><canvas data-guide aria-hidden="true"></canvas></div>`;
     const get = name => dialog.querySelector('[data-' + name + ']');
+    get('title').textContent = title;
     const stage = get('stage'), bitmap = stage.firstElementChild, guide = get('guide');
     bitmap.width = source.width || source.naturalWidth;
     bitmap.height = source.height || source.naturalHeight;
@@ -97,7 +132,7 @@ window.AtelierColorEraser = (() => {
     const ctx = bitmap.getContext('2d', {willReadFrequently:true}), gc = guide.getContext('2d');
     ctx.drawImage(source, 0, 0);
     const history = [], pointers = new Map();
-    let rgb = null, picking = true, stroke = null, pinch = null, scale = 1, x = 0, y = 0;
+    let rgb = null, picking = true, wholeArea = false, stroke = null, pinch = null, scale = 1, x = 0, y = 0;
     let editCount = 0, historyBytes = 0, saving = false;
     const status = message => { get('status').textContent = message; };
     const position = () => {
@@ -137,6 +172,8 @@ window.AtelierColorEraser = (() => {
     }
     function sync() {
       get('pick').setAttribute('aria-pressed', String(picking));
+      get('area').setAttribute('aria-pressed', String(wholeArea));
+      get('tolerance').disabled = wholeArea;
       get('undo').disabled = saving || !history.length;
       get('apply').disabled = saving || !editCount;
       get('close').disabled = saving;
@@ -192,7 +229,7 @@ window.AtelierColorEraser = (() => {
         status('Streiche über die Farbe, die du entfernen möchtest.');
       } else {
         if (inside(end)) points.push(end);
-        const patch = heal(ctx, points, radius(), rgb, Number(get('tolerance').value) * 2.55);
+        const patch = heal(ctx, points, radius(), wholeArea ? null : rgb, Number(get('tolerance').value) * 2.55);
         if (patch) {
           history.push(patch);
           historyBytes += patch.before.data.byteLength;
@@ -209,7 +246,19 @@ window.AtelierColorEraser = (() => {
     }
     stage.onpointerup = stage.onpointercancel = stage.onlostpointercapture = release;
     get('fit').onclick = fit;
-    get('pick').onclick = () => { picking = true; sync(); status('Tippe die gewünschte Farbe im Bild an.'); };
+    get('pick').onclick = () => {
+      wholeArea = false;
+      picking = true;
+      sync();
+      status('Tippe die gewünschte Farbe im Bild an.');
+    };
+    get('area').onclick = () => {
+      wholeArea = !wholeArea;
+      picking = !wholeArea && !rgb;
+      sync();
+      if (wholeArea) status('Streiche über die ganze Störstelle. Atelier füllt sie vom Rand der Pinselspur her.');
+      else status(picking ? 'Tippe die gewünschte Farbe im Bild an.' : 'Streiche über die aufgenommene Farbe.');
+    };
     for (const [key, unit] of [['size',' px'], ['tolerance',' %']]) {
       get(key).oninput = () => { get(key + '-value').value = get(key).value + unit; };
     }

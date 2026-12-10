@@ -1,3 +1,5 @@
+6.69 – Farbe radieren: Farbschattierungen besser erfassen, Verläufe aus der Umgebung auffüllen. Ganze Pinselspur für mehrfarbige Störstellen.
+
 6.68 – Farbe radieren im Hauptfenster und unter Gewählte Ebene. Farbe im Bild aufnehmen, über die Stelle streichen und mit benachbarten Farben auffüllen.
 
 6.67 – Kreativstudio → Fotoeffekte: Color Key, Fine-Art- und Low-Key-Schwarzweiß, Vintage, Retro, Analog, Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop. Vorschau und Vorher-Ansicht für alle sichtbaren Ebenen. „Als Ebene übernehmen“ erstellt eine neue Ebene in Projektauflösung und blendet die bisherigen Ebenen aus.
