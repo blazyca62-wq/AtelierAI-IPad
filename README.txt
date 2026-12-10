@@ -1,3 +1,5 @@
+6.67 – Kreativstudio → Fotoeffekte: Color Key, Fine-Art- und Low-Key-Schwarzweiß, Vintage, Retro, Analog, Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop. Vorschau und Vorher-Ansicht für alle sichtbaren Ebenen. „Als Ebene übernehmen“ erstellt eine neue Ebene in Projektauflösung und blendet die bisherigen Ebenen aus.
+
 6.66 – Im Ebenenmodus lässt sich das gewählte Motiv mit zwei Fingern gleichzeitig drehen, skalieren und verschieben.
 
 6.65 – Ebenen: Unter „Position, Größe, Drehung & Spiegelung“ lässt sich die gewählte Ebene drehen. Die Tasten drehen jeweils um 5°, der Regler in 1°-Schritten. Der Winkel wird im Projekt gespeichert.
