@@ -392,6 +392,7 @@ window.AtelierProjection = (() => {
       panX=clamp(x,-limitX,limitX);
       panY=clamp(y,-limitY,limitY);
       stage.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
+      stage.style.setProperty('--geometry-handle-scale',String(1/zoom));
       get('zoom-reset').textContent=Math.round(zoom*100)+' %';
     }
     function zoomBy(factor) {
@@ -536,7 +537,23 @@ window.AtelierProjection = (() => {
     }
     function position(event) {
       const box=stage.getBoundingClientRect();
-      return [clamp((event.clientX-box.left)/box.width),clamp((event.clientY-box.top)/box.height)];
+      return [(event.clientX-box.left)/box.width,(event.clientY-box.top)/box.height];
+    }
+
+    function nearestHandle(event) {
+      const index=handles.indexOf(event.target);
+      if (index<0||mode.value==='sphere') return index;
+      const box=stage.getBoundingClientRect();
+      const [x,y]=position(event);
+      let nearest=index, distance=Infinity;
+      for (let i=0;i<points.length;i++) {
+        const [px,py]=points[i];
+        const d=Math.hypot((px-x)*box.width,(py-y)*box.height);
+        if (d>=distance) continue;
+        nearest=i;
+        distance=d;
+      }
+      return nearest;
     }
     function movePoint(index,point) {
       if (mode.value==='sphere') center=point;
@@ -550,12 +567,14 @@ window.AtelierProjection = (() => {
 
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
-      const index=handles.indexOf(event.target);
+      const index=nearestHandle(event);
       const draw=mode.value==='edge'||wrapped(), align=Boolean(layouts[mode.value])&&get('align').checked;
       const circle=mode.value==='sphere'&&!wrapped()&&index<0;
       if (!draw&&!align&&!circle&&index<0) return;
-      const point=position(event);
-      activePointer={id:event.pointerId,index,draw,align,circle,
+      const contact=position(event), point=contact.map(value=>clamp(value));
+      const handle=index<0?null:mode.value==='sphere'?center:points[index];
+      const offset=handle?handle.map((value,i)=>value-contact[i]):[0,0];
+      activePointer={id:event.pointerId,index,draw,align,circle,offset,
         previous:{path,points,center,alignmentLine,size:get('size').value}};
       if (circle) {center=point;update();}
       stage.setPointerCapture(event.pointerId);
@@ -565,7 +584,7 @@ window.AtelierProjection = (() => {
     });
     function track(event) {
       if (activePointer?.id!==event.pointerId) return;
-      const point=position(event);
+      const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
       if (activePointer.draw) {
         const last=path[path.length-1];
         if (Math.hypot(last[0]-point[0],last[1]-point[1])<.001) return;
