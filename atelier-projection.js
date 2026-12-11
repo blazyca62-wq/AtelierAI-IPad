@@ -429,7 +429,32 @@ window.AtelierProjection = (() => {
     return frame;
   }
 
-  function renderCushion(input,output,{path,points,curvature,shade}) {
+  function cushionGuide(path,fade) {
+    let length=0;
+    const segments=path.slice(1).map(([x,y],i)=>{
+      const [ax,ay]=path[i];
+      const segment={x:ax,y:ay,vx:x-ax,vy:y-ay,start:length,size:Math.hypot(x-ax,y-ay)};
+      length+=segment.size;
+      return segment;
+    });
+    return (cx,cy,dx,dy)=>{
+      let best=null;
+      for (const {x,y,vx,vy,start,size} of segments) {
+        const cross=dx*vy-dy*vx;
+        if (Math.abs(cross)<1e-10) continue;
+        const along=((x-cx)*dy-(y-cy)*dx)/cross;
+        const radius=((x-cx)*vy-(y-cy)*vx)/cross;
+        if (along<0||along>1||radius<=0) continue;
+        const position=start+along*size;
+        const t=clamp(Math.min(position,length-position)/Math.min(fade,length/2));
+        const weight=t*t*(3-2*t);
+        if (weight>(best?.weight??0)) best={radius,weight};
+      }
+      return best;
+    };
+  }
+
+  function renderCushion(input,output,{path,points,curvature,shade,decorations}) {
     if (path.length<3||!quadInsideContour(points,path)) {
       if (points.length===4&&window.AtelierGeometry.validFrame(points)) {
         renderSurfaces(input,output,{mode:'plane',points,textureRect:[.15,.15,.85,.85]});
@@ -447,6 +472,27 @@ window.AtelierProjection = (() => {
       const angle=i*TAU/directions;
       return rayExit(path,cx,cy,Math.cos(angle),Math.sin(angle));
     });
+    const guides=decorations.filter(edit=>edit.kind==='rim'&&edit.strength)
+      .map(edit=>({...edit,intersect:cushionGuide(edit.path,edit.width/2)}));
+    const protectedPixels=guides.length
+      ? contourMask(decorations.filter(edit=>edit.kind==='protect').map(edit=>edit.path),width,height)
+      : null;
+    const profiles=guides.length ? Array.from(outer,(outside,i)=>{
+      const angle=i*TAU/directions, dx=Math.cos(angle), dy=Math.sin(angle);
+      const inside=rayExit(points,cx,cy,dx,dy);
+      let total=0, power=0, lighting=0;
+      for (const guide of guides) {
+        const hit=guide.intersect(cx,cy,dx,dy);
+        if (!hit||hit.radius<=inside||hit.radius>=outside) continue;
+        const t=clamp((hit.radius-inside)/(outside-inside),.25,.84);
+        const weight=hit.weight*guide.strength;
+        total+=weight;
+        power+=weight*Math.log(.5)/Math.log(t);
+        lighting+=weight*guide.lighting;
+      }
+      const divisor=Math.max(1,total);
+      return {base:1-Math.min(1,total),power:total?power/total:2,light:lighting/divisor};
+    }) : null;
     const rows=contourRows(path,width,height);
     for (let y=0;y<height;y++) {
       const row=rows[y], py=(y+.5)/height;
@@ -457,7 +503,7 @@ window.AtelierProjection = (() => {
           const px=(x+.5)/width, dx=px-cx, dy=py-cy;
           const d=m[6]*px+m[7]*py+m[8];
           const hu=m[0]*px+m[1]*py+m[2], hv=m[3]*px+m[4]*py+m[5];
-          let t=1, edge=0;
+          let t=1, edge=0, profile=null;
           // Clip the ray in homogeneous coordinates at the four sides of the flat quad.
           if (hu<0) t=Math.min(t,u0/(u0-hu));
           if (hu>d) t=Math.min(t,(d0-u0)/(d0-u0+hu-d));
@@ -466,14 +512,20 @@ window.AtelierProjection = (() => {
           if (t<1) {
             const distance=Math.hypot(dx,dy);
             const bin=Math.round(Math.atan2(dy,dx)*directions/TAU);
-            const endRadius=outer[(bin+directions)%directions];
+            const direction=(bin+directions)%directions;
+            const endRadius=outer[direction];
+            if (!protectedPixels?.[y*width+x]) profile=profiles?.[direction];
             edge=clamp((1-t)*distance/Math.max(1e-8,endRadius-t*distance));
           }
           const den=d0+(d-d0)*t;
           const u=clamp((u0+(hu-u0)*t)/den), v=clamp((v0+(hv-v0)*t)/den);
-          const bend=edge+(1-Math.sqrt(Math.max(0,1-edge*edge))-edge)*curvature;
+          const baseBend=edge+(1-Math.sqrt(Math.max(0,1-edge*edge))-edge)*curvature;
+          // Map the whole rim monotonically from the flat center to the outer seam.
+          const bend=profile
+            ? profile.base*baseBend+(1-profile.base)*edge**profile.power
+            : baseBend;
           const scale=.7+.3*bend;
-          const light=shade ? 1-.34*curvature*edge*edge : 1;
+          const light=shade ? 1-.34*(curvature*(profile?.base??1)*edge*edge+(profile?.light??0)*bend*bend) : 1;
           sample(input,data,(y*width+x)*4,.5+(u-.5)*scale,.5+(v-.5)*scale,light);
         }
       }
@@ -584,7 +636,7 @@ window.AtelierProjection = (() => {
     return mask;
   }
 
-  function applyFold(result,fold,protectedPixels,flatFrame=null) {
+  function applyFold(result,fold,protectedPixels) {
     if (!fold.strength) return;
     const {width,height,data}=result;
     const radius=Math.max(2,fold.width*Math.min(width,height)/2);
@@ -599,12 +651,6 @@ window.AtelierProjection = (() => {
     const dxField=new Float32Array(size), dyField=new Float32Array(size), relief=new Float32Array(size);
     const lighting=fold.lighting??.7;
     const flatLight=surfaceLight(0,0,1);
-    const frameEdges=flatFrame?.map(([ax,ay],i)=>{
-      const [bx,by]=flatFrame[(i+1)%flatFrame.length];
-      const dx=(bx-ax)*width, dy=(by-ay)*height, length=Math.hypot(dx,dy);
-      return {x:ax*width,y:ay*height,nx:dy/length,ny:-dx/length};
-    });
-    const transition=Math.max(2,Math.min(radius*.45,Math.min(width,height)*.02));
     for (let i=1;i<fold.path.length;i++) {
       const a=fold.path[i-1], b=fold.path[i];
       const ax=a[0]*width, ay=a[1]*height, bx=b[0]*width, by=b[1]*height;
@@ -640,19 +686,9 @@ window.AtelierProjection = (() => {
       for (let x=x0;x<x1;x++) {
         const k=(y-y0)*stride+x-x0, index=y*width+x;
         if (!data[index*4+3]||protectedPixels?.[index]||!Number.isFinite(nearest[k])) continue;
-        let blend=1;
-        if (frameEdges) {
-          let outside=-Infinity;
-          for (const edge of frameEdges) {
-            outside=Math.max(outside,(x+.5-edge.x)*edge.nx+(y+.5-edge.y)*edge.ny);
-          }
-          if (outside<=0) continue;
-          const weight=clamp(outside/transition);
-          blend=weight*weight*(3-2*weight);
-        }
-        const u=(x+.5+dxField[k]*blend)/width, v=(y+.5+dyField[k]*blend)/height;
+        const u=(x+.5+dxField[k])/width, v=(y+.5+dyField[k])/height;
         const offset=index*4;
-        sample(input,data,offset,clamp(u),clamp(v),1+(relief[k]-1)*blend);
+        sample(input,data,offset,clamp(u),clamp(v),1+(relief[k]-1));
         // Keep the projection silhouette and existing transparent details.
         data[offset+3]=input.data[offset+3];
       }
@@ -814,13 +850,12 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function finishProjection(result,{decorations,referenceLight,cushion,points},reference) {
+  function finishProjection(result,{decorations,referenceLight},reference) {
     const {width,height,data}=result;
     const maskFor=kind=>contourMask(decorations.filter(edit=>edit.kind===kind).map(edit=>edit.path),width,height);
     const protectedPixels=maskFor('protect');
     for (const edit of decorations) {
       if (edit.kind==='fold') applyFold(result,edit,protectedPixels);
-      if (edit.kind==='rim'&&cushion&&points.length===4) applyFold(result,edit,protectedPixels,points);
       if (edit.kind==='curtain') applyCurtain(result,edit,protectedPixels);
     }
     const occlusion=maskFor('occlude');
@@ -1216,9 +1251,10 @@ window.AtelierProjection = (() => {
       const decorating=Boolean(decorationMode());
       const align=!decorating&&faces.length>0&&get('align').checked;
       updateMaterials();
-      for (const control of ['fold-kind-option','fold-width-option']) {
-        get(control).hidden=decorationMode()!=='fold'&&!rimEditing();
-      }
+      get('fold-kind-option').hidden=decorationMode()!=='fold';
+      get('fold-width-option').hidden=decorationMode()!=='fold'&&!rimEditing();
+      get('fold-width-option').firstChild.textContent=rimEditing()?'Seitlicher Übergang ':'Breite ';
+      get('fold-light-option').firstChild.textContent=rimEditing()?'Licht an Wölbung ':'Licht an Falte ';
       for (const control of ['fold-strength-option','fold-light-option']) {
         get(control).hidden=decorationMode()!=='fold'&&decorationMode()!=='curtain'&&!rimEditing();
       }
@@ -1353,7 +1389,7 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=decorating
-        ? rimEditing()?'Zeichne Linien entlang der Wölbungen zwischen Mitte und Außenkontur. Die Mitte bleibt flach.'
+        ? rimEditing()?'Zeichne einen Bogen zwischen flacher Mitte und Außenkontur. Der Rand rundet sich dort nach unten.'
           : decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
           : decorationMode()==='curtain'?editingFold
             ? 'Wähle eine Falte und verschiebe ihre Punkte. Der Ansatz am Saum bleibt fest.'
