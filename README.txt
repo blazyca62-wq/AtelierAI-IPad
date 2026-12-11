@@ -1,3 +1,5 @@
+7.13 – Beim Zeichnen und Ziehen wird die Vorschau höchstens einmal pro Bildschirmbild aktualisiert. Während des Ziehens rendert Atelier das Kissen kleiner und danach wieder scharf. Die Zeichenfläche blockiert Textauswahl und das Kontextmenü.
+
 7.12 – Außenkontur präziser ziehen: Der Zug setzt exakt am berührten Linienabschnitt an. Der Ziehbereich ist auf 1 bis 10 % des Umfangs einstellbar und startet bei 3 %.
 
 7.11 – Nach dem Schließen passt Atelier eine überstehende flache Mitte an die Außenkontur an. Das Gitter bleibt beim Ziehen der Kontur sichtbar. Der Rand lässt sich auch im Gitter direkt greifen.

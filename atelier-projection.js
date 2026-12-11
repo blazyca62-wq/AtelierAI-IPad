@@ -609,7 +609,7 @@ window.AtelierProjection = (() => {
     const [cx,cy]=cushionCenter(points);
     const d0=m[6]*cx+m[7]*cy+m[8];
     const u0=m[0]*cx+m[1]*cy+m[2], v0=m[3]*cx+m[4]*cy+m[5];
-    const directions=2048;
+    const directions=Math.max(width,height)<=420?720:2048;
     const outer=Float32Array.from({length:directions},(_,i)=>{
       const angle=i*TAU/directions;
       return rayExit(surface,cx,cy,Math.cos(angle),Math.sin(angle));
@@ -1129,6 +1129,8 @@ window.AtelierProjection = (() => {
       for (let j=i+2;j<path.length;j++) {
         if (i===0&&j===path.length-1) continue;
         const c=path[j], d=path[(j+1)%path.length];
+        if (Math.max(a[0],b[0])<Math.min(c[0],d[0])||Math.min(a[0],b[0])>Math.max(c[0],d[0])||
+            Math.max(a[1],b[1])<Math.min(c[1],d[1])||Math.min(a[1],b[1])>Math.max(c[1],d[1])) continue;
         if (orientation(a,b,c)*orientation(a,b,d)<0&&orientation(c,d,a)*orientation(c,d,b)<0) return false;
       }
     }
@@ -1275,6 +1277,9 @@ window.AtelierProjection = (() => {
     const stage=dialog.querySelector('.geometry-image');
     const viewport=stage.parentElement;
     const display=canvas(w,h), overlay=canvas(w,h);
+    const draftRatio=Math.min(1,420/Math.max(w,h));
+    const draft=canvas(Math.max(1,Math.round(w*draftRatio)),Math.max(1,Math.round(h*draftRatio)));
+    const draftContext=draft.getContext('2d');
     let zoom=1, panX=0, panY=0, fitWidth=1, fitHeight=1;
     const touches=new Map();
     let pinch=null;
@@ -1325,8 +1330,8 @@ window.AtelierProjection = (() => {
       onReferenceChange?.(referenceSelect.value);
     });
     get('reference-options').hidden=!references.length;
-    let lastReference=null, referenceImage=null, lightSource=null, previewLight=null;
-    let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
+    let lastReference=null, referenceImage=null, lightSource=null, previewLight=null, draftLight=null;
+    let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, gestureFrame=0, busy=false;
     const inside=()=>mode.value==='edge'&&get('bend').value==='inside';
     const wrapped=()=>mode.value==='sphere'&&get('sphere-shape').value==='outline';
     const cushion=()=>mode.value==='sphere'&&get('sphere-shape').value==='cushion';
@@ -1735,7 +1740,19 @@ window.AtelierProjection = (() => {
       target.putImageData(result,0,0);
     }
 
+    function queueGestureUpdate() {
+      if (gestureFrame) return;
+      gestureFrame=requestAnimationFrame(()=>{
+        gestureFrame=0;
+        update();
+      });
+    }
+
     function update() {
+      if (gestureFrame) {
+        cancelAnimationFrame(gestureFrame);
+        gestureFrame=0;
+      }
       const chosen=settings(), isEdge=chosen.mode==='edge', sphere=chosen.mode==='sphere';
       const faces=layouts[chosen.mode]?.faces || [];
       const decorating=Boolean(decorationMode());
@@ -1894,10 +1911,14 @@ window.AtelierProjection = (() => {
         const center=cushionCenter(points), polygon=middlePolygon(), rays=120;
         const rings=Array.from({length:5},()=>[]);
         const profile=cushionProfile(grips);
+        const boundaries=Array.from({length:rays},(_,i)=>cushionRay(path,polygon,center,i*TAU/rays));
         const pointAt=(angle,depth)=>{
-          const {dx,dy,inner,span}=cushionRay(path,polygon,center,angle);
-          const radius=inner+span*depth;
-          return [center[0]+radius*dx,center[1]+radius*dy];
+          const index=cushionAngle(angle)*rays/TAU;
+          const i=Math.floor(index)%rays, fraction=index-Math.floor(index);
+          const a=boundaries[i], b=boundaries[(i+1)%rays];
+          const near=a.inner+a.span*depth, far=b.inner+b.span*depth;
+          const radius=near+(far-near)*fraction;
+          return [center[0]+radius*Math.cos(angle),center[1]+radius*Math.sin(angle)];
         };
         for (let i=0;i<rays;i++) {
           const angle=i*TAU/rays, {shift}=profile(angle);
@@ -2056,14 +2077,21 @@ window.AtelierProjection = (() => {
         if (detectingCushion||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
+          const useDraft=current.cushion&&Boolean(activePointer);
           const sourceForLight=(current.face&&current.faceLight||current.referenceLight)?underlay:null;
           if (sourceForLight!==lightSource) {
             lightSource=sourceForLight;
-            previewLight=lightSource?pixels(lightSource,w,h):null;
+            previewLight=null;
+            draftLight=null;
           }
-          paint(ctx,current.cushion&&outlineOpen?{...current,path:[]}:current,texture,flat,textureBounds,previewLight);
+          if (lightSource) {
+            if (useDraft) draftLight??=pixels(lightSource,draft.width,draft.height);
+            else previewLight??=pixels(lightSource,w,h);
+          }
+          paint(useDraft?draftContext:ctx,current.cushion&&outlineOpen?{...current,path:[]}:current,
+            texture,flat,textureBounds,useDraft?draftLight:previewLight);
           displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
-          displayContext.drawImage(overlay,0,0);
+          displayContext.drawImage(useDraft?draft:overlay,0,0,w,h);
           displayContext.globalAlpha=1;
         }
         if (upperReference) displayContext.drawImage(upperReference,0,0,w,h);
@@ -2299,24 +2327,27 @@ window.AtelierProjection = (() => {
       if (activePointer?.id!==event.pointerId||activePointer.autoCushion) return;
       const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
       if (activePointer.outlineStroke) {
-        const next=extendPath(path,point,null);
-        if (next!==path) {path=next;update();}
+        const last=path.at(-1);
+        if (!last||Math.hypot((last[0]-point[0])*w,(last[1]-point[1])*h)>=1.6) {
+          path=[...path,point];
+          queueGestureUpdate();
+        }
       } else if (activePointer.outlinePull) {
         const {samples,contact}=activePointer.outlinePull;
         const current=position(event), dx=current[0]-contact[0], dy=current[1]-contact[1];
         path=Math.hypot(dx,dy)>.0005?shiftedOutline(samples,dx,dy):activePointer.previous.path;
-        update();
+        queueGestureUpdate();
       } else if (activePointer.middlePoint!==undefined) {
         moveMiddlePoint(activePointer.middlePoint,point);
-        update();
+        queueGestureUpdate();
       } else if (activePointer.meshGrip!==undefined) {
         moveGrip(activePointer.meshGrip,point);
-        update();
+        queueGestureUpdate();
       } else if (activePointer.curtainPoint!==undefined) {
         moveCurtainPoint(activePointer.curtainPoint,point);
       } else if (activePointer.decoration) {
         const next=extendPath(decorationDraft,point,null);
-        if (next!==decorationDraft) {decorationDraft=next;update();}
+        if (next!==decorationDraft) {decorationDraft=next;queueGestureUpdate();}
       } else if (activePointer.cut) {
         cutDraft=extendPath(cutDraft,point,null);
         update();
@@ -2478,6 +2509,15 @@ window.AtelierProjection = (() => {
     function cancelPointer(event) {
       releaseTouch(event);
       if (activePointer?.id!==event.pointerId) return;
+      if (activePointer.outlineStroke&&(event.type==='pointercancel'||event.type==='lostpointercapture')) {
+        const {previous}=activePointer;
+        if (path.length>Math.max(1,previous.path.length)) {
+          rememberOutline(previous);
+          activePointer=null;
+          update();
+          return;
+        }
+      }
       if (activePointer.outlineStroke||activePointer.outlinePull) {
         ({path,outlineOpen}=activePointer.previous);
       }
@@ -2503,6 +2543,15 @@ window.AtelierProjection = (() => {
     window.addEventListener('pointerup',finishPointer,gestureOptions);
     window.addEventListener('pointercancel',cancelPointer,gestureOptions);
     stage.addEventListener('lostpointercapture',cancelPointer);
+    for (const type of ['contextmenu','selectstart','dragstart']) {
+      viewport.addEventListener(type,event=>event.preventDefault());
+    }
+    const resetGesture=()=>{
+      if (activePointer) cancelPointer({pointerId:activePointer.id});
+      touches.clear();
+      pinch=null;
+    };
+    window.addEventListener('blur',resetGesture,{signal:gestureListeners.signal});
     handles.forEach((button,i)=>button.addEventListener('keydown',event=>{
       const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
       if (!delta||busy) return;
@@ -2526,7 +2575,7 @@ window.AtelierProjection = (() => {
     dialog.addEventListener('input',event=>{if(event.target!==mode&&event.target!==materialSource) update();});
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
-    dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
+    dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
     get('reset').onclick=reset;
     applyButton.onclick=async()=>{
