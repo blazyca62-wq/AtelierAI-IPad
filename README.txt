@@ -1,3 +1,7 @@
+7.09 – Außenkontur des Kissens abschnittsweise zeichnen und einzelne Schritte zurücknehmen. Eine geschlossene Kontur lässt sich an jeder Stelle lokal nach innen oder außen ziehen.
+
+7.08 – Flache Mitte beim Kissen: Randpunkte können entlang der blauen Linie ergänzt, verschoben und gelöscht werden. Das Wölbungsgitter folgt der neuen Form. Die Randpunkte bleiben beim erneuten Öffnen erhalten.
+
 7.07 – Kissenprojektion erneut bearbeiten: Die übernommene Ebene auswählen und Geometrie öffnen. Atelier lädt das ursprüngliche Motiv, die Kontur und das Wölbungsgitter. Übernehmen aktualisiert die Ebene.
 
 7.06 – Kissen automatisch erkennen: Zielfoto wählen, die Erkennung starten und ungefähr in die Kissenmitte tippen. Atelier sucht einen zusammenhängenden Rand im Bild und schlägt eine flache Mitte und ein bearbeitbares Wölbungsgitter vor.
