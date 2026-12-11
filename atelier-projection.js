@@ -805,7 +805,7 @@ window.AtelierProjection = (() => {
       if (!middle||index!==0) return t=>mix(start,end,t);
       const vertices=[start];
       let i=(middle.findIndex(node=>node.corner===corner)+1)%middle.length;
-      while (middle[i].corner===null) {
+      for (let count=0;count<middle.length&&middle[i]?.corner===null;count++) {
         vertices.push(middle[i].point);
         i=(i+1)%middle.length;
       }
@@ -1773,12 +1773,13 @@ window.AtelierProjection = (() => {
     joinedGridSvg.append(joinedGridPath);
     stage.insertBefore(joinedGridSvg,get('lines'));
     let joinedFrame=0, joinedPending=null, joinedJob=null, joinedResult=null, joinedView=null;
-    let joinedReference=null, joinedLight=null;
+    let joinedReference=null, joinedLight=null, edgeGridCache=null;
 
     function clearJoinedPreview() {
       if (joinedFrame) cancelAnimationFrame(joinedFrame);
       joinedFrame=0;joinedPending=null;joinedJob=null;joinedResult=null;joinedView=null;
       joinedGridSvg.style.display='none';
+      edgeGridCache=null;
     }
 
     function drawJoinedPreview() {
@@ -2801,8 +2802,14 @@ window.AtelierProjection = (() => {
             joinedReference=light;
             joinedLight=light?pixels(light,joinedImage.width,joinedImage.height):null;
           }
-          const edgeGrid=guide?edgeJoinedGrid(settings,w,h):'';
-          const clipPath=edgeGrid?'polygon('+settings.path.map(([x,y])=>(x*100)+'% '+(y*100)+'%').join(',')+')':'';
+          if (guide&&(!sameFlatAreas(edgeGridCache?.settings,settings)||
+            edgeGridCache.settings.path!==settings.path||edgeGridCache.settings.decorations!==settings.decorations)) {
+            const grid=edgeJoinedGrid(settings,w,h);
+            const clip=grid?'polygon('+settings.path.map(([x,y])=>(x*100)+'% '+(y*100)+'%').join(',')+')':'';
+            edgeGridCache={settings,grid,clip};
+          }
+          const edgeGrid=guide?edgeGridCache.grid:'';
+          const clipPath=guide?edgeGridCache.clip:'';
           if (!edgeGrid&&joinedView?.edgeGrid) joinedGridPath.removeAttribute('d');
           joinedView={settings,underlay,upper:upperReference,guide,edgeGrid,clipPath,opacity:choice==='none'?1:Number(opacity.value)/100};
           if (liveGuide&&joinedJob?.tracing) joinedJob=null;
@@ -3389,8 +3396,10 @@ window.AtelierProjection = (() => {
     mode.addEventListener('change',reset);
     get('sphere-shape').addEventListener('change',reset);
     dialog.addEventListener('input',event=>{
-      if (motifControls.includes(event.target)) setMotifShift(motifControls.map(control=>Number(control.value)/100));
-      if (event.target!==mode&&event.target!==materialSource) update();
+      if (motifControls.includes(event.target)) {
+        setMotifShift(motifControls.map(control=>Number(control.value)/100));
+        queueGestureUpdate();
+      } else if (event.target!==mode&&event.target!==materialSource) update();
     });
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});

@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 7.25</title>
+  <title>AtelierAI iPad 7.26</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -4680,7 +4680,7 @@
       if(loaded)studioDirty();
     });
     document.addEventListener('visibilitychange',()=>{if(document.hidden){clearTimeout(studioTimer);studioAutoSave();}});
-    setTimeout(()=>studioRun(async()=>{await studioList();let id;try{id=localStorage.getItem('atelierai-last-project');}catch(e){}if(id&&!loaded){const p=await studioStore('get',id);if(p)await studioOpenProject(p);}}),0);
+    // Load stored projects only when the user opens the project chooser.
   }
 
   // 3.15: remembered targets and exact, mass-conserving shared premixes.

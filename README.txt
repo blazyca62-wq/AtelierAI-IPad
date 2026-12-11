@@ -1,3 +1,7 @@
+AtelierAI iPad 7.26 – Start und Projekt öffnen
+
+Atelier startet ohne automatische Wiederherstellung des letzten Projekts. Gespeicherte Projekte lassen sich unter „Projekt → Projekt öffnen“ auswählen. Beim Verschieben des Motivs wird das unveränderte Wölbungsgitter wiederverwendet.
+
 AtelierAI iPad 7.25 – Motiv je Fläche verschieben
 
 Unter „Verschieben“ die flache Mitte oder eine Zusatzfläche wählen. Die Regler verschieben den Motivausschnitt dieser Fläche. Über gewölbte Übergänge blendet Atelier die Verschiebung ein. Mit „Gesamtes Motiv“ lässt sich weiterhin alles gemeinsam verschieben.
