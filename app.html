@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 7.26</title>
+  <title>AtelierAI iPad 7.27</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1314,7 +1314,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.26</div>
+    <div class="title">AtelierAI 7.27</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -2827,12 +2827,17 @@
     layerLoadInitial:(blob,done)=>loadPhoto(blob,false,done),
     background:()=>studioProject?.areas[studioProject.active]?.background,
     async applyBackground(blob,background){
-      if(studioBusy)throw Error('Das Projekt speichert gerade. Bitte gleich erneut übernehmen.');
-      studioEnsure();
-      const area=studioProject.areas[studioProject.active];
-      await new Promise((resolve,reject)=>loadPhoto(blob,loaded,error=>error?reject(error):resolve()));
-      area.background=background;
-      studioDirty();
+      const project=studioProject;
+      const active=project?.active;
+      while(studioOperation) await studioOperation;
+      if(studioProject!==project||studioProject?.active!==active)throw Error('Der Projektbereich hat sich geändert. Die Bearbeitung ist noch geöffnet.');
+      await studioRun(async()=>{
+        studioEnsure();
+        const area=studioProject.areas[studioProject.active];
+        await new Promise((resolve,reject)=>loadPhoto(blob,loaded,error=>error?reject(error):resolve()));
+        area.background=background;
+        studioDirty();
+      },true);
     },
     setBackgroundState(background){
       studioEnsure();
@@ -4417,7 +4422,7 @@
   }
 
   // 3.24: named projects with independent areas, portable backups and IndexedDB storage.
-  let studioProject=null,studioBusy=false,studioManaged=true,studioURL=null;
+  let studioProject=null,studioBusy=false,studioOperation=null,studioManaged=true,studioURL=null;
   const studioClone=v=>JSON.parse(JSON.stringify(v));
   const studioId=()=>Date.now().toString(36)+'-'+Math.random().toString(36).slice(2);
   function studioStatus(text){const e=document.getElementById('studioStatus');if(e)e.textContent=text;
@@ -4595,8 +4600,26 @@
     rows.sort((a,b)=>b.updated-a.updated).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name+' · '+p.areaCount+' Bereiche · '+new Date(p.updated||0).toLocaleString('de-DE');list.appendChild(o);});
     if(rows.some(p=>p.id===selected))list.value=selected;
   }
-  async function studioRun(fn){if(studioBusy){studioStatus('Bitte kurz warten – die vorherige Aktion läuft noch.');return;}studioBusy=true;const panel=document.getElementById('studioProjects');document.querySelectorAll('#studioProjects button,#studioProjects input,#studioProjects select,#studioAreaPanel button,#studioAreaPanel input,#studioAreaPanel select').forEach(e=>{if(e.id!=='studioClose')e.disabled=true;});
-    try{await fn();}catch(e){studioStatus('Nicht gespeichert / Aktion fehlgeschlagen: '+e.message);clearTimeout(studioTimer);}finally{studioBusy=false;document.querySelectorAll('#studioProjects button,#studioProjects input,#studioProjects select,#studioAreaPanel button,#studioAreaPanel input,#studioAreaPanel select').forEach(e=>e.disabled=false);}}
+  async function studioRun(fn,propagateError=false){
+    if(studioBusy){studioStatus('Bitte kurz warten – die vorherige Aktion läuft noch.');return;}
+    studioBusy=true;
+    let finishOperation;
+    studioOperation=new Promise(resolve=>{finishOperation=resolve;});
+    const controls=document.querySelectorAll('#studioProjects button,#studioProjects input,#studioProjects select,#studioAreaPanel button,#studioAreaPanel input,#studioAreaPanel select');
+    controls.forEach(control=>{if(control.id!=='studioClose')control.disabled=true;});
+    try{
+      await fn();
+    }catch(error){
+      if(propagateError)throw error;
+      studioStatus('Nicht gespeichert / Aktion fehlgeschlagen: '+error.message);
+      clearTimeout(studioTimer);
+    }finally{
+      studioBusy=false;
+      studioOperation=null;
+      controls.forEach(control=>{control.disabled=false;});
+      finishOperation();
+    }
+  }
   function studioValidate(p){
     if(p?.format!=='AtelierAI-Bildprojekt'||p.version!==1||!Array.isArray(p.areas)||!p.areas.length||p.areas.length>100)throw Error('Keine gültige AtelierAI-Bildprojektdatei.');
     for(const a of p.areas){
@@ -15390,7 +15413,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.26</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.27</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19602,7 +19625,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.26':'Hintergrund ersetzen · AtelierAI 7.26');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.27':'Hintergrund ersetzen · AtelierAI 7.27');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}

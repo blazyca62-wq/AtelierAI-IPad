@@ -2434,7 +2434,7 @@ window.AtelierProjection = (() => {
     }
 
     function queueGestureUpdate() {
-      if (gestureFrame) return;
+      if (busy||gestureFrame) return;
       gestureFrame=requestAnimationFrame(()=>{
         gestureFrame=0;
         update();
@@ -2442,6 +2442,7 @@ window.AtelierProjection = (() => {
     }
 
     function update() {
+      if (busy) return;
       if (gestureFrame) {
         cancelAnimationFrame(gestureFrame);
         gestureFrame=0;
@@ -3414,10 +3415,14 @@ window.AtelierProjection = (() => {
       if (busy||applyButton.disabled) return;
       detectingCushion=false;
       busy=true;
-      const chosen=settings();
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(gestureFrame);
+      frame=gestureFrame=0;
+      clearJoinedPreview();
       for (const control of dialog.querySelectorAll('button,input,select')) control.disabled=true;
       get('hint').textContent='Projektion wird berechnet …';
       try {
+        const chosen=settings();
         await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
         const result=canvas(width,height);
         const isEdge=chosen.mode==='edge';
@@ -3434,7 +3439,6 @@ window.AtelierProjection = (() => {
           } else if (referenceSelect.value==='scene'&&behind) lightPixels=pixels(behind,width,height);
         }
         if (chosen.cushion&&chosen.flatAreas.length) {
-          clearJoinedPreview();
           const target=result.getContext('2d');
           const output=target.createImageData(width,height);
           const work=joinedRender(input,output,chosen,motifBounds(input),12);

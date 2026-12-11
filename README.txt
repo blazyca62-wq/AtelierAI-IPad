@@ -1,3 +1,7 @@
+AtelierAI iPad 7.27 – Wiederholt übernehmen
+
+Beim Übernehmen pausiert die Geometrievorschau. Beim Übernehmen ins Projekt wartet Atelier auf einen bereits laufenden Projektvorgang.
+
 AtelierAI iPad 7.26 – Start und Projekt öffnen
 
 Atelier startet ohne automatische Wiederherstellung des letzten Projekts. Gespeicherte Projekte lassen sich unter „Projekt → Projekt öffnen“ auswählen. Beim Verschieben des Motivs wird das unveränderte Wölbungsgitter wiederverwendet.
