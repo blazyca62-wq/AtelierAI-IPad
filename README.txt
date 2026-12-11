@@ -1,3 +1,7 @@
+6.74 – Geometrie im Hauptfenster und in Ebenen: Drehung bis ±180°. Den Winkel per Regler oder direkt als Zahl in Grad eingeben. „Ganzes Bild behalten“ passt auch gedrehte Bilder in den vorhandenen Rahmen ein.
+
+6.73 – Geometrie: Sturzlinien bis ±80 %, mit 0,2 %-Schritten. „Ganzes Bild behalten“ passt die korrigierten Bildkanten in die ursprünglichen Pixelmaße ein. Transparente Ränder können dabei entstehen. Für einen Ausschnitt den Haken entfernen und den Zoom einstellen.
+
 6.72 – Geometrie im Hauptfenster und unter „Gewählte Ebene“: Sturzlinien, waagerechte Perspektive, Begradigen und Zoom zum Randbeschnitt. Das Hilfsraster bleibt in der Vorschau. Die Ausgabe behält ihre Pixelmaße. In Ebenen stellt der Aufbau-Rückgängig-Knopf den vorherigen Zustand wieder her.
 
 6.71 – Die Vorschau für Artisan Titanweiß verwendet neutrales Bildschirmweiß (#FFFFFF).

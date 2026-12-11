@@ -8,21 +8,45 @@ window.AtelierGeometry = (() => {
     return canvas;
   }
 
-  function render(input, context, {vertical, horizontal, angle, zoom}) {
+  function geometry(width, height, {vertical, horizontal, angle, zoom, fit}) {
+    const halfWidth = width / 2, halfHeight = height / 2;
+    const radians = angle * Math.PI / 180;
+    const cos = Math.cos(radians), sin = Math.sin(radians);
+    // Keep the entire source rectangle on the same side of the vanishing line.
+    const strength = Math.max(1, (Math.abs(vertical) + Math.abs(horizontal)) / .9);
+    const v = vertical / strength, h = horizontal / strength;
+    const corners = [-1, 1].flatMap(x => [-1, 1].map(y => {
+      const divisor = 1 - h * x - v * y;
+      return [(cos * x * halfWidth - sin * y * halfHeight) / divisor,
+              (sin * x * halfWidth + cos * y * halfHeight) / divisor];
+    }));
+    let scale = zoom, offsetX = 0, offsetY = 0;
+    if (fit) {
+      const xs = corners.map(([x]) => x), ys = corners.map(([,y]) => y);
+      const left = Math.min(...xs), right = Math.max(...xs);
+      const top = Math.min(...ys), bottom = Math.max(...ys);
+      scale = Math.min(width / (right - left), height / (bottom - top));
+      offsetX = -(left + right) * scale / 2;
+      offsetY = -(top + bottom) * scale / 2;
+    }
+    return {cos, sin, v, h, scale, offsetX, offsetY, corners};
+  }
+
+  function render(input, context, settings) {
     const {width, height, data} = input;
     const image = context.createImageData(width, height);
     const output = image.data;
     const halfWidth = width / 2, halfHeight = height / 2;
-    const radians = angle * Math.PI / 180;
-    const cos = Math.cos(radians) / zoom, sin = Math.sin(radians) / zoom;
+    const {cos, sin, v, h, scale, offsetX, offsetY} = geometry(width, height, settings);
     for (let y = 0; y < height; y++) {
-      const dy = y + .5 - halfHeight;
-      const row = 1 + vertical * dy / halfHeight;
+      const dy = (y + .5 - halfHeight - offsetY) / scale;
       for (let x = 0; x < width; x++) {
-        const dx = x + .5 - halfWidth;
-        const denominator = row + horizontal * dx / halfWidth;
-        const sx = (cos * dx + sin * dy) / denominator + halfWidth - .5;
-        const sy = (cos * dy - sin * dx) / denominator + halfHeight - .5;
+        const dx = (x + .5 - halfWidth - offsetX) / scale;
+        const rx = cos * dx + sin * dy, ry = cos * dy - sin * dx;
+        const denominator = 1 + v * ry / halfHeight + h * rx / halfWidth;
+        if (denominator <= 0) continue;
+        const sx = rx / denominator + halfWidth - .5;
+        const sy = ry / denominator + halfHeight - .5;
         if (sx <= -1 || sy <= -1 || sx >= width || sy >= height) continue;
 
         // Interpolate premultiplied colors so transparent edges retain their hue.
@@ -55,9 +79,9 @@ window.AtelierGeometry = (() => {
   }
 
   const controls = [
-    {id:'vertical', label:'Sturzlinien (senkrecht)', min:-35, max:35, step:.5, initial:0, unit:' %', factor:.01},
+    {id:'vertical', label:'Sturzlinien (senkrecht)', min:-80, max:80, step:.2, initial:0, unit:' %', factor:.01},
     {id:'horizontal', label:'Perspektive (waagerecht)', min:-35, max:35, step:.5, initial:0, unit:' %', factor:.01},
-    {id:'angle', label:'Begradigen', min:-20, max:20, step:.1, initial:0, unit:'°', factor:1},
+    {id:'angle', label:'Drehung / Begradigen', min:-180, max:180, step:.1, initial:0, unit:'°', factor:1},
     {id:'zoom', label:'Zoom zum Randbeschnitt', min:100, max:250, step:1, initial:100, unit:' %', factor:.01}
   ];
 
@@ -79,17 +103,20 @@ window.AtelierGeometry = (() => {
         <button type="button" class="secondary" data-close>Schließen</button>
         <button type="button" data-apply disabled>Übernehmen</button>
       </header>
+      <div class="geometry-viewport"><div class="geometry-image"><div data-guide aria-hidden="true"></div></div></div>
       <div class="geometry-controls">${controls.map(({id,label,min,max,step,initial}) => `
         <label><span>${label}</span><input id="geometry-${id}" type="range" min="${min}" max="${max}" step="${step}" value="${initial}">
-        <output for="geometry-${id}"></output></label>`).join('')}
+        ${id === 'angle'
+          ? '<input type="number" data-angle-value min="-180" max="180" step="0.1" value="0" aria-label="Drehwinkel in Grad">'
+          : `<output for="geometry-${id}"></output>`}</label>`).join('')}
       </div>
       <div class="geometry-options">
+        <label><input type="checkbox" data-fit checked> Ganzes Bild behalten</label>
         <label><input type="checkbox" data-grid checked> Hilfsraster</label>
         <label><input type="checkbox" data-before> Vorher</label>
         <button type="button" class="secondary" data-reset>Zurücksetzen</button>
       </div>
-      <div data-status role="status" hidden></div>
-      <div class="geometry-viewport"><div class="geometry-image"><div data-guide aria-hidden="true"></div></div></div>`;
+      <div data-status role="status" hidden></div>`;
     const get = name => dialog.querySelector('[data-' + name + ']');
     const stage = dialog.querySelector('.geometry-image');
     stage.prepend(preview);
@@ -99,13 +126,22 @@ window.AtelierGeometry = (() => {
       input:dialog.querySelector('#geometry-' + control.id),
       output:dialog.querySelector('output[for="geometry-' + control.id + '"]')
     }));
-    const settings = () => Object.fromEntries(fields.map(({id,input,factor}) => [id, Number(input.value) * factor]));
-    const changed = () => fields.some(({input,initial}) => Number(input.value) !== initial);
+    const angleSlider = fields.find(({id}) => id === 'angle').input;
+    const angleValue = get('angle-value');
+    const zoomField = fields.find(({id}) => id === 'zoom').input;
+    const settings = () => ({
+      ...Object.fromEntries(fields.map(({id,input,factor}) => [id, Number(input.value) * factor])),
+      fit:get('fit').checked
+    });
+    const changed = () => fields.some(({input,initial}) => !input.disabled && Number(input.value) !== initial);
     const button = get('apply'), status = get('status');
     let frame = 0, busy = false;
 
     function update() {
-      for (const {input,output,unit} of fields) output.value = input.value.replace('.', ',') + unit;
+      for (const {input,output,unit} of fields) {
+        if (output) output.value = input.value.replace('.', ',') + unit;
+      }
+      zoomField.disabled = busy || get('fit').checked;
       button.disabled = busy || !changed() || get('before').checked;
       get('guide').hidden = !get('grid').checked;
       if (frame) return;
@@ -120,10 +156,20 @@ window.AtelierGeometry = (() => {
     const viewport = stage.parentElement;
     const observer = new ResizeObserver(() => {
       const scale = Math.min(viewport.clientWidth / width, viewport.clientHeight / height);
-      stage.style.width = Math.floor(width * scale) + 'px';
-      stage.style.height = Math.floor(height * scale) + 'px';
+      stage.style.width = Math.max(1, Math.floor(width * scale)) + 'px';
+      stage.style.height = Math.max(1, Math.floor(height * scale)) + 'px';
     });
-    dialog.addEventListener('input', update);
+    dialog.addEventListener('input', event => {
+      if (event.target === angleSlider) angleValue.value = angleSlider.value;
+      if (event.target === angleValue && Number.isFinite(angleValue.valueAsNumber)) {
+        angleSlider.value = angleValue.value;
+      }
+      update();
+    });
+    angleValue.addEventListener('change', () => {
+      angleValue.value = angleSlider.value;
+      update();
+    });
     dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
     dialog.addEventListener('close', () => {
       cancelAnimationFrame(frame);
@@ -132,7 +178,9 @@ window.AtelierGeometry = (() => {
     }, {once:true});
     get('reset').onclick = () => {
       for (const {input,initial} of fields) input.value = initial;
+      angleValue.value = angleSlider.value;
       get('before').checked = false;
+      get('fit').checked = true;
       status.hidden = true;
       update();
     };
