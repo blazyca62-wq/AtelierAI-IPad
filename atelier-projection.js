@@ -323,6 +323,15 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function extendPath(path,point,straightStart) {
+    const base=straightStart===null?path:path.slice(0,straightStart);
+    const last=base[base.length-1];
+    if (last&&Math.hypot(last[0]-point[0],last[1]-point[1])<.001) {
+      return base.length===path.length?path:base;
+    }
+    return [...base,point];
+  }
+
   function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[]}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
@@ -371,7 +380,8 @@ window.AtelierProjection = (() => {
       <div class="geometry-options" data-edge hidden>
         <label data-side-option>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
         <label>Wirkung <select data-bend><option value="inside">Innen anformen</option><option value="bend">Einzelne Kante anformen</option><option value="cut">Abschneiden</option></select></label>
-        <label data-straight-option><input type="checkbox" data-straight> Gerade Linie</label>
+        <label>Abschnitt <select data-line-style><option value="free">Freihand</option><option value="straight">Gerade Linie</option></select></label>
+        <button type="button" class="secondary" data-undo-section>Letzten Abschnitt zurück</button>
         <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
       </div>
       <div class="geometry-viewport"><div class="geometry-image">
@@ -430,13 +440,18 @@ window.AtelierProjection = (() => {
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
     const inside=()=>mode.value==='edge'&&get('bend').value==='inside';
     const wrapped=()=>mode.value==='sphere'&&get('sphere-shape').value==='outline';
-    const chosenPath=()=>!inside()&&!wrapped()&&get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
+    const sectionHistory=[];
+    get('undo-section').onclick=()=>{
+      if (busy||activePointer||!sectionHistory.length) return;
+      path=sectionHistory.pop();
+      update();
+    };
     const settings=()=>({
       mode:mode.value, points, center,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
-      path:chosenPath(), inside:inside(), wrapped:wrapped(),
-      side:mode.value==='edge'&&!inside()?edgeSide(chosenPath(),get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
+      path, inside:inside(), wrapped:wrapped(),
+      side:mode.value==='edge'&&!inside()?edgeSide(path,get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
     function paint(target,chosen,input,placedPixels,inputBounds=textureBounds) {
@@ -464,7 +479,8 @@ window.AtelierProjection = (() => {
       get('opacity-value').value=(referenceSelect.value==='none' ? '100' : opacity.value)+' %';
       get('reach-option').hidden=!chosen.bend;
       get('side-option').hidden=chosen.inside;
-      get('straight-option').hidden=chosen.inside;
+      get('undo-section').disabled=busy||Boolean(activePointer)||!sectionHistory.length;
+      get('line-style').disabled=busy||Boolean(activePointer?.draw);
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       applyButton.disabled=busy||Boolean(activePointer?.draw||activePointer?.align)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
@@ -493,10 +509,10 @@ window.AtelierProjection = (() => {
       });
       if (!busy) get('hint').textContent=isEdge
         ? chosen.inside
-          ? 'Umrunde die gewünschte Fläche in einem Zug. Atelier schließt die Kontur und formt das Motiv innen ein.'
+          ? 'Umrunde die Fläche. Nach dem Absetzen kannst du freihändig oder mit einer geraden Linie weiterzeichnen.'
           : chosen.side
-          ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Die Vorschau zeigt die neue Kante.'
-          : 'Zeichne die neue Kante mit dem Finger oder Pencil. Bei Bedarf kannst du die Motivseite fest vorgeben.'
+          ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Setze zum Weiterzeichnen wieder an.'
+          : 'Zeichne die Kante freihändig oder mit geraden Abschnitten. Du kannst zwischendurch absetzen.'
         : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe vom Anfang bis zum Ende der gewünschten Kante. Atelier richtet die passende Kante an der Linie aus.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
@@ -532,6 +548,7 @@ window.AtelierProjection = (() => {
     function reset() {
       points=layouts[mode.value]?.points||[];
       center=[.5,.5];path=[];alignmentLine=[];
+      sectionHistory.length=0;
       get('size').value=70;get('yaw').value=0;get('pitch').value=0;
       update();
     }
@@ -574,11 +591,21 @@ window.AtelierProjection = (() => {
       const contact=position(event), point=contact.map(value=>clamp(value));
       const handle=index<0?null:mode.value==='sphere'?center:points[index];
       const offset=handle?handle.map((value,i)=>value-contact[i]):[0,0];
-      activePointer={id:event.pointerId,index,draw,align,circle,offset,
+      const continues=mode.value==='edge';
+      const straight=continues&&get('line-style').value==='straight';
+      activePointer={id:event.pointerId,index,draw,align,circle,offset,continues,straightStart:null,
         previous:{path,points,center,alignmentLine,size:get('size').value}};
       if (circle) {center=point;update();}
       stage.setPointerCapture(event.pointerId);
-      if (draw) {path=[point];update();}
+      if (draw) {
+        if (!continues||!path.length) path=[point];
+        else if (!straight) path=extendPath(path,point,null);
+        if (straight) {
+          activePointer.straightStart=path.length;
+          path=extendPath(path,point,path.length);
+        }
+        update();
+      }
       if (align) {alignmentLine=[point,point];update();}
       event.preventDefault();
     });
@@ -586,9 +613,9 @@ window.AtelierProjection = (() => {
       if (activePointer?.id!==event.pointerId) return;
       const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
       if (activePointer.draw) {
-        const last=path[path.length-1];
-        if (Math.hypot(last[0]-point[0],last[1]-point[1])<.001) return;
-        path=[...path,point];
+        const next=extendPath(path,point,activePointer.straightStart);
+        if (next===path) return;
+        path=next;
         update();
       } else if (activePointer.align) {
         alignmentLine=[alignmentLine[0],point];
@@ -634,7 +661,8 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerup',event=>{
       track(event);
       if (activePointer?.id!==event.pointerId) return;
-      const {align,draw}=activePointer;
+      const {align,draw,continues,previous}=activePointer;
+      if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
       if (draw) update();
       if (!align) return;

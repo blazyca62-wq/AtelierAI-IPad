@@ -1,3 +1,5 @@
+6.88 – Gezeichnete Kante: Nach dem Absetzen kannst du am letzten Punkt weiterzeichnen. Freihand und gerade Linien sind pro Abschnitt kombinierbar. Der letzte Abschnitt lässt sich einzeln zurücknehmen.
+
 6.87 – Geometrie: Kleine, offene Eckmarkierungen. Beim Zoomen bleibt die Griffgröße in der Projektion gleich. Beim Ziehen springt die Ecke nicht zum Berührungspunkt.
 
 6.86 – Fläche, Kasten und Zimmer zeigen dünne Hilfslinien. „Gerade Kante zeichnen“ richtet eine Kante anhand von Anfang und Ende der gezeichneten Linie aus. Gemeinsame Ecken bleiben verbunden.
