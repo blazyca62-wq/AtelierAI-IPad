@@ -331,6 +331,183 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function rayExit(polygon,cx,cy,dx,dy) {
+    let far=0;
+    for (let i=0;i<polygon.length;i++) {
+      const [x,y]=polygon[i], [nx,ny]=polygon[(i+1)%polygon.length];
+      const ex=nx-x, ey=ny-y;
+      const cross=dx*ey-dy*ex;
+      if (Math.abs(cross)<1e-10) continue;
+      const segment=((x-cx)*dy-(y-cy)*dx)/cross;
+      if (segment<0||segment>1) continue;
+      far=Math.max(far,((x-cx)*ey-(y-cy)*ex)/cross);
+    }
+    return far;
+  }
+
+  function pointInContour(path,x,y) {
+    let inside=false;
+    for (let i=0;i<path.length;i++) {
+      const [ax,ay]=path[i], [bx,by]=path[(i+1)%path.length];
+      if ((ay>y)!==(by>y)&&x<ax+(bx-ax)*(y-ay)/(by-ay)) inside=!inside;
+    }
+    return inside;
+  }
+
+  function quadInsideContour(quad,path) {
+    if (!window.AtelierGeometry.validFrame(quad)) return false;
+    const cross=(a,b,c)=>(b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+    return quad.every((a,i)=>{
+      if (!pointInContour(path,...a)) return false;
+      const b=quad[(i+1)%quad.length];
+      return !path.some((c,j)=>{
+        const d=path[(j+1)%path.length];
+        return cross(a,b,c)*cross(a,b,d)<0&&cross(c,d,a)*cross(c,d,b)<0;
+      });
+    });
+  }
+
+  function initialInnerFrame(path) {
+    const {left,right,top,bottom}=lineBounds(path);
+    const center=[(left+right)/2,(top+bottom)/2];
+    let frame=layouts.plane.points;
+    for (const scale of [.62,.48,.35,.23]) {
+      const dx=(right-left)*scale/2, dy=(bottom-top)*scale/2;
+      const [x,y]=center;
+      frame=[[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]];
+      if (quadInsideContour(frame,path)) return frame;
+    }
+    return frame;
+  }
+
+  function renderCushion(input,output,{path,points,curvature,shade}) {
+    if (path.length<3||!quadInsideContour(points,path)) return;
+    const {width,height,data}=output;
+    const m=window.AtelierGeometry.frameInverse(points);
+    const cx=points.reduce((sum,p)=>sum+p[0],0)/4;
+    const cy=points.reduce((sum,p)=>sum+p[1],0)/4;
+    const d0=m[6]*cx+m[7]*cy+m[8];
+    const u0=m[0]*cx+m[1]*cy+m[2], v0=m[3]*cx+m[4]*cy+m[5];
+    const directions=2048;
+    const outer=Float32Array.from({length:directions},(_,i)=>{
+      const angle=i*TAU/directions;
+      return rayExit(path,cx,cy,Math.cos(angle),Math.sin(angle));
+    });
+    const rows=contourRows(path,width,height);
+    for (let y=0;y<height;y++) {
+      const row=rows[y], py=(y+.5)/height;
+      for (let i=0;i+1<row.length;i+=2) {
+        const start=Math.max(0,Math.ceil(row[i]-.5));
+        const end=Math.min(width,Math.ceil(row[i+1]-.5));
+        for (let x=start;x<end;x++) {
+          const px=(x+.5)/width, dx=px-cx, dy=py-cy;
+          const d=m[6]*px+m[7]*py+m[8];
+          const hu=m[0]*px+m[1]*py+m[2], hv=m[3]*px+m[4]*py+m[5];
+          let t=1, edge=0;
+          // Clip the ray in homogeneous coordinates at the four sides of the flat quad.
+          if (hu<0) t=Math.min(t,u0/(u0-hu));
+          if (hu>d) t=Math.min(t,(d0-u0)/(d0-u0+hu-d));
+          if (hv<0) t=Math.min(t,v0/(v0-hv));
+          if (hv>d) t=Math.min(t,(d0-v0)/(d0-v0+hv-d));
+          if (t<1) {
+            const distance=Math.hypot(dx,dy);
+            const bin=Math.round(Math.atan2(dy,dx)*directions/TAU);
+            const endRadius=outer[(bin+directions)%directions];
+            edge=clamp((1-t)*distance/Math.max(1e-8,endRadius-t*distance));
+          }
+          const den=d0+(d-d0)*t;
+          const u=clamp((u0+(hu-u0)*t)/den), v=clamp((v0+(hv-v0)*t)/den);
+          const bend=edge+(1-Math.sqrt(Math.max(0,1-edge*edge))-edge)*curvature;
+          const scale=.7+.3*bend;
+          const light=shade ? 1-.34*curvature*edge*edge : 1;
+          sample(input,data,(y*width+x)*4,.5+(u-.5)*scale,.5+(v-.5)*scale,light);
+        }
+      }
+    }
+  }
+
+  const faceColumns=[0,.29,.5,.71,1], faceRows=[0,.38,.55,.72,1];
+  const faceLayout=faceRows.flatMap(v=>faceColumns.map(u=>[u,v]));
+  const faceTexture=[0,.37,.53,.73,1].flatMap(v=>[0,.34,.5,.66,1].map(u=>[u,v]));
+  const faceAnchors=[6,8,12,17];
+  const faceLabels=['Linkes Auge','Rechtes Auge','Nasenspitze','Mundmitte'];
+  const faceTriangles=faceRows.slice(1).flatMap((_,y)=>
+    faceColumns.slice(1).flatMap((_,x)=>{
+      const a=y*faceColumns.length+x, b=a+faceColumns.length;
+      return [[a,a+1,b+1],[a,b+1,b]];
+    }));
+
+  function initialFaceFrame(path) {
+    const {left,right,top,bottom}=lineBounds(path);
+    return faceLayout.map(([u,v])=>[left+u*(right-left),top+v*(bottom-top)]);
+  }
+
+  function triangleArea(a,b,c) {
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  }
+
+  function validFaceFrame(points) {
+    return points.length===faceTexture.length&&faceTriangles.every(([a,b,c])=>
+      triangleArea(points[a],points[b],points[c])>1e-7);
+  }
+
+  function renderFace(input,output,{path,points,eyes,lips,faceLight},reference) {
+    if (path.length<3||!validFaceFrame(points)) return;
+    const {width,height,data}=output;
+    const mask=new Uint8Array(width*height);
+    contourRows(path,width,height).forEach((row,y)=>{
+      for (let i=0;i+1<row.length;i+=2) {
+        const left=clamp(Math.ceil(row[i]-.5),0,width), right=clamp(Math.ceil(row[i+1]-.5),0,width);
+        if (right>left) mask.fill(1,y*width+left,y*width+right);
+      }
+    });
+    const [leftEye,rightEye,,mouth]=faceAnchors.map(i=>points[i]);
+    const eyeSpan=Math.hypot((leftEye[0]-rightEye[0])*width,(leftEye[1]-rightEye[1])*height);
+    const holes=[];
+    if (eyes) holes.push([leftEye,.29,.13],[rightEye,.29,.13]);
+    if (lips) holes.push([mouth,.47,.16]);
+    const axisX=(rightEye[0]-leftEye[0])*width/eyeSpan;
+    const axisY=(rightEye[1]-leftEye[1])*height/eyeSpan;
+    for (const [center,rx,ry] of holes) {
+      const cx=center[0]*width, cy=center[1]*height;
+      const radius=Math.ceil(eyeSpan*rx);
+      for (let y=Math.max(0,Math.floor(cy-radius));y<Math.min(height,Math.ceil(cy+radius));y++) {
+        for (let x=Math.max(0,Math.floor(cx-radius));x<Math.min(width,Math.ceil(cx+radius));x++) {
+          const dx=x+.5-cx, dy=y+.5-cy;
+          const u=(dx*axisX+dy*axisY)/(rx*eyeSpan), v=(-dx*axisY+dy*axisX)/(ry*eyeSpan);
+          if (u*u+v*v<1) mask[y*width+x]=0;
+        }
+      }
+    }
+    const tone=reference?.data;
+    for (const vertices of faceTriangles) {
+      const [a,b,c]=vertices.map(i=>points[i]);
+      const [uvA,uvB,uvC]=vertices.map(i=>faceTexture[i]);
+      const area=triangleArea(a,b,c);
+      const left=Math.max(0,Math.floor(Math.min(a[0],b[0],c[0])*width));
+      const right=Math.min(width,Math.ceil(Math.max(a[0],b[0],c[0])*width));
+      const top=Math.max(0,Math.floor(Math.min(a[1],b[1],c[1])*height));
+      const bottom=Math.min(height,Math.ceil(Math.max(a[1],b[1],c[1])*height));
+      for (let y=top;y<bottom;y++) {
+        const py=(y+.5)/height;
+        for (let x=left;x<right;x++) {
+          const index=y*width+x;
+          if (!mask[index]) continue;
+          const px=(x+.5)/width;
+          const wb=((px-a[0])*(c[1]-a[1])-(py-a[1])*(c[0]-a[0]))/area;
+          const wc=((b[0]-a[0])*(py-a[1])-(b[1]-a[1])*(px-a[0]))/area;
+          const wa=1-wb-wc;
+          if (Math.min(wa,wb,wc)<-1e-8) continue;
+          const k=index*4;
+          const lum=tone&&tone[k+3]?(.2126*tone[k]+.7152*tone[k+1]+.0722*tone[k+2])/255:.5;
+          const light=1+(lum-.5)*faceLight;
+          sample(input,data,k,wa*uvA[0]+wb*uvB[0]+wc*uvC[0],
+            wa*uvA[1]+wb*uvB[1]+wc*uvC[1],light);
+        }
+      }
+    }
+  }
+
   function extendPath(path,point,straightStart) {
     const base=straightStart===null?path:path.slice(0,straightStart);
     const last=base[base.length-1];
@@ -376,12 +553,20 @@ window.AtelierProjection = (() => {
           <output data-opacity-value>50 %</output></label>
       </div>
       <div class="projection-extra" data-sphere hidden>
-        <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option></select></label>
+        <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option><option value="cushion">Flache Mitte, gewölbte Ränder</option><option value="face">Gesicht mit Muster beziehen</option></select></label>
         <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
-        <label>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
-        <label>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
-        <label>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
+        <label data-cushion-edit-option>Bearbeiten <select data-cushion-edit>
+          <option value="outline">Außenkontur zeichnen</option><option value="inner">Innenviereck verschieben</option>
+        </select></label>
+        <label data-yaw-option>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
+        <label data-pitch-option>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
+        <label data-curvature-option>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
           <output data-curvature-value>100 %</output></label>
+      </div>
+      <div class="geometry-options" data-face-options hidden>
+        <label><input type="checkbox" data-face-eyes checked> Augen aussparen</label>
+        <label><input type="checkbox" data-face-lips checked> Lippen aussparen</label>
+        <label>Licht der Vorlage <input data-face-light type="range" min="0" max="100" value="55"></label>
       </div>
       <div class="geometry-options" data-alignment>
         <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
@@ -447,10 +632,15 @@ window.AtelierProjection = (() => {
     referenceSelect.value=String(referenceChoice);
     referenceSelect.addEventListener('change',()=>onReferenceChange?.(referenceSelect.value));
     get('reference-options').hidden=!references.length;
-    let lastReference=null, referenceImage=null;
+    let lastReference=null, referenceImage=null, lightSource=null, previewLight=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
     const inside=()=>mode.value==='edge'&&get('bend').value==='inside';
     const wrapped=()=>mode.value==='sphere'&&get('sphere-shape').value==='outline';
+    const cushion=()=>mode.value==='sphere'&&get('sphere-shape').value==='cushion';
+    const face=()=>mode.value==='sphere'&&get('sphere-shape').value==='face';
+    const guidedShape=()=>cushion()||face();
+    const drawGuidedShape=()=>guidedShape()&&get('cushion-edit').value==='outline';
+    const handlePoints=()=>face()?faceAnchors.map(i=>points[i]):points;
     const sectionHistory=[];
     get('undo-section').onclick=()=>{
       if (busy||activePointer||!sectionHistory.length) return;
@@ -462,13 +652,16 @@ window.AtelierProjection = (() => {
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       curvature:+get('curvature').value/100,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
-      path, inside:inside(), wrapped:wrapped(),
+      path, inside:inside(), wrapped:wrapped(), cushion:cushion(), face:face(),
+      eyes:get('face-eyes').checked,lips:get('face-lips').checked,faceLight:+get('face-light').value/100,
       side:mode.value==='edge'&&!inside()?edgeSide(path,get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
-    function paint(target,chosen,input,placedPixels,inputBounds=textureBounds) {
+    function paint(target,chosen,input,placedPixels,inputBounds=textureBounds,faceReference=null) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
-      if (chosen.wrapped) renderWrapped(input,result,chosen);
+      if (chosen.face) renderFace(input,result,chosen,faceReference);
+      else if (chosen.cushion) renderCushion(input,result,chosen);
+      else if (chosen.wrapped) renderWrapped(input,result,chosen);
       else if (chosen.mode==='sphere') renderSphere(input,result,chosen);
       else if (chosen.inside) renderContour(input,result,chosen.path,inputBounds);
       else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen);
@@ -483,11 +676,18 @@ window.AtelierProjection = (() => {
       get('alignment').hidden=!faces.length;
       get('axis-option').hidden=!align||chosen.mode!=='plane';
       get('sphere').hidden=!sphere;
-      get('size-option').hidden=chosen.wrapped;
+      get('size-option').hidden=chosen.wrapped||guidedShape();
+      get('cushion-edit-option').hidden=!guidedShape();
+      get('cushion-edit').options[1].disabled=points.length!==(chosen.face?faceTexture.length:4);
+      get('cushion-edit').options[1].textContent=chosen.face?'Gesichtspunkte verschieben':'Innenviereck verschieben';
+      get('face-options').hidden=!chosen.face;
+      get('curvature-option').hidden=chosen.face;
+      get('yaw-option').hidden=guidedShape();
+      get('pitch-option').hidden=guidedShape();
       get('curvature-value').value=get('curvature').value+' %';
       get('edge').hidden=!isEdge;
       get('repeat-option').hidden=faces.length<2;
-      get('shade-option').hidden=isEdge||chosen.mode==='plane';
+      get('shade-option').hidden=isEdge||chosen.mode==='plane'||chosen.face;
       opacity.disabled=busy||referenceSelect.value==='none';
       get('opacity-value').value=(referenceSelect.value==='none' ? '100' : opacity.value)+' %';
       get('reach-option').hidden=!chosen.bend;
@@ -496,27 +696,30 @@ window.AtelierProjection = (() => {
       get('line-style').disabled=busy||Boolean(activePointer?.draw);
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      applyButton.disabled=busy||Boolean(activePointer?.draw||activePointer?.align)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
-      stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped);
+      const validCushion=chosen.cushion&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path);
+      applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped||drawGuidedShape());
       const lines=get('lines');
       lines.replaceChildren();
-      function line(tag,coordinates) {
+      function line(tag,coordinates,inner=false) {
         const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
         element.setAttribute('points',coordinates.map(point=>point.join(',')).join(' '));
+        if (inner) element.classList.add('projection-inner-frame');
         lines.append(element);
       }
-      if ((isEdge||chosen.wrapped)&&path.length) {
+      if ((isEdge||chosen.wrapped||guidedShape())&&path.length) {
         const drawing=Boolean(activePointer?.draw);
-        const closed=!drawing&&(chosen.inside||chosen.wrapped)&&path.length>=3;
+        const closed=!drawing&&(chosen.inside||chosen.wrapped||guidedShape())&&path.length>=3;
         line(closed?'polygon':'polyline',drawing?path:chosen.path);
       }
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
+      if (chosen.cushion&&!drawGuidedShape()&&points.length===4) line('polygon',points,true);
       handles.forEach((handle,i)=>{
-        const point=sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
+        const point=guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
         if (!point) return;
-        handle.setAttribute('aria-label',sphere?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
+        handle.setAttribute('aria-label',chosen.face?faceLabels[i]+' verschieben':sphere&&!chosen.cushion?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
         handle.style.left=point[0]*100+'%';
         handle.style.top=point[1]*100+'%';
       });
@@ -526,6 +729,12 @@ window.AtelierProjection = (() => {
           : chosen.side
           ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Setze zum Weiterzeichnen wieder an.'
           : 'Zeichne die Kante freihändig oder mit geraden Abschnitten. Du kannst zwischendurch absetzen.'
+        : chosen.face?drawGuidedShape()
+          ? 'Zeichne den Gesichtsumriss in einem Zug.'
+          : 'Setze die vier Punkte von links nach rechts auf die Augen sowie auf Nasenspitze und Mundmitte.'
+        : chosen.cushion?drawGuidedShape()
+          ? 'Zeichne die Außenkontur in einem Zug. Danach kannst du die vier Ecken der flachen Mitte verschieben.'
+          : validCushion?'Verschiebe die vier Ecken der flachen Mitte. Wölbung wirkt auf den Rand.':'Schiebe alle vier Ecken innerhalb der Außenkontur.'
         : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe vom Anfang bis zum Ende der gewünschten Kante. Atelier richtet die passende Kante an der Linie aus.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
@@ -549,7 +758,12 @@ window.AtelierProjection = (() => {
         if (activePointer?.draw||activePointer?.align) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
-          paint(ctx,current,texture,flat);
+          const sourceForLight=current.face&&current.faceLight?underlay:null;
+          if (sourceForLight!==lightSource) {
+            lightSource=sourceForLight;
+            previewLight=lightSource?pixels(lightSource,w,h):null;
+          }
+          paint(ctx,current,texture,flat,textureBounds,previewLight);
           displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
           displayContext.drawImage(overlay,0,0);
           displayContext.globalAlpha=1;
@@ -563,7 +777,8 @@ window.AtelierProjection = (() => {
       center=[.5,.5];path=[];alignmentLine=[];
       sectionHistory.length=0;
       get('size').value=70;get('yaw').value=0;get('pitch').value=0;
-      get('curvature').value=wrapped()?25:100;
+      get('cushion-edit').value='outline';
+      get('curvature').value=cushion()?60:wrapped()?25:100;
       update();
     }
     function position(event) {
@@ -573,12 +788,13 @@ window.AtelierProjection = (() => {
 
     function nearestHandle(event) {
       const index=handles.indexOf(event.target);
-      if (index<0||mode.value==='sphere') return index;
+      if (index<0||(mode.value==='sphere'&&!guidedShape())) return index;
       const box=stage.getBoundingClientRect();
       const [x,y]=position(event);
       let nearest=index, distance=Infinity;
-      for (let i=0;i<points.length;i++) {
-        const [px,py]=points[i];
+      const movable=handlePoints();
+      for (let i=0;i<movable.length;i++) {
+        const [px,py]=movable[i];
         const d=Math.hypot((px-x)*box.width,(py-y)*box.height);
         if (d>=distance) continue;
         nearest=i;
@@ -587,10 +803,13 @@ window.AtelierProjection = (() => {
       return nearest;
     }
     function movePoint(index,point) {
-      if (mode.value==='sphere') center=point;
+      if (mode.value==='sphere'&&!guidedShape()) center=point;
       else {
-        const candidate=points.map((old,i)=>i===index?point:old);
-        if (!layouts[mode.value].faces.every(([indices])=>window.AtelierGeometry.validFrame(indices.map(i=>candidate[i])))) return;
+        const vertex=face()?faceAnchors[index]:index;
+        const candidate=points.map((old,i)=>i===vertex?point:old);
+        const valid=face()?validFaceFrame(candidate):cushion()?window.AtelierGeometry.validFrame(candidate):
+          layouts[mode.value].faces.every(([indices])=>window.AtelierGeometry.validFrame(indices.map(i=>candidate[i])));
+        if (!valid) return;
         points=candidate;
       }
       update();
@@ -599,11 +818,11 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
       const index=nearestHandle(event);
-      const draw=mode.value==='edge'||wrapped(), align=Boolean(layouts[mode.value])&&get('align').checked;
-      const circle=mode.value==='sphere'&&!wrapped()&&index<0;
+      const draw=mode.value==='edge'||wrapped()||drawGuidedShape(), align=Boolean(layouts[mode.value])&&get('align').checked;
+      const circle=mode.value==='sphere'&&!wrapped()&&!guidedShape()&&index<0;
       if (!draw&&!align&&!circle&&index<0) return;
       const contact=position(event), point=contact.map(value=>clamp(value));
-      const handle=index<0?null:mode.value==='sphere'?center:points[index];
+      const handle=index<0?null:mode.value==='sphere'&&!guidedShape()?center:handlePoints()[index];
       const offset=handle?handle.map((value,i)=>value-contact[i]):[0,0];
       const continues=mode.value==='edge';
       const straight=continues&&get('line-style').value==='straight';
@@ -678,6 +897,14 @@ window.AtelierProjection = (() => {
       const {align,draw,continues,previous}=activePointer;
       if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
+      if (draw&&guidedShape()) {
+        const rows=contourRows(path,w,h);
+        if (path.length>=3&&rows.some(row=>row[1]-row[0]>=2)) {
+          points=face()?initialFaceFrame(path):points.length===4&&quadInsideContour(points,path)?points:initialInnerFrame(path);
+          get('cushion-edit').options[1].disabled=false;
+          get('cushion-edit').value='inner';
+        } else path=previous.path;
+      }
       if (draw) update();
       if (!align) return;
       const {faces}=layouts[mode.value];
@@ -703,7 +930,7 @@ window.AtelierProjection = (() => {
       const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
       if (!delta||busy) return;
       event.preventDefault();
-      const p=mode.value==='sphere'?center:points[i];
+      const p=mode.value==='sphere'&&!guidedShape()?center:handlePoints()[i];
       movePoint(i,[clamp(p[0]+delta[0]),clamp(p[1]+delta[1])]);
     }));
     const observer=new ResizeObserver(([entry])=>{
@@ -734,8 +961,18 @@ window.AtelierProjection = (() => {
         const isEdge=chosen.mode==='edge';
         const edgeInput=isEdge&&!chosen.inside?pixels(placed,width,height):null;
         const input=!isEdge||chosen.inside?pixels(source,source.width,source.height):null;
-        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null);
-        const name={plane:'Flächenprojektion',sphere:chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
+        let lightPixels=null;
+        if (chosen.face&&chosen.faceLight) {
+          const reference=references[referenceSelect.value];
+          if (reference) {
+            const fullReference=canvas(width,height);
+            const refContext=fullReference.getContext('2d',{willReadFrequently:true});
+            reference.draw(refContext,width,height);
+            lightPixels=refContext.getImageData(0,0,width,height);
+          } else if (referenceSelect.value==='scene'&&behind) lightPixels=pixels(behind,width,height);
+        }
+        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels);
+        const name={plane:'Flächenprojektion',sphere:chosen.face?'Gesicht mit Muster':chosen.cushion?'Gewölbte Ränder':chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         await apply(result,name);
         dialog.close();
       } catch(error) {

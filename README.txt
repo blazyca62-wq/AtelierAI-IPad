@@ -1,3 +1,7 @@
+6.92 – Kugel → Gesicht mit Muster beziehen: Umriss zeichnen, dann die Referenzpunkte an Augen, Nasenspitze und Mundmitte ausrichten. Augen und Lippen optional aussparen und das Licht der gewählten Vorlage übernehmen.
+
+6.91 – Kugel → Flache Mitte, gewölbte Ränder: Außenkontur zeichnen, dann die vier Ecken der flachen Mitte verschieben. Wölbung und räumliches Licht wirken auf den umlaufenden Rand.
+
 6.90 – Kugel und Gezeichnete Silhouette: „Wölbung“ reicht von flacher Bildauflage (0 %) bis Kugelprojektion (100 %). Die gezeichnete Silhouette beginnt bei 25 %. Die Schattierung passt sich der Wölbung an.
 
 6.89 – Projektion & Kante in Ebenen: Unter „Zielebene als Vorlage“ kannst du den Hintergrund oder eine andere Ebene für die Vorschau auswählen. Atelier merkt sich deine Wahl beim Bearbeiten weiterer Flächen. Standardmäßig erscheint der Hintergrund, falls vorhanden.
