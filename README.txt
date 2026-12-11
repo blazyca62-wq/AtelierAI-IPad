@@ -1,3 +1,5 @@
+7.02 – Beim Kissen sind flache Mitte, Außenkontur und Wölbungslinien über eigene Tasten erreichbar. Nach einer gültigen Außenkontur wechselt Atelier direkt zu den Wölbungslinien. Ziehgesten werden auch beim Abheben außerhalb der Vorschau beendet.
+
 7.01 – Flache Mitte, gewölbte Ränder: Erst das Motiv auf der flachen Stelle ausrichten, dann die Außenkontur und die Wölbungslinien zeichnen. Das Innenviereck bleibt vor den Wölbungslinien geschützt.
 
 7.00 – Gardinenfalten vom Saum: Einzelne Falten auswählen und ihre Verlaufspunkte verschieben. Die Verläufe bleiben am Saum verankert und lassen sich je Falte zurücksetzen.

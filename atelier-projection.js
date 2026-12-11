@@ -924,6 +924,11 @@ window.AtelierProjection = (() => {
         <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
         <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
       </div>
+      <div class="geometry-options projection-cushion-steps" data-cushion-steps hidden role="group" aria-label="Kissen bearbeiten">
+        <button type="button" class="secondary" data-cushion-step="inner">Flache Mitte</button>
+        <button type="button" class="secondary" data-cushion-step="outline">Außenkontur zeichnen</button>
+        <button type="button" class="secondary" data-cushion-step="rim">Wölbungslinien zeichnen</button>
+      </div>
       <div class="geometry-options" data-local-options hidden>
         <label><input type="checkbox" data-local-edit> Wölbungspunkte setzen</label>
         <label data-local-controls hidden>Punkt <select data-local-select></select></label>
@@ -1001,6 +1006,8 @@ window.AtelierProjection = (() => {
       handles.push(button);
     }
     const mode=get('mode'), applyButton=get('apply');
+    const cushionSteps=[...dialog.querySelectorAll('[data-cushion-step]')];
+    const gestureListeners=new AbortController();
     const referenceSelect=get('reference'), opacity=get('preview-opacity');
     references.forEach((reference,index)=>{
       referenceSelect.add(new Option(reference.name,String(index)),referenceSelect.options.length-1);
@@ -1246,7 +1253,8 @@ window.AtelierProjection = (() => {
       get('axis-option').hidden=!align||chosen.mode!=='plane';
       get('sphere').hidden=!sphere;
       get('size-option').hidden=chosen.wrapped||guidedShape();
-      get('cushion-edit-option').hidden=!guidedShape();
+      get('cushion-edit-option').hidden=!chosen.face;
+      get('cushion-steps').hidden=!chosen.cushion;
       get('cushion-edit').options[1].disabled=points.length!==(chosen.face?faceTexture.length:4);
       get('cushion-edit').options[1].textContent=chosen.face?'Gesichtspunkte verschieben':'Flache Mitte setzen';
       get('cushion-edit').options[2].hidden=!chosen.cushion;
@@ -1278,6 +1286,11 @@ window.AtelierProjection = (() => {
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       const validCushion=chosen.cushion&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path);
+      for (const button of cushionSteps) {
+        const step=button.dataset.cushionStep;
+        button.disabled=busy||(step==='rim'&&!validCushion);
+        button.setAttribute('aria-pressed',String(step===get('cushion-edit').value));
+      }
       applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped||drawGuidedShape()||Boolean(cutRegion())||editZones()||decorating);
       const lines=get('lines');
@@ -1360,8 +1373,8 @@ window.AtelierProjection = (() => {
           : 'Setze die vier Punkte von links nach rechts auf die Augen sowie auf Nasenspitze und Mundmitte.'
         : chosen.cushion?drawGuidedShape()
           ? 'Zeichne die Außenkontur des Kissens in einem Zug.'
-          : path.length<3?'Setze das Viereck auf die flachste Stelle. Wähle danach Außenkontur zeichnen.'
-          : validCushion?'Passe die Mitte an oder wähle Wölbungslinien zeichnen.':'Schiebe alle vier Ecken innerhalb der Außenkontur.'
+          : path.length<3?'Setze das Viereck auf die flachste Stelle. Tippe danach auf Außenkontur zeichnen.'
+          : validCushion?'Passe die Mitte an oder tippe auf Wölbungslinien zeichnen.':'Schiebe alle vier Ecken innerhalb der Außenkontur.'
         : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe vom Anfang bis zum Ende der gewünschten Kante. Atelier richtet die passende Kante an der Linie aus.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
@@ -1398,6 +1411,15 @@ window.AtelierProjection = (() => {
         if (upperReference) displayContext.drawImage(upperReference,0,0,w,h);
       });
     }
+
+    for (const button of cushionSteps) button.onclick=()=>{
+      if (busy||!cushion()||button.disabled) return;
+      if (activePointer) cancelPointer({pointerId:activePointer.id});
+      touches.clear();
+      pinch=null;
+      get('cushion-edit').value=button.dataset.cushionStep;
+      update();
+    };
 
     function reset() {
       points=cushion()?layouts.plane.points:layouts[mode.value]?.points||[];
@@ -1584,12 +1606,11 @@ window.AtelierProjection = (() => {
     function releaseTouch(event) {
       if (touches.delete(event.pointerId)) pinch=null;
     }
-    viewport.addEventListener('pointerup',releaseTouch,true);
-    viewport.addEventListener('pointercancel',releaseTouch,true);
     stage.addEventListener('pointermove',track);
-    stage.addEventListener('pointerup',event=>{
-      track(event);
+    function finishPointer(event) {
+      releaseTouch(event);
       if (activePointer?.id!==event.pointerId) return;
+      track(event);
       const {align,draw,continues,previous,cut,local,decoration,curtainPoint}=activePointer;
       if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
@@ -1622,7 +1643,7 @@ window.AtelierProjection = (() => {
         if (path.length>=3&&rows.some(row=>row[1]-row[0]>=2)) {
           points=face()?initialFaceFrame(path):points.length===4?points:initialInnerFrame(path);
           get('cushion-edit').options[1].disabled=false;
-          get('cushion-edit').value='inner';
+          get('cushion-edit').value=cushion()&&quadInsideContour(points,path)?'rim':'inner';
         } else path=previous.path;
       }
       if (draw) update();
@@ -1638,8 +1659,9 @@ window.AtelierProjection = (() => {
       if (valid) points=candidate;
       update();
       if (!valid) get('hint').textContent='Diese Linie würde eine Fläche kreuzen oder zusammenklappen. Ziehe näher an der Kante, die du ausrichten willst.';
-    });
-    stage.addEventListener('lostpointercapture',event=>{
+    }
+    function cancelPointer(event) {
+      releaseTouch(event);
       if (activePointer?.id!==event.pointerId) return;
       if (activePointer.draw) path=activePointer.previous.path;
       if (activePointer.align) alignmentLine=[];
@@ -1652,7 +1674,11 @@ window.AtelierProjection = (() => {
       }
       activePointer=null;
       update();
-    });
+    }
+    const gestureOptions={capture:true,signal:gestureListeners.signal};
+    window.addEventListener('pointerup',finishPointer,gestureOptions);
+    window.addEventListener('pointercancel',cancelPointer,gestureOptions);
+    stage.addEventListener('lostpointercapture',cancelPointer);
     handles.forEach((button,i)=>button.addEventListener('keydown',event=>{
       const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
       if (!delta||busy) return;
@@ -1676,7 +1702,7 @@ window.AtelierProjection = (() => {
     dialog.addEventListener('input',event=>{if(event.target!==mode&&event.target!==materialSource) update();});
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
-    dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
+    dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
     get('reset').onclick=reset;
     applyButton.onclick=async()=>{
