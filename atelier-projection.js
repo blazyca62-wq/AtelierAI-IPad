@@ -589,7 +589,8 @@ window.AtelierProjection = (() => {
     const y0=Math.max(0,Math.floor(outline.top*height-radius));
     const y1=Math.min(height,Math.ceil(outline.bottom*height+radius));
     const stride=x1-x0, size=stride*(y1-y0);
-    const nearest=new Float32Array(size).fill(radius*radius);
+    const radiusSquared=radius*radius;
+    const nearest=new Float32Array(size).fill(Infinity);
     const dxField=new Float32Array(size), dyField=new Float32Array(size), relief=new Float32Array(size);
     const lighting=fold.lighting??.7;
     const flatLight=surfaceLight(0,0,1);
@@ -608,9 +609,9 @@ window.AtelierProjection = (() => {
           const along=clamp((rx*vx+ry*vy)/(length*length));
           const dx=rx-vx*along, dy=ry-vy*along;
           const distance=dx*dx+dy*dy, k=(y-y0)*stride+x-x0;
-          if (distance>=nearest[k]) continue;
+          if (distance>=radiusSquared||distance>=nearest[k]) continue;
           nearest[k]=distance;
-          const falloff=1-distance/(radius*radius);
+          const falloff=1-distance/radiusSquared;
           const profile=falloff*falloff*fold.strength;
           const stretch=.42*profile;
           dxField[k]=dx*stretch;
@@ -627,7 +628,7 @@ window.AtelierProjection = (() => {
     for (let y=y0;y<y1;y++) {
       for (let x=x0;x<x1;x++) {
         const k=(y-y0)*stride+x-x0, index=y*width+x;
-        if (!data[index*4+3]||protectedPixels?.[index]||nearest[k]>=radius*radius) continue;
+        if (!data[index*4+3]||protectedPixels?.[index]||!Number.isFinite(nearest[k])) continue;
         const u=(x+.5+dxField[k])/width, v=(y+.5+dyField[k])/height;
         const offset=index*4;
         sample(input,data,offset,clamp(u),clamp(v),relief[k]);
