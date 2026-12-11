@@ -2055,7 +2055,7 @@ window.AtelierProjection = (() => {
     const areaEditing=()=>cushion()&&get('cushion-edit').value==='flat-areas';
     const allAreasInside=outline=>[middlePolygon(),...flatAreas].every(area=>polygonInsideContour(area,outline));
     const validAreaFrame=area=>area?.length===4&&validMiddle(area,cushionCenter(area));
-    const fitsOtherAreas=(area,index)=>validAreaFrame(area)&&polygonInsideContour(area,path)&&
+    const fitsOtherAreas=(area,index)=>validAreaFrame(area)&&pointInContour(path,...cushionCenter(area))&&
       flatAreas.every((other,i)=>i===index||separateFlatAreas(area,other));
     const validNewArea=(area,index)=>fitsOtherAreas(area,index)&&separateFlatAreas(area,middlePolygon());
 
@@ -2565,7 +2565,13 @@ window.AtelierProjection = (() => {
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       const closedCushion=chosen.cushion&&!outlineOpen&&path.length>=3;
-      const validCushion=closedCushion&&validCushionFrame(points)&&allAreasInside(path)&&flatAreas.every(validNewArea);
+      // The joined renderer clips the projection to the outline. Its flat
+      // frames are guides and may extend past the outline or meet at a seam.
+      const validCushion=closedCushion&&validCushionFrame(points)&&(
+        flatAreas.length
+          ? validMiddle(middlePolygon(),cushionCenter(points))&&flatAreas.every(validAreaFrame)
+          : polygonInsideContour(middlePolygon(),path)
+      );
       nextRegionButton.hidden=!cushionEdit||additionalRegion;
       nextRegionButton.disabled=Boolean(activePointer);
       for (const button of cushionSteps) {
@@ -2783,7 +2789,8 @@ window.AtelierProjection = (() => {
         : chosen.cushion&&!autoAvailable&&path.length<3
         ? 'Wähle für die automatische Erkennung ein Foto als Zielebene oder zeichne die Außenkontur.'
         : closedCushion&&!validCushion
-        ? 'Die flache Mitte und alle Zusatzflächen müssen innerhalb der Kontur liegen und Abstand zueinander haben. Für einen separaten Bereich tippe bei einer übernommenen Projektion auf „Weiteren Bereich belegen“.'
+        ? flatAreas.length?'Die flache Mitte oder eine Zusatzfläche ist verzogen. Ziehe ihre Eckpunkte so, dass sich die Seiten nicht kreuzen.'
+          :'Schiebe die blaue Mitte in die Außenkontur.'
         : decorating
         ? rimEditing()?chosen.flatAreas.length?'Zeichne Bögen am Rand oder im Übergang zwischen den flachen Flächen.':'Zeichne einen Bogen zwischen flacher Mitte und Außenkontur. Der Rand rundet sich dort nach unten.'
           : decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
@@ -3279,7 +3286,7 @@ window.AtelierProjection = (() => {
         update();
         if (start&&addingArea) get('hint').textContent='Hier ist zu wenig Platz. Ziehe die Fläche innerhalb der Kontur auf oder verkleinere zuerst die blaue Mitte.';
         else if (points!==oldPoints) get('hint').textContent='Die erste flache Fläche wurde schmaler gemacht, damit beide Flächen Platz haben.';
-        else if (!start&&!validNewArea(flatAreas[selectedArea],selectedArea)) get('hint').textContent='Ziehe die goldene Fläche ganz in den Umriss und mit Abstand zur nächsten Fläche.';
+        else if (!start&&!validNewArea(flatAreas[selectedArea],selectedArea)) get('hint').textContent='Setze die Mitte der goldenen Fläche in den Umriss und halte Abstand zur nächsten Fläche.';
         return;
       }
       if (activePointer.outlineStroke||activePointer.outlinePull) {

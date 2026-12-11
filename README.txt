@@ -1,3 +1,7 @@
+AtelierAI iPad 7.31 – Projektion mit mehreren Flächen übernehmen
+
+Bei mehreren flachen Flächen begrenzt die gezeichnete Außenkontur das Ergebnis. Die Eckpunkte einer Zusatzfläche dürfen über den Umriss hinausreichen. Mit „Weiteren Bereich belegen“ entsteht weiterhin eine eigene Projektionsebene.
+
 AtelierAI iPad 7.30 – Zusatzflächen von Hand
 
 In „Weitere flache Flächen“ auf „Fläche hinzufügen“ tippen und innerhalb der Kontur ein Rechteck aufziehen. Bei Bedarf verkleinert Atelier die Fläche um ihren Mittelpunkt. Beim Ziehen der goldenen Ecken bleibt eine gültige Fläche innerhalb der Kontur und getrennt von den anderen Flächen.
