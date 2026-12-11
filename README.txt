@@ -1,3 +1,5 @@
+6.99 – Gardinenfalten vom Saum: Eine gezeichnete Wellenlinie bestimmt den unteren Rand und die Falten darüber. Höhe und Schwung sind einstellbar. Nach oben auslaufen ist optional.
+
 6.98 – Falten: Bei bestimmten Bildgrößen und Faltenbreiten konnten schwarze Flächen neben den Falten entstehen. Die Berechnung erfasst jetzt nur Pixel innerhalb der Faltenbreite.
 
 6.97 – Falten wölben das Muster mit einem abgerundeten Profil. Die Schattierung folgt der Wölbung wie bei der Kugel. Mit „Licht an Falte“ lässt sich die Schattierung unabhängig von der Verformung regeln.

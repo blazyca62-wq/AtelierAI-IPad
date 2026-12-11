@@ -638,11 +638,80 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function applyCurtain(result,edit,protectedPixels) {
+    const {width,height,data}=result;
+    const path=edit.path[0][0]<=edit.path[edit.path.length-1][0]?edit.path:[...edit.path].reverse();
+    const profile=edgeProfile(path,width,false);
+    const start=profile.findIndex(Number.isFinite), end=profile.findLastIndex(Number.isFinite);
+    if (start<0||end-start<3) return;
+    const input={width,height,data:new Uint8ClampedArray(data)};
+    const span=end-start, band=Math.max(2,Math.round(span*.07));
+    const smoothing=Math.max(1,Math.round(span*.012));
+    const waves=new Float32Array(width), slopes=new Float32Array(width);
+    const top=new Int32Array(width).fill(height), bottom=new Int32Array(width);
+    for (let x=start;x<=end;x++) {
+      let sum=0,count=0;
+      for (let k=Math.max(start,x-smoothing);k<=Math.min(end,x+smoothing);k++) {
+        if (Number.isFinite(profile[k])) {sum+=profile[k];count++;}
+      }
+      const baseline=profile[start]+(profile[end]-profile[start])*(x-start)/span;
+      waves[x]=count?(sum/count-baseline)*height:0;
+    }
+    const slopeStep=Math.max(1,Math.round(span*.009));
+    for (let x=start;x<=end;x++) {
+      const lo=Math.max(start,x-slopeStep), hi=Math.min(end,x+slopeStep);
+      slopes[x]=clamp((waves[hi]-waves[lo])/(hi-lo),-1.6,1.6);
+      for (let y=0;y<height;y++) {
+        if (!input.data[(y*width+x)*4+3]) continue;
+        top[x]=Math.min(top[x],y);
+        bottom[x]=y+1;
+      }
+    }
+    const flatLight=surfaceLight(0,0,1);
+    for (let x=start;x<=end;x++) {
+      if (!Number.isFinite(profile[x])||bottom[x]<=top[x]) continue;
+      const t=clamp(Math.min(x-start,end-x)/band);
+      const side=t*t*(3-2*t);
+      if (!side) continue;
+      const sourceBottom=bottom[x], topEdge=top[x];
+      const hem=clamp(sourceBottom+(profile[x]*height-sourceBottom)*side,topEdge+1,height);
+      const anchor=Math.min(hem-1,sourceBottom-(sourceBottom-topEdge)*edit.rise);
+      const relX=(x-start)/span;
+      for (let y=Math.max(topEdge,Math.floor(anchor));y<Math.min(height,Math.max(sourceBottom,Math.ceil(hem)));y++) {
+        const index=y*width+x;
+        if (protectedPixels?.[index]) continue;
+        const center=y+.5;
+        if (center<anchor) continue;
+        const k=index*4;
+        if (center>=hem) {data[k+3]=0;continue;}
+        const up=clamp((hem-center)/(hem-anchor));
+        const influence=side*(edit.fade?1-up:1)*edit.strength;
+        // A shared bend plus a different drift across the fabric makes the folds curve.
+        const lateral=edit.sweep*span*.14*side*(Math.sin(Math.PI*up)+(relX-.5)*Math.sin(2*Math.PI*up));
+        const lookup=clamp(Math.round(x-lateral),start,end);
+        const slope=slopes[lookup]*influence;
+        const sourceX=clamp(x-lateral*.32*edit.strength+waves[lookup]*slope*.55,start,end);
+        const nearestX=Math.round(sourceX);
+        const sourceTop=bottom[nearestX]>top[nearestX]?top[nearestX]:topEdge;
+        const sourceEnd=bottom[nearestX]>top[nearestX]?bottom[nearestX]:sourceBottom;
+        const sourceAnchor=clamp(anchor+sourceTop-topEdge,sourceTop,sourceEnd-1);
+        const sourceY=sourceEnd-up*(sourceEnd-sourceAnchor);
+        const normalizer=1/Math.hypot(slope,1);
+        const lit=surfaceLight(-slope*normalizer,0,normalizer)/flatLight;
+        data[k+3]=0;
+        sample(input,data,k,(sourceX+.5)/width,clamp(sourceY/height),1+(lit-1)*edit.lighting);
+      }
+    }
+  }
+
   function finishProjection(result,{decorations,referenceLight},reference) {
     const {width,height,data}=result;
     const maskFor=kind=>contourMask(decorations.filter(edit=>edit.kind===kind).map(edit=>edit.path),width,height);
     const protectedPixels=maskFor('protect');
-    for (const fold of decorations.filter(edit=>edit.kind==='fold')) applyFold(result,fold,protectedPixels);
+    for (const edit of decorations) {
+      if (edit.kind==='fold') applyFold(result,edit,protectedPixels);
+      if (edit.kind==='curtain') applyCurtain(result,edit,protectedPixels);
+    }
     const occlusion=maskFor('occlude');
     if (!occlusion&&!(reference&&referenceLight)) return;
     const guide=reference?.data;
@@ -723,6 +792,7 @@ window.AtelierProjection = (() => {
         <label>Oberfläche <select data-decoration>
           <option value="">Geometrie einstellen</option>
           <option value="fold">Falte zeichnen</option>
+          <option value="curtain">Gardinenfalten vom Saum</option>
           <option value="protect">Motiv vor Falten schützen</option>
           <option value="occlude">Vordergrund aussparen</option>
         </select></label>
@@ -732,6 +802,9 @@ window.AtelierProjection = (() => {
         <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"><output data-fold-width-value>12 %</output></label>
         <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="75"><output data-fold-strength-value>75 %</output></label>
         <label data-fold-light-option hidden>Licht an Falte <input data-fold-light type="range" min="0" max="100" value="70"><output data-fold-light-value>70 %</output></label>
+        <label data-curtain-rise-option hidden>Höhe <input data-curtain-rise type="range" min="10" max="100" value="100"><output data-curtain-rise-value>100 %</output></label>
+        <label data-curtain-sweep-option hidden>Schwung <input data-curtain-sweep type="range" min="-100" max="100" value="25"><output data-curtain-sweep-value>25 %</output></label>
+        <label data-curtain-fade-option hidden><input type="checkbox" data-curtain-fade> Nach oben auslaufen</label>
         <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
         <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
       </div>
@@ -906,18 +979,25 @@ window.AtelierProjection = (() => {
         width:Number(get('fold-width').value)/100,
         strength:Number(get('fold-strength').value)/100,
         lighting:Number(get('fold-light').value)/100,
-        sign:get('fold-kind').value==='in'?-1:1
+        sign:get('fold-kind').value==='in'?-1:1,
+        rise:Number(get('curtain-rise').value)/100,
+        sweep:Number(get('curtain-sweep').value)/100,
+        fade:get('curtain-fade').checked
       };
     }
     function editLastFold() {
-      const index=decorations.findLastIndex(edit=>edit.kind==='fold');
+      const kind=decorationMode();
+      if (kind!=='fold'&&kind!=='curtain') return;
+      const index=decorations.findLastIndex(edit=>edit.kind===kind);
       if (index<0||busy) return;
       decorations=decorations.map((edit,i)=>i===index?{...edit,...foldControls()}:edit);
     }
     get('fold-width').addEventListener('input',editLastFold);
     get('fold-strength').addEventListener('input',editLastFold);
     get('fold-light').addEventListener('input',editLastFold);
-    for (const control of ['fold-width','fold-strength','fold-kind','fold-light']) {
+    get('curtain-rise').addEventListener('input',editLastFold);
+    get('curtain-sweep').addEventListener('input',editLastFold);
+    for (const control of ['fold-width','fold-strength','fold-kind','fold-light','curtain-rise','curtain-sweep','curtain-fade']) {
       get(control).addEventListener('change',editLastFold);
     }
     get('decoration-undo').onclick=()=>{
@@ -968,9 +1048,17 @@ window.AtelierProjection = (() => {
       const decorating=Boolean(decorationMode());
       const align=!decorating&&faces.length>0&&get('align').checked;
       updateMaterials();
-      for (const control of ['fold-kind-option','fold-width-option','fold-strength-option','fold-light-option']) {
+      for (const control of ['fold-kind-option','fold-width-option']) {
         get(control).hidden=decorationMode()!=='fold';
       }
+      for (const control of ['fold-strength-option','fold-light-option']) {
+        get(control).hidden=decorationMode()!=='fold'&&decorationMode()!=='curtain';
+      }
+      for (const control of ['curtain-rise-option','curtain-sweep-option','curtain-fade-option']) {
+        get(control).hidden=decorationMode()!=='curtain';
+      }
+      get('curtain-rise-value').value=get('curtain-rise').value+' %';
+      get('curtain-sweep-value').value=get('curtain-sweep').value+' %';
       get('fold-width-value').value=get('fold-width').value+' %';
       get('fold-strength-value').value=get('fold-strength').value+' %';
       get('fold-light-value').value=get('fold-light').value+' %';
@@ -1031,7 +1119,7 @@ window.AtelierProjection = (() => {
       for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
       if (decorating) {
         for (const edit of decorations.filter(item=>item.kind===decorationMode()&&item.kind!=='fold')) {
-          line('polygon',edit.path,true);
+          line(edit.kind==='curtain'?'polyline':'polygon',edit.path,true);
         }
         if (decorationDraft.length) line('polyline',decorationDraft,true);
       }
@@ -1067,6 +1155,7 @@ window.AtelierProjection = (() => {
       });
       if (!busy) get('hint').textContent=decorating
         ? decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
+          : decorationMode()==='curtain'?'Zeichne den gewellten Saum quer zum Bild. Höhe und Schwung steuern den Verlauf der Falten.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
         : isEdge
@@ -1299,7 +1388,9 @@ window.AtelierProjection = (() => {
       if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
       if (decoration) {
-        const valid=decoration==='fold'?decorationDraft.length>=2
+        const drawn=lineBounds(decorationDraft);
+        const valid=decoration==='curtain'?decorationDraft.length>=2&&(drawn.right-drawn.left)*w>=4
+          :decoration==='fold'?decorationDraft.length>=2
           :decorationDraft.length>=3&&contourRows(decorationDraft,w,h).some(row=>row[1]-row[0]>=2);
         if (valid) decorations=[...decorations,{kind:decoration,path:decorationDraft,
           ...foldControls()}];
