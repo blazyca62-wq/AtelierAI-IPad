@@ -1,3 +1,5 @@
+6.85 – Die Vorschau der Verformung erscheint nach dem Abheben. Während des Zeichnens bleiben die Vorlage und eine dünne Linie sichtbar.
+
 6.84 – Projektion & Kante: Vorschau bis 600 % zoomen und mit zwei Fingern verschieben. Unter Kugel → Gezeichnete Silhouette wickelt sich das Bild perspektivisch um eine frei gezeichnete Form.
 
 6.83 – Gezeichnete Kante: „Innen anformen“ füllt die gezeichnete Kontur mit dem gewählten Motiv. Außen bleibt die neue Ebene transparent. Die Referenz dient zur Ausrichtung.

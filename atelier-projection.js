@@ -438,7 +438,7 @@ window.AtelierProjection = (() => {
       get('straight-option').hidden=chosen.inside;
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      applyButton.disabled=busy||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      applyButton.disabled=busy||Boolean(activePointer?.draw)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped);
       const lines=get('lines');
       lines.replaceChildren();
@@ -447,7 +447,11 @@ window.AtelierProjection = (() => {
         element.setAttribute('points',coordinates.map(point=>point.join(',')).join(' '));
         lines.append(element);
       }
-      if ((isEdge||chosen.wrapped)&&path.length) line((chosen.inside||chosen.wrapped)&&path.length>=3?'polygon':'polyline',chosen.path);
+      if ((isEdge||chosen.wrapped)&&path.length) {
+        const drawing=Boolean(activePointer?.draw);
+        const closed=!drawing&&(chosen.inside||chosen.wrapped)&&path.length>=3;
+        line(closed?'polygon':'polyline',drawing?path:chosen.path);
+      }
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const [indices] of faces) line('polygon',indices.map(i=>points[i]));
       handles.forEach((handle,i)=>{
@@ -483,11 +487,16 @@ window.AtelierProjection = (() => {
         }
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
-        paint(ctx,current,texture,flat);
-        displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
-        displayContext.drawImage(overlay,0,0);
-        displayContext.globalAlpha=1;
-        if (choice==='scene'&&ahead) displayContext.drawImage(ahead,0,0,w,h);
+        const upperReference=choice==='scene'?ahead:null;
+        if (activePointer?.draw) {
+          if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
+        } else {
+          paint(ctx,current,texture,flat);
+          displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
+          displayContext.drawImage(overlay,0,0);
+          displayContext.globalAlpha=1;
+        }
+        if (upperReference) displayContext.drawImage(upperReference,0,0,w,h);
       });
     }
 
@@ -577,7 +586,11 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointermove',track);
     stage.addEventListener('pointerup',event=>{
       track(event);
-      if (activePointer?.id!==event.pointerId||!activePointer.align) return;
+      if (activePointer?.id!==event.pointerId) return;
+      const {align,draw}=activePointer;
+      activePointer=null;
+      if (draw) update();
+      if (!align) return;
       const side=+get('axis').value, next=(side+1)%4;
       const axis=side%2, direction=side<2?1:-1;
       const [a,b]=alignmentLine.sort((a,b)=>direction*(a[axis]-b[axis]));
@@ -589,7 +602,10 @@ window.AtelierProjection = (() => {
       if (!valid) get('hint').textContent='Die Linie würde Bildkanten kreuzen. Wähle die passende Bildkante oder setze die benachbarte Kante zuerst.';
     });
     stage.addEventListener('lostpointercapture',event=>{
-      if (activePointer?.id===event.pointerId) activePointer=null;
+      if (activePointer?.id!==event.pointerId) return;
+      if (activePointer.draw) path=activePointer.previous.path;
+      activePointer=null;
+      update();
     });
     handles.forEach((button,i)=>button.addEventListener('keydown',event=>{
       const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
