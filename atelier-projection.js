@@ -1073,29 +1073,50 @@ window.AtelierProjection = (() => {
     return [...base,point];
   }
 
-  function outlineSamples(path,width,height) {
-    const length=(a,b)=>Math.hypot((a[0]-b[0])*width,(a[1]-b[1])*height);
-    const perimeter=path.reduce((sum,a,i)=>sum+length(a,path[(i+1)%path.length]),0);
-    const positions=[], points=[];
-    let distance=0;
+  function outlineSamples(path,width,height,contact,percentage) {
+    const edges=[];
+    let perimeter=0, anchor=0, nearest=36;
     for (let i=0;i<path.length;i++) {
-      const a=path[i], b=path[(i+1)%path.length], edge=length(a,b);
-      const divisions=Math.max(1,Math.ceil(edge/Math.max(1,perimeter/180)));
-      for (let j=0;j<divisions;j++) {
-        const t=j/divisions;
-        points.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t]);
-        positions.push(distance+edge*t);
+      const start=path[i], end=path[(i+1)%path.length];
+      const dx=(end[0]-start[0])*width, dy=(end[1]-start[1])*height;
+      const length=Math.hypot(dx,dy);
+      if (!length) continue;
+      const x=(contact[0]-start[0])*width, y=(contact[1]-start[1])*height;
+      const t=clamp((x*dx+y*dy)/(length*length));
+      const distance=Math.hypot(x-dx*t,y-dy*t);
+      if (distance<nearest) {
+        nearest=distance;
+        anchor=perimeter+length*t;
       }
-      distance+=edge;
+      edges.push({start,end,length,position:perimeter});
+      perimeter+=length;
     }
-    return {points,positions,perimeter};
+    if (nearest===36||!perimeter) return null;
+    const radius=perimeter*percentage/200;
+    // Add samples only near the grab point, while preserving all existing corners.
+    const extra=Array.from({length:13},(_,i)=>
+      (anchor+radius*(i-6)/6+perimeter)%perimeter).sort((a,b)=>a-b);
+    const points=[], positions=[];
+    let sample=0;
+    for (const {start,end,length,position} of edges) {
+      points.push(start);
+      positions.push(position);
+      while (sample<extra.length&&extra[sample]<position+length) {
+        const distance=extra[sample++];
+        const t=(distance-position)/length;
+        if (t<1e-7||t>1-1e-7) continue;
+        points.push(start.map((value,i)=>value+(end[i]-value)*t));
+        positions.push(distance);
+      }
+    }
+    return {points,positions,perimeter,anchor,radius};
   }
 
-  function shiftedOutline(outline,index,dx,dy) {
-    const {points,positions,perimeter}=outline;
+  function shiftedOutline(outline,dx,dy) {
+    const {points,positions,perimeter,anchor,radius}=outline;
     return points.map((point,i)=>{
-      const separation=Math.abs(positions[i]-positions[index]);
-      const t=clamp(1-Math.min(separation,perimeter-separation)/(perimeter*.085));
+      const separation=Math.abs(positions[i]-anchor);
+      const t=clamp(1-Math.min(separation,perimeter-separation)/radius);
       const weight=t*t*(3-2*t);
       return weight?[clamp(point[0]+dx*weight),clamp(point[1]+dy*weight)]:point;
     });
@@ -1199,6 +1220,8 @@ window.AtelierProjection = (() => {
         <button type="button" class="secondary" data-cushion-step="rim">Wölbungslinien zeichnen</button>
       </div>
       <div class="geometry-options" data-outline-options hidden>
+        <label data-outline-width-option>Ziehbereich <input type="range" min="1" max="10" value="3" data-outline-width>
+          <output data-outline-width-value>3 %</output></label>
         <button type="button" class="secondary" data-close-outline>Kontur schließen</button>
         <button type="button" class="secondary" data-undo-outline>Letzten Schritt zurück</button>
         <button type="button" class="secondary" data-new-outline>Neu zeichnen</button>
@@ -1801,6 +1824,9 @@ window.AtelierProjection = (() => {
       const showMesh=validCushion&&(meshEditing()||outlinePulling())&&get('show-mesh').checked&&!autoPicking;
       const showGrips=showMesh&&meshEditing();
       get('outline-options').hidden=autoPicking||(!outlineDrawing()&&!outlinePulling());
+      get('outline-width-option').hidden=!outlinePulling();
+      get('outline-width').disabled=busy||Boolean(activePointer);
+      get('outline-width-value').value=get('outline-width').value+' %';
       get('close-outline').hidden=!outlineDrawing()||(!outlineOpen&&path.length>=3);
       get('close-outline').disabled=busy||Boolean(activePointer)||!outlineOpen||path.length<3;
       get('undo-outline').disabled=busy||Boolean(activePointer)||!outlineHistory.length;
@@ -2119,14 +2145,9 @@ window.AtelierProjection = (() => {
     function beginOutlinePull(event) {
       if (outlineOpen||path.length<3) return false;
       const contact=position(event), box=stage.getBoundingClientRect();
-      const samples=outlineSamples(path,box.width,box.height);
-      let index=-1, nearest=36;
-      samples.points.forEach(([x,y],i)=>{
-        const distance=Math.hypot((x-contact[0])*box.width,(y-contact[1])*box.height);
-        if (distance<nearest) {nearest=distance;index=i;}
-      });
-      if (index<0) return false;
-      activePointer={id:event.pointerId,outlinePull:{samples,index,contact},offset:[0,0],
+      const samples=outlineSamples(path,box.width,box.height,contact,Number(get('outline-width').value));
+      if (!samples) return false;
+      activePointer={id:event.pointerId,outlinePull:{samples,contact},offset:[0,0],
         previous:{path,outlineOpen,points,center,alignmentLine,size:get('size').value,zones,activeZone}};
       stage.setPointerCapture(event.pointerId);
       update();
@@ -2281,9 +2302,9 @@ window.AtelierProjection = (() => {
         const next=extendPath(path,point,null);
         if (next!==path) {path=next;update();}
       } else if (activePointer.outlinePull) {
-        const {samples,index,contact}=activePointer.outlinePull;
+        const {samples,contact}=activePointer.outlinePull;
         const current=position(event), dx=current[0]-contact[0], dy=current[1]-contact[1];
-        path=Math.hypot(dx,dy)>.0005?shiftedOutline(samples,index,dx,dy):activePointer.previous.path;
+        path=Math.hypot(dx,dy)>.0005?shiftedOutline(samples,dx,dy):activePointer.previous.path;
         update();
       } else if (activePointer.middlePoint!==undefined) {
         moveMiddlePoint(activePointer.middlePoint,point);
@@ -2383,7 +2404,7 @@ window.AtelierProjection = (() => {
             path=previous.path;
             for (let i=0;i<8;i++) {
               const factor=(low+high)/2;
-              const candidate=shiftedOutline(outlinePull.samples,outlinePull.index,dx*factor,dy*factor);
+              const candidate=shiftedOutline(outlinePull.samples,dx*factor,dy*factor);
               if (valid(candidate)) {low=factor;path=candidate;}
               else high=factor;
             }
