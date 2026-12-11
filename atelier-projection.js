@@ -403,8 +403,18 @@ window.AtelierProjection = (() => {
     return inside;
   }
 
+  function validCushionFrame(frame) {
+    if (frame.length!==4) return false;
+    const {left,right,top,bottom}=lineBounds(frame);
+    const minimum=Math.max(1e-10,(right-left)*(bottom-top)*.002);
+    return frame.every(([x,y],i)=>{
+      const [ax,ay]=frame[(i+1)%4], [bx,by]=frame[(i+2)%4];
+      return (ax-x)*(by-ay)-(ay-y)*(bx-ax)>minimum;
+    });
+  }
+
   function quadInsideContour(quad,path) {
-    if (!window.AtelierGeometry.validFrame(quad)) return false;
+    if (!validCushionFrame(quad)) return false;
     return polygonInsideContour(quad,path);
   }
 
@@ -761,17 +771,44 @@ window.AtelierProjection = (() => {
           const tx=textureBounds?textureBounds.left+u*(textureBounds.right-textureBounds.left):u;
           const ty=textureBounds?textureBounds.top+v*(textureBounds.bottom-textureBounds.top):v;
           sample(input,data,offset,tx,ty,shade?1-.27*curvature*heightField:1);
-          if (guide&&(
-            (u>0&&u<1&&Math.abs(u*16-Math.round(u*16))*spanX<13)||
-            (v>0&&v<1&&Math.abs(v*12-Math.round(v*12))*spanY<10))) {
-            guide.data[offset]=90;
-            guide.data[offset+1]=222;
-            guide.data[offset+2]=255;
-            guide.data[offset+3]=220;
+          if (guide) {
+            guide.u[index]=u;
+            guide.v[index]=v;
           }
         }
       }
     }
+  }
+
+  function* traceJoinedGrid({width,height,u,v}) {
+    const path=[];
+    const xy=(x,y)=>Math.round((x+.5)/width*10000)+' '+Math.round((y+.5)/height*10000);
+    for (let y=0;y<height-1;y++) {
+      if (y%5===0) yield;
+      for (let x=0;x<width-1;x++) {
+        const i=y*width+x;
+        if (!Number.isFinite(u[i]+u[i+1]+u[i+width]+u[i+width+1])) continue;
+        for (const [field,count] of [[u,16],[v,12]]) {
+          const values=[field[i],field[i+1],field[i+width+1],field[i+width]];
+          const first=Math.max(1,Math.ceil(Math.min(...values)*count));
+          const last=Math.min(count-1,Math.floor(Math.max(...values)*count));
+          for (let mark=first;mark<=last;mark++) {
+            const level=mark/count, points=[];
+            for (let edge=0;edge<4;edge++) {
+              const a=values[edge], b=values[(edge+1)%4];
+              if ((a<level)===(b<level)) continue;
+              const t=(level-a)/(b-a);
+              if (edge===0) points.push(xy(x+t,y));
+              else if (edge===1) points.push(xy(x+1,y+t));
+              else if (edge===2) points.push(xy(x+1-t,y+1));
+              else points.push(xy(x,y+1-t));
+            }
+            for (let j=0;j+1<points.length;j+=2) path.push('M'+points[j]+'L'+points[j+1]);
+          }
+        }
+      }
+    }
+    return path.join('');
   }
 
   function joinedRender(input,output,settings,bounds,step) {
@@ -784,16 +821,17 @@ window.AtelierProjection = (() => {
   function renderCushion(input,output,settings) {
     const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[]}=settings;
     const polygon=middle?.length?middle.map(node=>node.point):points;
-    if (points.length!==4||!window.AtelierGeometry.validFrame(points)) return;
+    if (points.length!==4||!validCushionFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
     if (!flatOnly&&flatAreas.length) {
       for (const _ of joinedRender(input,output,settings,settings.textureBounds)) {}
       return;
     }
     if (flatOnly&&polygon.length===4) {
-      renderSurfaces(input,output,{mode:'plane',points,textureRect:[.15,.15,.85,.85]});
+      renderSurfaces(input,output,{mode:'plane',points,textureRect:settings.previewTextureRect??[.15,.15,.85,.85]});
       return;
     }
+    const [sourceLeft,sourceTop,sourceRight,sourceBottom]=settings.previewTextureRect??[0,0,1,1];
     const surface=flatOnly?polygon:path;
     const {width,height,data}=output;
     const m=window.AtelierGeometry.frameInverse(points);
@@ -907,7 +945,9 @@ window.AtelierProjection = (() => {
             : baseBend;
           const scale=.7+.3*bend;
           const light=shade ? 1-.34*(curvature*(profile?.base??1)*edge*edge+(profile?.light??0)*bend*bend) : 1;
-          sample(input,data,(y*width+x)*4,.5+(u-.5)*scale,.5+(v-.5)*scale,light);
+          const tx=.5+(u-.5)*scale, ty=.5+(v-.5)*scale;
+          sample(input,data,(y*width+x)*4,sourceLeft+tx*(sourceRight-sourceLeft),
+            sourceTop+ty*(sourceBottom-sourceTop),light);
         }
       }
     }
@@ -1504,14 +1544,61 @@ window.AtelierProjection = (() => {
     const draftContext=draft.getContext('2d');
     const joinedRatio=Math.min(1,360/Math.max(w,h));
     const joinedImage=canvas(Math.max(1,Math.round(w*joinedRatio)),Math.max(1,Math.round(h*joinedRatio)));
-    const joinedGrid=canvas(joinedImage.width,joinedImage.height);
-    const joinedImageContext=joinedImage.getContext('2d'), joinedGridContext=joinedGrid.getContext('2d');
+    const flatPreview=canvas(joinedImage.width,joinedImage.height);
+    const flatPreviewContext=flatPreview.getContext('2d');
+    let flatPreviewState=null;
+
+    function sameFlatAreas(a,b) {
+      return a?.points===b.points&&a.middle===b.middle&&a.flatAreas===b.flatAreas;
+    }
+
+    function getFlatPreview(settings,atlasContour) {
+      if (sameFlatAreas(flatPreviewState,settings)&&flatPreviewState.atlasContour===atlasContour) return flatPreview;
+      const output=flatPreviewContext.createImageData(flatPreview.width,flatPreview.height);
+      const primary=settings.middle?.map(node=>node.point)??settings.points;
+      const source=textureBounds??{left:0,top:0,right:1,bottom:1};
+      const surfaces=[primary,...settings.flatAreas];
+      if (surfaces.length===1) {
+        renderCushion(texture,output,{...settings,path:[],shade:false,decorations:[],flatAreas:[]});
+      } else {
+        const bounds=lineBounds(atlasContour?.length>=3?atlasContour:surfaces.flat());
+        const width=Math.max(1e-8,bounds.right-bounds.left), height=Math.max(1e-8,bounds.bottom-bounds.top);
+        const sourceX=x=>source.left+clamp((x-bounds.left)/width)*(source.right-source.left);
+        const sourceY=y=>source.top+clamp((y-bounds.top)/height)*(source.bottom-source.top);
+        surfaces.forEach((area,i)=>{
+          const {left,right,top,bottom}=lineBounds(area);
+          const textureRect=[sourceX(left),sourceY(top),sourceX(right),sourceY(bottom)];
+          if (i===0) {
+            renderCushion(texture,output,{...settings,path:[],shade:false,decorations:[],flatAreas:[],
+              previewTextureRect:textureRect});
+          } else {
+            renderSurfaces(texture,output,{mode:'plane',points:area,textureRect});
+          }
+        });
+      }
+      flatPreviewContext.putImageData(output,0,0);
+      flatPreviewState={points:settings.points,middle:settings.middle,flatAreas:settings.flatAreas,atlasContour};
+      return flatPreview;
+    }
+
+    const joinedImageContext=joinedImage.getContext('2d');
+    const joinedGridSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');
+    const joinedGridPath=document.createElementNS('http://www.w3.org/2000/svg','path');
+    joinedGridSvg.setAttribute('viewBox','0 0 10000 10000');
+    joinedGridSvg.setAttribute('preserveAspectRatio','none');
+    joinedGridSvg.setAttribute('aria-hidden','true');
+    joinedGridSvg.setAttribute('class','projection-joined-grid');
+    joinedGridSvg.style.display='none';
+    joinedGridPath.setAttribute('vector-effect','non-scaling-stroke');
+    joinedGridSvg.append(joinedGridPath);
+    stage.insertBefore(joinedGridSvg,get('lines'));
     let joinedFrame=0, joinedPending=null, joinedJob=null, joinedResult=null, joinedView=null;
     let joinedReference=null, joinedLight=null;
 
     function clearJoinedPreview() {
       if (joinedFrame) cancelAnimationFrame(joinedFrame);
       joinedFrame=0;joinedPending=null;joinedJob=null;joinedResult=null;joinedView=null;
+      joinedGridSvg.style.display='none';
     }
 
     function drawJoinedPreview() {
@@ -1519,13 +1606,12 @@ window.AtelierProjection = (() => {
       if (!view) return;
       displayContext.clearRect(0,0,w,h);
       if (view.underlay) displayContext.drawImage(view.underlay,0,0,w,h);
-      if (joinedResult) {
-        displayContext.globalAlpha=view.opacity;
-        displayContext.drawImage(joinedImage,0,0,w,h);
-        displayContext.globalAlpha=1;
-      }
+      const ready=sameFlatAreas(joinedResult?.settings,view.settings);
+      displayContext.globalAlpha=view.opacity;
+      displayContext.drawImage(ready?joinedImage:getFlatPreview(view.settings,view.settings.path),0,0,w,h);
+      displayContext.globalAlpha=1;
       if (view.upper) displayContext.drawImage(view.upper,0,0,w,h);
-      if (view.guide&&joinedResult?.grid) displayContext.drawImage(joinedGrid,0,0,w,h);
+      joinedGridSvg.style.display=view.guide&&ready&&joinedResult?.grid?'':'none';
     }
 
     function advanceJoinedPreview() {
@@ -1535,22 +1621,33 @@ window.AtelierProjection = (() => {
           const {settings,light,guide}=joinedPending;
           joinedPending=null;
           const output=joinedImageContext.createImageData(joinedImage.width,joinedImage.height);
-          const grid=guide?joinedGridContext.createImageData(joinedGrid.width,joinedGrid.height):null;
+          const grid=guide?{width:output.width,height:output.height,
+            u:new Float32Array(output.width*output.height).fill(NaN),
+            v:new Float32Array(output.width*output.height)}:null;
           const rows=joinedRender(texture,output,{...settings,meshGuide:grid},textureBounds,10);
           joinedJob={rows,output,grid,settings,light};
         }
         if (!joinedJob) return;
         const deadline=performance.now()+7;
-        let done=false;
-        do {done=joinedJob.rows.next().done;} while (!done&&performance.now()<deadline);
-        if (done) {
-          const {output,grid,settings,light}=joinedJob;
-          if (settings.decorations.length||settings.referenceLight) finishProjection(output,settings,light);
-          joinedImageContext.putImageData(output,0,0);
-          if (grid) joinedGridContext.putImageData(grid,0,0);
-          joinedResult={grid:Boolean(grid)};
-          joinedJob=null;
-          drawJoinedPreview();
+        let progress;
+        do {progress=joinedJob.rows.next();} while (!progress.done&&performance.now()<deadline);
+        if (progress.done) {
+          const {output,grid,settings,light,tracing}=joinedJob;
+          if (!tracing) {
+            if (settings.decorations.length||settings.referenceLight) finishProjection(output,settings,light);
+            joinedImageContext.putImageData(output,0,0);
+            joinedResult={settings,grid:Boolean(joinedResult?.grid)&&sameFlatAreas(joinedResult?.settings,settings)};
+            drawJoinedPreview();
+          }
+          if (grid&&!tracing) {
+            joinedJob.rows=traceJoinedGrid(grid);
+            joinedJob.tracing=true;
+          } else {
+            if (tracing) joinedGridPath.setAttribute('d',progress.value);
+            joinedResult={settings,grid:Boolean(grid)};
+            joinedJob=null;
+            drawJoinedPreview();
+          }
         }
       } catch(error) {
         joinedJob=null;
@@ -1570,6 +1667,7 @@ window.AtelierProjection = (() => {
       panY=clamp(y,-limitY,limitY);
       stage.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
       stage.style.setProperty('--geometry-handle-scale',String(1/zoom));
+      stage.style.setProperty('--projection-line-scale',String(1/zoom));
       get('zoom-reset').textContent=Math.round(zoom*100)+' %';
     }
     function zoomBy(factor) {
@@ -1771,7 +1869,7 @@ window.AtelierProjection = (() => {
       for (const {axis,anchor,scale} of candidates) {
         const transform=point=>point.map((value,i)=>i===axis?anchor+(value-anchor)*scale:value);
         const frame=points.map(transform), polygon=original.map(transform);
-        if (!window.AtelierGeometry.validFrame(frame)||!polygonInsideContour(polygon,path)||
+        if (!validCushionFrame(frame)||!polygonInsideContour(polygon,path)||
             !separateFlatAreas(polygon,area)||flatAreas.some(other=>!separateFlatAreas(polygon,other))) continue;
         points=frame;
         if (middle) middle=middle.map((node,i)=>({...node,point:polygon[i]}));
@@ -1874,7 +1972,7 @@ window.AtelierProjection = (() => {
       const frame=corner===null?points:points.map((old,i)=>i===corner?point:old);
       const next=nodes.map((node,i)=>i===index?{...node,point}:node);
       const polygon=next.map(node=>node.point), origin=cushionCenter(frame);
-      if (!window.AtelierGeometry.validFrame(frame)||!validMiddle(polygon,origin)) return;
+      if (!validCushionFrame(frame)||!validMiddle(polygon,origin)) return;
       const inverse=window.AtelierGeometry.frameInverse(frame);
       const denominator=([x,y])=>inverse[6]*x+inverse[7]*y+inverse[8];
       const reference=denominator(origin);
@@ -2241,9 +2339,9 @@ window.AtelierProjection = (() => {
       get('add-middle').disabled=busy||Boolean(activePointer);
       get('add-middle').setAttribute('aria-pressed',String(addingMiddle&&showMiddle));
       get('remove-middle').disabled=busy||Boolean(activePointer)||middle?.[selectedMiddle]?.corner!==null;
-      get('mesh-options').hidden=!meshEditing()&&!areaEditing()&&!(rimEditing()&&flatAreas.length);
+      get('mesh-options').hidden=!meshEditing()&&!areaEditing()&&!(flatAreas.length&&(rimEditing()||middleEditing()));
       get('show-mesh').disabled=busy||Boolean(activePointer);
-      for (const control of ['add-grip','remove-grip','reset-mesh']) get(control).hidden=Boolean(flatAreas.length)||areaEditing();
+      for (const control of ['add-grip','remove-grip','reset-mesh']) get(control).hidden=Boolean(flatAreas.length)||areaEditing()||middleEditing();
       get('add-grip').disabled=busy||Boolean(activePointer)||!showMesh;
       get('add-grip').setAttribute('aria-pressed',String(addingGrip&&showMesh));
       get('remove-grip').disabled=busy||Boolean(activePointer)||!showMesh||selectedGrip<0;
@@ -2480,7 +2578,7 @@ window.AtelierProjection = (() => {
             joinedReference=light;
             joinedLight=light?pixels(light,joinedImage.width,joinedImage.height):null;
           }
-          joinedView={underlay,upper:upperReference,guide,opacity:choice==='none'?1:Number(opacity.value)/100};
+          joinedView={settings,underlay,upper:upperReference,guide,opacity:choice==='none'?1:Number(opacity.value)/100};
           joinedPending={settings,light:joinedLight,guide};
           drawJoinedPreview();
           if (!joinedFrame) joinedFrame=requestAnimationFrame(advanceJoinedPreview);
@@ -2489,7 +2587,13 @@ window.AtelierProjection = (() => {
         clearJoinedPreview();
         displayContext.clearRect(0,0,w,h);
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
-        if ((detectingCushion&&(outlineOpen||path.length<3))||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
+        const inFlatPreview=current.cushion&&(outlineOpen||current.path.length<3||
+          !polygonInsideContour(middlePolygon(),current.path));
+        if (inFlatPreview) {
+          displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
+          displayContext.drawImage(getFlatPreview(current,null),0,0,w,h);
+          displayContext.globalAlpha=1;
+        } else if (activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
           const useDraft=current.cushion&&Boolean(activePointer);
@@ -2532,6 +2636,7 @@ window.AtelierProjection = (() => {
         if (outlineOpen&&!closeOutline()) return;
       }
       get('cushion-edit').value=button.dataset.cushionStep;
+      if (areaEditing()&&selectedArea<0&&flatAreas.length) selectedArea=0;
       update();
     };
 
@@ -2589,7 +2694,7 @@ window.AtelierProjection = (() => {
       else {
         const vertex=face()?faceAnchors[index]:index;
         const candidate=points.map((old,i)=>i===vertex?point:old);
-        const valid=face()?validFaceFrame(candidate):cushion()?window.AtelierGeometry.validFrame(candidate):
+        const valid=face()?validFaceFrame(candidate):cushion()?validCushionFrame(candidate):
           layouts[mode.value].faces.every(([indices])=>window.AtelierGeometry.validFrame(indices.map(i=>candidate[i])));
         if (!valid) return;
         points=candidate;
@@ -2782,7 +2887,7 @@ window.AtelierProjection = (() => {
       }
       if (activePointer.areaCorner!==undefined) {
         const next=flatAreas[selectedArea].map((old,i)=>i===activePointer.areaCorner?point:old);
-        if (validNewArea(next,selectedArea)) flatAreas=flatAreas.map((old,i)=>i===selectedArea?next:old);
+        if (validAreaFrame(next)) flatAreas=flatAreas.map((old,i)=>i===selectedArea?next:old);
         queueGestureUpdate();
         return;
       }
@@ -2897,6 +3002,7 @@ window.AtelierProjection = (() => {
         update();
         if (start&&addingArea) get('hint').textContent='Setze die Fläche innerhalb der Kontur mit Abstand zu den weiteren Flächen.';
         else if (points!==oldPoints) get('hint').textContent='Die erste flache Fläche wurde schmaler gemacht, damit beide Flächen Platz haben.';
+        else if (!start&&!validNewArea(flatAreas[selectedArea],selectedArea)) get('hint').textContent='Ziehe die goldene Fläche ganz in den Umriss und mit Abstand zur nächsten Fläche.';
         return;
       }
       if (activePointer.outlineStroke||activePointer.outlinePull) {

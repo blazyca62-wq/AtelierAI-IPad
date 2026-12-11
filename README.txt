@@ -1,3 +1,7 @@
+7.21 – Alle flachen Flächen zeigen das Motiv sofort. Die Vorschau bleibt beim Zeichnen einer offenen Kontur sichtbar. Beim Berechnen der gewölbten Übergänge bleiben die flachen Flächen als Vorschau verfügbar.
+
+7.20 – Das Mehrflächen-Gitter wird als feine Vektorlinien über der Bildvorschau gezeichnet und bleibt beim Zoomen dünn. Kleine flache Flächen können unabhängig von ihrer Größe im Foto bearbeitet werden.
+
 7.19 – Mehrflächen-Projektionen werden in kleinen Abschnitten berechnet. Die letzte fertige Vorschau bleibt beim Bearbeiten sichtbar. Das Raster wird oberhalb des Fotos angezeigt und transparente Außenränder des Motivbilds werden bei der Projektion herausgerechnet.
 
 7.18 – Gezeichnete Wölbungslinien verformen Motiv und Gitter auch bei mehreren flachen Flächen. Die Übergänge zwischen den Flächen werden stärker sichtbar. Die Bögen können auch direkt in die Zwischenräume gezeichnet werden. Das Gitter richtet sich auf jeder flachen Fläche nach deren Kanten und läuft über die Übergänge weiter. Die Vorschau zeigt die Wirkung der Bögen schon beim Zeichnen.
