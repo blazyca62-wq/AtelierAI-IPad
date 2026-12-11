@@ -1,3 +1,7 @@
+AtelierAI iPad 7.28 – Weitere Sofafläche belegen
+
+Eine übernommene Projektion auswählen und Geometrie öffnen. „Weiteren Bereich belegen“ startet einen neuen Umriss mit dem ursprünglichen Motiv. „Übernehmen“ fügt hierfür eine eigene Ebene hinzu. Die erste Projektion bleibt sichtbar und separat bearbeitbar.
+
 AtelierAI iPad 7.27 – Wiederholt übernehmen
 
 Beim Übernehmen pausiert die Geometrievorschau. Beim Übernehmen ins Projekt wartet Atelier auf einen bereits laufenden Projektvorgang.

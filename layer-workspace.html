@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 7.27</title>
+  <title>AtelierAI iPad 7.28</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -20529,7 +20529,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         onReferenceChange:choice=>{
           projectionReference=targets[choice]?.layer??choice;
         }
-      },async(result,name,settings)=>{
+      },async(result,name,settings,additionalRegion)=>{
         const data=await bridge.encodeCanvas(result);
         let projectionEdit=null;
         if(settings){
@@ -20539,7 +20539,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           projectionEdit={source:edit?.source??await bridge.encodeCanvas(texture),settings:recipe,reference,resultData:data};
         }
         if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
-        if(edit&&projectionEdit){
+        if(edit&&projectionEdit&&!additionalRegion){
           rememberPngScene();
           fragmentSession=fragmentGesture=null;
           Object.assign(entry,{image:result,data,file:null,projectionEdit,studyCanvas:null,hitCanvas:null,
@@ -20553,7 +20553,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           frame:null,studioEffect:null,coverage:null,projectionEdit});
         rememberPngScene();
         fragmentSession=fragmentGesture=null;
-        entry.visible=false;
+        if(!additionalRegion)entry.visible=false;
         pngLayers.splice(index+1,0,projected);
         studyIndex=index+1;
         pngMoveMode=false;

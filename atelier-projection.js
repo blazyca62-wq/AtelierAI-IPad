@@ -1569,6 +1569,7 @@ window.AtelierProjection = (() => {
     dialog.setAttribute('aria-label','Projektion und Kante');
     dialog.innerHTML=`
       <header><strong>Projektion &amp; Kante</strong>
+        <button type="button" class="secondary" data-next-region hidden>Weiteren Bereich belegen</button>
         <button type="button" class="secondary" data-close>Schließen</button>
         <button type="button" data-apply>Übernehmen</button></header>
       <div class="geometry-options">
@@ -1877,7 +1878,8 @@ window.AtelierProjection = (() => {
       stage.append(button);
       handles.push(button);
     }
-    const mode=get('mode'), applyButton=get('apply');
+    const mode=get('mode'), applyButton=get('apply'), nextRegionButton=get('next-region');
+    let additionalRegion=false, regionPreview=null;
     const cushionSteps=[...dialog.querySelectorAll('[data-cushion-step]')];
     const gestureListeners=new AbortController();
     const referenceSelect=get('reference'), opacity=get('preview-opacity');
@@ -2529,6 +2531,8 @@ window.AtelierProjection = (() => {
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       const closedCushion=chosen.cushion&&!outlineOpen&&path.length>=3;
       const validCushion=closedCushion&&validCushionFrame(points)&&allAreasInside(path)&&flatAreas.every(validNewArea);
+      nextRegionButton.hidden=!cushionEdit||additionalRegion;
+      nextRegionButton.disabled=Boolean(activePointer);
       for (const button of cushionSteps) {
         const step=button.dataset.cushionStep;
         button.disabled=busy||(step==='rim'&&!closedCushion)||(step==='mesh'&&!(flatAreas.length?closedCushion:validCushion))||(step==='outline-adjust'&&(outlineOpen||path.length<3));
@@ -2743,6 +2747,8 @@ window.AtelierProjection = (() => {
           :'Tippe zum erneuten Erkennen in die Mitte oder beende den Modus mit „Erkennung abbrechen“.'
         : chosen.cushion&&!autoAvailable&&path.length<3
         ? 'Wähle für die automatische Erkennung ein Foto als Zielebene oder zeichne die Außenkontur.'
+        : closedCushion&&!validCushion
+        ? 'Die flache Mitte und alle Zusatzflächen müssen innerhalb der Kontur liegen und Abstand zueinander haben. Für einen separaten Bereich tippe bei einer übernommenen Projektion auf „Weiteren Bereich belegen“.'
         : decorating
         ? rimEditing()?chosen.flatAreas.length?'Zeichne Bögen am Rand oder im Übergang zwischen den flachen Flächen.':'Zeichne einen Bogen zwischen flacher Mitte und Außenkontur. Der Rand rundet sich dort nach unten.'
           : decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
@@ -2791,7 +2797,7 @@ window.AtelierProjection = (() => {
           }
           lastReference=reference;
         }
-        const underlay=choice==='scene'?behind:referenceImage;
+        const underlay=choice==='scene'?(regionPreview??behind):referenceImage;
         const upperReference=choice==='scene'?ahead:null;
         if (current.cushion&&current.flatAreas.length&&!outlineOpen&&current.path.length>=3&&validCushionFrame(current.points)) {
           const guide=get('show-mesh').checked;
@@ -3394,6 +3400,22 @@ window.AtelierProjection = (() => {
       stage.style.height=fitHeight+'px';
       setView(zoom);
     });
+    nextRegionButton.onclick=()=>{
+      if (!cushionEdit||additionalRegion||busy||activePointer) return;
+      additionalRegion=true;
+      regionPreview=canvas(w,h);
+      const context=regionPreview.getContext('2d');
+      if (behind) context.drawImage(behind,0,0,w,h);
+      context.drawImage(placed,0,0,w,h);
+      referenceSelect.value='scene';
+      mode.value='sphere';
+      get('sphere-shape').value='cushion';
+      reset();
+      outlineOpen=true;
+      get('cushion-edit').value='outline';
+      update();
+      get('hint').textContent='Zeichne den Umriss des weiteren Bereichs und übernimm ihn als eigene Ebene.';
+    };
     mode.addEventListener('change',reset);
     get('sphere-shape').addEventListener('change',reset);
     dialog.addEventListener('input',event=>{
@@ -3461,7 +3483,7 @@ window.AtelierProjection = (() => {
           referenceLight:chosen.referenceLight,opacity:Number(opacity.value),
           referenceChoice:referenceSelect.value
         }:null;
-        await apply(result,name,edit);
+        await apply(result,name,edit,additionalRegion);
         dialog.close();
       } catch(error) {
         busy=false;
