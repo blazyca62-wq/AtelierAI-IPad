@@ -1363,32 +1363,60 @@ window.AtelierProjection = (() => {
     const outlineHistory=[];
     const outlineDrawing=()=>cushion()&&get('cushion-edit').value==='outline';
     const outlinePulling=()=>cushion()&&get('cushion-edit').value==='outline-adjust';
-    const rememberOutline=(entry={path,outlineOpen},restorePoints=null)=>{
-      outlineHistory.push({path:entry.path,outlineOpen:entry.outlineOpen,restorePoints});
+    const rememberOutline=(entry={path,outlineOpen},restoreMiddle=null)=>{
+      outlineHistory.push({path:entry.path,outlineOpen:entry.outlineOpen,restoreMiddle});
       if (outlineHistory.length>40) outlineHistory.shift();
     };
+    function fitMiddleToOutline(contour) {
+      const current=middlePolygon();
+      if (polygonInsideContour(current,contour)) return;
+      const origin=cushionCenter(points);
+      const {left,right,top,bottom}=lineBounds(contour);
+      const centered=[(left+right)/2,(top+bottom)/2];
+      const rows=contourRows(contour,w,h);
+      let widest=0, fallback=centered;
+      rows.forEach((row,y)=>{
+        for (let i=0;i+1<row.length;i+=2) {
+          const spread=row[i+1]-row[i];
+          if (spread>widest) {
+            widest=spread;
+            fallback=[(row[i]+row[i+1])/(2*w),(y+.5)/h];
+          }
+        }
+      });
+      const center=[origin,centered,fallback].find(point=>pointInContour(contour,...point));
+      if (!center) return;
+      for (const scale of [1,.85,.7,.55,.4,.27,.15,.08]) {
+        const transform=([x,y])=>[center[0]+(x-origin[0])*scale,center[1]+(y-origin[1])*scale];
+        const candidate=current.map(transform);
+        if (!polygonInsideContour(candidate,contour)) continue;
+        middle=middle?.map((node,i)=>({...node,point:candidate[i]}))??null;
+        points=points.map(transform);
+        return;
+      }
+    }
     function closeOutline(candidate=path) {
       if (!outlineOpen||candidate.length<3) return false;
       const start=candidate[0];
       let end=candidate.length;
-      while (end>3&&Math.hypot((candidate[end-1][0]-start[0])*w,(candidate[end-1][1]-start[1])*h)<2) end--;
+      while (end>3&&Math.hypot((candidate[end-1][0]-start[0])*w,(candidate[end-1][1]-start[1])*h)<3) end--;
       const contour=candidate.slice(0,end);
       if (!simpleOutline(contour)||!contourRows(contour,w,h).some(row=>row[1]-row[0]>=2)) {
         get('hint').textContent='Die Kontur kreuzt sich oder ist zu klein. Nimm den letzten Abschnitt zurück und zeichne ihn neu.';
         return false;
       }
-      const fitMiddle=!middle&&points===layouts.plane.points&&!polygonInsideContour(points,contour);
-      rememberOutline({path,outlineOpen},fitMiddle?points:null);
+      const previousMiddle={points,middle};
+      fitMiddleToOutline(contour);
+      rememberOutline({path,outlineOpen},points!==previousMiddle.points?previousMiddle:null);
       path=contour;
       outlineOpen=false;
-      if (fitMiddle) {
-        const {left,right,top,bottom}=lineBounds(path);
-        points=detectedCushionFrame(path,[(left+right)/2,(top+bottom)/2]);
-      }
       const valid=polygonInsideContour(middlePolygon(),path);
       get('cushion-edit').value=valid?'mesh':'outline-adjust';
       get('show-mesh').checked=true;
       update();
+      if (points!==previousMiddle.points) {
+        get('hint').textContent='Die flache Mitte wurde an den Umriss angepasst. Du kannst sie über „Flache Mitte“ nachjustieren.';
+      }
       return true;
     }
     get('close-outline').onclick=()=>{
@@ -1398,7 +1426,7 @@ window.AtelierProjection = (() => {
       if (busy||activePointer||!outlineHistory.length) return;
       const previous=outlineHistory.pop();
       ({path,outlineOpen}=previous);
-      if (!middle&&previous.restorePoints) points=previous.restorePoints;
+      if (previous.restoreMiddle) ({points,middle}=previous.restoreMiddle);
       get('cushion-edit').value=outlineOpen||path.length<3?'outline':'outline-adjust';
       update();
     };
@@ -1770,7 +1798,8 @@ window.AtelierProjection = (() => {
       const autoPicking=chosen.cushion&&detectingCushion&&autoAvailable;
       get('auto-cushion').disabled=busy||!autoAvailable||Boolean(activePointer);
       get('auto-cushion').setAttribute('aria-pressed',String(autoPicking));
-      const showMesh=validCushion&&meshEditing()&&get('show-mesh').checked&&!autoPicking;
+      const showMesh=validCushion&&(meshEditing()||outlinePulling())&&get('show-mesh').checked&&!autoPicking;
+      const showGrips=showMesh&&meshEditing();
       get('outline-options').hidden=autoPicking||(!outlineDrawing()&&!outlinePulling());
       get('close-outline').hidden=!outlineDrawing()||(!outlineOpen&&path.length>=3);
       get('close-outline').disabled=busy||Boolean(activePointer)||!outlineOpen||path.length<3;
@@ -1801,7 +1830,8 @@ window.AtelierProjection = (() => {
       if ((isEdge||chosen.wrapped||guidedShape())&&path.length&&(!meshEditing()||showMesh)) {
         const drawing=Boolean(activePointer?.draw);
         const closed=!drawing&&(!chosen.cushion||!outlineOpen)&&(chosen.inside||chosen.wrapped||guidedShape())&&path.length>=3;
-        line(closed?'polygon':'polyline',drawing?path:chosen.path);
+        const edge=line(closed?'polygon':'polyline',drawing?path:chosen.path);
+        if (outlinePulling()) edge.classList.add('projection-adjustable-outline');
       }
       if (chosen.cushion&&outlineOpen&&path.length&&!autoPicking) {
         const [x,y]=path[path.length-1];
@@ -1904,7 +1934,7 @@ window.AtelierProjection = (() => {
       }
       meshHandles.forEach((button,index)=>{
         const middleNode=editableMiddle[index];
-        button.hidden=!middleNode&&(!showMesh||index>=grips.length);
+        button.hidden=!middleNode&&(!showGrips||index>=grips.length);
         if (button.hidden) return;
         const [x,y]=middleNode?middleNode.point:gripPosition(grips[index]);
         button.style.left=x*100+'%';
@@ -2086,6 +2116,24 @@ window.AtelierProjection = (() => {
       update();
     }
 
+    function beginOutlinePull(event) {
+      if (outlineOpen||path.length<3) return false;
+      const contact=position(event), box=stage.getBoundingClientRect();
+      const samples=outlineSamples(path,box.width,box.height);
+      let index=-1, nearest=36;
+      samples.points.forEach(([x,y],i)=>{
+        const distance=Math.hypot((x-contact[0])*box.width,(y-contact[1])*box.height);
+        if (distance<nearest) {nearest=distance;index=i;}
+      });
+      if (index<0) return false;
+      activePointer={id:event.pointerId,outlinePull:{samples,index,contact},offset:[0,0],
+        previous:{path,outlineOpen,points,center,alignmentLine,size:get('size').value,zones,activeZone}};
+      stage.setPointerCapture(event.pointerId);
+      update();
+      event.preventDefault();
+      return true;
+    }
+
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
       if (detectingCushion) {
@@ -2095,27 +2143,19 @@ window.AtelierProjection = (() => {
         event.preventDefault();
         return;
       }
-      if (outlineDrawing()||outlinePulling()) {
+      if (outlinePulling()||(outlineDrawing()&&!outlineOpen&&path.length>=3)) {
+        beginOutlinePull(event);
+        return;
+      }
+      if (meshVisible()&&!addingGrip&&!meshHandles.includes(event.target)&&beginOutlinePull(event)) return;
+      if (outlineDrawing()) {
         const contact=position(event), point=contact.map(value=>clamp(value));
-        const box=stage.getBoundingClientRect();
-        const distance=target=>Math.hypot((target[0]-contact[0])*box.width,(target[1]-contact[1])*box.height);
+        const box=stage.getBoundingClientRect(), last=path.at(-1);
+        if (last&&Math.hypot((last[0]-contact[0])*box.width,(last[1]-contact[1])*box.height)>38) return;
         const previous={path,outlineOpen,points,center,alignmentLine,size:get('size').value,zones,activeZone};
-        if (outlinePulling()||(!outlineOpen&&path.length>=3)) {
-          const samples=outlineSamples(path,box.width,box.height);
-          let index=-1, nearest=28;
-          samples.points.forEach((candidate,i)=>{
-            const d=distance(candidate);
-            if (d<nearest) {nearest=d;index=i;}
-          });
-          if (index<0) return;
-          activePointer={id:event.pointerId,outlinePull:{samples,index,contact},offset:[0,0],previous};
-        } else {
-          const last=path.at(-1);
-          if (last&&distance(last)>34) return;
-          outlineOpen=true;
-          if (!last) path=[point];
-          activePointer={id:event.pointerId,outlineStroke:true,offset:[0,0],previous};
-        }
+        outlineOpen=true;
+        if (!last) path=[point];
+        activePointer={id:event.pointerId,outlineStroke:true,offset:[0,0],previous};
         stage.setPointerCapture(event.pointerId);
         update();
         event.preventDefault();
@@ -2332,20 +2372,34 @@ window.AtelierProjection = (() => {
       if (activePointer.outlineStroke||activePointer.outlinePull) {
         const {previous,outlinePull}=activePointer;
         activePointer=null;
-        if (outlinePull&&path!==previous.path&&(!simpleOutline(path)||(polygonInsideContour(middlePolygon(),previous.path)&&!polygonInsideContour(middlePolygon(),path)))) {
-          path=previous.path;
-          update();
-          get('hint').textContent='Ziehe etwas kürzer. Die Außenkontur muss um die flache Mitte herum verlaufen.';
-          return;
+        if (outlinePull&&path!==previous.path) {
+          const middle=middlePolygon();
+          const contained=polygonInsideContour(middle,previous.path);
+          const valid=contour=>simpleOutline(contour)&&(!contained||polygonInsideContour(middle,contour));
+          if (!valid(path)) {
+            const end=position(event);
+            const dx=end[0]-outlinePull.contact[0], dy=end[1]-outlinePull.contact[1];
+            let low=0, high=1;
+            path=previous.path;
+            for (let i=0;i<8;i++) {
+              const factor=(low+high)/2;
+              const candidate=shiftedOutline(outlinePull.samples,outlinePull.index,dx*factor,dy*factor);
+              if (valid(candidate)) {low=factor;path=candidate;}
+              else high=factor;
+            }
+          }
         }
         if (path!==previous.path) rememberOutline(previous);
         if (!outlinePull&&path.length>=4) {
           const box=stage.getBoundingClientRect();
           const distance=point=>Math.hypot((point[0]-path[0][0])*box.width,(point[1]-path[0][1])*box.height);
-          if (distance(path.at(-1))<22&&path.some(point=>distance(point)>36)) {
-            let end=path.length;
-            while (end>3&&distance(path[end-1])<5) end--;
-            if (closeOutline(path.slice(0,end))) return;
+          if (distance(path.at(-1))<30) {
+            const departure=path.findIndex(point=>distance(point)>36);
+            if (departure>=0) {
+              let end=path.length;
+              while (end>departure+2&&distance(path[end-1])<12) end--;
+              if (end>=4&&closeOutline(path.slice(0,end))) return;
+            }
           }
         }
         update();

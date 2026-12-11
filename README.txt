@@ -1,3 +1,5 @@
+7.11 – Nach dem Schließen passt Atelier eine überstehende flache Mitte an die Außenkontur an. Das Gitter bleibt beim Ziehen der Kontur sichtbar. Der Rand lässt sich auch im Gitter direkt greifen.
+
 7.10 – Zurück zum Startpunkt schließt die Kissenkontur und öffnet das Wölbungsgitter. In der Vorschau füllt das Motiv auch die erweiterte flache Mitte vor dem Schließen des Umrisses.
 
 7.09 – Außenkontur des Kissens abschnittsweise zeichnen und einzelne Schritte zurücknehmen. Eine geschlossene Kontur lässt sich an jeder Stelle lokal nach innen oder außen ziehen.
