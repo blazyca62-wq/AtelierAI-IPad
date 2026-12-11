@@ -1,3 +1,7 @@
+AtelierAI iPad 7.23 – Seitengitter und Wölbungslinien
+
+Das Gitter reicht bis zum Umriss. Wölbungslinien können bei geschlossener Kontur gezeichnet werden.
+
 AtelierAI iPad 7.22 – Gitter zwischen Flächen
 
 Das Wölbungsgitter verbindet gegenüberliegende Kanten benachbarter Flächen.

@@ -380,8 +380,8 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function rayExit(polygon,cx,cy,dx,dy) {
-    let far=0;
+  function rayExit(polygon,cx,cy,dx,dy,first=false) {
+    let exit=first?Infinity:0;
     for (let i=0;i<polygon.length;i++) {
       const [x,y]=polygon[i], [nx,ny]=polygon[(i+1)%polygon.length];
       const ex=nx-x, ey=ny-y;
@@ -389,9 +389,14 @@ window.AtelierProjection = (() => {
       if (Math.abs(cross)<1e-10) continue;
       const segment=((x-cx)*dy-(y-cy)*dx)/cross;
       if (segment<0||segment>1) continue;
-      far=Math.max(far,((x-cx)*ey-(y-cy)*ex)/cross);
+      const distance=((x-cx)*ey-(y-cy)*ex)/cross;
+      if (first) {
+        if (distance>=0) exit=Math.min(exit,distance);
+      } else {
+        exit=Math.max(exit,distance);
+      }
     }
-    return far;
+    return Number.isFinite(exit)?exit:0;
   }
 
   function pointInContour(path,x,y) {
@@ -780,7 +785,7 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function edgeJoinedGrid({points,middle,flatAreas,path},width,height) {
+  function edgeJoinedGrid({points,middle,flatAreas,path,decorations=[]},width,height) {
     const mix=(a,b,t)=>a.map((value,i)=>value+(b[i]-value)*t);
     const distance=(a,b)=>Math.hypot((a[0]-b[0])*width,(a[1]-b[1])*height);
     const frames=[points,...flatAreas];
@@ -830,6 +835,61 @@ window.AtelierProjection = (() => {
     }
     if (!connections.length) return '';
 
+    const bounds=lineBounds(path);
+    const span=Math.min((bounds.right-bounds.left)*width,(bounds.bottom-bounds.top)*height);
+    const guides=decorations.filter(edit=>edit.kind==='rim'&&edit.strength&&edit.path.length>2).flatMap(edit=>{
+      const vertices=edit.path.map(([x,y])=>[x*width,y*height]);
+      const [x,y]=vertices[0], [endX,endY]=vertices.at(-1);
+      const length=Math.hypot(endX-x,endY-y);
+      if (length<3) return [];
+      const radius=Math.max(2,span*clamp(edit.width*.85,.025,.22));
+      return [{vertices,x,y,ux:(endX-x)/length,uy:(endY-y)/length,radius,strength:edit.strength}];
+    });
+    const bend=(point,t)=>{
+      if (!guides.length||t<=0||t>=1) return point;
+      const x=point[0]*width, y=point[1]*height;
+      let dx=0,dy=0,total=0;
+      for (const guide of guides) {
+        let nearest=guide.radius**2, offset=0;
+        for (let i=1;i<guide.vertices.length;i++) {
+          const [ax,ay]=guide.vertices[i-1], [bx,by]=guide.vertices[i];
+          const vx=bx-ax, vy=by-ay, length=vx*vx+vy*vy;
+          if (!length) continue;
+          const u=clamp(((x-ax)*vx+(y-ay)*vy)/length);
+          const px=ax+u*vx, py=ay+u*vy;
+          const squared=(x-px)**2+(y-py)**2;
+          if (squared>=nearest) continue;
+          nearest=squared;
+          offset=(px-guide.x)*guide.uy-(py-guide.y)*guide.ux;
+        }
+        const u=1-Math.sqrt(nearest)/guide.radius;
+        const weight=u*u*(3-2*u);
+        const shift=clamp(offset,-guide.radius*.65,guide.radius*.65)*guide.strength*weight;
+        dx+=guide.uy*shift;
+        dy-=guide.ux*shift;
+        total+=weight;
+      }
+      const fade=Math.min(1,8*t,8*(1-t))/Math.max(1,total);
+      return [point[0]+fade*dx/width,point[1]+fade*dy/height];
+    };
+    const centers=frames.map(cushionCenter);
+    const rim=(edge,center,divisions)=>{
+      const rays=Array.from({length:25},(_,i)=>{
+        const t=i/24, point=edge(t), origin=center(t);
+        const dx=point[0]-origin[0], dy=point[1]-origin[1];
+        const distance=rayExit(path,...point,dx,dy,true);
+        return [point,[point[0]+dx*distance,point[1]+dy*distance]];
+      });
+      const across=(u,v)=>{
+        const index=Math.min(23,Math.floor(u*24)), fraction=u*24-index;
+        const start=edge(u);
+        const end=mix(rays[index][1],rays[index+1][1],fraction);
+        return bend(mix(start,end,v),v);
+      };
+      for (let i=0;i<=divisions;i++) curve(v=>across(i/divisions,v),12);
+      for (let i=1;i<=2;i++) curve(u=>across(u,i/3));
+    };
+
     const segments=[];
     const divisions=12;
     const curve=(point,count=24)=>{
@@ -851,14 +911,20 @@ window.AtelierProjection = (() => {
       const rows=used.has(index*4+1)||used.has(index*4+3)?divisions:4;
       for (let i=1;i<columns;i++) curve(v=>surface(i/columns,v));
       for (let i=1;i<rows;i++) curve(u=>surface(u,i/rows));
+      edges[index].forEach((edge,side)=>{
+        if (!used.has(index*4+side)) rim(edge,()=>centers[index],side%2?rows:columns);
+      });
     });
-    for (const {a,b} of connections) {
+    for (const {a,b,i,j} of connections) {
       // The same edge fractions are used on both faces and in the gap.
       for (let i=0;i<=divisions;i++) {
         const t=i/divisions;
-        curve(v=>mix(a(t),b(t),v),1);
+        curve(v=>bend(mix(a(t),b(t),v),v),guides.length?24:1);
       }
-      for (let i=1;i<4;i++) curve(t=>mix(a(t),b(t),i/4));
+      for (let i=1;i<4;i++) curve(t=>bend(mix(a(t),b(t),i/4),i/4));
+      for (const side of [0,1]) {
+        rim(t=>mix(a(side),b(side),t),t=>mix(centers[i],centers[j],t),4);
+      }
     }
     return segments.join('');
   }
@@ -2391,10 +2457,11 @@ window.AtelierProjection = (() => {
       get('line-style').disabled=busy||Boolean(activePointer?.draw);
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      const validCushion=chosen.cushion&&!outlineOpen&&path.length>=3&&points.length===4&&quadInsideContour(points,path)&&allAreasInside(path)&&flatAreas.every(validNewArea);
+      const closedCushion=chosen.cushion&&!outlineOpen&&path.length>=3;
+      const validCushion=closedCushion&&validCushionFrame(points)&&allAreasInside(path)&&flatAreas.every(validNewArea);
       for (const button of cushionSteps) {
         const step=button.dataset.cushionStep;
-        button.disabled=busy||((step==='rim'||step==='mesh')&&!validCushion)||(step==='outline-adjust'&&(outlineOpen||path.length<3));
+        button.disabled=busy||(step==='rim'&&!closedCushion)||(step==='mesh'&&!(flatAreas.length?closedCushion:validCushion))||(step==='outline-adjust'&&(outlineOpen||path.length<3));
         button.setAttribute('aria-pressed',String(step===get('cushion-edit').value));
       }
       const autoAvailable=Boolean(references[referenceSelect.value]||(referenceSelect.value==='scene'&&behind));
@@ -2403,7 +2470,7 @@ window.AtelierProjection = (() => {
       get('auto-cushion').textContent=autoPicking?'Erkennung abbrechen':'Kissen automatisch erkennen';
       get('auto-cushion').disabled=busy||!autoAvailable||Boolean(activePointer);
       get('auto-cushion').setAttribute('aria-pressed',String(autoPicking));
-      const showMesh=validCushion&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoOnly;
+      const showMesh=(flatAreas.length?closedCushion:validCushion)&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoOnly;
       const showGrips=showMesh&&meshEditing()&&!flatAreas.length;
       const showAreas=areaEditing()&&!autoOnly;
       get('area-options').hidden=!showAreas;
@@ -2652,8 +2719,7 @@ window.AtelierProjection = (() => {
         }
         const underlay=choice==='scene'?behind:referenceImage;
         const upperReference=choice==='scene'?ahead:null;
-        if (current.cushion&&current.flatAreas.length&&!outlineOpen&&current.path.length>=3&&
-            polygonInsideContour(middlePolygon(),current.path)) {
+        if (current.cushion&&current.flatAreas.length&&!outlineOpen&&current.path.length>=3&&validCushionFrame(current.points)) {
           const guide=get('show-mesh').checked;
           const liveGuide=rimEditing()&&decorationDraft.length>2
             ? {kind:'rim',path:decorationDraft,...foldControls()}:null;
@@ -2667,6 +2733,7 @@ window.AtelierProjection = (() => {
           const clipPath=edgeGrid?'polygon('+settings.path.map(([x,y])=>(x*100)+'% '+(y*100)+'%').join(',')+')':'';
           if (!edgeGrid&&joinedView?.edgeGrid) joinedGridPath.removeAttribute('d');
           joinedView={settings,underlay,upper:upperReference,guide,edgeGrid,clipPath,opacity:choice==='none'?1:Number(opacity.value)/100};
+          if (liveGuide&&joinedJob?.tracing) joinedJob=null;
           joinedPending={settings,light:joinedLight,guide:guide&&!edgeGrid};
           drawJoinedPreview();
           if (!joinedFrame) joinedFrame=requestAnimationFrame(advanceJoinedPreview);
