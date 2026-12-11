@@ -1,3 +1,5 @@
+6.93 – Beim Gesicht lassen sich Augen und Mund mit frei gezeichneten Konturen aussparen. Auf Kugeln und frei gezeichneten Silhouetten sind mehrere Wölbungspunkte mit individuellem Radius und eigener Wölbung möglich.
+
 6.92 – Kugel → Gesicht mit Muster beziehen: Umriss zeichnen, dann die Referenzpunkte an Augen, Nasenspitze und Mundmitte ausrichten. Augen und Lippen optional aussparen und das Licht der gewählten Vorlage übernehmen.
 
 6.91 – Kugel → Flache Mitte, gewölbte Ränder: Außenkontur zeichnen, dann die vier Ecken der flachen Mitte verschieben. Wölbung und räumliches Licht wirken auf den umlaufenden Rand.
