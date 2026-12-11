@@ -1210,6 +1210,31 @@ window.AtelierProjection = (() => {
     return true;
   }
 
+  function cleanOutlineClosure(contour,width,height) {
+    if (simpleOutline(contour)||contour.length<5) return contour;
+    const start=contour[0], end=contour.at(-1);
+    const distance=(a,b)=>Math.hypot((a[0]-b[0])*width,(a[1]-b[1])*height);
+    const reach=Math.min(width,height)*.06;
+    if (distance(start,end)>reach) return contour;
+    const cross=(ax,ay,bx,by)=>ax*by-ay*bx;
+    for (let i=0;i+3<contour.length&&distance(contour[i],start)<reach;i++) {
+      const [ax,ay]=contour[i], [bx,by]=contour[i+1];
+      for (let j=contour.length-2;j>i+1&&distance(contour[j+1],end)<reach;j--) {
+        const [cx,cy]=contour[j], [dx,dy]=contour[j+1];
+        const denominator=cross(bx-ax,by-ay,dx-cx,dy-cy);
+        if (!denominator) continue;
+        const t=cross(cx-ax,cy-ay,dx-cx,dy-cy)/denominator;
+        const u=cross(cx-ax,cy-ay,bx-ax,by-ay)/denominator;
+        if (t<=0||t>=1||u<=0||u>=1) continue;
+        const intersection=[ax+t*(bx-ax),ay+t*(by-ay)];
+        if (distance(intersection,start)>reach) continue;
+        const joined=[intersection,...contour.slice(i+1,j+1)];
+        if (simpleOutline(joined)) return joined;
+      }
+    }
+    return contour;
+  }
+
   function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange,cushionEdit=null}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
@@ -1308,6 +1333,7 @@ window.AtelierProjection = (() => {
       </div>
       <div class="geometry-options" data-area-options hidden>
         <button type="button" class="secondary" data-add-area aria-pressed="false">Fläche hinzufügen</button>
+        <button type="button" class="secondary" data-suggest-area>Fläche automatisch setzen</button>
         <button type="button" class="secondary" data-remove-area>Fläche löschen</button>
       </div>
       <div class="geometry-options" data-mesh-options hidden>
@@ -1507,7 +1533,7 @@ window.AtelierProjection = (() => {
       const start=candidate[0];
       let end=candidate.length;
       while (end>3&&Math.hypot((candidate[end-1][0]-start[0])*w,(candidate[end-1][1]-start[1])*h)<3) end--;
-      const contour=candidate.slice(0,end);
+      const contour=cleanOutlineClosure(candidate.slice(0,end),w,h);
       if (!simpleOutline(contour)||!contourRows(contour,w,h).some(row=>row[1]-row[0]>=2)) {
         get('hint').textContent='Die Kontur kreuzt sich oder ist zu klein. Nimm den letzten Abschnitt zurück und zeichne ihn neu.';
         return false;
@@ -1580,15 +1606,45 @@ window.AtelierProjection = (() => {
       return false;
     }
 
-    function suggestedArea([x,y]) {
-      const {left,right,top,bottom}=lineBounds(path);
-      for (const size of [.18,.12,.08,.04]) {
-        const dx=(right-left)*size/2, dy=(bottom-top)*size/2;
-        const area=[[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]];
-        if (fitsOtherAreas(area,-1)) return area;
-      }
-      return null;
+    function setAdditionalArea(area) {
+      if (!area||!makeSpaceForArea(area)) return false;
+      flatAreas=[...flatAreas,area];
+      selectedArea=flatAreas.length-1;
+      addingArea=false;
+      get('show-mesh').checked=true;
+      return true;
     }
+
+    function areaAt([x,y],size) {
+      const {left,right,top,bottom}=lineBounds(path);
+      const dx=(right-left)*size/2, dy=(bottom-top)*size/2;
+      return [[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]];
+    }
+
+    function setAreaAt(point) {
+      return [.18,.12,.08,.04].some(size=>setAdditionalArea(areaAt(point,size)));
+    }
+
+    get('suggest-area').onclick=()=>{
+      if (busy||activePointer||path.length<3||outlineOpen) return;
+      const {left,right,top,bottom}=lineBounds(path);
+      const center=cushionCenter(points);
+      const candidates=[];
+      for (let row=1;row<=7;row++) {
+        for (let col=1;col<=7;col++) {
+          const point=[left+(right-left)*col/8,top+(bottom-top)*row/8];
+          if (pointInContour(path,...point)) candidates.push(point);
+        }
+      }
+      const distance=point=>Math.hypot((point[0]-center[0])*w,(point[1]-center[1])*h);
+      candidates.sort((a,b)=>distance(b)-distance(a));
+      const oldPoints=points;
+      const success=[.28,.22,.16,.1,.06].some(size=>candidates.some(point=>setAdditionalArea(areaAt(point,size))));
+      update();
+      if (!success) get('hint').textContent='Innerhalb dieser Kontur ist kein Platz für eine weitere Fläche. Verkleinere die blaue Mitte oder korrigiere den Umriss.';
+      else if (points!==oldPoints) get('hint').textContent='Zweite Fläche gesetzt. Die erste Fläche wurde angepasst. Du kannst nun die goldenen Eckpunkte ziehen.';
+      else get('hint').textContent='Fläche gesetzt. Ziehe die goldenen Eckpunkte auf die gewünschte Stelle.';
+    };
     get('add-area').onclick=()=>{
       if (busy||activePointer) return;
       addingArea=!addingArea;
@@ -1963,10 +2019,10 @@ window.AtelierProjection = (() => {
       get('line-style').disabled=busy||Boolean(activePointer?.draw);
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      const validCushion=chosen.cushion&&!outlineOpen&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path)&&allAreasInside(path)&&flatAreas.every(validNewArea);
+      const validCushion=chosen.cushion&&!outlineOpen&&path.length>=3&&points.length===4&&quadInsideContour(points,path)&&allAreasInside(path)&&flatAreas.every(validNewArea);
       for (const button of cushionSteps) {
         const step=button.dataset.cushionStep;
-        button.disabled=busy||((step==='rim'||step==='mesh')&&!validCushion)||(step==='outline-adjust'&&(outlineOpen||path.length<3))||(step==='flat-areas'&&path.length<3);
+        button.disabled=busy||((step==='rim'||step==='mesh')&&!validCushion)||(step==='outline-adjust'&&(outlineOpen||path.length<3));
         button.setAttribute('aria-pressed',String(step===get('cushion-edit').value));
       }
       const autoAvailable=Boolean(references[referenceSelect.value]||(referenceSelect.value==='scene'&&behind));
@@ -1979,6 +2035,7 @@ window.AtelierProjection = (() => {
       get('area-options').hidden=!showAreas;
       get('add-area').disabled=busy||Boolean(activePointer);
       get('add-area').setAttribute('aria-pressed',String(addingArea&&showAreas));
+      get('suggest-area').disabled=busy||Boolean(activePointer)||outlineOpen||path.length<3;
       get('remove-area').disabled=busy||Boolean(activePointer)||selectedArea<0;
       get('outline-options').hidden=autoPicking||(!outlineDrawing()&&!outlinePulling());
       get('outline-width-option').hidden=!outlinePulling();
@@ -2178,7 +2235,7 @@ window.AtelierProjection = (() => {
             : 'Zeichne den gewellten Saum. Unter Falten einzeln kannst du den Verlauf jeder Falte anpassen.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
-        : areaEditing()?addingArea?'Tippe für eine kleine Fläche oder ziehe sie in der gewünschten Größe auf.':'Tippe eine Fläche an und ziehe ihre Ecken. Mit „Fläche hinzufügen“ setzt du die nächste.'
+        : areaEditing()?addingArea?'Tippe für eine kleine Fläche oder ziehe sie in der gewünschten Größe auf.':'Setze eine Fläche automatisch oder von Hand. Tippe auf eine vorhandene Fläche, um ihre Ecken zu verschieben.'
         : meshEditing()&&flatAreas.length?'Die Wölbung stellt die Übergänge zwischen den flachen Flächen ein.'
         : meshEditing()?showMesh?addingGrip?'Tippe zwischen flacher Mitte und Außenkontur, um einen Punkt zu setzen.':'Ziehe einen Punkt in die gewünschte Richtung. Wähle einen Punkt aus, um ihn zu löschen.':'Blende das Gitter ein, um die Wölbung zu formen.'
         : isEdge
@@ -2267,7 +2324,15 @@ window.AtelierProjection = (() => {
       detectingCushion=false;
       addingMiddle=false;
       addingArea=false;
-      if (button.dataset.cushionStep==='flat-areas'&&outlineOpen&&!closeOutline()) return;
+      if (button.dataset.cushionStep==='flat-areas') {
+        if (path.length<3) {
+          get('cushion-edit').value='outline';
+          update();
+          get('hint').textContent='Zeichne zuerst den gemeinsamen Umriss und tippe auf „Kontur schließen“.';
+          return;
+        }
+        if (outlineOpen&&!closeOutline()) return;
+      }
       get('cushion-edit').value=button.dataset.cushionStep;
       update();
     };
@@ -2627,13 +2692,8 @@ window.AtelierProjection = (() => {
           const box=stage.getBoundingClientRect();
           const [x,y]=position(event);
           const tap=Math.hypot((x-start[0])*box.width,(y-start[1])*box.height)<10;
-          const candidate=tap?suggestedArea(start):areaDraft;
-          if (candidate&&makeSpaceForArea(candidate)) {
-            flatAreas=[...flatAreas,candidate];
-            selectedArea=flatAreas.length-1;
-            addingArea=false;
-            get('show-mesh').checked=true;
-          }
+          if (tap) setAreaAt(start);
+          else setAdditionalArea(areaDraft);
         }
         areaDraft=null;
         update();

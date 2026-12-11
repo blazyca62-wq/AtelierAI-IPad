@@ -1,3 +1,5 @@
+7.16 – Mit „Fläche automatisch setzen“ schlägt Atelier eine weitere flache Fläche innerhalb des vorhandenen Umrisses vor. Beim Antippen probiert Atelier kleinere Flächen, wenn für die erste Größe kein Platz ist.
+
 7.15 – Das Gitter bleibt beim Einrichten zusätzlicher flacher Flächen sichtbar. Neue Flächen können angetippt oder aufgezogen werden. Bei Bedarf verkleinert Atelier die erste flache Fläche, damit beide Platz haben.
 
 7.14 – Mehrere flache Flächen innerhalb einer Kissenkontur. Weitere Flächen aufziehen, Ecken anpassen und ein Motiv durchgehend über die gerundeten Zwischenräume projizieren. Die Flächen werden für die Weiterbearbeitung gespeichert.
@@ -1267,3 +1269,5 @@ AtelierAI 3.46 – Werkzeugmenü öffnet sich jetzt über der linken Bildspalte 
 
 
 5.93: KI-Studio – aktive Ebene bearbeiten (img2img). Neues Scriptable-Script erforderlich. Aktive Ebene wird im Projektkoordinatensystem gerendert, proportional skaliert und gepolstert. Rückgabe muss dieselben KI-Bildmaße haben; optional wird die originale Alpha-Maske wieder angewendet. Übernahme als zusätzliche Ebene direkt über der Quelle. Original bleibt erhalten (optional ausgeblendet). Projektweite Licht-/Mischeffekte werden nicht in die Eingabe eingebrannt. Kein automatischer Übersetzer; englische Zusatzvorlagen. Kein iPad-Laufzeittest.
+
+Die Flächenbearbeitung zeigt bei fehlender Kontur den nächsten Schritt an. Kleine Überlappungen am Start und Ende eines gezeichneten Umrisses werden beim Schließen entfernt.
