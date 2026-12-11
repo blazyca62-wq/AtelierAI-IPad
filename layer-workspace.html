@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 6.93</title>
+  <title>AtelierAI iPad 6.95</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -20467,7 +20467,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         :chosenIndex>=0?chosenIndex:backgroundIndex>=0?backgroundIndex:'scene';
       const references=targets.map(target=>({
         name:target.layerIndex<0?'Hintergrund':(target.layerIndex+1)+'. '+target.layer.name,
-        draw:(ctx,w,h)=>drawPlacedStudyLayer(ctx,target.layer,target.layerIndex,w,h)
+        draw:(ctx,w,h)=>drawPlacedStudyLayer(ctx,target.layer,target.layerIndex,w,h),
+        texture:()=>{
+          const material=canvas(target.layer.image.width,target.layer.image.height);
+          drawStudyLayer(material.getContext('2d'),target.layer,0,0,material.width,material.height);
+          return material;
+        }
       }));
       window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references,referenceChoice,
         onReferenceChange:choice=>{

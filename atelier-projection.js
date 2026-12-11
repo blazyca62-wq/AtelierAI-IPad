@@ -93,13 +93,21 @@ window.AtelierProjection = (() => {
     output[i+3]=a;
   }
 
+  const surfaceNames={
+    box:['Oberseite','Vorderseite','Rechte Seite'],
+    room:['Rückwand','Linke Wand','Rechte Wand','Decke','Boden']
+  };
+
   function renderSurfaces(input,output,settings) {
     const {width,height,data} = output;
     const inverse = window.AtelierGeometry.frameInverse;
-    for (const [indices,atlas,shade=1] of layouts[settings.mode].faces) {
+    const faces=layouts[settings.mode].faces;
+    for (const [index,[indices,atlas,shade=1]] of faces.entries()) {
+      const assigned=settings.surfaceInputs?.[index];
+      const texture=assigned||input;
       const quad = indices.map(index=>settings.points[index]);
       const m = inverse(quad);
-      const [u0,v0,u1,v1] = settings.repeat ? rect : atlas;
+      const [u0,v0,u1,v1] = assigned||settings.repeat ? rect : atlas;
       const xs = quad.map(([x])=>x), ys = quad.map(([,y])=>y);
       const left = Math.max(0,Math.floor(Math.min(...xs)*width));
       const right = Math.min(width,Math.ceil(Math.max(...xs)*width));
@@ -114,7 +122,7 @@ window.AtelierProjection = (() => {
           const u = (m[0]*px+m[1]*py+m[2])/d;
           const v = (m[3]*px+m[4]*py+m[5])/d;
           if (u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8) continue;
-          sample(input,data,(y*width+x)*4,u0+clamp(u)*(u1-u0),v0+clamp(v)*(v1-v0),settings.shade?shade:1);
+          sample(texture,data,(y*width+x)*4,u0+clamp(u)*(u1-u0),v0+clamp(v)*(v1-v0),settings.shade?shade:1);
         }
       }
     }
@@ -123,20 +131,34 @@ window.AtelierProjection = (() => {
   function curvatureField(zones,width,height) {
     const unit=Math.min(width,height);
     const prepared=zones.map(zone=>({
-      x:zone.x*width,y:zone.y*height,radius:zone.radius*unit,value:zone.value
+      x:zone.x*width,y:zone.y*height,radius:zone.radius*unit,value:zone.value,pointed:zone.shape==='pointed'
     }));
+    const result={amount:0,offsetU:0,offsetV:0,light:1};
     return (index,base)=>{
       const pixel=index/4, x=pixel%width+.5, y=Math.floor(pixel/width)+.5;
-      let total=0, sum=0;
+      let total=0, sum=0, shiftX=0, shiftY=0, relief=0;
       for (const zone of prepared) {
         const dx=x-zone.x, dy=y-zone.y;
         if (Math.abs(dx)>=zone.radius||Math.abs(dy)>=zone.radius) continue;
-        const t=clamp((1-Math.hypot(dx,dy)/zone.radius)/.6);
-        const weight=t*t*(3-2*t);
+        const distance=Math.hypot(dx,dy);
+        const falloff=clamp(1-distance/zone.radius);
+        const t=clamp(falloff/.6);
+        const weight=zone.pointed&&zone.value>0?falloff*falloff:t*t*(3-2*t);
+        if (zone.pointed&&distance>0) {
+          const strength=zone.value*weight;
+          shiftX-=dx*strength*.62;
+          shiftY-=dy*strength*.62;
+          relief+=strength*(-.52*dx-.74*dy)/distance*.42;
+        }
         sum+=zone.value*weight;
         total+=weight;
       }
-      return (base*Math.max(0,1-total)+sum)/Math.max(1,total);
+      const divisor=Math.max(1,total);
+      result.amount=(base*Math.max(0,1-total)+sum)/divisor;
+      result.offsetU=shiftX/(width*divisor);
+      result.offsetV=shiftY/(height*divisor);
+      result.light=1+relief/divisor;
+      return result;
     };
   }
 
@@ -145,14 +167,15 @@ window.AtelierProjection = (() => {
     const cos=Math.cos(tilt), sin=Math.sin(tilt);
     const field=zones.length?curvatureField(zones,width,height):null;
     return (index,nx,ny,nz,flatU,flatV)=>{
-      const amount=field?field(index,curvature):curvature;
+      const local=field?.(index,curvature);
+      const amount=local?.amount??curvature;
       const latitude=Math.asin(clamp(ny*cos+nz*sin,-1,1));
       const longitude=Math.atan2(nx,nz*cos-ny*sin);
       const sphereU=.5+longitude/TAU, sphereV=.5+latitude/Math.PI;
-      const u=flatU+(sphereU-flatU)*amount+rotation;
-      const v=flatV+(sphereV-flatV)*amount;
+      const u=clamp(flatU+(sphereU-flatU)*amount+(local?.offsetU??0))+rotation;
+      const v=flatV+(sphereV-flatV)*amount+(local?.offsetV??0);
       const shadow=shade ? .54*(1-clamp(-.38*nx-.43*ny+.81*nz))*amount : 0;
-      sample(input,data,index,((u%1)+1)%1,v,1-shadow,true);
+      sample(input,data,index,((u%1)+1)%1,v,(1-shadow)*(shade?(local?.light??1):1),true);
     };
   }
 
@@ -538,6 +561,91 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function contourMask(paths,width,height) {
+    if (!paths.length) return null;
+    const mask=new Uint8Array(width*height);
+    for (const path of paths) {
+      contourRows(path,width,height).forEach((row,y)=>{
+        for (let i=0;i+1<row.length;i+=2) {
+          const left=clamp(Math.ceil(row[i]-.5),0,width), right=clamp(Math.ceil(row[i+1]-.5),0,width);
+          if (left<right) mask.fill(1,y*width+left,y*width+right);
+        }
+      });
+    }
+    return mask;
+  }
+
+  function applyFold(result,fold,protectedPixels) {
+    const {width,height,data}=result;
+    const radius=Math.max(2,fold.width*Math.min(width,height)/2);
+    const outline=lineBounds(fold.path);
+    const x0=Math.max(0,Math.floor(outline.left*width-radius));
+    const x1=Math.min(width,Math.ceil(outline.right*width+radius));
+    const y0=Math.max(0,Math.floor(outline.top*height-radius));
+    const y1=Math.min(height,Math.ceil(outline.bottom*height+radius));
+    const stride=x1-x0, size=stride*(y1-y0);
+    const nearest=new Float32Array(size).fill(radius*radius);
+    const dxField=new Float32Array(size), dyField=new Float32Array(size), relief=new Float32Array(size);
+    for (let i=1;i<fold.path.length;i++) {
+      const a=fold.path[i-1], b=fold.path[i];
+      const ax=a[0]*width, ay=a[1]*height, bx=b[0]*width, by=b[1]*height;
+      const vx=bx-ax, vy=by-ay, length=Math.hypot(vx,vy);
+      if (length<.5) continue;
+      const startX=Math.max(x0,Math.floor(Math.min(ax,bx)-radius));
+      const endX=Math.min(x1,Math.ceil(Math.max(ax,bx)+radius));
+      const startY=Math.max(y0,Math.floor(Math.min(ay,by)-radius));
+      const endY=Math.min(y1,Math.ceil(Math.max(ay,by)+radius));
+      const nx=-vy/length, ny=vx/length;
+      for (let y=startY;y<endY;y++) {
+        for (let x=startX;x<endX;x++) {
+          const rx=x+.5-ax, ry=y+.5-ay;
+          const along=clamp((rx*vx+ry*vy)/(length*length));
+          const dx=rx-vx*along, dy=ry-vy*along;
+          const distance=dx*dx+dy*dy, k=(y-y0)*stride+x-x0;
+          if (distance>=nearest[k]) continue;
+          nearest[k]=distance;
+          const influence=(1-Math.sqrt(distance)/radius)**2*fold.strength;
+          const across=dx*nx+dy*ny;
+          dxField[k]=nx*across*influence*fold.sign*.75;
+          dyField[k]=ny*across*influence*fold.sign*.75;
+          relief[k]=influence*fold.sign*(.23*across/radius+.12);
+        }
+      }
+    }
+    const input={width,height,data:new Uint8ClampedArray(data)};
+    for (let y=y0;y<y1;y++) {
+      for (let x=x0;x<x1;x++) {
+        const k=(y-y0)*stride+x-x0, index=y*width+x;
+        if (!data[index*4+3]||protectedPixels?.[index]||nearest[k]>=radius*radius) continue;
+        const u=(x+.5+dxField[k])/width, v=(y+.5+dyField[k])/height;
+        sample(input,data,index*4,clamp(u),clamp(v),1+relief[k]);
+        // Keep the projection silhouette and existing transparent details.
+        data[index*4+3]=input.data[index*4+3];
+      }
+    }
+  }
+
+  function finishProjection(result,{decorations,referenceLight},reference) {
+    const {width,height,data}=result;
+    const maskFor=kind=>contourMask(decorations.filter(edit=>edit.kind===kind).map(edit=>edit.path),width,height);
+    const protectedPixels=maskFor('protect');
+    for (const fold of decorations.filter(edit=>edit.kind==='fold')) applyFold(result,fold,protectedPixels);
+    const occlusion=maskFor('occlude');
+    if (!occlusion&&!(reference&&referenceLight)) return;
+    const guide=reference?.data;
+    for (let i=0;i<width*height;i++) {
+      const k=i*4;
+      if (occlusion?.[i]) {data[k+3]=0;continue;}
+      if (!data[k+3]||!guide?.[k+3]||!referenceLight) continue;
+      const value=(.2126*guide[k]+.7152*guide[k+1]+.0722*guide[k+2])/255;
+      const peak=Math.max(1,data[k],data[k+1],data[k+2]);
+      const gain=Math.min(255/peak,1+(value-.5)*referenceLight);
+      data[k]*=gain;
+      data[k+1]*=gain;
+      data[k+2]*=gain;
+    }
+  }
+
   function extendPath(path,point,straightStart) {
     const base=straightStart===null?path:path.slice(0,straightStart);
     const last=base[base.length-1];
@@ -593,10 +701,33 @@ window.AtelierProjection = (() => {
         <label data-curvature-option>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
           <output data-curvature-value>100 %</output></label>
       </div>
+      <div class="geometry-options" data-material-options hidden>
+        <label><input type="checkbox" data-material-edit> Bilder je Fläche</label>
+        <label data-material-face-option hidden>Fläche <select data-material-face></select></label>
+        <label data-material-source-option hidden>Bild aus Ebene <select data-material-source></select></label>
+      </div>
+      <div class="geometry-options">
+        <label>Oberfläche <select data-decoration>
+          <option value="">Geometrie einstellen</option>
+          <option value="fold">Falte zeichnen</option>
+          <option value="protect">Motiv vor Falten schützen</option>
+          <option value="occlude">Vordergrund aussparen</option>
+        </select></label>
+        <label data-fold-kind-option hidden>Falte <select data-fold-kind>
+          <option value="out">Wulst nach außen</option><option value="in">Falz nach innen</option>
+        </select></label>
+        <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"></label>
+        <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="65"></label>
+        <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
+        <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
+      </div>
       <div class="geometry-options" data-local-options hidden>
         <label><input type="checkbox" data-local-edit> Wölbungspunkte setzen</label>
         <label data-local-controls hidden>Punkt <select data-local-select></select></label>
         <label data-local-radius-option hidden>Radius <input data-local-radius type="range" min="2" max="60" value="18"><output data-local-radius-value>18 %</output></label>
+        <label data-local-shape-option hidden>Form am Punkt <select data-local-shape>
+          <option value="round">Rund</option><option value="pointed">Spitz</option>
+        </select></label>
         <label data-local-amount-option hidden>Wölbung am Punkt <input data-local-amount type="range" min="0" max="100" value="0"><output data-local-amount-value>0 %</output></label>
         <button type="button" class="secondary" data-local-delete hidden>Punkt löschen</button>
       </div>
@@ -695,17 +826,25 @@ window.AtelierProjection = (() => {
         get('local-select').value=String(index);
         get('local-radius').value=Math.round(zone.radius*100);
         get('local-amount').value=Math.round(zone.value*100);
+        get('local-shape').value=zone.shape??'round';
       }
     }
     get('local-select').addEventListener('change',()=>{selectZone(Number(get('local-select').value));update();});
     function updateZone() {
       if (!zones[activeZone]) return;
       zones=zones.map((zone,i)=>i===activeZone?{...zone,
-        radius:Number(get('local-radius').value)/100,value:Number(get('local-amount').value)/100}:zone);
+        radius:Number(get('local-radius').value)/100,value:Number(get('local-amount').value)/100,
+        shape:get('local-shape').value}:zone);
       update();
     }
     get('local-radius').addEventListener('input',updateZone);
     get('local-amount').addEventListener('input',updateZone);
+    get('local-shape').addEventListener('change',()=>{
+      if (get('local-shape').value==='pointed'&&Number(get('local-amount').value)===0) {
+        get('local-amount').value=70;
+      }
+      updateZone();
+    });
     get('local-delete').onclick=()=>{
       zones=zones.filter((_,i)=>i!==activeZone);
       selectZone(Math.min(activeZone,zones.length-1));
@@ -723,8 +862,52 @@ window.AtelierProjection = (() => {
       path=sectionHistory.pop();
       update();
     };
+    let decorations=[], decorationDraft=[], surfaceChoices=[];
+    const previewMaterials=new Map();
+    const decorationMode=()=>get('decoration').value;
+    const materialFace=get('material-face'), materialSource=get('material-source');
+    materialSource.add(new Option('Gewähltes Motiv',''));
+    references.forEach((reference,index)=>{
+      if (reference.texture) materialSource.add(new Option(reference.name,String(index)));
+    });
+    function updateMaterials() {
+      const names=surfaceNames[mode.value]||[];
+      const visible=names.length>0&&materialSource.options.length>1;
+      get('material-options').hidden=!visible;
+      const editing=visible&&get('material-edit').checked;
+      get('material-face-option').hidden=!editing;
+      get('material-source-option').hidden=!editing;
+      if (materialFace.options.length!==names.length) {
+        materialFace.replaceChildren(...names.map((name,i)=>new Option(name,String(i))));
+      }
+      materialSource.value=surfaceChoices[Number(materialFace.value)]??'';
+    }
+    materialFace.addEventListener('change',update);
+    materialSource.addEventListener('change',()=>{
+      surfaceChoices[Number(materialFace.value)]=materialSource.value;
+      update();
+    });
+    get('decoration-undo').onclick=()=>{
+      if (busy||activePointer) return;
+      decorations=decorations.slice(0,-1);
+      update();
+    };
+    function surfaceInputs(full) {
+      return surfaceChoices.map(choice=>{
+        const reference=references[choice];
+        if (!reference?.texture) return null;
+        if (!full&&previewMaterials.has(choice)) return previewMaterials.get(choice);
+        const source=reference.texture();
+        const scale=full?1:Math.min(1,900/Math.max(source.width,source.height));
+        const texture=pixels(source,Math.max(1,Math.round(source.width*scale)),
+          Math.max(1,Math.round(source.height*scale)));
+        if (!full) previewMaterials.set(choice,texture);
+        return texture;
+      });
+    }
     const settings=()=>({
-      mode:mode.value, points, center,
+      mode:mode.value, points, center, decorations,
+      referenceLight:Number(get('reference-light').value)/100,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       curvature:+get('curvature').value/100,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
@@ -733,7 +916,7 @@ window.AtelierProjection = (() => {
       side:mode.value==='edge'&&!inside()?edgeSide(path,get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
-    function paint(target,chosen,input,placedPixels,inputBounds=textureBounds,faceReference=null) {
+    function paint(target,chosen,input,placedPixels,inputBounds=textureBounds,faceReference=null,full=false) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
       if (chosen.face) renderFace(input,result,chosen,faceReference);
       else if (chosen.cushion) renderCushion(input,result,chosen);
@@ -741,14 +924,25 @@ window.AtelierProjection = (() => {
       else if (chosen.mode==='sphere') renderSphere(input,result,chosen);
       else if (chosen.inside) renderContour(input,result,chosen.path,inputBounds);
       else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen);
-      else renderSurfaces(input,result,chosen);
+      else renderSurfaces(input,result,{...chosen,surfaceInputs:surfaceInputs(full)});
+      if (chosen.decorations.length||chosen.referenceLight) finishProjection(result,chosen,faceReference);
       target.putImageData(result,0,0);
     }
 
     function update() {
       const chosen=settings(), isEdge=chosen.mode==='edge', sphere=chosen.mode==='sphere';
       const faces=layouts[chosen.mode]?.faces || [];
-      const align=faces.length>0&&get('align').checked;
+      const decorating=Boolean(decorationMode());
+      const align=!decorating&&faces.length>0&&get('align').checked;
+      updateMaterials();
+      for (const control of ['fold-kind-option','fold-width-option','fold-strength-option']) {
+        get(control).hidden=decorationMode()!=='fold';
+      }
+      get('reference-light-option').hidden=!references.length;
+      get('reference-light').disabled=busy||referenceSelect.value==='none';
+      get('decoration').disabled=busy||Boolean(activePointer);
+      get('decoration-undo').hidden=!decorations.length;
+      get('decoration-undo').disabled=busy||Boolean(activePointer);
       get('alignment').hidden=!faces.length;
       get('axis-option').hidden=!align||chosen.mode!=='plane';
       get('sphere').hidden=!sphere;
@@ -761,7 +955,7 @@ window.AtelierProjection = (() => {
       get('cut-clear').hidden=!cuts[cutRegion()];
       get('local-options').hidden=!canEditZones();
       const showZone=editZones()&&activeZone>=0;
-      for (const control of ['local-controls','local-radius-option','local-amount-option','local-delete']) {
+      for (const control of ['local-controls','local-radius-option','local-shape-option','local-amount-option','local-delete']) {
         get(control).hidden=!showZone;
       }
       get('local-radius-value').value=get('local-radius').value+' %';
@@ -782,8 +976,8 @@ window.AtelierProjection = (() => {
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       const validCushion=chosen.cushion&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path);
-      applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
-      stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped||drawGuidedShape()||Boolean(cutRegion())||editZones());
+      applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped||drawGuidedShape()||Boolean(cutRegion())||editZones()||decorating);
       const lines=get('lines');
       lines.replaceChildren();
       function line(tag,coordinates,inner=false) {
@@ -799,6 +993,12 @@ window.AtelierProjection = (() => {
       }
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
+      if (decorating) {
+        for (const edit of decorations.filter(item=>item.kind===decorationMode())) {
+          line(edit.kind==='fold'?'polyline':'polygon',edit.path,true);
+        }
+        if (decorationDraft.length) line('polyline',decorationDraft,true);
+      }
       if (chosen.face) {
         const region=cutRegion();
         const contour=activePointer?.cut?cutDraft:cuts[region];
@@ -822,14 +1022,18 @@ window.AtelierProjection = (() => {
       });
       if (chosen.cushion&&!drawGuidedShape()&&points.length===4) line('polygon',points,true);
       handles.forEach((handle,i)=>{
-        const point=editZones()||cutRegion()?null:guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
+        const point=decorating||editZones()||cutRegion()?null:guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
         if (!point) return;
         handle.setAttribute('aria-label',chosen.face?faceLabels[i]+' verschieben':sphere&&!chosen.cushion?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
         handle.style.left=point[0]*100+'%';
         handle.style.top=point[1]*100+'%';
       });
-      if (!busy) get('hint').textContent=isEdge
+      if (!busy) get('hint').textContent=decorating
+        ? decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite und Tiefe gelten für den nächsten Strich.'
+          : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
+          : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
+        : isEdge
         ? chosen.inside
           ? 'Umrunde die Fläche. Nach dem Absetzen kannst du freihändig oder mit einer geraden Linie weiterzeichnen.'
           : chosen.side
@@ -863,10 +1067,10 @@ window.AtelierProjection = (() => {
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         const upperReference=choice==='scene'?ahead:null;
-        if (activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()) {
+        if (activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
-          const sourceForLight=current.face&&current.faceLight?underlay:null;
+          const sourceForLight=(current.face&&current.faceLight||current.referenceLight)?underlay:null;
           if (sourceForLight!==lightSource) {
             lightSource=sourceForLight;
             previewLight=lightSource?pixels(lightSource,w,h):null;
@@ -884,6 +1088,9 @@ window.AtelierProjection = (() => {
       points=layouts[mode.value]?.points||[];
       center=[.5,.5];path=[];alignmentLine=[];
       sectionHistory.length=0;
+      decorations=[];decorationDraft=[];surfaceChoices=[];
+      get('decoration').value='';
+      get('material-edit').checked=false;
       zones=[];cuts={};cutDraft=[];
       selectZone(-1);
       get('face-cut').value='';
@@ -929,6 +1136,16 @@ window.AtelierProjection = (() => {
 
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
+      const decoration=decorationMode();
+      if (decoration) {
+        decorationDraft=[position(event).map(value=>clamp(value))];
+        activePointer={id:event.pointerId,decoration,offset:[0,0],
+          previous:{path,points,center,alignmentLine,size:get('size').value,zones,activeZone}};
+        stage.setPointerCapture(event.pointerId);
+        update();
+        event.preventDefault();
+        return;
+      }
       const cut=cutRegion(), local=editZones();
       if (cut||local) {
         const point=position(event).map(value=>clamp(value));
@@ -982,7 +1199,10 @@ window.AtelierProjection = (() => {
     function track(event) {
       if (activePointer?.id!==event.pointerId) return;
       const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
-      if (activePointer.cut) {
+      if (activePointer.decoration) {
+        const next=extendPath(decorationDraft,point,null);
+        if (next!==decorationDraft) {decorationDraft=next;update();}
+      } else if (activePointer.cut) {
         cutDraft=extendPath(cutDraft,point,null);
         update();
       } else if (activePointer.local) {
@@ -1011,7 +1231,7 @@ window.AtelierProjection = (() => {
         const previous=activePointer.previous;
         ({path,points,center,alignmentLine,zones}=previous);
         selectZone(previous.activeZone);
-        cutDraft=[];
+        cutDraft=[];decorationDraft=[];
         get('size').value=previous.size;
       }
       activePointer=null;
@@ -1039,9 +1259,19 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerup',event=>{
       track(event);
       if (activePointer?.id!==event.pointerId) return;
-      const {align,draw,continues,previous,cut,local}=activePointer;
+      const {align,draw,continues,previous,cut,local,decoration}=activePointer;
       if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
+      if (decoration) {
+        const valid=decoration==='fold'?decorationDraft.length>=2
+          :decorationDraft.length>=3&&contourRows(decorationDraft,w,h).some(row=>row[1]-row[0]>=2);
+        if (valid) decorations=[...decorations,{kind:decoration,path:decorationDraft,
+          width:Number(get('fold-width').value)/100,strength:Number(get('fold-strength').value)/100,
+          sign:get('fold-kind').value==='in'?-1:1}];
+        decorationDraft=[];
+        update();
+        return;
+      }
       if (cut) {
         if (cutDraft.length>=3&&contourRows(cutDraft,w,h).some(row=>row[1]-row[0]>=2)) {
           cuts={...cuts,[cut]:cutDraft};
@@ -1080,6 +1310,7 @@ window.AtelierProjection = (() => {
       if (activePointer.draw) path=activePointer.previous.path;
       if (activePointer.align) alignmentLine=[];
       if (activePointer.cut) cutDraft=[];
+      if (activePointer.decoration) decorationDraft=[];
       if (activePointer.local) {
         zones=activePointer.previous.zones;
         selectZone(activePointer.previous.activeZone);
@@ -1104,7 +1335,7 @@ window.AtelierProjection = (() => {
     });
     mode.addEventListener('change',reset);
     get('sphere-shape').addEventListener('change',reset);
-    dialog.addEventListener('input',event=>{if(event.target!==mode) update();});
+    dialog.addEventListener('input',event=>{if(event.target!==mode&&event.target!==materialSource) update();});
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
     dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
@@ -1123,7 +1354,7 @@ window.AtelierProjection = (() => {
         const edgeInput=isEdge&&!chosen.inside?pixels(placed,width,height):null;
         const input=!isEdge||chosen.inside?pixels(source,source.width,source.height):null;
         let lightPixels=null;
-        if (chosen.face&&chosen.faceLight) {
+        if (chosen.face&&chosen.faceLight||chosen.referenceLight) {
           const reference=references[referenceSelect.value];
           if (reference) {
             const fullReference=canvas(width,height);
@@ -1132,7 +1363,7 @@ window.AtelierProjection = (() => {
             lightPixels=refContext.getImageData(0,0,width,height);
           } else if (referenceSelect.value==='scene'&&behind) lightPixels=pixels(behind,width,height);
         }
-        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels);
+        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels,true);
         const name={plane:'Flächenprojektion',sphere:chosen.face?'Gesicht mit Muster':chosen.cushion?'Gewölbte Ränder':chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         await apply(result,name);
         dialog.close();

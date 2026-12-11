@@ -1,3 +1,7 @@
+6.95 – Projektion & Kante: Falten zeichnen, Motivbereiche vor Falten schützen, Vordergrund aussparen und Licht und Schatten von der Vorlage übernehmen. Kasten und Zimmer unterstützen Bilder aus verschiedenen Ebenen je Fläche.
+
+6.94 – Wölbungspunkte können rund oder spitz sein. Für jeden Punkt lassen sich Form, Radius und Stärke wählen. Beim Wechsel von einer flachen Stelle auf „Spitz“ startet die Stärke bei 70 %.
+
 6.93 – Beim Gesicht lassen sich Augen und Mund mit frei gezeichneten Konturen aussparen. Auf Kugeln und frei gezeichneten Silhouetten sind mehrere Wölbungspunkte mit individuellem Radius und eigener Wölbung möglich.
 
 6.92 – Kugel → Gesicht mit Muster beziehen: Umriss zeichnen, dann die Referenzpunkte an Augen, Nasenspitze und Mundmitte ausrichten. Augen und Lippen optional aussparen und das Licht der gewählten Vorlage übernehmen.
