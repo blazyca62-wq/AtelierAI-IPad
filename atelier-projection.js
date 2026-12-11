@@ -629,7 +629,7 @@ window.AtelierProjection = (() => {
     };
   }
 
-  function joinedGuideField(decorations,width,height,span) {
+  function* joinedGuideField(decorations,width,height,span,step) {
     const guides=decorations.filter(edit=>edit.kind==='rim'&&edit.strength&&edit.path.length>2);
     if (!guides.length) return null;
     const dxField=new Float32Array(width*height), dyField=new Float32Array(width*height);
@@ -652,6 +652,7 @@ window.AtelierProjection = (() => {
       const reachSquared=radius*radius;
       // The curve replaces its straight chord, with a smooth falloff across the stroke.
       for (let i=1;i<curve.length;i++) {
+        if (step&&i%8===0) yield;
         const [px,py]=curve[i-1], [qx,qy]=curve[i];
         const vx=qx-px, vy=qy-py, segmentSquared=vx*vx+vy*vy;
         if (!segmentSquared) continue;
@@ -669,22 +670,25 @@ window.AtelierProjection = (() => {
           amount[i]=(px+along*vx-ax)*uy-(py+along*vy-ay)*ux;
         }
       }
-      for (let y=top;y<bottom;y++) for (let x=left;x<right;x++) {
-        const local=(y-top)*stride+x-left;
-        if (nearest[local]>=reachSquared) continue;
-        const t=1-Math.sqrt(nearest[local])/radius;
-        const weight=t*t*(3-2*t);
-        const displacement=clamp(amount[local],-radius*.65,radius*.65)*guide.strength;
-        const i=y*width+x;
-        dxField[i]-=uy*displacement*weight;
-        dyField[i]+=ux*displacement*weight;
-        weights[i]+=weight;
+      for (let y=top;y<bottom;y++) {
+        if (step&&y%step===0) yield;
+        for (let x=left;x<right;x++) {
+          const local=(y-top)*stride+x-left;
+          if (nearest[local]>=reachSquared) continue;
+          const t=1-Math.sqrt(nearest[local])/radius;
+          const weight=t*t*(3-2*t);
+          const displacement=clamp(amount[local],-radius*.65,radius*.65)*guide.strength;
+          const i=y*width+x;
+          dxField[i]-=uy*displacement*weight;
+          dyField[i]+=ux*displacement*weight;
+          weights[i]+=weight;
+        }
       }
     }
     return {dxField,dyField,weights};
   }
 
-  function renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations) {
+  function* renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations,textureBounds=null,step=0) {
     const {width,height,data}=output;
     const bounds=lineBounds(path);
     const left=bounds.left*width, top=bounds.top*height;
@@ -692,7 +696,7 @@ window.AtelierProjection = (() => {
     const span=Math.min(spanX,spanY);
     const radius=span*.085;
     const radiusSquared=radius*radius;
-    const strokeField=joinedGuideField(decorations,width,height,span);
+    const strokeField=yield* joinedGuideField(decorations,width,height,span,step);
     const guideFade=Math.max(1,span*.025);
     const protectedPixels=strokeField?contourMask(decorations.filter(edit=>edit.kind==='protect').map(edit=>edit.path),width,height):null;
     const planes=areas.map((area,i)=>({
@@ -703,6 +707,7 @@ window.AtelierProjection = (() => {
     const rows=contourRows(path,width,height);
     // Each plane stays flat. The product gives one continuous transition field between them.
     for (let y=0;y<height;y++) {
+      if (step&&y%step===0) yield;
       const row=rows[y], py=y+.5;
       for (let i=0;i+1<row.length;i+=2) {
         const first=Math.max(0,Math.ceil(row[i]-.5)), end=Math.min(width,Math.ceil(row[i+1]-.5));
@@ -753,7 +758,9 @@ window.AtelierProjection = (() => {
           }
           const u=clamp((px-left+shiftX)/spanX);
           const v=clamp((py-top+shiftY)/spanY);
-          sample(input,data,offset,u,v,shade?1-.27*curvature*heightField:1);
+          const tx=textureBounds?textureBounds.left+u*(textureBounds.right-textureBounds.left):u;
+          const ty=textureBounds?textureBounds.top+v*(textureBounds.bottom-textureBounds.top):v;
+          sample(input,data,offset,tx,ty,shade?1-.27*curvature*heightField:1);
           if (guide&&(
             (u>0&&u<1&&Math.abs(u*16-Math.round(u*16))*spanX<13)||
             (v>0&&v<1&&Math.abs(v*12-Math.round(v*12))*spanY<10))) {
@@ -767,12 +774,20 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function renderCushion(input,output,{path,points,middle,curvature,shade,decorations,grips,flatAreas=[],meshGuide=null}) {
+  function joinedRender(input,output,settings,bounds,step) {
+    const {path,points,middle,flatAreas,curvature,shade,meshGuide,decorations}=settings;
+    const polygon=middle?.length?middle.map(node=>node.point):points;
+    return renderJoinedCushion(input,output,path,[polygon,...flatAreas],[points,...flatAreas],
+      curvature,shade,meshGuide,decorations,bounds,step);
+  }
+
+  function renderCushion(input,output,settings) {
+    const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[]}=settings;
     const polygon=middle?.length?middle.map(node=>node.point):points;
     if (points.length!==4||!window.AtelierGeometry.validFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
     if (!flatOnly&&flatAreas.length) {
-      renderJoinedCushion(input,output,path,[polygon,...flatAreas],[points,...flatAreas],curvature,shade,meshGuide,decorations);
+      for (const _ of joinedRender(input,output,settings,settings.textureBounds)) {}
       return;
     }
     if (flatOnly&&polygon.length===4) {
@@ -1487,7 +1502,63 @@ window.AtelierProjection = (() => {
     const draftRatio=Math.min(1,420/Math.max(w,h));
     const draft=canvas(Math.max(1,Math.round(w*draftRatio)),Math.max(1,Math.round(h*draftRatio)));
     const draftContext=draft.getContext('2d');
-    const guideCanvas=canvas(w,h), guideContext=guideCanvas.getContext('2d');
+    const joinedRatio=Math.min(1,360/Math.max(w,h));
+    const joinedImage=canvas(Math.max(1,Math.round(w*joinedRatio)),Math.max(1,Math.round(h*joinedRatio)));
+    const joinedGrid=canvas(joinedImage.width,joinedImage.height);
+    const joinedImageContext=joinedImage.getContext('2d'), joinedGridContext=joinedGrid.getContext('2d');
+    let joinedFrame=0, joinedPending=null, joinedJob=null, joinedResult=null, joinedView=null;
+    let joinedReference=null, joinedLight=null;
+
+    function clearJoinedPreview() {
+      if (joinedFrame) cancelAnimationFrame(joinedFrame);
+      joinedFrame=0;joinedPending=null;joinedJob=null;joinedResult=null;joinedView=null;
+    }
+
+    function drawJoinedPreview() {
+      const view=joinedView;
+      if (!view) return;
+      displayContext.clearRect(0,0,w,h);
+      if (view.underlay) displayContext.drawImage(view.underlay,0,0,w,h);
+      if (joinedResult) {
+        displayContext.globalAlpha=view.opacity;
+        displayContext.drawImage(joinedImage,0,0,w,h);
+        displayContext.globalAlpha=1;
+      }
+      if (view.upper) displayContext.drawImage(view.upper,0,0,w,h);
+      if (view.guide&&joinedResult?.grid) displayContext.drawImage(joinedGrid,0,0,w,h);
+    }
+
+    function advanceJoinedPreview() {
+      joinedFrame=0;
+      try {
+        if (!joinedJob&&joinedPending) {
+          const {settings,light,guide}=joinedPending;
+          joinedPending=null;
+          const output=joinedImageContext.createImageData(joinedImage.width,joinedImage.height);
+          const grid=guide?joinedGridContext.createImageData(joinedGrid.width,joinedGrid.height):null;
+          const rows=joinedRender(texture,output,{...settings,meshGuide:grid},textureBounds,10);
+          joinedJob={rows,output,grid,settings,light};
+        }
+        if (!joinedJob) return;
+        const deadline=performance.now()+7;
+        let done=false;
+        do {done=joinedJob.rows.next().done;} while (!done&&performance.now()<deadline);
+        if (done) {
+          const {output,grid,settings,light}=joinedJob;
+          if (settings.decorations.length||settings.referenceLight) finishProjection(output,settings,light);
+          joinedImageContext.putImageData(output,0,0);
+          if (grid) joinedGridContext.putImageData(grid,0,0);
+          joinedResult={grid:Boolean(grid)};
+          joinedJob=null;
+          drawJoinedPreview();
+        }
+      } catch(error) {
+        joinedJob=null;
+        joinedPending=null;
+        get('hint').textContent='Die Vorschau konnte nicht berechnet werden. '+error.message;
+      }
+      if (joinedJob||joinedPending) joinedFrame=requestAnimationFrame(advanceJoinedPreview);
+    }
     let zoom=1, panX=0, panY=0, fitWidth=1, fitHeight=1;
     const touches=new Map();
     let pinch=null;
@@ -2039,7 +2110,7 @@ window.AtelierProjection = (() => {
     function paint(target,chosen,input,placedPixels,inputBounds=textureBounds,faceReference=null,full=false) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
       if (chosen.face) renderFace(input,result,chosen,faceReference);
-      else if (chosen.cushion) renderCushion(input,result,chosen);
+      else if (chosen.cushion) renderCushion(input,result,{...chosen,textureBounds:inputBounds});
       else if (chosen.wrapped) renderWrapped(input,result,chosen);
       else if (chosen.mode==='sphere') renderSphere(input,result,chosen);
       else if (chosen.inside) renderContour(input,result,chosen.path,inputBounds);
@@ -2386,7 +2457,6 @@ window.AtelierProjection = (() => {
       frame=requestAnimationFrame(()=>{
         frame=0;
         const current=settings();
-        displayContext.clearRect(0,0,w,h);
         const choice=references.length?referenceSelect.value:'none';
         const reference=references[choice];
         if (reference!==lastReference) {
@@ -2398,8 +2468,27 @@ window.AtelierProjection = (() => {
           lastReference=reference;
         }
         const underlay=choice==='scene'?behind:referenceImage;
-        if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         const upperReference=choice==='scene'?ahead:null;
+        if (current.cushion&&current.flatAreas.length&&!outlineOpen&&current.path.length>=3&&
+            polygonInsideContour(middlePolygon(),current.path)) {
+          const guide=get('show-mesh').checked;
+          const liveGuide=rimEditing()&&decorationDraft.length>2
+            ? {kind:'rim',path:decorationDraft,...foldControls()}:null;
+          const settings=liveGuide?{...current,decorations:[...current.decorations,liveGuide]}:current;
+          const light=current.referenceLight?underlay:null;
+          if (light!==joinedReference) {
+            joinedReference=light;
+            joinedLight=light?pixels(light,joinedImage.width,joinedImage.height):null;
+          }
+          joinedView={underlay,upper:upperReference,guide,opacity:choice==='none'?1:Number(opacity.value)/100};
+          joinedPending={settings,light:joinedLight,guide};
+          drawJoinedPreview();
+          if (!joinedFrame) joinedFrame=requestAnimationFrame(advanceJoinedPreview);
+          return;
+        }
+        clearJoinedPreview();
+        displayContext.clearRect(0,0,w,h);
+        if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         if ((detectingCushion&&(outlineOpen||path.length<3))||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
@@ -2414,29 +2503,12 @@ window.AtelierProjection = (() => {
             if (useDraft) draftLight??=pixels(lightSource,draft.width,draft.height);
             else previewLight??=pixels(lightSource,w,h);
           }
-          const target=useDraft?draftContext:ctx;
-          const guideEnabled=current.cushion&&!outlineOpen&&current.flatAreas.length&&get('show-mesh').checked&&
-            (meshEditing()||outlinePulling()||areaEditing()||rimEditing());
-          const guide=guideEnabled?target.createImageData(target.canvas.width,target.canvas.height):null;
-          const liveGuide=guideEnabled&&rimEditing()&&decorationDraft.length>2
-            ? {kind:'rim',path:decorationDraft,...foldControls()}:null;
-          const preview=current.cushion&&outlineOpen?{...current,path:[]}:{
-            ...current,meshGuide:guide,decorations:liveGuide?[...current.decorations,liveGuide]:current.decorations
-          };
-          paint(useDraft?draftContext:ctx,preview,
-            texture,flat,textureBounds,useDraft?draftLight:previewLight);
+          const preview=current.cushion&&outlineOpen?{...current,path:[]}:current;
+          paint(useDraft?draftContext:ctx,preview,texture,flat,textureBounds,useDraft?draftLight:previewLight);
           const motifOpacity=choice==='none'?1:Number(opacity.value)/100;
           displayContext.globalAlpha=detectingCushion?motifOpacity*.75:motifOpacity;
           displayContext.drawImage(useDraft?draft:overlay,0,0,w,h);
           displayContext.globalAlpha=1;
-          if (guide) {
-            if (guideCanvas.width!==guide.width||guideCanvas.height!==guide.height) {
-              guideCanvas.width=guide.width;
-              guideCanvas.height=guide.height;
-            }
-            guideContext.putImageData(guide,0,0);
-            displayContext.drawImage(guideCanvas,0,0,w,h);
-          }
         }
         if (upperReference) displayContext.drawImage(upperReference,0,0,w,h);
       });
@@ -2984,7 +3056,7 @@ window.AtelierProjection = (() => {
     dialog.addEventListener('input',event=>{if(event.target!==mode&&event.target!==materialSource) update();});
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
-    dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);observer.disconnect();dialog.remove();},{once:true});
+    dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);clearJoinedPreview();observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
     get('reset').onclick=reset;
     applyButton.onclick=async()=>{
@@ -3010,7 +3082,22 @@ window.AtelierProjection = (() => {
             lightPixels=refContext.getImageData(0,0,width,height);
           } else if (referenceSelect.value==='scene'&&behind) lightPixels=pixels(behind,width,height);
         }
-        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels,true);
+        if (chosen.cushion&&chosen.flatAreas.length) {
+          clearJoinedPreview();
+          const target=result.getContext('2d');
+          const output=target.createImageData(width,height);
+          const work=joinedRender(input,output,chosen,motifBounds(input),12);
+          let done=false;
+          while (!done) {
+            const deadline=performance.now()+9;
+            do {done=work.next().done;} while (!done&&performance.now()<deadline);
+            if (!done) await new Promise(resolve=>requestAnimationFrame(resolve));
+          }
+          if (chosen.decorations.length||chosen.referenceLight) finishProjection(output,chosen,lightPixels);
+          target.putImageData(output,0,0);
+        } else {
+          paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels,true);
+        }
         const name={plane:'Flächenprojektion',sphere:chosen.face?'Gesicht mit Muster':chosen.cushion?'Gewölbte Ränder':chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         const edit=chosen.cushion?{
           version:1,path:chosen.path,points:chosen.points,middle:chosen.middle,flatAreas:chosen.flatAreas,grips:chosen.grips,

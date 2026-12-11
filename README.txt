@@ -1,3 +1,5 @@
+7.19 – Mehrflächen-Projektionen werden in kleinen Abschnitten berechnet. Die letzte fertige Vorschau bleibt beim Bearbeiten sichtbar. Das Raster wird oberhalb des Fotos angezeigt und transparente Außenränder des Motivbilds werden bei der Projektion herausgerechnet.
+
 7.18 – Gezeichnete Wölbungslinien verformen Motiv und Gitter auch bei mehreren flachen Flächen. Die Übergänge zwischen den Flächen werden stärker sichtbar. Die Bögen können auch direkt in die Zwischenräume gezeichnet werden. Das Gitter richtet sich auf jeder flachen Fläche nach deren Kanten und läuft über die Übergänge weiter. Die Vorschau zeigt die Wirkung der Bögen schon beim Zeichnen.
 
 7.17 – Bei einer vorhandenen Kontur bleiben Motiv, Gitter und die Flächenbearbeitung während der automatischen Erkennung sichtbar. „Erkennung abbrechen“ beendet die Auswahl. Eine erneute Erkennung erhält vorhandene Flächen, wenn der neue Umriss sie vollständig enthält.
