@@ -114,6 +114,51 @@ window.AtelierProjection = (() => {
     }
   }
 
+  const verticalSide=side=>side==='left'||side==='right';
+
+  function motifBounds(image) {
+    const {width,height,data}=image;
+    let left=width, right=0, top=height, bottom=0;
+    for (let y=0;y<height;y++) {
+      for (let x=0;x<width;x++) {
+        if (!data[(y*width+x)*4+3]) continue;
+        left=Math.min(left,x);
+        right=Math.max(right,x+1);
+        top=Math.min(top,y);
+        bottom=Math.max(bottom,y+1);
+      }
+    }
+    return right>left ? {left:left/width,right:right/width,top:top/height,bottom:bottom/height} : null;
+  }
+
+  function lineBounds(path) {
+    const bounds={left:1,right:0,top:1,bottom:0};
+    for (const [x,y] of path) {
+      bounds.left=Math.min(bounds.left,x);
+      bounds.right=Math.max(bounds.right,x);
+      bounds.top=Math.min(bounds.top,y);
+      bounds.bottom=Math.max(bounds.bottom,y);
+    }
+    return bounds;
+  }
+
+  function edgeSide(path,requested,bounds,width,height) {
+    if (path.length<2||!bounds) return null;
+    const line=lineBounds(path);
+    const horizontalSpan=(line.right-line.left)*width;
+    const verticalSpan=(line.bottom-line.top)*height;
+    if (requested!=='auto') {
+      return (verticalSide(requested)?verticalSpan:horizontalSpan)>=2 ? requested : null;
+    }
+    if (Math.max(horizontalSpan,verticalSpan)<2) return null;
+    if (verticalSpan>horizontalSpan) {
+      const x=(line.left+line.right)/2;
+      return Math.abs(x-bounds.left)<=Math.abs(x-bounds.right)?'left':'right';
+    }
+    const y=(line.top+line.bottom)/2;
+    return Math.abs(y-bounds.top)<=Math.abs(y-bounds.bottom)?'top':'bottom';
+  }
+
   function edgeProfile(path,length,vertical) {
     const axis = vertical?1:0;
     const profile = new Float32Array(length).fill(NaN);
@@ -132,14 +177,22 @@ window.AtelierProjection = (() => {
 
   function renderEdge(input,output,{path,side,bend,reach}) {
     const {width,height,data} = output;
-    const vertical = side==='left'||side==='right';
+    const vertical=verticalSide(side);
     const reverse = side==='bottom'||side==='right';
     const length=vertical?height:width, depth=vertical?width:height;
-    const profile=edgeProfile(path,length,vertical);
     data.set(input.data);
+    if (!side) return;
+    const profile=edgeProfile(path,length,vertical);
+    let start=0, end=length-1;
+    while (start<length&&!Number.isFinite(profile[start])) start++;
+    if (start===length) return;
+    while (!Number.isFinite(profile[end])) end--;
+    const taper=Math.max(2,Math.round(reach*depth));
     for (let along=0;along<length;along++) {
-      if (!Number.isFinite(profile[along])) continue;
-      const edge=reverse?1-profile[along]:profile[along];
+      const nearest=clamp(along,start,end);
+      const distance=Math.abs(along-nearest);
+      if (distance&&(!bend||distance>=taper)) continue;
+      const target=reverse?1-profile[nearest]:profile[nearest];
       const indexAt=across=>{
         const pixel=reverse?depth-1-across:across;
         return (vertical?along*width+pixel:pixel*width+along)*4;
@@ -151,12 +204,11 @@ window.AtelierProjection = (() => {
         while (last>first&&!input.data[indexAt(last)+3]) last--;
       }
       const baseline=first/depth;
-      // Preserve the interior where possible. If the line crosses the far
-      // edge, move the remaining pixels instead of collapsing the motif.
+      const weight=1-distance/taper;
+      const edge=baseline+(target-baseline)*weight*weight*(3-2*weight);
       const far=(last+1)/depth;
-      const anchor=edge<far
-        ? Math.min(far,Math.max(baseline,edge)+reach)
-        : Math.min(1,edge+Math.min(reach,far-baseline));
+      const transition=Math.min(reach,far-baseline);
+      const anchor=Math.min(1,Math.max(Math.min(far,baseline+reach),edge+transition));
       const sourceAnchor=Math.min(anchor,far);
       for (let across=0;across<depth;across++) {
         const cross=(across+.5)/depth, index=indexAt(across);
@@ -179,7 +231,7 @@ window.AtelierProjection = (() => {
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
     const texture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
-    const flat=pixels(placed,w,h);
+    const flat=pixels(placed,w,h), bounds=motifBounds(flat);
     const dialog=document.createElement('dialog');
     dialog.className='atelier-geometry atelier-projection';
     dialog.setAttribute('aria-label','Projektion und Kante');
@@ -214,7 +266,7 @@ window.AtelierProjection = (() => {
         <label data-axis-option hidden>Bildkante <select data-axis><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
       </div>
       <div class="geometry-options" data-edge hidden>
-        <label>Kante <select data-side><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
+        <label>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
         <label>Wirkung <select data-bend><option value="bend">Anformen</option><option value="cut">Abschneiden</option></select></label>
         <label><input type="checkbox" data-straight> Gerade Linie</label>
         <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
@@ -246,12 +298,13 @@ window.AtelierProjection = (() => {
     get('reference-options').hidden=!references.length;
     let lastReference=null, referenceImage=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
+    const chosenPath=()=>get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
     const settings=()=>({
       mode:mode.value, points, center,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
-      path:get('straight').checked&&path.length>1?[path[0],path[path.length-1]]:path,
-      side:get('side').value,bend:get('bend').value==='bend',reach:+get('reach').value/100
+      path:chosenPath(),
+      side:mode.value==='edge'?edgeSide(chosenPath(),get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
     function paint(target,chosen,input,placedPixels) {
@@ -275,7 +328,7 @@ window.AtelierProjection = (() => {
       opacity.disabled=busy||referenceSelect.value==='none';
       get('opacity-value').value=(referenceSelect.value==='none' ? '100' : opacity.value)+' %';
       get('reach-option').hidden=!chosen.bend;
-      applyButton.disabled=busy||isEdge&&path.length<2;
+      applyButton.disabled=busy||isEdge&&!chosen.side;
       stage.classList.toggle('projection-drawing',isEdge||align);
       const lines=get('lines');
       lines.replaceChildren();
@@ -296,7 +349,9 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=isEdge
-        ? 'Wähle die Motivseite und zeichne die neue Kante mit dem Finger oder Pencil. Für oben/unten quer zeichnen, für links/rechts senkrecht.'
+        ? chosen.side
+          ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Die Vorschau zeigt die neue Kante.'
+          : 'Zeichne die neue Kante mit dem Finger oder Pencil. Bei Bedarf kannst du die Motivseite fest vorgeben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
       frame=requestAnimationFrame(()=>{

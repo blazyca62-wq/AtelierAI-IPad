@@ -1,3 +1,5 @@
+6.82 – Gezeichnete Kante erkennt die Motivseite anhand der Linie automatisch. Beim Anformen gehen die Linienenden sanft in die ursprüngliche Kante über. Die Motivseite kann weiterhin manuell gewählt werden.
+
 6.81 – Gezeichnete Kante: Anformen zieht auch unregelmäßig freigestellte Motivkanten bis zur gezeichneten Linie. Die Referenz bleibt beim Zeichnen sichtbar.
 
 6.80 – Ebenen → Geometrie → Projektion & Kante: Unter „Referenz“ einen Hintergrund oder eine Ebene wählen. „Motiv in Vorschau“ startet bei 50 % und reicht von 0 bis 100 %. Die Vorschau-Deckkraft und die Referenz werden beim Übernehmen nicht in die neue Ebene eingerechnet.
