@@ -1,3 +1,5 @@
+6.86 – Fläche, Kasten und Zimmer zeigen dünne Hilfslinien. „Gerade Kante zeichnen“ richtet eine Kante anhand von Anfang und Ende der gezeichneten Linie aus. Gemeinsame Ecken bleiben verbunden.
+
 6.85 – Die Vorschau der Verformung erscheint nach dem Abheben. Während des Zeichnens bleiben die Vorlage und eine dünne Linie sichtbar.
 
 6.84 – Projektion & Kante: Vorschau bis 600 % zoomen und mit zwei Fingern verschieben. Unter Kugel → Gezeichnete Silhouette wickelt sich das Bild perspektivisch um eine frei gezeichnete Form.

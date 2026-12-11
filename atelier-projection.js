@@ -30,6 +30,34 @@ window.AtelierProjection = (() => {
     }
   };
 
+  function surfaceEdges(faces) {
+    const edges=new Map();
+    for (const [indices] of faces) {
+      indices.forEach((start,i)=>{
+        const end=indices[(i+1)%indices.length];
+        const key=Math.min(start,end)+':'+Math.max(start,end);
+        if (!edges.has(key)) edges.set(key,[start,end]);
+      });
+    }
+    return [...edges.values()];
+  }
+
+  function alignSurfaceEdge(points,edges,line,aspect,selectedEdge) {
+    if (!edges.length) return null;
+    const distance=(a,b)=>Math.hypot((a[0]-b[0])*aspect,a[1]-b[1]);
+    let best=null, bestCost=Infinity;
+    for (const [start,end] of selectedEdge?[selectedEdge]:edges) {
+      const forward=distance(line[0],points[start])+distance(line[1],points[end]);
+      const backward=distance(line[1],points[start])+distance(line[0],points[end]);
+      const cost=Math.min(forward,backward);
+      if (cost>=bestCost) continue;
+      bestCost=cost;
+      const [a,b]=forward<=backward?line:[line[1],line[0]];
+      best=points.map((point,i)=>i===start?a:i===end?b:point);
+    }
+    return best;
+  }
+
   function canvas(width,height) {
     const result = document.createElement('canvas');
     result.width = width;
@@ -338,7 +366,7 @@ window.AtelierProjection = (() => {
       </div>
       <div class="geometry-options" data-alignment>
         <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
-        <label data-axis-option hidden>Bildkante <select data-axis><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
+        <label data-axis-option hidden>Bildkante <select data-axis><option value="auto">Automatisch</option><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
       </div>
       <div class="geometry-options" data-edge hidden>
         <label data-side-option>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
@@ -423,9 +451,9 @@ window.AtelierProjection = (() => {
     function update() {
       const chosen=settings(), isEdge=chosen.mode==='edge', sphere=chosen.mode==='sphere';
       const faces=layouts[chosen.mode]?.faces || [];
-      const align=chosen.mode==='plane'&&get('align').checked;
-      get('alignment').hidden=chosen.mode!=='plane';
-      get('axis-option').hidden=!align;
+      const align=faces.length>0&&get('align').checked;
+      get('alignment').hidden=!faces.length;
+      get('axis-option').hidden=!align||chosen.mode!=='plane';
       get('sphere').hidden=!sphere;
       get('size-option').hidden=chosen.wrapped;
       get('edge').hidden=!isEdge;
@@ -438,7 +466,7 @@ window.AtelierProjection = (() => {
       get('straight-option').hidden=chosen.inside;
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      applyButton.disabled=busy||Boolean(activePointer?.draw)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      applyButton.disabled=busy||Boolean(activePointer?.draw||activePointer?.align)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped);
       const lines=get('lines');
       lines.replaceChildren();
@@ -453,7 +481,7 @@ window.AtelierProjection = (() => {
         line(closed?'polygon':'polyline',drawing?path:chosen.path);
       }
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
-      for (const [indices] of faces) line('polygon',indices.map(i=>points[i]));
+      for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
       handles.forEach((handle,i)=>{
         const point=sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
@@ -469,7 +497,7 @@ window.AtelierProjection = (() => {
           ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Die Vorschau zeigt die neue Kante.'
           : 'Zeichne die neue Kante mit dem Finger oder Pencil. Bei Bedarf kannst du die Motivseite fest vorgeben.'
         : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
-        : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
+        : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe vom Anfang bis zum Ende der gewünschten Kante. Atelier richtet die passende Kante an der Linie aus.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
       frame=requestAnimationFrame(()=>{
         frame=0;
@@ -488,7 +516,7 @@ window.AtelierProjection = (() => {
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         const upperReference=choice==='scene'?ahead:null;
-        if (activePointer?.draw) {
+        if (activePointer?.draw||activePointer?.align) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
           paint(ctx,current,texture,flat);
@@ -523,7 +551,7 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
       const index=handles.indexOf(event.target);
-      const draw=mode.value==='edge'||wrapped(), align=mode.value==='plane'&&get('align').checked;
+      const draw=mode.value==='edge'||wrapped(), align=Boolean(layouts[mode.value])&&get('align').checked;
       const circle=mode.value==='sphere'&&!wrapped()&&index<0;
       if (!draw&&!align&&!circle&&index<0) return;
       const point=position(event);
@@ -591,19 +619,22 @@ window.AtelierProjection = (() => {
       activePointer=null;
       if (draw) update();
       if (!align) return;
-      const side=+get('axis').value, next=(side+1)%4;
-      const axis=side%2, direction=side<2?1:-1;
-      const [a,b]=alignmentLine.sort((a,b)=>direction*(a[axis]-b[axis]));
-      const candidate=points.map((point,i)=>i===side?a:i===next?b:point);
+      const {faces}=layouts[mode.value];
+      const edges=surfaceEdges(faces);
+      const selection=get('axis').value;
+      const selectedEdge=mode.value==='plane'&&selection!=='auto'?edges[Number(selection)]:null;
+      const candidate=alignSurfaceEdge(points,edges,alignmentLine,width/height,selectedEdge);
       alignmentLine=[];
-      const valid=window.AtelierGeometry.validFrame(candidate);
+      const valid=candidate&&faces.every(([indices])=>
+        window.AtelierGeometry.validFrame(indices.map(i=>candidate[i])));
       if (valid) points=candidate;
       update();
-      if (!valid) get('hint').textContent='Die Linie würde Bildkanten kreuzen. Wähle die passende Bildkante oder setze die benachbarte Kante zuerst.';
+      if (!valid) get('hint').textContent='Diese Linie würde eine Fläche kreuzen oder zusammenklappen. Ziehe näher an der Kante, die du ausrichten willst.';
     });
     stage.addEventListener('lostpointercapture',event=>{
       if (activePointer?.id!==event.pointerId) return;
       if (activePointer.draw) path=activePointer.previous.path;
+      if (activePointer.align) alignmentLine=[];
       activePointer=null;
       update();
     });
