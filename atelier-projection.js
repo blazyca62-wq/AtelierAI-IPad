@@ -174,7 +174,7 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null}={},apply) {
+  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[]}={},apply) {
     const ratio = Math.min(1,780/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
@@ -194,8 +194,15 @@ window.AtelierProjection = (() => {
           <option value="edge">Gezeichnete Kante</option></select></label>
         <label data-repeat-option>Muster <select data-pattern><option value="atlas">Über Kanten fortsetzen</option><option value="repeat">Je Fläche wiederholen</option></select></label>
         <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
-        <label data-context-option><input type="checkbox" data-context checked> Andere Ebenen zeigen</label>
         <button type="button" class="secondary" data-reset>Zurücksetzen</button>
+      </div>
+      <div class="geometry-options" data-reference-options hidden>
+        <label>Referenz <select data-reference>
+          <option value="scene">Sichtbare Ebenen</option>
+          <option value="none">Keine</option>
+        </select></label>
+        <label>Motiv in Vorschau <input data-preview-opacity type="range" min="0" max="100" value="50">
+          <output data-opacity-value>50 %</output></label>
       </div>
       <div class="projection-extra" data-sphere hidden>
         <label>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
@@ -231,6 +238,13 @@ window.AtelierProjection = (() => {
       handles.push(button);
     }
     const mode=get('mode'), applyButton=get('apply');
+    const referenceSelect=get('reference'), opacity=get('preview-opacity');
+    references.forEach((reference,index)=>{
+      referenceSelect.add(new Option(reference.name,String(index)),referenceSelect.options.length-1);
+      if (reference.preferred) referenceSelect.value=String(index);
+    });
+    get('reference-options').hidden=!references.length;
+    let lastReference=null, referenceImage=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
     const settings=()=>({
       mode:mode.value, points, center,
@@ -258,7 +272,8 @@ window.AtelierProjection = (() => {
       get('edge').hidden=!isEdge;
       get('repeat-option').hidden=faces.length<2;
       get('shade-option').hidden=isEdge||chosen.mode==='plane';
-      get('context-option').hidden=!behind&&!ahead;
+      opacity.disabled=busy||referenceSelect.value==='none';
+      get('opacity-value').value=(referenceSelect.value==='none' ? '100' : opacity.value)+' %';
       get('reach-option').hidden=!chosen.bend;
       applyButton.disabled=busy||isEdge&&path.length<2;
       stage.classList.toggle('projection-drawing',isEdge||align);
@@ -288,10 +303,23 @@ window.AtelierProjection = (() => {
         frame=0;
         const current=settings();
         displayContext.clearRect(0,0,w,h);
-        if (get('context').checked&&behind) displayContext.drawImage(behind,0,0,w,h);
+        const choice=references.length?referenceSelect.value:'none';
+        const reference=references[choice];
+        if (reference!==lastReference) {
+          referenceImage=null;
+          if (reference) {
+            referenceImage=canvas(w,h);
+            reference.draw(referenceImage.getContext('2d'),w,h);
+          }
+          lastReference=reference;
+        }
+        const underlay=choice==='scene'?behind:referenceImage;
+        if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         paint(ctx,current,texture,flat,bounds);
+        displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
         displayContext.drawImage(overlay,0,0);
-        if (get('context').checked&&ahead) displayContext.drawImage(ahead,0,0,w,h);
+        displayContext.globalAlpha=1;
+        if (choice==='scene'&&ahead) displayContext.drawImage(ahead,0,0,w,h);
       });
     }
 

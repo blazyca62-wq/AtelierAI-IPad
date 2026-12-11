@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 6.79</title>
+  <title>AtelierAI iPad 6.80</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -20457,7 +20457,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       drawStudyLayer(texture.getContext('2d'),entry,0,0,texture.width,texture.height);
       const placed=fullStudyLayer(entry,index);
       const {below,above}=moduleContext(index);
-      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above},async(result,name)=>{
+      const referenceLayers=pngLayers.map((layer,layerIndex)=>({layer,layerIndex}));
+      if(pngBase?.image)referenceLayers.unshift({layer:pngBase,layerIndex:-1});
+      const targets=referenceLayers.filter(target=>target.layerIndex!==index&&target.layer?.image);
+      const preferred=targets.filter(target=>target.layerIndex<index&&target.layer.visible).pop()
+        ||targets.find(target=>target.layerIndex<0)||targets.find(target=>target.layer.visible)||targets[0];
+      const references=targets.map(target=>({
+        name:target.layerIndex<0?'Hintergrund':target.layer.name,
+        preferred:target===preferred,
+        draw:(ctx,w,h)=>drawPlacedStudyLayer(ctx,target.layer,target.layerIndex,w,h)
+      }));
+      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references},async(result,name)=>{
         const data=await bridge.encodeCanvas(result);
         if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
         const projected=plainDerived(entry,name+' · '+entry.name,result,data);

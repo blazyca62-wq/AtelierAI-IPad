@@ -1,3 +1,5 @@
+6.80 – Ebenen → Geometrie → Projektion & Kante: Unter „Referenz“ einen Hintergrund oder eine Ebene wählen. „Motiv in Vorschau“ startet bei 50 % und reicht von 0 bis 100 %. Die Vorschau-Deckkraft und die Referenz werden beim Übernehmen nicht in die neue Ebene eingerechnet.
+
 6.79 – „Projektion & Kante“ findest du im Hauptfenster und in Ebenen direkt im Dialog „Geometrie“.
 
 6.78 – Projektion & Kante im Hauptfenster und in Ebenen: Motiv auf Fläche, Kugel, Kasten oder Zimmer abbilden. In Ebenen zeigt die Vorschau die anderen Ebenen. Übernehmen ersetzt die sichtbare Motivebene durch eine neue, das Original bleibt ausgeblendet im Stapel. Flächen haben gemeinsame Eckpunkte. Bei „Fläche“ kann eine gerade Linie als Bildkante gezeichnet werden. Über die Wahl der Bildkante ist eine zweite Ausrichtung möglich. Bei „Kugel“ den Mittelpunkt und Radius mit einem Zug bestimmen oder den Durchmesser per Regler ändern. Bilder können je Fläche wiederholt oder über die Kanten eines Flächennetzes fortgesetzt werden. Gezeichnete Kante: für einen Abschnitt abschneiden oder mit einstellbarem Übergang anformen.
