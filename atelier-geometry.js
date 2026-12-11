@@ -115,7 +115,7 @@ window.AtelierGeometry = (() => {
     {id:'zoom', label:'Zoom zum Randbeschnitt', min:100, max:250, step:1, initial:100, unit:' %', factor:.01}
   ];
 
-  function open(source, title, apply) {
+  function open(source, title, apply, openProjection) {
     const width = source.naturalWidth || source.width;
     const height = source.naturalHeight || source.height;
     if (!width || !height) throw Error('Bitte zuerst ein Bild öffnen.');
@@ -130,6 +130,7 @@ window.AtelierGeometry = (() => {
     dialog.setAttribute('aria-label', 'Geometrie');
     dialog.innerHTML = `
       <header><strong>Geometrie</strong><span data-title></span>
+        ${openProjection ? '<button type="button" class="secondary" data-projection>Projektion &amp; Kante</button>' : ''}
         <button type="button" class="secondary" data-close>Schließen</button>
         <button type="button" data-apply disabled>Übernehmen</button>
       </header>
@@ -270,6 +271,10 @@ window.AtelierGeometry = (() => {
       update();
     };
     get('close').onclick = () => dialog.close();
+    if (openProjection) get('projection').onclick = () => {
+      dialog.addEventListener('close', openProjection, {once:true});
+      dialog.close();
+    };
     button.onclick = async () => {
       busy = true;
       const chosen = settings();
