@@ -1,3 +1,5 @@
+6.84 – Projektion & Kante: Vorschau bis 600 % zoomen und mit zwei Fingern verschieben. Unter Kugel → Gezeichnete Silhouette wickelt sich das Bild perspektivisch um eine frei gezeichnete Form.
+
 6.83 – Gezeichnete Kante: „Innen anformen“ füllt die gezeichnete Kontur mit dem gewählten Motiv. Außen bleibt die neue Ebene transparent. Die Referenz dient zur Ausrichtung.
 
 6.82 – Gezeichnete Kante erkennt die Motivseite anhand der Linie automatisch. Beim Anformen gehen die Linienenden sanft in die ursprüngliche Kante über. Die Motivseite kann weiterhin manuell gewählt werden.

@@ -264,8 +264,39 @@ window.AtelierProjection = (() => {
     }
   }
 
+
+  function renderWrapped(input,output,{path,yaw,pitch,shade}) {
+    if (path.length<3) return;
+    const {width,height,data}=output;
+    const {top,bottom}=lineBounds(path);
+    if (top>=bottom) return;
+    const tilt=pitch*Math.PI/180, rotation=yaw*Math.PI/180;
+    const cos=Math.cos(tilt), sin=Math.sin(tilt);
+    const rows=contourRows(path,width,height);
+    for (let y=0;y<height;y++) {
+      const row=rows[y];
+      const left=row[0], span=row[row.length-1]-left;
+      if (!(span>0)) continue;
+      const ny=clamp(2*((y+.5)/height-top)/(bottom-top)-1,-1,1);
+      const radius=Math.sqrt(1-ny*ny);
+      for (let i=0;i+1<row.length;i+=2) {
+        const start=Math.max(0,Math.ceil(row[i]-.5));
+        const end=Math.min(width,Math.ceil(row[i+1]-.5));
+        for (let x=start;x<end;x++) {
+          const across=clamp(2*(x+.5-left)/span-1,-1,1);
+          const nx=across*radius, nz=radius*Math.sqrt(1-across*across);
+          const latitude=Math.asin(clamp(ny*cos+nz*sin,-1,1));
+          const longitude=Math.atan2(nx,nz*cos-ny*sin)+rotation;
+          const u=((.5+longitude/TAU)%1+1)%1;
+          const light=shade ? .46+.54*clamp(-.38*nx-.43*ny+.81*nz) : 1;
+          sample(input,data,(y*width+x)*4,u,.5+latitude/Math.PI,light,true);
+        }
+      }
+    }
+  }
+
   function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[]}={},apply) {
-    const ratio = Math.min(1,780/Math.max(width,height));
+    const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
     const texture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
@@ -285,6 +316,11 @@ window.AtelierProjection = (() => {
         <label data-repeat-option>Muster <select data-pattern><option value="atlas">Über Kanten fortsetzen</option><option value="repeat">Je Fläche wiederholen</option></select></label>
         <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
         <button type="button" class="secondary" data-reset>Zurücksetzen</button>
+        <div class="projection-zoom" role="group" aria-label="Vorschau vergrößern">
+          <button type="button" class="secondary" data-zoom-out aria-label="Verkleinern">−</button>
+          <button type="button" class="secondary" data-zoom-reset aria-label="Ansicht einpassen">100 %</button>
+          <button type="button" class="secondary" data-zoom-in aria-label="Vergrößern">+</button>
+        </div>
       </div>
       <div class="geometry-options" data-reference-options hidden>
         <label>Referenz <select data-reference>
@@ -295,7 +331,8 @@ window.AtelierProjection = (() => {
           <output data-opacity-value>50 %</output></label>
       </div>
       <div class="projection-extra" data-sphere hidden>
-        <label>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
+        <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option></select></label>
+        <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
         <label>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
         <label>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
       </div>
@@ -315,7 +352,33 @@ window.AtelierProjection = (() => {
       <p data-hint role="status"></p>`;
     const get=name=>dialog.querySelector('[data-'+name+']');
     const stage=dialog.querySelector('.geometry-image');
+    const viewport=stage.parentElement;
     const display=canvas(w,h), overlay=canvas(w,h);
+    let zoom=1, panX=0, panY=0, fitWidth=1, fitHeight=1;
+    const touches=new Map();
+    let pinch=null;
+    function setView(scale,x=panX,y=panY) {
+      zoom=clamp(scale,1,6);
+      const limitX=Math.max(0,(fitWidth*zoom-viewport.clientWidth)/2);
+      const limitY=Math.max(0,(fitHeight*zoom-viewport.clientHeight)/2);
+      panX=clamp(x,-limitX,limitX);
+      panY=clamp(y,-limitY,limitY);
+      stage.style.transform='translate('+panX+'px,'+panY+'px) scale('+zoom+')';
+      get('zoom-reset').textContent=Math.round(zoom*100)+' %';
+    }
+    function zoomBy(factor) {
+      const next=clamp(zoom*factor,1,6);
+      setView(next,panX*next/zoom,panY*next/zoom);
+    }
+    get('zoom-out').onclick=()=>zoomBy(1/1.5);
+    get('zoom-in').onclick=()=>zoomBy(1.5);
+    get('zoom-reset').onclick=()=>setView(1,0,0);
+    function touchPair() {
+      const [[x1,y1],[x2,y2]]=touches.values();
+      const bounds=viewport.getBoundingClientRect();
+      return {x:(x1+x2)/2-bounds.left-bounds.width/2,
+        y:(y1+y2)/2-bounds.top-bounds.height/2,distance:Math.hypot(x1-x2,y1-y2)};
+    }
     const displayContext=display.getContext('2d'), ctx=overlay.getContext('2d');
     stage.prepend(display);
     const handles=[];
@@ -337,18 +400,20 @@ window.AtelierProjection = (() => {
     let lastReference=null, referenceImage=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
     const inside=()=>mode.value==='edge'&&get('bend').value==='inside';
-    const chosenPath=()=>!inside()&&get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
+    const wrapped=()=>mode.value==='sphere'&&get('sphere-shape').value==='outline';
+    const chosenPath=()=>!inside()&&!wrapped()&&get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
     const settings=()=>({
       mode:mode.value, points, center,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
-      path:chosenPath(), inside:inside(),
+      path:chosenPath(), inside:inside(), wrapped:wrapped(),
       side:mode.value==='edge'&&!inside()?edgeSide(chosenPath(),get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
     function paint(target,chosen,input,placedPixels,inputBounds=textureBounds) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
-      if (chosen.mode==='sphere') renderSphere(input,result,chosen);
+      if (chosen.wrapped) renderWrapped(input,result,chosen);
+      else if (chosen.mode==='sphere') renderSphere(input,result,chosen);
       else if (chosen.inside) renderContour(input,result,chosen.path,inputBounds);
       else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen);
       else renderSurfaces(input,result,chosen);
@@ -362,6 +427,7 @@ window.AtelierProjection = (() => {
       get('alignment').hidden=chosen.mode!=='plane';
       get('axis-option').hidden=!align;
       get('sphere').hidden=!sphere;
+      get('size-option').hidden=chosen.wrapped;
       get('edge').hidden=!isEdge;
       get('repeat-option').hidden=faces.length<2;
       get('shade-option').hidden=isEdge||chosen.mode==='plane';
@@ -370,10 +436,10 @@ window.AtelierProjection = (() => {
       get('reach-option').hidden=!chosen.bend;
       get('side-option').hidden=chosen.inside;
       get('straight-option').hidden=chosen.inside;
-      const validContour=chosen.inside&&textureBounds&&path.length>=3&&contourRows(path,w,h)
+      const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
-      applyButton.disabled=busy||isEdge&&(chosen.inside?!validContour:!chosen.side);
-      stage.classList.toggle('projection-drawing',isEdge||align);
+      applyButton.disabled=busy||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped);
       const lines=get('lines');
       lines.replaceChildren();
       function line(tag,coordinates) {
@@ -381,11 +447,11 @@ window.AtelierProjection = (() => {
         element.setAttribute('points',coordinates.map(point=>point.join(',')).join(' '));
         lines.append(element);
       }
-      if (isEdge&&path.length) line(chosen.inside&&path.length>=3?'polygon':'polyline',chosen.path);
+      if ((isEdge||chosen.wrapped)&&path.length) line((chosen.inside||chosen.wrapped)&&path.length>=3?'polygon':'polyline',chosen.path);
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const [indices] of faces) line('polygon',indices.map(i=>points[i]));
       handles.forEach((handle,i)=>{
-        const point=sphere?(i===0?center:null):faces.length&&!align?points[i]:null;
+        const point=sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
         if (!point) return;
         handle.setAttribute('aria-label',sphere?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
@@ -398,6 +464,7 @@ window.AtelierProjection = (() => {
           : chosen.side
           ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Die Vorschau zeigt die neue Kante.'
           : 'Zeichne die neue Kante mit dem Finger oder Pencil. Bei Bedarf kannst du die Motivseite fest vorgeben.'
+        : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
       frame=requestAnimationFrame(()=>{
@@ -447,11 +514,12 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
       const index=handles.indexOf(event.target);
-      const draw=mode.value==='edge', align=mode.value==='plane'&&get('align').checked;
-      const circle=mode.value==='sphere'&&index<0;
+      const draw=mode.value==='edge'||wrapped(), align=mode.value==='plane'&&get('align').checked;
+      const circle=mode.value==='sphere'&&!wrapped()&&index<0;
       if (!draw&&!align&&!circle&&index<0) return;
       const point=position(event);
-      activePointer={id:event.pointerId,index,draw,align,circle};
+      activePointer={id:event.pointerId,index,draw,align,circle,
+        previous:{path,points,center,alignmentLine,size:get('size').value}};
       if (circle) {center=point;update();}
       stage.setPointerCapture(event.pointerId);
       if (draw) {path=[point];update();}
@@ -476,6 +544,36 @@ window.AtelierProjection = (() => {
         update();
       } else movePoint(activePointer.index,point);
     }
+    viewport.addEventListener('pointerdown',event=>{
+      if (busy||event.pointerType!=='touch'||touches.size>=2) return;
+      touches.set(event.pointerId,[event.clientX,event.clientY]);
+      if (touches.size!==2) return;
+      if (activePointer) {
+        const previous=activePointer.previous;
+        ({path,points,center,alignmentLine}=previous);
+        get('size').value=previous.size;
+      }
+      activePointer=null;
+      pinch={...touchPair(),zoom,panX,panY};
+      for (const id of touches.keys()) viewport.setPointerCapture(id);
+      update();
+      event.preventDefault();
+      event.stopPropagation();
+    },true);
+    viewport.addEventListener('pointermove',event=>{
+      if (!touches.has(event.pointerId)) return;
+      touches.set(event.pointerId,[event.clientX,event.clientY]);
+      if (!pinch||touches.size!==2) return;
+      const pair=touchPair();
+      const next=clamp(pinch.zoom*pair.distance/Math.max(1,pinch.distance),1,6);
+      const factor=next/pinch.zoom;
+      setView(next,pair.x+(pinch.panX-pinch.x)*factor,pair.y+(pinch.panY-pinch.y)*factor);
+    },true);
+    function releaseTouch(event) {
+      if (touches.delete(event.pointerId)) pinch=null;
+    }
+    viewport.addEventListener('pointerup',releaseTouch,true);
+    viewport.addEventListener('pointercancel',releaseTouch,true);
     stage.addEventListener('pointermove',track);
     stage.addEventListener('pointerup',event=>{
       track(event);
@@ -502,10 +600,14 @@ window.AtelierProjection = (() => {
     }));
     const observer=new ResizeObserver(([entry])=>{
       const scale=Math.min(entry.contentRect.width/width,entry.contentRect.height/height);
-      stage.style.width=Math.max(1,Math.floor(scale*width))+'px';
-      stage.style.height=Math.max(1,Math.floor(scale*height))+'px';
+      fitWidth=Math.max(1,Math.floor(scale*width));
+      fitHeight=Math.max(1,Math.floor(scale*height));
+      stage.style.width=fitWidth+'px';
+      stage.style.height=fitHeight+'px';
+      setView(zoom);
     });
     mode.addEventListener('change',reset);
+    get('sphere-shape').addEventListener('change',reset);
     dialog.addEventListener('input',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
@@ -525,7 +627,7 @@ window.AtelierProjection = (() => {
         const edgeInput=isEdge&&!chosen.inside?pixels(placed,width,height):null;
         const input=!isEdge||chosen.inside?pixels(source,source.width,source.height):null;
         paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null);
-        const name={plane:'Flächenprojektion',sphere:'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
+        const name={plane:'Flächenprojektion',sphere:chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         await apply(result,name);
         dialog.close();
       } catch(error) {
