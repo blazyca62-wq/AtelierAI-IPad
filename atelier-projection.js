@@ -114,19 +114,6 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function alphaBounds(input) {
-    const {width,height,data} = input;
-    let left=width, right=0, top=height, bottom=0;
-    for (let y=0;y<height;y++) {
-      for (let x=0;x<width;x++) {
-        if (!data[(y*width+x)*4+3]) continue;
-        left=Math.min(left,x);right=Math.max(right,x+1);
-        top=Math.min(top,y);bottom=Math.max(bottom,y+1);
-      }
-    }
-    return {top:top/height,bottom:bottom/height,left:left/width,right:right/width};
-  }
-
   function edgeProfile(path,length,vertical) {
     const axis = vertical?1:0;
     const profile = new Float32Array(length).fill(NaN);
@@ -143,33 +130,46 @@ window.AtelierProjection = (() => {
     return profile;
   }
 
-  function renderEdge(input,output,{path,side,bend,reach},bounds) {
+  function renderEdge(input,output,{path,side,bend,reach}) {
     const {width,height,data} = output;
     const vertical = side==='left'||side==='right';
-    const direction = side==='top'||side==='left' ? 1 : -1;
-    const profile = edgeProfile(path,vertical?height:width,vertical);
-    const baseline = bounds[side];
+    const reverse = side==='bottom'||side==='right';
+    const length=vertical?height:width, depth=vertical?width:height;
+    const profile=edgeProfile(path,length,vertical);
     data.set(input.data);
-    for (let y=0;y<height;y++) {
-      const v = (y+.5)/height;
-      for (let x=0;x<width;x++) {
-        const edge = profile[vertical?y:x];
-        if (!Number.isFinite(edge)) continue;
-        const u=(x+.5)/width, cross=vertical?u:v;
-        const index=(y*width+x)*4;
-        if ((cross-edge)*direction<0) {
+    for (let along=0;along<length;along++) {
+      if (!Number.isFinite(profile[along])) continue;
+      const edge=reverse?1-profile[along]:profile[along];
+      const indexAt=across=>{
+        const pixel=reverse?depth-1-across:across;
+        return (vertical?along*width+pixel:pixel*width+along)*4;
+      };
+      let first=0, last=depth-1;
+      if (bend) {
+        while (first<depth&&!input.data[indexAt(first)+3]) first++;
+        if (first===depth) continue;
+        while (last>first&&!input.data[indexAt(last)+3]) last--;
+      }
+      const baseline=first/depth;
+      // Preserve the interior where possible. If the line crosses the far
+      // edge, move the remaining pixels instead of collapsing the motif.
+      const far=(last+1)/depth;
+      const anchor=edge<far
+        ? Math.min(far,Math.max(baseline,edge)+reach)
+        : Math.min(1,edge+Math.min(reach,far-baseline));
+      const sourceAnchor=Math.min(anchor,far);
+      for (let across=0;across<depth;across++) {
+        const cross=(across+.5)/depth, index=indexAt(across);
+        if (cross<edge) {
           data[index+3]=0;
           continue;
         }
-        if (!bend) continue;
-        // Anchor the deformation beyond the reach of the shifted edge.
-        const span=Math.max(reach,(edge-baseline)*direction+reach);
-        const anchor=clamp(baseline+direction*span);
-        if ((anchor-cross)*direction<=0) continue;
-        const fraction=clamp((anchor-cross)/(anchor-edge));
-        const mapped=cross-(edge-baseline)*fraction;
-        data[index+3]=0;
-        sample(input,data,index,vertical?clamp(mapped):u,vertical?v:clamp(mapped));
+        if (!bend||cross>=anchor) continue;
+        const mapped=baseline+(cross-edge)/(anchor-edge)*(sourceAnchor-baseline);
+        const inward=clamp(mapped,(first+.5)/depth,(last+.5)/depth);
+        const coordinate=reverse?1-inward:inward;
+        sample(input,data,index,vertical?coordinate:(along+.5)/width,
+          vertical?(along+.5)/height:coordinate);
       }
     }
   }
@@ -179,7 +179,7 @@ window.AtelierProjection = (() => {
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
     const texture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
-    const flat=pixels(placed,w,h), bounds=alphaBounds(flat);
+    const flat=pixels(placed,w,h);
     const dialog=document.createElement('dialog');
     dialog.className='atelier-geometry atelier-projection';
     dialog.setAttribute('aria-label','Projektion und Kante');
@@ -215,7 +215,7 @@ window.AtelierProjection = (() => {
       </div>
       <div class="geometry-options" data-edge hidden>
         <label>Kante <select data-side><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
-        <label>Wirkung <select data-bend><option value="cut">Abschneiden</option><option value="bend">Anformen</option></select></label>
+        <label>Wirkung <select data-bend><option value="bend">Anformen</option><option value="cut">Abschneiden</option></select></label>
         <label><input type="checkbox" data-straight> Gerade Linie</label>
         <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
       </div>
@@ -254,10 +254,10 @@ window.AtelierProjection = (() => {
       side:get('side').value,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
-    function paint(target,chosen,input,placedPixels,limits) {
+    function paint(target,chosen,input,placedPixels) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
       if (chosen.mode==='sphere') renderSphere(input,result,chosen);
-      else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen,limits);
+      else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen);
       else renderSurfaces(input,result,chosen);
       target.putImageData(result,0,0);
     }
@@ -296,7 +296,7 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=isEdge
-        ? 'Zeichne die Kante über den gewünschten Abschnitt. Für oben/unten von links nach rechts, für links/rechts von oben nach unten.'
+        ? 'Wähle die Motivseite und zeichne die neue Kante mit dem Finger oder Pencil. Für oben/unten quer zeichnen, für links/rechts senkrecht.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
       frame=requestAnimationFrame(()=>{
@@ -315,7 +315,7 @@ window.AtelierProjection = (() => {
         }
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
-        paint(ctx,current,texture,flat,bounds);
+        paint(ctx,current,texture,flat);
         displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
         displayContext.drawImage(overlay,0,0);
         displayContext.globalAlpha=1;
@@ -344,7 +344,7 @@ window.AtelierProjection = (() => {
     }
 
     stage.addEventListener('pointerdown',event=>{
-      if (busy||activePointer||event.button!==0) return;
+      if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
       const index=handles.indexOf(event.target);
       const draw=mode.value==='edge', align=mode.value==='plane'&&get('align').checked;
       const circle=mode.value==='sphere'&&index<0;
@@ -404,7 +404,9 @@ window.AtelierProjection = (() => {
       stage.style.width=Math.max(1,Math.floor(scale*width))+'px';
       stage.style.height=Math.max(1,Math.floor(scale*height))+'px';
     });
-    dialog.addEventListener('input',event=>event.target===mode?reset():update());
+    mode.addEventListener('change',reset);
+    dialog.addEventListener('input',event=>{if(event.target!==mode) update();});
+    dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
     dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
@@ -420,7 +422,7 @@ window.AtelierProjection = (() => {
         const result=canvas(width,height);
         const isEdge=chosen.mode==='edge';
         const edgeInput=isEdge?pixels(placed,width,height):null;
-        paint(result.getContext('2d'),chosen,isEdge?null:pixels(source,source.width,source.height),edgeInput,bounds);
+        paint(result.getContext('2d'),chosen,isEdge?null:pixels(source,source.width,source.height),edgeInput);
         const name={plane:'Flächenprojektion',sphere:'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         await apply(result,name);
         dialog.close();
