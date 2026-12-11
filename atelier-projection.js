@@ -612,7 +612,7 @@ window.AtelierProjection = (() => {
     });
   }
 
-  function renderJoinedCushion(input,output,path,areas,curvature,shade,meshGuide) {
+  function renderJoinedCushion(input,output,path,areas,curvature,shade,guide) {
     const {width,height,data}=output;
     const bounds=lineBounds(path);
     const left=bounds.left*width, top=bounds.top*height;
@@ -651,19 +651,20 @@ window.AtelierProjection = (() => {
           const v=clamp((py-top+gradientY*warp)/spanY);
           const offset=(y*width+x)*4;
           sample(input,data,offset,u,v,shade?1-.27*curvature*heightField:1);
-          if (meshGuide&&data[offset+3]&&(
-            (u>0&&u<1&&Math.abs(u*16-Math.round(u*16))*spanX<9)||
-            (v>0&&v<1&&Math.abs(v*12-Math.round(v*12))*spanY<7))) {
-            data[offset]=Math.round(data[offset]*.55+60);
-            data[offset+1]=Math.round(data[offset+1]*.55+102);
-            data[offset+2]=Math.round(data[offset+2]*.55+115);
+          if (guide&&(
+            (u>0&&u<1&&Math.abs(u*16-Math.round(u*16))*spanX<13)||
+            (v>0&&v<1&&Math.abs(v*12-Math.round(v*12))*spanY<10))) {
+            guide.data[offset]=90;
+            guide.data[offset+1]=222;
+            guide.data[offset+2]=255;
+            guide.data[offset+3]=220;
           }
         }
       }
     }
   }
 
-  function renderCushion(input,output,{path,points,middle,curvature,shade,decorations,grips,flatAreas=[],meshGuide=false}) {
+  function renderCushion(input,output,{path,points,middle,curvature,shade,decorations,grips,flatAreas=[],meshGuide=null}) {
     const polygon=middle?.length?middle.map(node=>node.point):points;
     if (points.length!==4||!window.AtelierGeometry.validFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
@@ -1357,6 +1358,7 @@ window.AtelierProjection = (() => {
     const draftRatio=Math.min(1,420/Math.max(w,h));
     const draft=canvas(Math.max(1,Math.round(w*draftRatio)),Math.max(1,Math.round(h*draftRatio)));
     const draftContext=draft.getContext('2d');
+    const guideCanvas=canvas(w,h), guideContext=guideCanvas.getContext('2d');
     let zoom=1, panX=0, panY=0, fitWidth=1, fitHeight=1;
     const touches=new Map();
     let pinch=null;
@@ -1546,8 +1548,47 @@ window.AtelierProjection = (() => {
     let flatAreas=[], selectedArea=-1, addingArea=false, areaDraft=null;
     const areaEditing=()=>cushion()&&get('cushion-edit').value==='flat-areas';
     const allAreasInside=outline=>[middlePolygon(),...flatAreas].every(area=>polygonInsideContour(area,outline));
-    const validNewArea=(area,index)=>window.AtelierGeometry.validFrame(area)&&polygonInsideContour(area,path)&&
-      separateFlatAreas(area,middlePolygon())&&flatAreas.every((other,i)=>i===index||separateFlatAreas(area,other));
+    const validAreaFrame=area=>area?.length===4&&validMiddle(area,cushionCenter(area));
+    const fitsOtherAreas=(area,index)=>validAreaFrame(area)&&polygonInsideContour(area,path)&&
+      flatAreas.every((other,i)=>i===index||separateFlatAreas(area,other));
+    const validNewArea=(area,index)=>fitsOtherAreas(area,index)&&separateFlatAreas(area,middlePolygon());
+
+    function makeSpaceForArea(area) {
+      if (!fitsOtherAreas(area,-1)) return false;
+      const original=middlePolygon();
+      if (separateFlatAreas(area,original)) return true;
+      const bounds=lineBounds(area);
+      const old=lineBounds(original);
+      const gap=.004;
+      const candidates=[
+        {axis:0,anchor:old.left,limit:bounds.left-gap,edge:old.right},
+        {axis:0,anchor:old.right,limit:bounds.right+gap,edge:old.left},
+        {axis:1,anchor:old.top,limit:bounds.top-gap,edge:old.bottom},
+        {axis:1,anchor:old.bottom,limit:bounds.bottom+gap,edge:old.top}
+      ].map(candidate=>({...candidate,scale:(candidate.limit-candidate.anchor)/(candidate.edge-candidate.anchor)}))
+        .filter(candidate=>candidate.scale>=.12&&candidate.scale<1)
+        .sort((a,b)=>b.scale-a.scale);
+      for (const {axis,anchor,scale} of candidates) {
+        const transform=point=>point.map((value,i)=>i===axis?anchor+(value-anchor)*scale:value);
+        const frame=points.map(transform), polygon=original.map(transform);
+        if (!window.AtelierGeometry.validFrame(frame)||!polygonInsideContour(polygon,path)||
+            !separateFlatAreas(polygon,area)||flatAreas.some(other=>!separateFlatAreas(polygon,other))) continue;
+        points=frame;
+        if (middle) middle=middle.map((node,i)=>({...node,point:polygon[i]}));
+        return true;
+      }
+      return false;
+    }
+
+    function suggestedArea([x,y]) {
+      const {left,right,top,bottom}=lineBounds(path);
+      for (const size of [.18,.12,.08,.04]) {
+        const dx=(right-left)*size/2, dy=(bottom-top)*size/2;
+        const area=[[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]];
+        if (fitsOtherAreas(area,-1)) return area;
+      }
+      return null;
+    }
     get('add-area').onclick=()=>{
       if (busy||activePointer) return;
       addingArea=!addingArea;
@@ -1925,14 +1966,14 @@ window.AtelierProjection = (() => {
       const validCushion=chosen.cushion&&!outlineOpen&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path)&&allAreasInside(path)&&flatAreas.every(validNewArea);
       for (const button of cushionSteps) {
         const step=button.dataset.cushionStep;
-        button.disabled=busy||((step==='rim'||step==='mesh')&&!validCushion)||((step==='outline-adjust'||step==='flat-areas')&&(outlineOpen||path.length<3));
+        button.disabled=busy||((step==='rim'||step==='mesh')&&!validCushion)||(step==='outline-adjust'&&(outlineOpen||path.length<3))||(step==='flat-areas'&&path.length<3);
         button.setAttribute('aria-pressed',String(step===get('cushion-edit').value));
       }
       const autoAvailable=Boolean(references[referenceSelect.value]||(referenceSelect.value==='scene'&&behind));
       const autoPicking=chosen.cushion&&detectingCushion&&autoAvailable;
       get('auto-cushion').disabled=busy||!autoAvailable||Boolean(activePointer);
       get('auto-cushion').setAttribute('aria-pressed',String(autoPicking));
-      const showMesh=validCushion&&(meshEditing()||outlinePulling())&&get('show-mesh').checked&&!autoPicking;
+      const showMesh=validCushion&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoPicking;
       const showGrips=showMesh&&meshEditing()&&!flatAreas.length;
       const showAreas=areaEditing()&&!autoPicking;
       get('area-options').hidden=!showAreas;
@@ -1952,9 +1993,9 @@ window.AtelierProjection = (() => {
       get('add-middle').disabled=busy||Boolean(activePointer);
       get('add-middle').setAttribute('aria-pressed',String(addingMiddle&&showMiddle));
       get('remove-middle').disabled=busy||Boolean(activePointer)||middle?.[selectedMiddle]?.corner!==null;
-      get('mesh-options').hidden=!meshEditing();
+      get('mesh-options').hidden=!meshEditing()&&!areaEditing();
       get('show-mesh').disabled=busy||Boolean(activePointer);
-      for (const control of ['add-grip','remove-grip','reset-mesh']) get(control).hidden=Boolean(flatAreas.length);
+      for (const control of ['add-grip','remove-grip','reset-mesh']) get(control).hidden=Boolean(flatAreas.length)||areaEditing();
       get('add-grip').disabled=busy||Boolean(activePointer)||!showMesh;
       get('add-grip').setAttribute('aria-pressed',String(addingGrip&&showMesh));
       get('remove-grip').disabled=busy||Boolean(activePointer)||!showMesh||selectedGrip<0;
@@ -2137,7 +2178,7 @@ window.AtelierProjection = (() => {
             : 'Zeichne den gewellten Saum. Unter Falten einzeln kannst du den Verlauf jeder Falte anpassen.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
-        : areaEditing()?addingArea?'Ziehe eine Fläche innerhalb der Außenkontur auf.':'Tippe eine Fläche an und ziehe ihre Ecken. Mit „Fläche hinzufügen“ setzt du die nächste.'
+        : areaEditing()?addingArea?'Tippe für eine kleine Fläche oder ziehe sie in der gewünschten Größe auf.':'Tippe eine Fläche an und ziehe ihre Ecken. Mit „Fläche hinzufügen“ setzt du die nächste.'
         : meshEditing()&&flatAreas.length?'Die Wölbung stellt die Übergänge zwischen den flachen Flächen ein.'
         : meshEditing()?showMesh?addingGrip?'Tippe zwischen flacher Mitte und Außenkontur, um einen Punkt zu setzen.':'Ziehe einen Punkt in die gewünschte Richtung. Wähle einen Punkt aus, um ihn zu löschen.':'Blende das Gitter ein, um die Wölbung zu formen.'
         : isEdge
@@ -2195,14 +2236,24 @@ window.AtelierProjection = (() => {
             if (useDraft) draftLight??=pixels(lightSource,draft.width,draft.height);
             else previewLight??=pixels(lightSource,w,h);
           }
-          const preview=current.cushion&&outlineOpen?{...current,path:[]}:{
-            ...current,meshGuide:current.cushion&&get('show-mesh').checked&&(meshEditing()||outlinePulling())
-          };
+          const target=useDraft?draftContext:ctx;
+          const guideEnabled=current.cushion&&!outlineOpen&&current.flatAreas.length&&get('show-mesh').checked&&
+            (meshEditing()||outlinePulling()||areaEditing());
+          const guide=guideEnabled?target.createImageData(target.canvas.width,target.canvas.height):null;
+          const preview=current.cushion&&outlineOpen?{...current,path:[]}:{...current,meshGuide:guide};
           paint(useDraft?draftContext:ctx,preview,
             texture,flat,textureBounds,useDraft?draftLight:previewLight);
           displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
           displayContext.drawImage(useDraft?draft:overlay,0,0,w,h);
           displayContext.globalAlpha=1;
+          if (guide) {
+            if (guideCanvas.width!==guide.width||guideCanvas.height!==guide.height) {
+              guideCanvas.width=guide.width;
+              guideCanvas.height=guide.height;
+            }
+            guideContext.putImageData(guide,0,0);
+            displayContext.drawImage(guideCanvas,0,0,w,h);
+          }
         }
         if (upperReference) displayContext.drawImage(upperReference,0,0,w,h);
       });
@@ -2216,6 +2267,7 @@ window.AtelierProjection = (() => {
       detectingCushion=false;
       addingMiddle=false;
       addingArea=false;
+      if (button.dataset.cushionStep==='flat-areas'&&outlineOpen&&!closeOutline()) return;
       get('cushion-edit').value=button.dataset.cushionStep;
       update();
     };
@@ -2568,16 +2620,25 @@ window.AtelierProjection = (() => {
       }
       track(event);
       if (activePointer.areaStart||activePointer.areaCorner!==undefined) {
-        const drawing=Boolean(activePointer.areaStart);
+        const start=activePointer.areaStart;
         activePointer=null;
-        if (drawing&&areaDraft&&validNewArea(areaDraft,-1)) {
-          flatAreas=[...flatAreas,areaDraft];
-          selectedArea=flatAreas.length-1;
-          addingArea=false;
+        const oldPoints=points;
+        if (start) {
+          const box=stage.getBoundingClientRect();
+          const [x,y]=position(event);
+          const tap=Math.hypot((x-start[0])*box.width,(y-start[1])*box.height)<10;
+          const candidate=tap?suggestedArea(start):areaDraft;
+          if (candidate&&makeSpaceForArea(candidate)) {
+            flatAreas=[...flatAreas,candidate];
+            selectedArea=flatAreas.length-1;
+            addingArea=false;
+            get('show-mesh').checked=true;
+          }
         }
         areaDraft=null;
         update();
-        if (drawing&&addingArea) get('hint').textContent='Ziehe die Fläche innerhalb der Kontur und mit Abstand zu den anderen Flächen auf.';
+        if (start&&addingArea) get('hint').textContent='Setze die Fläche innerhalb der Kontur mit Abstand zu den weiteren Flächen.';
+        else if (points!==oldPoints) get('hint').textContent='Die erste flache Fläche wurde schmaler gemacht, damit beide Flächen Platz haben.';
         return;
       }
       if (activePointer.outlineStroke||activePointer.outlinePull) {

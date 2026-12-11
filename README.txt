@@ -1,3 +1,5 @@
+7.15 – Das Gitter bleibt beim Einrichten zusätzlicher flacher Flächen sichtbar. Neue Flächen können angetippt oder aufgezogen werden. Bei Bedarf verkleinert Atelier die erste flache Fläche, damit beide Platz haben.
+
 7.14 – Mehrere flache Flächen innerhalb einer Kissenkontur. Weitere Flächen aufziehen, Ecken anpassen und ein Motiv durchgehend über die gerundeten Zwischenräume projizieren. Die Flächen werden für die Weiterbearbeitung gespeichert.
 
 7.13 – Beim Zeichnen und Ziehen wird die Vorschau höchstens einmal pro Bildschirmbild aktualisiert. Während des Ziehens rendert Atelier das Kissen kleiner und danach wieder scharf. Die Zeichenfläche blockiert Textauswahl und das Kontextmenü.
