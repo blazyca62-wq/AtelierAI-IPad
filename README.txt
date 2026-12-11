@@ -1,3 +1,7 @@
+AtelierAI iPad 7.25 – Motiv je Fläche verschieben
+
+Unter „Verschieben“ die flache Mitte oder eine Zusatzfläche wählen. Die Regler verschieben den Motivausschnitt dieser Fläche. Über gewölbte Übergänge blendet Atelier die Verschiebung ein. Mit „Gesamtes Motiv“ lässt sich weiterhin alles gemeinsam verschieben.
+
 AtelierAI iPad 7.24 – Motiv verschieben
 
 Bei „Flache Mitte, gewölbte Ränder“ lässt sich das Motiv horizontal und vertikal verschieben. Kontur und Gitter bleiben an ihrer Position. Die Verschiebung wird beim Übernehmen für die Weiterbearbeitung gespeichert.

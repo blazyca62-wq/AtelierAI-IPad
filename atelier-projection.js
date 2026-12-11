@@ -704,7 +704,7 @@ window.AtelierProjection = (() => {
     return {dxField,dyField,weights};
   }
 
-  function* renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations,textureBounds=null,step=0,motifX=0,motifY=0) {
+  function* renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations,textureBounds=null,step=0,motifX=0,motifY=0,areaShifts=[]) {
     const {width,height,data}=output;
     const bounds=lineBounds(path);
     const left=bounds.left*width, top=bounds.top*height;
@@ -717,6 +717,7 @@ window.AtelierProjection = (() => {
     const protectedPixels=strokeField?contourMask(decorations.filter(edit=>edit.kind==='protect').map(edit=>edit.path),width,height):null;
     const planes=areas.map((area,i)=>({
       edges:flatAreaEdges(area,width,height),
+      motifShift:areaShifts[i]??[0,0],
       ...joinedPlaneMapping(frames[i],width,height)
     }));
     const connectionReach=span*span*.14;
@@ -731,6 +732,7 @@ window.AtelierProjection = (() => {
           const px=x+.5;
           let heightField=1, gradientX=0, gradientY=0, nearestPlane=Infinity;
           let alignX=0, alignY=0, alignWeight=1;
+          let localMotifX=0, localMotifY=0, motifWeight=0;
           for (const plane of planes) {
             let inside=false, nearest=Infinity, offsetX=0, offsetY=0;
             for (const edge of plane.edges) {
@@ -750,12 +752,17 @@ window.AtelierProjection = (() => {
             if (inside) {
               heightField=gradientX=gradientY=nearestPlane=0;
               alignX=correctionX;alignY=correctionY;alignWeight=1;
+              [localMotifX,localMotifY]=plane.motifShift;
+              motifWeight=1;
               break;
             }
             const alignment=connectionReach/Math.max(.0001,nearest);
             alignX+=correctionX*alignment;
             alignY+=correctionY*alignment;
             alignWeight+=alignment;
+            localMotifX+=plane.motifShift[0]*alignment;
+            localMotifY+=plane.motifShift[1]*alignment;
+            motifWeight+=alignment;
             nearestPlane=Math.min(nearestPlane,nearest);
             const falloff=Math.exp(-nearest/radiusSquared);
             const slope=2*falloff/radiusSquared;
@@ -774,7 +781,8 @@ window.AtelierProjection = (() => {
           }
           const u=clamp((px-left+shiftX)/spanX);
           const v=clamp((py-top+shiftY)/spanY);
-          const tx=clamp(u-motifX), ty=clamp(v-motifY);
+          const tx=clamp(u-motifX-localMotifX/motifWeight);
+          const ty=clamp(v-motifY-localMotifY/motifWeight);
           const sourceX=textureBounds?textureBounds.left+tx*(textureBounds.right-textureBounds.left):tx;
           const sourceY=textureBounds?textureBounds.top+ty*(textureBounds.bottom-textureBounds.top):ty;
           sample(input,data,offset,sourceX,sourceY,shade?1-.27*curvature*heightField:1);
@@ -966,11 +974,13 @@ window.AtelierProjection = (() => {
     const {path,points,middle,flatAreas,curvature,shade,meshGuide,decorations}=settings;
     const polygon=middle?.length?middle.map(node=>node.point):points;
     return renderJoinedCushion(input,output,path,[polygon,...flatAreas],[points,...flatAreas],
-      curvature,shade,meshGuide,decorations,bounds,step,settings.motifX,settings.motifY);
+      curvature,shade,meshGuide,decorations,bounds,step,settings.motifX,settings.motifY,settings.areaShifts);
   }
 
   function renderCushion(input,output,settings) {
-    const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[],motifX=0,motifY=0}=settings;
+    const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[],areaShifts=[]}=settings;
+    const motifX=(settings.motifX??0)+(areaShifts[0]?.[0]??0);
+    const motifY=(settings.motifY??0)+(areaShifts[0]?.[1]??0);
     const polygon=middle?.length?middle.map(node=>node.point):points;
     if (points.length!==4||!validCushionFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
@@ -1595,6 +1605,10 @@ window.AtelierProjection = (() => {
           <output data-curvature-value>100 %</output></label>
       </div>
       <div class="geometry-options" data-motif-position hidden>
+        <label>Verschieben <select data-motif-scope>
+          <option value="all">Gesamtes Motiv</option>
+          <option value="0">Flache Mitte</option>
+        </select></label>
         <label>Motiv links / rechts <input data-motif-x type="range" min="-25" max="25" step=".1" value="0">
           <output data-motif-x-value>0 %</output></label>
         <label>Motiv hoch / runter <input data-motif-y type="range" min="-25" max="25" step=".1" value="0">
@@ -1716,7 +1730,8 @@ window.AtelierProjection = (() => {
 
     function getFlatPreview(settings,atlasContour) {
       if (sameFlatAreas(flatPreviewState,settings)&&flatPreviewState.atlasContour===atlasContour
-        &&flatPreviewState.motifX===settings.motifX&&flatPreviewState.motifY===settings.motifY) return flatPreview;
+        &&flatPreviewState.motifX===settings.motifX&&flatPreviewState.motifY===settings.motifY
+        &&flatPreviewState.areaShifts===settings.areaShifts) return flatPreview;
       const output=flatPreviewContext.createImageData(flatPreview.width,flatPreview.height);
       const primary=settings.middle?.map(node=>node.point)??settings.points;
       const source=textureBounds??{left:0,top:0,right:1,bottom:1};
@@ -1727,9 +1742,10 @@ window.AtelierProjection = (() => {
         const bounds=lineBounds(atlasContour?.length>=3?atlasContour:surfaces.flat());
         const width=Math.max(1e-8,bounds.right-bounds.left), height=Math.max(1e-8,bounds.bottom-bounds.top);
         const textureLimits=[source.left,source.top,source.right,source.bottom];
-        const sourceX=x=>source.left+((x-bounds.left)/width-settings.motifX)*(source.right-source.left);
-        const sourceY=y=>source.top+((y-bounds.top)/height-settings.motifY)*(source.bottom-source.top);
         surfaces.forEach((area,i)=>{
+          const [dx,dy]=settings.areaShifts[i]??[0,0];
+          const sourceX=x=>source.left+((x-bounds.left)/width-settings.motifX-dx)*(source.right-source.left);
+          const sourceY=y=>source.top+((y-bounds.top)/height-settings.motifY-dy)*(source.bottom-source.top);
           const {left,right,top,bottom}=lineBounds(area);
           const textureRect=[sourceX(left),sourceY(top),sourceX(right),sourceY(bottom)];
           if (i===0) {
@@ -1741,7 +1757,7 @@ window.AtelierProjection = (() => {
         });
       }
       flatPreviewContext.putImageData(output,0,0);
-      flatPreviewState={points:settings.points,middle:settings.middle,flatAreas:settings.flatAreas,atlasContour,motifX:settings.motifX,motifY:settings.motifY};
+      flatPreviewState={points:settings.points,middle:settings.middle,flatAreas:settings.flatAreas,atlasContour,motifX:settings.motifX,motifY:settings.motifY,areaShifts:settings.areaShifts};
       return flatPreview;
     }
 
@@ -2010,6 +2026,29 @@ window.AtelierProjection = (() => {
       update();
     };
     let flatAreas=[], selectedArea=-1, addingArea=false, areaDraft=null;
+    let motifShift=[0,0], areaShifts=[];
+    const motifScope=get('motif-scope');
+    const motifControls=[get('motif-x'),get('motif-y')];
+
+    function setMotifShift(shift) {
+      if (motifScope.value==='all') motifShift=shift;
+      else {
+        const next=areaShifts.slice();
+        next[Number(motifScope.value)]=shift;
+        areaShifts=next;
+      }
+    }
+
+    function syncMotifControls() {
+      if (motifScope.options.length!==flatAreas.length+2) {
+        const previous=motifScope.value;
+        motifScope.options.length=2;
+        flatAreas.forEach((_,i)=>motifScope.add(new Option('Zusatzfläche '+(i+1),String(i+1))));
+        motifScope.value=[...motifScope.options].some(option=>option.value===previous)?previous:'all';
+      }
+      const shift=(motifScope.value==='all'?motifShift:areaShifts[Number(motifScope.value)])??[0,0];
+      motifControls.forEach((control,i)=>{control.value=100*shift[i];});
+    }
     const areaEditing=()=>cushion()&&get('cushion-edit').value==='flat-areas';
     const allAreasInside=outline=>[middlePolygon(),...flatAreas].every(area=>polygonInsideContour(area,outline));
     const validAreaFrame=area=>area?.length===4&&validMiddle(area,cushionCenter(area));
@@ -2094,6 +2133,13 @@ window.AtelierProjection = (() => {
       if (busy||activePointer||selectedArea<0) return;
       detectingCushion=false;
       flatAreas=flatAreas.filter((_,i)=>i!==selectedArea);
+      const shiftIndex=selectedArea+1;
+      const nextShifts=areaShifts.slice();
+      nextShifts.splice(shiftIndex,1);
+      areaShifts=nextShifts;
+      const scope=Number(motifScope.value);
+      if (scope===shiftIndex) motifScope.value='all';
+      else if (scope>shiftIndex) motifScope.value=String(scope-1);
       selectedArea=-1;
       update();
     };
@@ -2187,6 +2233,7 @@ window.AtelierProjection = (() => {
       points=frame;
       middle=null;
       flatAreas=[];selectedArea=-1;addingArea=false;areaDraft=null;
+      areaShifts=[];motifScope.value='all';
       selectedMiddle=-1;
       addingMiddle=false;
       grips=cushionGrips();
@@ -2365,7 +2412,7 @@ window.AtelierProjection = (() => {
       referenceLight:Number(get('reference-light').value)/100,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       curvature:+get('curvature').value/100,
-      motifX:+get('motif-x').value/100,motifY:+get('motif-y').value/100,
+      motifX:motifShift[0],motifY:motifShift[1],areaShifts,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
       path, grips, middle, flatAreas, inside:inside(), wrapped:wrapped(), cushion:cushion(), face:face(),
       zones, cuts, eyes:get('face-eyes').checked,lips:get('face-lips').checked,faceLight:+get('face-light').value/100,
@@ -2460,6 +2507,7 @@ window.AtelierProjection = (() => {
       get('local-amount-value').value=get('local-amount').value+' %';
       get('curvature-option').hidden=chosen.face;
       get('motif-position').hidden=!chosen.cushion;
+      syncMotifControls();
       for (const axis of ['x','y']) {
         get('motif-'+axis+'-value').value=get('motif-'+axis).value+' %';
       }
@@ -2604,6 +2652,10 @@ window.AtelierProjection = (() => {
       if (chosen.cushion&&!outlineOpen&&(!meshEditing()||showMesh)) {
         flatAreas.forEach((area,i)=>line('polygon',area).classList.add(i===selectedArea&&showAreas?'projection-flat-selected':'projection-flat-area'));
         if (areaDraft) line('polygon',areaDraft).classList.add('projection-flat-selected');
+      }
+      if (chosen.cushion&&motifScope.value!=='all'&&!outlineOpen) {
+        const area=motifScope.value==='0'?middlePolygon():flatAreas[Number(motifScope.value)-1];
+        if (area?.length) line('polygon',area).classList.add('projection-flat-selected');
       }
       const editableMiddle=showMiddle?middleNodes():showAreas?(flatAreas[selectedArea]??[]).map(point=>({point})):[];
       while (meshHandles.length<Math.max(grips.length,editableMiddle.length)) {
@@ -2815,16 +2867,12 @@ window.AtelierProjection = (() => {
       update();
     };
 
-    function centerMotif() {
-      get('motif-x').value=0;
-      get('motif-y').value=0;
-    }
-
     function reset() {
-      centerMotif();
+      motifShift=[0,0];
       detectingCushion=false;
       middle=null;
       flatAreas=[];selectedArea=-1;addingArea=false;areaDraft=null;
+      areaShifts=[];motifScope.value='all';
       selectedMiddle=-1;
       addingMiddle=false;
       outlineOpen=false;
@@ -3340,14 +3388,17 @@ window.AtelierProjection = (() => {
     });
     mode.addEventListener('change',reset);
     get('sphere-shape').addEventListener('change',reset);
-    dialog.addEventListener('input',event=>{if(event.target!==mode&&event.target!==materialSource) update();});
+    dialog.addEventListener('input',event=>{
+      if (motifControls.includes(event.target)) setMotifShift(motifControls.map(control=>Number(control.value)/100));
+      if (event.target!==mode&&event.target!==materialSource) update();
+    });
     dialog.addEventListener('change',event=>{if(event.target!==mode) update();});
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
     dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);clearJoinedPreview();observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
     get('reset').onclick=reset;
     get('center-motif').onclick=()=>{
-      centerMotif();
+      setMotifShift([0,0]);
       update();
     };
     applyButton.onclick=async()=>{
@@ -3393,7 +3444,7 @@ window.AtelierProjection = (() => {
         const edit=chosen.cushion?{
           version:1,path:chosen.path,points:chosen.points,middle:chosen.middle,flatAreas:chosen.flatAreas,grips:chosen.grips,
           decorations:chosen.decorations,curvature:chosen.curvature,shade:chosen.shade,
-          motifX:chosen.motifX,motifY:chosen.motifY,
+          motifX:chosen.motifX,motifY:chosen.motifY,areaShifts:chosen.areaShifts,
           referenceLight:chosen.referenceLight,opacity:Number(opacity.value),
           referenceChoice:referenceSelect.value
         }:null;
@@ -3412,8 +3463,8 @@ window.AtelierProjection = (() => {
       get('cushion-edit').value='mesh';
       ({path,points,middle=null,flatAreas=[],grips,decorations}=structuredClone(cushionEdit));
       get('curvature').value=100*cushionEdit.curvature;
-      get('motif-x').value=100*(cushionEdit.motifX??0);
-      get('motif-y').value=100*(cushionEdit.motifY??0);
+      motifShift=[cushionEdit.motifX??0,cushionEdit.motifY??0];
+      areaShifts=cushionEdit.areaShifts??[];
       get('shade').checked=cushionEdit.shade;
       get('reference-light').value=100*cushionEdit.referenceLight;
       opacity.value=cushionEdit.opacity;
