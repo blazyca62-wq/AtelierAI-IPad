@@ -297,5 +297,5 @@ window.AtelierGeometry = (() => {
     update();
   }
 
-  return {open};
+  return {open,frameInverse,validFrame};
 })();

@@ -1,0 +1,413 @@
+'use strict';
+
+window.AtelierProjection = (() => {
+  const TAU = 2 * Math.PI;
+  const clamp = (value,min=0,max=1) => Math.max(min,Math.min(max,value));
+  const rect = [0,0,1,1];
+  // Faces share vertex indices. The atlas rectangles meet along the same edges.
+  const layouts = {
+    plane:{
+      points:[[.17,.23],[.84,.18],[.89,.78],[.12,.82]],
+      faces:[[[0,1,2,3],rect]]
+    },
+    box:{
+      points:[[.13,.34],[.61,.39],[.61,.86],[.13,.73],[.87,.22],[.87,.69],[.37,.13]],
+      faces:[
+        [[6,4,1,0],[0,0,.62,.34],.98],
+        [[0,1,2,3],[0,.34,.62,1],.9],
+        [[1,4,5,2],[.62,.34,1,1],.72]
+      ]
+    },
+    room:{
+      points:[[.04,.05],[.96,.05],[.96,.95],[.04,.95],[.27,.25],[.73,.25],[.73,.74],[.27,.74]],
+      faces:[
+        [[4,5,6,7],[.25,.25,.75,.75],1],
+        [[0,4,7,3],[0,.25,.25,.75],.84],
+        [[5,1,2,6],[.75,.25,1,.75],.91],
+        [[0,1,5,4],[.25,0,.75,.25],.82],
+        [[7,6,2,3],[.25,.75,.75,1],.73]
+      ]
+    }
+  };
+
+  function canvas(width,height) {
+    const result = document.createElement('canvas');
+    result.width = width;
+    result.height = height;
+    return result;
+  }
+
+  function pixels(source,width,height) {
+    const ctx = canvas(width,height).getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(source,0,0,width,height);
+    return ctx.getImageData(0,0,width,height);
+  }
+
+  function sample(input,output,i,u,v,light=1,wrap=false) {
+    const {width,height,data} = input;
+    const px = u*width-.5, py = clamp(v*height-.5,0,height-1);
+    const x = Math.floor(px), y = Math.floor(py);
+    const fx = px-x, fy = py-y;
+    let r=0,g=0,b=0,a=0;
+    for (let dy=0;dy<2;dy++) {
+      const row = Math.min(height-1,y+dy);
+      for (let dx=0;dx<2;dx++) {
+        const col = wrap ? (x+dx+width)%width : clamp(x+dx,0,width-1);
+        const j = (row*width+col)*4;
+        const w = (dx?fx:1-fx)*(dy?fy:1-fy)*data[j+3];
+        r+=w*data[j];g+=w*data[j+1];b+=w*data[j+2];a+=w;
+      }
+    }
+    if (!a) return;
+    output[i]=r/a*light;
+    output[i+1]=g/a*light;
+    output[i+2]=b/a*light;
+    output[i+3]=a;
+  }
+
+  function renderSurfaces(input,output,settings) {
+    const {width,height,data} = output;
+    const inverse = window.AtelierGeometry.frameInverse;
+    for (const [indices,atlas,shade=1] of layouts[settings.mode].faces) {
+      const quad = indices.map(index=>settings.points[index]);
+      const m = inverse(quad);
+      const [u0,v0,u1,v1] = settings.repeat ? rect : atlas;
+      const xs = quad.map(([x])=>x), ys = quad.map(([,y])=>y);
+      const left = Math.max(0,Math.floor(Math.min(...xs)*width));
+      const right = Math.min(width,Math.ceil(Math.max(...xs)*width));
+      const top = Math.max(0,Math.floor(Math.min(...ys)*height));
+      const bottom = Math.min(height,Math.ceil(Math.max(...ys)*height));
+      for (let y=top;y<bottom;y++) {
+        const py = (y+.5)/height;
+        for (let x=left;x<right;x++) {
+          const px = (x+.5)/width;
+          const d = m[6]*px+m[7]*py+m[8];
+          if (d<=0) continue;
+          const u = (m[0]*px+m[1]*py+m[2])/d;
+          const v = (m[3]*px+m[4]*py+m[5])/d;
+          if (u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8) continue;
+          sample(input,data,(y*width+x)*4,u0+clamp(u)*(u1-u0),v0+clamp(v)*(v1-v0),settings.shade?shade:1);
+        }
+      }
+    }
+  }
+
+  function renderSphere(input,output,settings) {
+    const {width,height,data} = output;
+    const [cx,cy] = settings.center;
+    const radius = settings.radius*Math.min(width,height);
+    const yaw = settings.yaw*Math.PI/180, pitch = settings.pitch*Math.PI/180;
+    const cos = Math.cos(pitch), sin = Math.sin(pitch);
+    for (let y=Math.max(0,Math.floor(cy*height-radius));y<Math.min(height,Math.ceil(cy*height+radius));y++) {
+      const ny = (y+.5-cy*height)/radius;
+      for (let x=Math.max(0,Math.floor(cx*width-radius));x<Math.min(width,Math.ceil(cx*width+radius));x++) {
+        const nx = (x+.5-cx*width)/radius;
+        const z2 = 1-nx*nx-ny*ny;
+        if (z2<0) continue;
+        const nz = Math.sqrt(z2);
+        const latitude = Math.asin(clamp(ny*cos+nz*sin,-1,1));
+        const longitude = Math.atan2(nx,nz*cos-ny*sin)+yaw;
+        const u = ((.5+longitude/TAU)%1+1)%1;
+        const light = settings.shade ? .46+.54*clamp(-.38*nx-.43*ny+.81*nz) : 1;
+        sample(input,data,(y*width+x)*4,u,.5+latitude/Math.PI,light,true);
+      }
+    }
+  }
+
+  function alphaBounds(input) {
+    const {width,height,data} = input;
+    let left=width, right=0, top=height, bottom=0;
+    for (let y=0;y<height;y++) {
+      for (let x=0;x<width;x++) {
+        if (!data[(y*width+x)*4+3]) continue;
+        left=Math.min(left,x);right=Math.max(right,x+1);
+        top=Math.min(top,y);bottom=Math.max(bottom,y+1);
+      }
+    }
+    return {top:top/height,bottom:bottom/height,left:left/width,right:right/width};
+  }
+
+  function edgeProfile(path,length,vertical) {
+    const axis = vertical?1:0;
+    const profile = new Float32Array(length).fill(NaN);
+    for (let p=1;p<path.length;p++) {
+      const a=path[p-1],b=path[p], delta=b[axis]-a[axis];
+      if (!delta) continue;
+      const first=clamp(Math.round(Math.min(a[axis],b[axis])*length-.5),0,length-1);
+      const last=clamp(Math.round(Math.max(a[axis],b[axis])*length-.5),0,length-1);
+      for (let i=first;i<=last;i++) {
+        const t=clamp(((i+.5)/length-a[axis])/delta);
+        profile[i]=a[1-axis]+t*(b[1-axis]-a[1-axis]);
+      }
+    }
+    return profile;
+  }
+
+  function renderEdge(input,output,{path,side,bend,reach},bounds) {
+    const {width,height,data} = output;
+    const vertical = side==='left'||side==='right';
+    const direction = side==='top'||side==='left' ? 1 : -1;
+    const profile = edgeProfile(path,vertical?height:width,vertical);
+    const baseline = bounds[side];
+    data.set(input.data);
+    for (let y=0;y<height;y++) {
+      const v = (y+.5)/height;
+      for (let x=0;x<width;x++) {
+        const edge = profile[vertical?y:x];
+        if (!Number.isFinite(edge)) continue;
+        const u=(x+.5)/width, cross=vertical?u:v;
+        const index=(y*width+x)*4;
+        if ((cross-edge)*direction<0) {
+          data[index+3]=0;
+          continue;
+        }
+        if (!bend) continue;
+        // Anchor the deformation beyond the reach of the shifted edge.
+        const span=Math.max(reach,(edge-baseline)*direction+reach);
+        const anchor=clamp(baseline+direction*span);
+        if ((anchor-cross)*direction<=0) continue;
+        const fraction=clamp((anchor-cross)/(anchor-edge));
+        const mapped=cross-(edge-baseline)*fraction;
+        data[index+3]=0;
+        sample(input,data,index,vertical?clamp(mapped):u,vertical?v:clamp(mapped));
+      }
+    }
+  }
+
+  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null}={},apply) {
+    const ratio = Math.min(1,780/Math.max(width,height));
+    const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
+    const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
+    const texture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
+    const flat=pixels(placed,w,h), bounds=alphaBounds(flat);
+    const dialog=document.createElement('dialog');
+    dialog.className='atelier-geometry atelier-projection';
+    dialog.setAttribute('aria-label','Projektion und Kante');
+    dialog.innerHTML=`
+      <header><strong>Projektion &amp; Kante</strong>
+        <button type="button" class="secondary" data-close>Schließen</button>
+        <button type="button" data-apply>Übernehmen</button></header>
+      <div class="geometry-options">
+        <label>Werkzeug <select data-mode>
+          <option value="plane">Fläche</option><option value="sphere">Kugel</option>
+          <option value="box">Kasten</option><option value="room">Zimmer</option>
+          <option value="edge">Gezeichnete Kante</option></select></label>
+        <label data-repeat-option>Muster <select data-pattern><option value="atlas">Über Kanten fortsetzen</option><option value="repeat">Je Fläche wiederholen</option></select></label>
+        <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
+        <label data-context-option><input type="checkbox" data-context checked> Andere Ebenen zeigen</label>
+        <button type="button" class="secondary" data-reset>Zurücksetzen</button>
+      </div>
+      <div class="projection-extra" data-sphere hidden>
+        <label>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
+        <label>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
+        <label>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
+      </div>
+      <div class="geometry-options" data-alignment>
+        <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
+        <label data-axis-option hidden>Bildkante <select data-axis><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
+      </div>
+      <div class="geometry-options" data-edge hidden>
+        <label>Kante <select data-side><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
+        <label>Wirkung <select data-bend><option value="cut">Abschneiden</option><option value="bend">Anformen</option></select></label>
+        <label><input type="checkbox" data-straight> Gerade Linie</label>
+        <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
+      </div>
+      <div class="geometry-viewport"><div class="geometry-image">
+        <svg data-lines viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+      </div></div>
+      <p data-hint role="status"></p>`;
+    const get=name=>dialog.querySelector('[data-'+name+']');
+    const stage=dialog.querySelector('.geometry-image');
+    const display=canvas(w,h), overlay=canvas(w,h);
+    const displayContext=display.getContext('2d'), ctx=overlay.getContext('2d');
+    stage.prepend(display);
+    const handles=[];
+    for (let i=0;i<8;i++) {
+      const button=document.createElement('button');
+      button.type='button';
+      button.className='geometry-handle projection-handle';
+      button.setAttribute('aria-label','Ecke '+(i+1)+' verschieben');
+      stage.append(button);
+      handles.push(button);
+    }
+    const mode=get('mode'), applyButton=get('apply');
+    let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
+    const settings=()=>({
+      mode:mode.value, points, center,
+      radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
+      repeat:get('pattern').value==='repeat',shade:get('shade').checked,
+      path:get('straight').checked&&path.length>1?[path[0],path[path.length-1]]:path,
+      side:get('side').value,bend:get('bend').value==='bend',reach:+get('reach').value/100
+    });
+
+    function paint(target,chosen,input,placedPixels,limits) {
+      const result=target.createImageData(target.canvas.width,target.canvas.height);
+      if (chosen.mode==='sphere') renderSphere(input,result,chosen);
+      else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen,limits);
+      else renderSurfaces(input,result,chosen);
+      target.putImageData(result,0,0);
+    }
+
+    function update() {
+      const chosen=settings(), isEdge=chosen.mode==='edge', sphere=chosen.mode==='sphere';
+      const faces=layouts[chosen.mode]?.faces || [];
+      const align=chosen.mode==='plane'&&get('align').checked;
+      get('alignment').hidden=chosen.mode!=='plane';
+      get('axis-option').hidden=!align;
+      get('sphere').hidden=!sphere;
+      get('edge').hidden=!isEdge;
+      get('repeat-option').hidden=faces.length<2;
+      get('shade-option').hidden=isEdge||chosen.mode==='plane';
+      get('context-option').hidden=!behind&&!ahead;
+      get('reach-option').hidden=!chosen.bend;
+      applyButton.disabled=busy||isEdge&&path.length<2;
+      stage.classList.toggle('projection-drawing',isEdge||align);
+      const lines=get('lines');
+      lines.replaceChildren();
+      function line(tag,coordinates) {
+        const element=document.createElementNS('http://www.w3.org/2000/svg',tag);
+        element.setAttribute('points',coordinates.map(point=>point.join(',')).join(' '));
+        lines.append(element);
+      }
+      if (isEdge&&path.length) line('polyline',chosen.path);
+      if (align&&alignmentLine.length) line('polyline',alignmentLine);
+      for (const [indices] of faces) line('polygon',indices.map(i=>points[i]));
+      handles.forEach((handle,i)=>{
+        const point=sphere?(i===0?center:null):faces.length&&!align?points[i]:null;
+        handle.hidden=!point;
+        if (!point) return;
+        handle.setAttribute('aria-label',sphere?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
+        handle.style.left=point[0]*100+'%';
+        handle.style.top=point[1]*100+'%';
+      });
+      if (!busy) get('hint').textContent=isEdge
+        ? 'Zeichne die Kante über den gewünschten Abschnitt. Für oben/unten von links nach rechts, für links/rechts von oben nach unten.'
+        : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
+      if (frame) return;
+      frame=requestAnimationFrame(()=>{
+        frame=0;
+        const current=settings();
+        displayContext.clearRect(0,0,w,h);
+        if (get('context').checked&&behind) displayContext.drawImage(behind,0,0,w,h);
+        paint(ctx,current,texture,flat,bounds);
+        displayContext.drawImage(overlay,0,0);
+        if (get('context').checked&&ahead) displayContext.drawImage(ahead,0,0,w,h);
+      });
+    }
+
+    function reset() {
+      points=layouts[mode.value]?.points||[];
+      center=[.5,.5];path=[];alignmentLine=[];
+      get('size').value=70;get('yaw').value=0;get('pitch').value=0;
+      update();
+    }
+    function position(event) {
+      const box=stage.getBoundingClientRect();
+      return [clamp((event.clientX-box.left)/box.width),clamp((event.clientY-box.top)/box.height)];
+    }
+    function movePoint(index,point) {
+      if (mode.value==='sphere') center=point;
+      else {
+        const candidate=points.map((old,i)=>i===index?point:old);
+        if (!layouts[mode.value].faces.every(([indices])=>window.AtelierGeometry.validFrame(indices.map(i=>candidate[i])))) return;
+        points=candidate;
+      }
+      update();
+    }
+
+    stage.addEventListener('pointerdown',event=>{
+      if (busy||activePointer||event.button!==0) return;
+      const index=handles.indexOf(event.target);
+      const draw=mode.value==='edge', align=mode.value==='plane'&&get('align').checked;
+      const circle=mode.value==='sphere'&&index<0;
+      if (!draw&&!align&&!circle&&index<0) return;
+      const point=position(event);
+      activePointer={id:event.pointerId,index,draw,align,circle};
+      if (circle) {center=point;update();}
+      stage.setPointerCapture(event.pointerId);
+      if (draw) {path=[point];update();}
+      if (align) {alignmentLine=[point,point];update();}
+      event.preventDefault();
+    });
+    function track(event) {
+      if (activePointer?.id!==event.pointerId) return;
+      const point=position(event);
+      if (activePointer.draw) {
+        const last=path[path.length-1];
+        if (Math.hypot(last[0]-point[0],last[1]-point[1])<.001) return;
+        path=[...path,point];
+        update();
+      } else if (activePointer.align) {
+        alignmentLine=[alignmentLine[0],point];
+        update();
+      } else if (activePointer.circle) {
+        const box=stage.getBoundingClientRect();
+        const radius=Math.hypot((point[0]-center[0])*box.width,(point[1]-center[1])*box.height);
+        get('size').value=Math.round(200*radius/Math.min(box.width,box.height));
+        update();
+      } else movePoint(activePointer.index,point);
+    }
+    stage.addEventListener('pointermove',track);
+    stage.addEventListener('pointerup',event=>{
+      track(event);
+      if (activePointer?.id!==event.pointerId||!activePointer.align) return;
+      const side=+get('axis').value, next=(side+1)%4;
+      const axis=side%2, direction=side<2?1:-1;
+      const [a,b]=alignmentLine.sort((a,b)=>direction*(a[axis]-b[axis]));
+      const candidate=points.map((point,i)=>i===side?a:i===next?b:point);
+      alignmentLine=[];
+      const valid=window.AtelierGeometry.validFrame(candidate);
+      if (valid) points=candidate;
+      update();
+      if (!valid) get('hint').textContent='Die Linie würde Bildkanten kreuzen. Wähle die passende Bildkante oder setze die benachbarte Kante zuerst.';
+    });
+    stage.addEventListener('lostpointercapture',event=>{
+      if (activePointer?.id===event.pointerId) activePointer=null;
+    });
+    handles.forEach((button,i)=>button.addEventListener('keydown',event=>{
+      const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
+      if (!delta||busy) return;
+      event.preventDefault();
+      const p=mode.value==='sphere'?center:points[i];
+      movePoint(i,[clamp(p[0]+delta[0]),clamp(p[1]+delta[1])]);
+    }));
+    const observer=new ResizeObserver(([entry])=>{
+      const scale=Math.min(entry.contentRect.width/width,entry.contentRect.height/height);
+      stage.style.width=Math.max(1,Math.floor(scale*width))+'px';
+      stage.style.height=Math.max(1,Math.floor(scale*height))+'px';
+    });
+    dialog.addEventListener('input',event=>event.target===mode?reset():update());
+    dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
+    dialog.addEventListener('close',()=>{cancelAnimationFrame(frame);observer.disconnect();dialog.remove();},{once:true});
+    get('close').onclick=()=>dialog.close();
+    get('reset').onclick=reset;
+    applyButton.onclick=async()=>{
+      if (busy||applyButton.disabled) return;
+      busy=true;
+      const chosen=settings();
+      for (const control of dialog.querySelectorAll('button,input,select')) control.disabled=true;
+      get('hint').textContent='Projektion wird berechnet …';
+      try {
+        await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+        const result=canvas(width,height);
+        const isEdge=chosen.mode==='edge';
+        const edgeInput=isEdge?pixels(placed,width,height):null;
+        paint(result.getContext('2d'),chosen,isEdge?null:pixels(source,source.width,source.height),edgeInput,bounds);
+        const name={plane:'Flächenprojektion',sphere:'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
+        await apply(result,name);
+        dialog.close();
+      } catch(error) {
+        busy=false;
+        for (const control of dialog.querySelectorAll('button,input,select')) control.disabled=false;
+        update();
+        get('hint').textContent=error.message;
+      }
+    };
+    document.body.append(dialog);
+    dialog.showModal();
+    observer.observe(stage.parentElement);
+    update();
+  }
+
+  return {open};
+})();

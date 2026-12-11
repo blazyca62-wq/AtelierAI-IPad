@@ -1,3 +1,7 @@
+6.78 – Projektion & Kante im Hauptfenster und in Ebenen: Motiv auf Fläche, Kugel, Kasten oder Zimmer abbilden. In Ebenen zeigt die Vorschau die anderen Ebenen. Übernehmen ersetzt die sichtbare Motivebene durch eine neue, das Original bleibt ausgeblendet im Stapel. Flächen haben gemeinsame Eckpunkte. Bei „Fläche“ kann eine gerade Linie als Bildkante gezeichnet werden. Über die Wahl der Bildkante ist eine zweite Ausrichtung möglich. Bei „Kugel“ den Mittelpunkt und Radius mit einem Zug bestimmen oder den Durchmesser per Regler ändern. Bilder können je Fläche wiederholt oder über die Kanten eines Flächennetzes fortgesetzt werden. Gezeichnete Kante: für einen Abschnitt abschneiden oder mit einstellbarem Übergang anformen.
+
+6.77 – Ebenen: Beim Verschieben und Skalieren mit zwei Fingern hält Atelier standardmäßig den aktuellen Drehwinkel. „Winkel halten“ ausschalten, um wieder mit zwei Fingern zu drehen. Für waagerechte Ausrichtung die vorhandene Taste „Drehung auf 0°“ verwenden.
+
 6.76 – Geometrie im Hauptfenster und in Ebenen: „Linien frei verschieben“ aktiviert vier Griffe für die Bildkanten und vier für die Ecken. Die Griffe verschieben den Bildrahmen innerhalb der ursprünglichen Pixelmaße. Die zuvor eingestellten Reglerwerte sind im Reglermodus weiterhin verfügbar.
 
 6.75 – Waagerechte Perspektive von −80 % bis +80 % in 0,2 %-Schritten. Sehr starke waagerechte und senkrechte Korrekturen werden beim Kombinieren gemeinsam begrenzt, damit das ganze Bild abbildbar bleibt.

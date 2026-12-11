@@ -15,8 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
+  <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 6.76</title>
+  <title>AtelierAI iPad 6.78</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1311,7 +1312,7 @@
     <button id="applyAllModulesBtn" type="button" class="secondary" disabled title="Aktuelle Farbdarstellung ohne Raster als gemeinsame Bildvorlage verwenden">Für alle Module übernehmen</button>
     <button id="mainExportBtn" type="button">Bild exportieren</button>
     <button id="colorEraserOpen" class="secondary" type="button">Farbe radieren</button>
-    <button id="geometryOpen" class="secondary" type="button">Geometrie</button>
+    <button id="geometryOpen" class="secondary" type="button">Geometrie</button><button type="button" class="secondary" id="projectionOpen">Projektion &amp; Kante</button>
     <button id="artOpenBtn" class="secondary" type="button">Künstlerische Gestaltung</button>
     <div id="pendingToolActions" hidden>
         <button id="saveCurrentViewBtn" type="button">Ansicht speichern</button>
@@ -12038,6 +12039,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       });
     }catch(error){alert(error.message);}
   });
+  document.getElementById('projectionOpen').addEventListener('click',()=>{
+    if(!loaded){alert('Bitte zuerst ein Foto öffnen.');return;}
+    const bridge=window.__atelierArtBridge;
+    try{
+      window.AtelierProjection.open(bridge.layerMainCanvas(),{},async result=>{
+        const blob=await new Promise((resolve,reject)=>result.toBlob(
+          value=>value?resolve(value):reject(Error('Bild konnte nicht übernommen werden.')),'image/png'));
+        bridge.layerRetouchChanged?.();
+        await new Promise((resolve,reject)=>bridge.load(blob,error=>error?reject(error):resolve()));
+      });
+    }catch(error){alert(error.message);}
+  });
   fileInput.addEventListener('change',e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
     studioRun(async()=>{
@@ -14975,7 +14988,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           </select></label><label id="bgFocusRow">Motiv hervorheben <select id="bgLayerFocus"><option value="off">Aus</option><option value="gray">Rest schwarz-weiß</option><option value="pale">Rest blass</option></select></label>
           <label>Ebene im Bild antippen <input id="bgLayerPick" type="checkbox" checked></label><details class="bg-ui-help"><summary>Hinweise</summary><p>Vordere Ebenen ausblenden zeigt die Motive bis zur gewählten Ebene. Verdeckte Teile sind nur sichtbar, wenn sie in der PNG-Ebene enthalten sind. Hervorheben ist eine Vorschau und wird nicht ins Bild übernommen.</p></details><button id="bgLayerFit" class="secondary" type="button" disabled>Bild einpassen</button></div></details>
 </div>
-<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
+<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><button type="button" class="secondary" id="bgProjectionOpen">Projektion &amp; Kante</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button><label id="bgLayerLockRow" hidden><input id="bgLayerLockAngle" type="checkbox" checked> Winkel halten</label></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
               <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
@@ -15383,7 +15396,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const layer=selectedStudyLayer(),pos=normalizePosition(layer?.position);
     const move=$('bgLayerMove');
     move.disabled=!layer||busy;
-    move.textContent='Ebene verschieben, skalieren & drehen: '+(pngMoveMode?'AN':'AUS');
+    $('bgLayerLockRow').hidden=!pngMoveMode||!layer;
+    $('bgLayerLockAngle').disabled=!layer||busy;
+    move.textContent='Ebene verschieben & skalieren: '+(pngMoveMode?'AN':'AUS');
     move.setAttribute('aria-pressed',String(pngMoveMode));
     move.classList.toggle('secondary',!pngMoveMode);
     $('bgLayerPositionX').value=String(Math.round(pos.x*10)/10);
@@ -20432,6 +20447,36 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }catch(error){say(error.message);}
   });
 
+  $('bgProjectionOpen').addEventListener('click',()=>{
+    const entry=selectedStudyLayer();
+    if(!entry||busy||moduleWorkspace)return;
+    try{
+      stopFxTools();
+      const index=studyIndex,{width,height}=pngFrame();
+      const texture=canvas(entry.image.width,entry.image.height);
+      drawStudyLayer(texture.getContext('2d'),entry,0,0,texture.width,texture.height);
+      const placed=fullStudyLayer(entry,index);
+      const {below,above}=moduleContext(index);
+      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above},async(result,name)=>{
+        const data=await bridge.encodeCanvas(result);
+        if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
+        const projected=plainDerived(entry,name+' · '+entry.name,result,data);
+        Object.assign(projected,{transform:normalizeTransform(),position:normalizePosition(),creative:normalizeCreative(),
+          frame:null,studioEffect:null,coverage:null});
+        rememberPngScene();
+        fragmentSession=fragmentGesture=null;
+        entry.visible=false;
+        pngLayers.splice(index+1,0,projected);
+        studyIndex=index+1;
+        pngMoveMode=false;
+        soloLayer.checked=paintSequence.checked=studyCompare.checked=harmonyCompare.checked=false;
+        focusControl.value='off';
+        showPngRows();renderPngStack();
+        say(name+' als eigene Ebene übernommen.');
+      });
+    }catch(error){say(error.message);}
+  });
+
   $('bgLayerUndoScene').addEventListener('click',()=>{
     if(busy||moduleWorkspace)return;finishLayerStroke(false);const saved=pngSceneHistory.pop();if(!saved)return;
     pngBase=saved.base;pngLayers=saved.layers;studyIndex=saved.studyIndex;sceneLight=normalizeSceneLight(saved.sceneLight);pngMoveMode=false;creativeOpacityHistory=false;
@@ -20483,7 +20528,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     pngMoveMode=!pngMoveMode;
     if(pngMoveMode){const layer=selectedStudyLayer();if(layer)layer.visible=true;showPngRows();}
     syncPngPosition();renderPngStack();
-    say(pngMoveMode?'Ausgewählte Ebene mit einem Finger verschieben; mit zwei Fingern vergrößern, verkleinern und platzieren.':'Verschieben ausgeschaltet. Die Ebene bleibt an ihrer Position.');
+    say(pngMoveMode?'Mit einem Finger verschieben, mit zwei Fingern skalieren. Für freie Drehung „Winkel halten“ ausschalten.':'Verschieben ausgeschaltet. Die Ebene bleibt an ihrer Position.');
   });
   $('bgLayerResetPosition').addEventListener('click',()=>{
     const layer=selectedStudyLayer();if(!layer||busy)return;
@@ -20670,12 +20715,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const layer=selectedStudyLayer();if(!layer)return false;
     const center=pinchFramePoint(mid),position=normalizePosition(layer.position);
     gest={type:'pngPinch',layer,dist:distance,heading:fingerAngle(points),
+      lockAngle:$('bgLayerLockAngle').checked,
       transform:normalizeTransform(layer.transform),
       offset:{x:center.x-position.x,y:center.y-position.y}};
     return true;
   }
   function updatePngPinch(mid,distance,points){
-    const g=gest,delta=fingerAngle(points)-g.heading;
+    const g=gest,delta=g.lockAngle?0:fingerAngle(points)-g.heading;
     const next=normalizeTransform({...g.transform,scale:g.transform.scale*distance/g.dist,
       angle:g.transform.angle+delta*180/Math.PI});
     const center=pinchFramePoint(mid),ratio=next.scale/g.transform.scale;
