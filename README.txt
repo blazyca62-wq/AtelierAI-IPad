@@ -1,3 +1,7 @@
+AtelierAI iPad 7.34 – Startkreis für Konturen
+
+Beim Konturzeichnen markiert ein grüner Kreis den Start. Beim Zurückzeichnen in diesen Kreis schließt sich die Kontur.
+
 AtelierAI iPad 7.33 – Sofa-Bereich mit flacher Mitte beginnen
 
 Beim weiteren Bereich zuerst die flache Mitte aufziehen. Die Fläche lässt sich innen verschieben und an den Punkten anpassen. Danach die Kontur zeichnen und übernehmen.

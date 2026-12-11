@@ -1962,6 +1962,10 @@ window.AtelierProjection = (() => {
     };
     let outlineOpen=false;
     const outlineHistory=[];
+    const outlineStartRadius=22;
+    const distanceFromOutlineStart=([x,y])=>Math.hypot(
+      (x-path[0][0])*fitWidth*zoom,(y-path[0][1])*fitHeight*zoom
+    );
     const outlineDrawing=()=>cushion()&&get('cushion-edit').value==='outline';
     const outlinePulling=()=>cushion()&&get('cushion-edit').value==='outline-adjust';
     const rememberOutline=(entry={path,outlineOpen},restoreMiddle=null)=>{
@@ -1996,7 +2000,7 @@ window.AtelierProjection = (() => {
         return;
       }
     }
-    function closeOutline(candidate=path) {
+    function closeOutline(candidate=path,strokeStart=null) {
       if (!outlineOpen||candidate.length<3) return false;
       const start=candidate[0];
       let end=candidate.length;
@@ -2009,6 +2013,7 @@ window.AtelierProjection = (() => {
       const previousMiddle={points,middle};
       if (!manualRegionFrame) fitMiddleToOutline(contour);
       needsRegionFrame=false;
+      if (strokeStart&&path!==strokeStart.path) rememberOutline(strokeStart);
       rememberOutline({path,outlineOpen},points!==previousMiddle.points?previousMiddle:null);
       path=contour;
       outlineOpen=false;
@@ -2645,14 +2650,17 @@ window.AtelierProjection = (() => {
         if (outlinePulling()) edge.classList.add('projection-adjustable-outline');
       }
       if (chosen.cushion&&outlineOpen&&path.length&&!autoPicking) {
-        const [x,y]=path[path.length-1];
-        const marker=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
-        marker.setAttribute('cx',x);
-        marker.setAttribute('cy',y);
-        marker.setAttribute('rx',5/(fitWidth*zoom));
-        marker.setAttribute('ry',5/(fitHeight*zoom));
-        marker.setAttribute('class','projection-outline-end');
-        lines.append(marker);
+        const outlineMarker=([x,y],radius,style)=>{
+          const marker=document.createElementNS('http://www.w3.org/2000/svg','ellipse');
+          marker.setAttribute('cx',x);
+          marker.setAttribute('cy',y);
+          marker.setAttribute('rx',radius/(fitWidth*zoom));
+          marker.setAttribute('ry',radius/(fitHeight*zoom));
+          marker.setAttribute('class',style);
+          lines.append(marker);
+        };
+        outlineMarker(path[0],outlineStartRadius,'projection-outline-start');
+        outlineMarker(path.at(-1),5,'projection-outline-end');
       }
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
@@ -2833,7 +2841,7 @@ window.AtelierProjection = (() => {
           : 'Setze die vier Punkte von links nach rechts auf die Augen sowie auf Nasenspitze und Mundmitte.'
         : chosen.cushion?outlineDrawing()
           ? outlineOpen||path.length<3
-            ? 'Setze am gelben Punkt weiter an. Zeichne zum Startpunkt zurück oder tippe auf „Kontur schließen“.'
+            ? 'Setze am gelben Punkt weiter an. Sobald du den grünen Startkreis erreichst, schließt sich die Kontur.'
             : 'Ziehe die vorhandene Kontur oder beginne mit „Neu zeichnen“.'
           : outlinePulling()?validCushion
             ? 'Setze direkt auf die Kontur und ziehe sie nach innen oder außen.'
@@ -3229,6 +3237,14 @@ window.AtelierProjection = (() => {
       }
       if (activePointer.outlineStroke) {
         const last=path.at(-1);
+        if (path.length>=3&&last&&distanceFromOutlineStart(last)>outlineStartRadius&&
+            distanceFromOutlineStart(point)<=outlineStartRadius&&
+            path.some(vertex=>distanceFromOutlineStart(vertex)>outlineStartRadius+8)) {
+          if (closeOutline([...path,point],activePointer.previous)) {
+            activePointer=null;
+            return;
+          }
+        }
         if (!last||Math.hypot((last[0]-point[0])*w,(last[1]-point[1])*h)>=1.6) {
           path=[...path,point];
           queueGestureUpdate();
@@ -3323,6 +3339,7 @@ window.AtelierProjection = (() => {
         return;
       }
       track(event);
+      if (!activePointer) return;
       if (activePointer.middleFrame) {
         const {placing,start,previous}=activePointer;
         activePointer=null;
@@ -3376,18 +3393,6 @@ window.AtelierProjection = (() => {
           }
         }
         if (path!==previous.path) rememberOutline(previous);
-        if (!outlinePull&&path.length>=4) {
-          const box=stage.getBoundingClientRect();
-          const distance=point=>Math.hypot((point[0]-path[0][0])*box.width,(point[1]-path[0][1])*box.height);
-          if (distance(path.at(-1))<30) {
-            const departure=path.findIndex(point=>distance(point)>36);
-            if (departure>=0) {
-              let end=path.length;
-              while (end>departure+2&&distance(path[end-1])<12) end--;
-              if (end>=4&&closeOutline(path.slice(0,end))) return;
-            }
-          }
-        }
         update();
         return;
       }
