@@ -1,3 +1,5 @@
+6.96 – Falten: Breite und Tiefe ändern die zuletzt gezeichnete Falte direkt in der Vorschau. Die Falten verformen das Muster stärker und sind durch Licht- und Schattenkanten auch auf einfarbigen Flächen sichtbar.
+
 6.95 – Projektion & Kante: Falten zeichnen, Motivbereiche vor Falten schützen, Vordergrund aussparen und Licht und Schatten von der Vorlage übernehmen. Kasten und Zimmer unterstützen Bilder aus verschiedenen Ebenen je Fläche.
 
 6.94 – Wölbungspunkte können rund oder spitz sein. Für jeden Punkt lassen sich Form, Radius und Stärke wählen. Beim Wechsel von einer flachen Stelle auf „Spitz“ startet die Stärke bei 70 %.
