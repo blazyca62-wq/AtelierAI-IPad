@@ -1,3 +1,5 @@
+6.72 – Geometrie im Hauptfenster und unter „Gewählte Ebene“: Sturzlinien, waagerechte Perspektive, Begradigen und Zoom zum Randbeschnitt. Das Hilfsraster bleibt in der Vorschau. Die Ausgabe behält ihre Pixelmaße. In Ebenen stellt der Aufbau-Rückgängig-Knopf den vorherigen Zustand wieder her.
+
 6.71 – Die Vorschau für Artisan Titanweiß verwendet neutrales Bildschirmweiß (#FFFFFF).
 6.70 – Farbtoleranz: 1 % für sehr ähnliche Farben, 100 % für alle sichtbaren Farben in der Pinselspur. Ausgewählte Pixel werden mit Umgebungsfarbe aufgefüllt.
 

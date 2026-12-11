@@ -14,7 +14,9 @@
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
-  <title>AtelierAI iPad 6.71</title>
+  <script src="./atelier-geometry.js"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css">
+  <title>AtelierAI iPad 6.72</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1309,6 +1311,7 @@
     <button id="applyAllModulesBtn" type="button" class="secondary" disabled title="Aktuelle Farbdarstellung ohne Raster als gemeinsame Bildvorlage verwenden">Für alle Module übernehmen</button>
     <button id="mainExportBtn" type="button">Bild exportieren</button>
     <button id="colorEraserOpen" class="secondary" type="button">Farbe radieren</button>
+    <button id="geometryOpen" class="secondary" type="button">Geometrie</button>
     <button id="artOpenBtn" class="secondary" type="button">Künstlerische Gestaltung</button>
     <div id="pendingToolActions" hidden>
         <button id="saveCurrentViewBtn" type="button">Ansicht speichern</button>
@@ -12023,6 +12026,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       });
     }catch(error){alert(error.message);}
   });
+  document.getElementById('geometryOpen').addEventListener('click',()=>{
+    if(!loaded){alert('Bitte zuerst ein Foto öffnen.');return;}
+    const bridge=window.__atelierArtBridge;
+    try{
+      window.AtelierGeometry.open(bridge.layerMainCanvas(),'Aktuelle Bildansicht',async result=>{
+        const blob=await new Promise((resolve,reject)=>result.toBlob(
+          value=>value?resolve(value):reject(Error('Bild konnte nicht übernommen werden.')),'image/png'));
+        bridge.layerRetouchChanged?.();
+        await new Promise((resolve,reject)=>bridge.load(blob,error=>error?reject(error):resolve()));
+      });
+    }catch(error){alert(error.message);}
+  });
   fileInput.addEventListener('change',e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
     studioRun(async()=>{
@@ -14960,7 +14975,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           </select></label><label id="bgFocusRow">Motiv hervorheben <select id="bgLayerFocus"><option value="off">Aus</option><option value="gray">Rest schwarz-weiß</option><option value="pale">Rest blass</option></select></label>
           <label>Ebene im Bild antippen <input id="bgLayerPick" type="checkbox" checked></label><details class="bg-ui-help"><summary>Hinweise</summary><p>Vordere Ebenen ausblenden zeigt die Motive bis zur gewählten Ebene. Verdeckte Teile sind nur sichtbar, wenn sie in der PNG-Ebene enthalten sind. Hervorheben ist eine Vorschau und wird nicht ins Bild übernommen.</p></details><button id="bgLayerFit" class="secondary" type="button" disabled>Bild einpassen</button></div></details>
 </div>
-<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
+<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
               <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
@@ -20396,6 +20411,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           harmonyCanvas:null,harmonySource:null,fxCanvas:null,fxSource:null});
         renderPngStack();
         say('Farbe in „'+entry.name+'“ radiert.');
+      });
+    }catch(error){say(error.message);}
+  });
+  $('bgGeometryOpen').addEventListener('click',()=>{
+    const entry=selectedStudyLayer();
+    if(!entry||busy||moduleWorkspace)return;
+    try{
+      window.AtelierGeometry.open(entry.image,entry.name,async result=>{
+        const data=await bridge.encodeCanvas(result);
+        if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
+        stopFxTools();
+        rememberPngScene();
+        fragmentSession=fragmentGesture=null;
+        Object.assign(entry,{image:result,data,file:null,studyCanvas:null,hitCanvas:null,focusCanvas:null,
+          harmonyCanvas:null,harmonySource:null,fxCanvas:null,fxSource:null});
+        renderPngStack();
+        say('Geometrie für „'+entry.name+'“ übernommen.');
       });
     }catch(error){say(error.message);}
   });
