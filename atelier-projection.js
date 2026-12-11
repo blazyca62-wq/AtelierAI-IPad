@@ -108,6 +108,7 @@ window.AtelierProjection = (() => {
       const quad = indices.map(index=>settings.points[index]);
       const m = inverse(quad);
       const [u0,v0,u1,v1] = settings.textureRect ?? (assigned||settings.repeat ? rect : atlas);
+      const [minU,minV,maxU,maxV]=settings.textureLimits??[0,0,1,1];
       const xs = quad.map(([x])=>x), ys = quad.map(([,y])=>y);
       const left = Math.max(0,Math.floor(Math.min(...xs)*width));
       const right = Math.min(width,Math.ceil(Math.max(...xs)*width));
@@ -122,7 +123,7 @@ window.AtelierProjection = (() => {
           const u = (m[0]*px+m[1]*py+m[2])/d;
           const v = (m[3]*px+m[4]*py+m[5])/d;
           if (u< -1e-8||u>1+1e-8||v< -1e-8||v>1+1e-8) continue;
-          sample(texture,data,(y*width+x)*4,u0+clamp(u)*(u1-u0),v0+clamp(v)*(v1-v0),settings.shade?shade:1);
+          sample(texture,data,(y*width+x)*4,clamp(u0+clamp(u)*(u1-u0),minU,maxU),clamp(v0+clamp(v)*(v1-v0),minV,maxV),settings.shade?shade:1);
         }
       }
     }
@@ -703,7 +704,7 @@ window.AtelierProjection = (() => {
     return {dxField,dyField,weights};
   }
 
-  function* renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations,textureBounds=null,step=0) {
+  function* renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations,textureBounds=null,step=0,motifX=0,motifY=0) {
     const {width,height,data}=output;
     const bounds=lineBounds(path);
     const left=bounds.left*width, top=bounds.top*height;
@@ -773,9 +774,10 @@ window.AtelierProjection = (() => {
           }
           const u=clamp((px-left+shiftX)/spanX);
           const v=clamp((py-top+shiftY)/spanY);
-          const tx=textureBounds?textureBounds.left+u*(textureBounds.right-textureBounds.left):u;
-          const ty=textureBounds?textureBounds.top+v*(textureBounds.bottom-textureBounds.top):v;
-          sample(input,data,offset,tx,ty,shade?1-.27*curvature*heightField:1);
+          const tx=clamp(u-motifX), ty=clamp(v-motifY);
+          const sourceX=textureBounds?textureBounds.left+tx*(textureBounds.right-textureBounds.left):tx;
+          const sourceY=textureBounds?textureBounds.top+ty*(textureBounds.bottom-textureBounds.top):ty;
+          sample(input,data,offset,sourceX,sourceY,shade?1-.27*curvature*heightField:1);
           if (guide) {
             guide.u[index]=u;
             guide.v[index]=v;
@@ -964,11 +966,11 @@ window.AtelierProjection = (() => {
     const {path,points,middle,flatAreas,curvature,shade,meshGuide,decorations}=settings;
     const polygon=middle?.length?middle.map(node=>node.point):points;
     return renderJoinedCushion(input,output,path,[polygon,...flatAreas],[points,...flatAreas],
-      curvature,shade,meshGuide,decorations,bounds,step);
+      curvature,shade,meshGuide,decorations,bounds,step,settings.motifX,settings.motifY);
   }
 
   function renderCushion(input,output,settings) {
-    const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[]}=settings;
+    const {path,points,middle,curvature,shade,decorations,grips,flatAreas=[],motifX=0,motifY=0}=settings;
     const polygon=middle?.length?middle.map(node=>node.point):points;
     if (points.length!==4||!validCushionFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
@@ -977,7 +979,11 @@ window.AtelierProjection = (() => {
       return;
     }
     if (flatOnly&&polygon.length===4) {
-      renderSurfaces(input,output,{mode:'plane',points,textureRect:settings.previewTextureRect??[.15,.15,.85,.85]});
+      const [left,top,right,bottom]=settings.previewTextureRect??[.15,.15,.85,.85];
+      renderSurfaces(input,output,{mode:'plane',points,textureLimits:settings.textureLimits,
+        textureRect:settings.previewTextureRect
+          ? [left,top,right,bottom]
+          : [left-motifX,top-motifY,right-motifX,bottom-motifY]});
       return;
     }
     const [sourceLeft,sourceTop,sourceRight,sourceBottom]=settings.previewTextureRect??[0,0,1,1];
@@ -1095,8 +1101,8 @@ window.AtelierProjection = (() => {
           const scale=.7+.3*bend;
           const light=shade ? 1-.34*(curvature*(profile?.base??1)*edge*edge+(profile?.light??0)*bend*bend) : 1;
           const tx=.5+(u-.5)*scale, ty=.5+(v-.5)*scale;
-          sample(input,data,(y*width+x)*4,sourceLeft+tx*(sourceRight-sourceLeft),
-            sourceTop+ty*(sourceBottom-sourceTop),light);
+          sample(input,data,(y*width+x)*4,sourceLeft+clamp(tx-motifX)*(sourceRight-sourceLeft),
+            sourceTop+clamp(ty-motifY)*(sourceBottom-sourceTop),light);
         }
       }
     }
@@ -1588,6 +1594,13 @@ window.AtelierProjection = (() => {
         <label data-curvature-option>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
           <output data-curvature-value>100 %</output></label>
       </div>
+      <div class="geometry-options" data-motif-position hidden>
+        <label>Motiv links / rechts <input data-motif-x type="range" min="-25" max="25" step=".1" value="0">
+          <output data-motif-x-value>0 %</output></label>
+        <label>Motiv hoch / runter <input data-motif-y type="range" min="-25" max="25" step=".1" value="0">
+          <output data-motif-y-value>0 %</output></label>
+        <button type="button" class="secondary" data-center-motif>Motiv zentrieren</button>
+      </div>
       <div class="geometry-options" data-material-options hidden>
         <label><input type="checkbox" data-material-edit> Bilder je Fläche</label>
         <label data-material-face-option hidden>Fläche <select data-material-face></select></label>
@@ -1702,7 +1715,8 @@ window.AtelierProjection = (() => {
     }
 
     function getFlatPreview(settings,atlasContour) {
-      if (sameFlatAreas(flatPreviewState,settings)&&flatPreviewState.atlasContour===atlasContour) return flatPreview;
+      if (sameFlatAreas(flatPreviewState,settings)&&flatPreviewState.atlasContour===atlasContour
+        &&flatPreviewState.motifX===settings.motifX&&flatPreviewState.motifY===settings.motifY) return flatPreview;
       const output=flatPreviewContext.createImageData(flatPreview.width,flatPreview.height);
       const primary=settings.middle?.map(node=>node.point)??settings.points;
       const source=textureBounds??{left:0,top:0,right:1,bottom:1};
@@ -1712,21 +1726,22 @@ window.AtelierProjection = (() => {
       } else {
         const bounds=lineBounds(atlasContour?.length>=3?atlasContour:surfaces.flat());
         const width=Math.max(1e-8,bounds.right-bounds.left), height=Math.max(1e-8,bounds.bottom-bounds.top);
-        const sourceX=x=>source.left+clamp((x-bounds.left)/width)*(source.right-source.left);
-        const sourceY=y=>source.top+clamp((y-bounds.top)/height)*(source.bottom-source.top);
+        const textureLimits=[source.left,source.top,source.right,source.bottom];
+        const sourceX=x=>source.left+((x-bounds.left)/width-settings.motifX)*(source.right-source.left);
+        const sourceY=y=>source.top+((y-bounds.top)/height-settings.motifY)*(source.bottom-source.top);
         surfaces.forEach((area,i)=>{
           const {left,right,top,bottom}=lineBounds(area);
           const textureRect=[sourceX(left),sourceY(top),sourceX(right),sourceY(bottom)];
           if (i===0) {
             renderCushion(texture,output,{...settings,path:[],shade:false,decorations:[],flatAreas:[],
-              previewTextureRect:textureRect});
+              previewTextureRect:textureRect,textureLimits});
           } else {
-            renderSurfaces(texture,output,{mode:'plane',points:area,textureRect});
+            renderSurfaces(texture,output,{mode:'plane',points:area,textureRect,textureLimits});
           }
         });
       }
       flatPreviewContext.putImageData(output,0,0);
-      flatPreviewState={points:settings.points,middle:settings.middle,flatAreas:settings.flatAreas,atlasContour};
+      flatPreviewState={points:settings.points,middle:settings.middle,flatAreas:settings.flatAreas,atlasContour,motifX:settings.motifX,motifY:settings.motifY};
       return flatPreview;
     }
 
@@ -2350,6 +2365,7 @@ window.AtelierProjection = (() => {
       referenceLight:Number(get('reference-light').value)/100,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       curvature:+get('curvature').value/100,
+      motifX:+get('motif-x').value/100,motifY:+get('motif-y').value/100,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
       path, grips, middle, flatAreas, inside:inside(), wrapped:wrapped(), cushion:cushion(), face:face(),
       zones, cuts, eyes:get('face-eyes').checked,lips:get('face-lips').checked,faceLight:+get('face-light').value/100,
@@ -2443,6 +2459,10 @@ window.AtelierProjection = (() => {
       get('local-radius-value').value=get('local-radius').value+' %';
       get('local-amount-value').value=get('local-amount').value+' %';
       get('curvature-option').hidden=chosen.face;
+      get('motif-position').hidden=!chosen.cushion;
+      for (const axis of ['x','y']) {
+        get('motif-'+axis+'-value').value=get('motif-'+axis).value+' %';
+      }
       get('yaw-option').hidden=guidedShape();
       get('pitch-option').hidden=guidedShape();
       get('curvature-value').value=get('curvature').value+' %';
@@ -2795,7 +2815,13 @@ window.AtelierProjection = (() => {
       update();
     };
 
+    function centerMotif() {
+      get('motif-x').value=0;
+      get('motif-y').value=0;
+    }
+
     function reset() {
+      centerMotif();
       detectingCushion=false;
       middle=null;
       flatAreas=[];selectedArea=-1;addingArea=false;areaDraft=null;
@@ -3320,6 +3346,10 @@ window.AtelierProjection = (() => {
     dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);clearJoinedPreview();observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
     get('reset').onclick=reset;
+    get('center-motif').onclick=()=>{
+      centerMotif();
+      update();
+    };
     applyButton.onclick=async()=>{
       if (busy||applyButton.disabled) return;
       detectingCushion=false;
@@ -3363,6 +3393,7 @@ window.AtelierProjection = (() => {
         const edit=chosen.cushion?{
           version:1,path:chosen.path,points:chosen.points,middle:chosen.middle,flatAreas:chosen.flatAreas,grips:chosen.grips,
           decorations:chosen.decorations,curvature:chosen.curvature,shade:chosen.shade,
+          motifX:chosen.motifX,motifY:chosen.motifY,
           referenceLight:chosen.referenceLight,opacity:Number(opacity.value),
           referenceChoice:referenceSelect.value
         }:null;
@@ -3381,6 +3412,8 @@ window.AtelierProjection = (() => {
       get('cushion-edit').value='mesh';
       ({path,points,middle=null,flatAreas=[],grips,decorations}=structuredClone(cushionEdit));
       get('curvature').value=100*cushionEdit.curvature;
+      get('motif-x').value=100*(cushionEdit.motifX??0);
+      get('motif-y').value=100*(cushionEdit.motifY??0);
       get('shade').checked=cushionEdit.shade;
       get('reference-light').value=100*cushionEdit.referenceLight;
       opacity.value=cushionEdit.opacity;

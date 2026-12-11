@@ -1,3 +1,7 @@
+AtelierAI iPad 7.24 – Motiv verschieben
+
+Bei „Flache Mitte, gewölbte Ränder“ lässt sich das Motiv horizontal und vertikal verschieben. Kontur und Gitter bleiben an ihrer Position. Die Verschiebung wird beim Übernehmen für die Weiterbearbeitung gespeichert.
+
 AtelierAI iPad 7.23 – Seitengitter und Wölbungslinien
 
 Das Gitter reicht bis zum Umriss. Wölbungslinien können bei geschlossener Kontur gezeichnet werden.
