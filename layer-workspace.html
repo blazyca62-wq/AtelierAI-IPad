@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 6.88</title>
+  <title>AtelierAI iPad 6.89</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -20447,6 +20447,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }catch(error){say(error.message);}
   });
 
+  let projectionReference;
   function openLayerProjection(){
     const entry=selectedStudyLayer();
     if(!entry||busy||moduleWorkspace)return;
@@ -20460,14 +20461,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const referenceLayers=pngLayers.map((layer,layerIndex)=>({layer,layerIndex}));
       if(pngBase?.image)referenceLayers.unshift({layer:pngBase,layerIndex:-1});
       const targets=referenceLayers.filter(target=>target.layerIndex!==index&&target.layer?.image);
-      const preferred=targets.filter(target=>target.layerIndex<index&&target.layer.visible).pop()
-        ||targets.find(target=>target.layerIndex<0)||targets.find(target=>target.layer.visible)||targets[0];
+      const chosenIndex=targets.findIndex(target=>target.layer===projectionReference);
+      const backgroundIndex=targets.findIndex(target=>target.layerIndex<0);
+      const referenceChoice=typeof projectionReference==='string'?projectionReference
+        :chosenIndex>=0?chosenIndex:backgroundIndex>=0?backgroundIndex:'scene';
       const references=targets.map(target=>({
-        name:target.layerIndex<0?'Hintergrund':target.layer.name,
-        preferred:target===preferred,
+        name:target.layerIndex<0?'Hintergrund':(target.layerIndex+1)+'. '+target.layer.name,
         draw:(ctx,w,h)=>drawPlacedStudyLayer(ctx,target.layer,target.layerIndex,w,h)
       }));
-      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references},async(result,name)=>{
+      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references,referenceChoice,
+        onReferenceChange:choice=>{
+          projectionReference=targets[choice]?.layer??choice;
+        }
+      },async(result,name)=>{
         const data=await bridge.encodeCanvas(result);
         if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
         const projected=plainDerived(entry,name+' · '+entry.name,result,data);

@@ -332,7 +332,7 @@ window.AtelierProjection = (() => {
     return [...base,point];
   }
 
-  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[]}={},apply) {
+  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
@@ -360,8 +360,8 @@ window.AtelierProjection = (() => {
         </div>
       </div>
       <div class="geometry-options" data-reference-options hidden>
-        <label>Referenz <select data-reference>
-          <option value="scene">Sichtbare Ebenen</option>
+        <label>Zielebene als Vorlage <select data-reference>
+          <option value="scene">Alle sichtbaren Ebenen</option>
           <option value="none">Keine</option>
         </select></label>
         <label>Motiv in Vorschau <input data-preview-opacity type="range" min="0" max="100" value="50">
@@ -433,8 +433,9 @@ window.AtelierProjection = (() => {
     const referenceSelect=get('reference'), opacity=get('preview-opacity');
     references.forEach((reference,index)=>{
       referenceSelect.add(new Option(reference.name,String(index)),referenceSelect.options.length-1);
-      if (reference.preferred) referenceSelect.value=String(index);
     });
+    referenceSelect.value=String(referenceChoice);
+    referenceSelect.addEventListener('change',()=>onReferenceChange?.(referenceSelect.value));
     get('reference-options').hidden=!references.length;
     let lastReference=null, referenceImage=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
