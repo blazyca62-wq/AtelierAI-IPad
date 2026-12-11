@@ -612,14 +612,94 @@ window.AtelierProjection = (() => {
     });
   }
 
-  function renderJoinedCushion(input,output,path,areas,curvature,shade,guide) {
+  function joinedPlaneMapping(frame,width,height) {
+    const [[ax,ay],[bx,by],[cx,cy],[dx,dy]]=frame;
+    const hx=(bx-ax+cx-dx)*width/2, hy=(by-ay+cy-dy)*height/2;
+    const vx=(dx-ax+cx-bx)*width/2, vy=(dy-ay+cy-by)*height/2;
+    const horizontal=Math.hypot(hx,hy), vertical=Math.hypot(vx,vy);
+    const determinant=hx*vy-hy*vx;
+    const [centerX,centerY]=cushionCenter(frame);
+    const center=[centerX*width,centerY*height];
+    if (determinant<horizontal*vertical*.36) {
+      return {center,xx:0,xy:0,yx:0,yy:0};
+    }
+    return {
+      center,xx:horizontal*vy/determinant-1,xy:-horizontal*vx/determinant,
+      yx:-vertical*hy/determinant,yy:vertical*hx/determinant-1
+    };
+  }
+
+  function joinedGuideField(decorations,width,height,span) {
+    const guides=decorations.filter(edit=>edit.kind==='rim'&&edit.strength&&edit.path.length>2);
+    if (!guides.length) return null;
+    const dxField=new Float32Array(width*height), dyField=new Float32Array(width*height);
+    const weights=new Float32Array(width*height);
+    for (const guide of guides) {
+      const curve=guide.path.map(([x,y])=>[x*width,y*height]);
+      const [ax,ay]=curve[0], [bx,by]=curve[curve.length-1];
+      const length=Math.hypot(bx-ax,by-ay);
+      if (length<3) continue;
+      const ux=(bx-ax)/length, uy=(by-ay)/length;
+      const radius=Math.max(2,span*clamp(guide.width*.85,.025,.22));
+      const bounds=lineBounds(guide.path);
+      const left=Math.max(0,Math.floor(bounds.left*width-radius));
+      const right=Math.min(width,Math.ceil(bounds.right*width+radius));
+      const top=Math.max(0,Math.floor(bounds.top*height-radius));
+      const bottom=Math.min(height,Math.ceil(bounds.bottom*height+radius));
+      const stride=right-left;
+      const nearest=new Float32Array(stride*(bottom-top)).fill(Infinity);
+      const amount=new Float32Array(nearest.length);
+      const reachSquared=radius*radius;
+      // The curve replaces its straight chord, with a smooth falloff across the stroke.
+      for (let i=1;i<curve.length;i++) {
+        const [px,py]=curve[i-1], [qx,qy]=curve[i];
+        const vx=qx-px, vy=qy-py, segmentSquared=vx*vx+vy*vy;
+        if (!segmentSquared) continue;
+        const x0=Math.max(left,Math.floor(Math.min(px,qx)-radius));
+        const x1=Math.min(right,Math.ceil(Math.max(px,qx)+radius));
+        const y0=Math.max(top,Math.floor(Math.min(py,qy)-radius));
+        const y1=Math.min(bottom,Math.ceil(Math.max(py,qy)+radius));
+        for (let y=y0;y<y1;y++) for (let x=x0;x<x1;x++) {
+          const rx=x+.5-px, ry=y+.5-py;
+          const along=clamp((rx*vx+ry*vy)/segmentSquared);
+          const sx=rx-along*vx, sy=ry-along*vy, distance=sx*sx+sy*sy;
+          const i=(y-top)*stride+x-left;
+          if (distance>=reachSquared||distance>=nearest[i]) continue;
+          nearest[i]=distance;
+          amount[i]=(px+along*vx-ax)*uy-(py+along*vy-ay)*ux;
+        }
+      }
+      for (let y=top;y<bottom;y++) for (let x=left;x<right;x++) {
+        const local=(y-top)*stride+x-left;
+        if (nearest[local]>=reachSquared) continue;
+        const t=1-Math.sqrt(nearest[local])/radius;
+        const weight=t*t*(3-2*t);
+        const displacement=clamp(amount[local],-radius*.65,radius*.65)*guide.strength;
+        const i=y*width+x;
+        dxField[i]-=uy*displacement*weight;
+        dyField[i]+=ux*displacement*weight;
+        weights[i]+=weight;
+      }
+    }
+    return {dxField,dyField,weights};
+  }
+
+  function renderJoinedCushion(input,output,path,areas,frames,curvature,shade,guide,decorations) {
     const {width,height,data}=output;
     const bounds=lineBounds(path);
     const left=bounds.left*width, top=bounds.top*height;
     const spanX=(bounds.right-bounds.left)*width, spanY=(bounds.bottom-bounds.top)*height;
-    const radius=Math.min(spanX,spanY)*.18;
+    const span=Math.min(spanX,spanY);
+    const radius=span*.085;
     const radiusSquared=radius*radius;
-    const edges=areas.map(area=>flatAreaEdges(area,width,height));
+    const strokeField=joinedGuideField(decorations,width,height,span);
+    const guideFade=Math.max(1,span*.025);
+    const protectedPixels=strokeField?contourMask(decorations.filter(edit=>edit.kind==='protect').map(edit=>edit.path),width,height):null;
+    const planes=areas.map((area,i)=>({
+      edges:flatAreaEdges(area,width,height),
+      ...joinedPlaneMapping(frames[i],width,height)
+    }));
+    const connectionReach=span*span*.14;
     const rows=contourRows(path,width,height);
     // Each plane stays flat. The product gives one continuous transition field between them.
     for (let y=0;y<height;y++) {
@@ -628,10 +708,11 @@ window.AtelierProjection = (() => {
         const first=Math.max(0,Math.ceil(row[i]-.5)), end=Math.min(width,Math.ceil(row[i+1]-.5));
         for (let x=first;x<end;x++) {
           const px=x+.5;
-          let heightField=1, gradientX=0, gradientY=0;
-          for (const area of edges) {
+          let heightField=1, gradientX=0, gradientY=0, nearestPlane=Infinity;
+          let alignX=0, alignY=0, alignWeight=1;
+          for (const plane of planes) {
             let inside=false, nearest=Infinity, offsetX=0, offsetY=0;
-            for (const edge of area) {
+            for (const edge of plane.edges) {
               const rx=px-edge.x, ry=py-edge.y;
               if ((edge.y>py)!==(edge.y+edge.dy>py)&&rx<edge.dx*ry/edge.dy) inside=!inside;
               const t=clamp((rx*edge.dx+ry*edge.dy)/Math.max(1e-8,edge.lengthSquared));
@@ -639,17 +720,39 @@ window.AtelierProjection = (() => {
               const squared=dx*dx+dy*dy;
               if (squared<nearest) {nearest=squared;offsetX=dx;offsetY=dy;}
             }
-            if (inside) {heightField=gradientX=gradientY=0;break;}
+            // Project each flat patch along its own axes. Between patches blend the
+            // two edge mappings into the same texture coordinates.
+            const localX=px-(inside?0:offsetX)-plane.center[0];
+            const localY=py-(inside?0:offsetY)-plane.center[1];
+            const correctionX=plane.xx*localX+plane.xy*localY;
+            const correctionY=plane.yx*localX+plane.yy*localY;
+            if (inside) {
+              heightField=gradientX=gradientY=nearestPlane=0;
+              alignX=correctionX;alignY=correctionY;alignWeight=1;
+              break;
+            }
+            const alignment=connectionReach/Math.max(.0001,nearest);
+            alignX+=correctionX*alignment;
+            alignY+=correctionY*alignment;
+            alignWeight+=alignment;
+            nearestPlane=Math.min(nearestPlane,nearest);
             const falloff=Math.exp(-nearest/radiusSquared);
             const slope=2*falloff/radiusSquared;
             gradientX=gradientX*(1-falloff)+heightField*slope*offsetX;
             gradientY=gradientY*(1-falloff)+heightField*slope*offsetY;
             heightField*=1-falloff;
           }
-          const warp=.26*curvature*radiusSquared;
-          const u=clamp((px-left+gradientX*warp)/spanX);
-          const v=clamp((py-top+gradientY*warp)/spanY);
-          const offset=(y*width+x)*4;
+          const warp=.36*curvature*radiusSquared;
+          const index=y*width+x, offset=index*4;
+          let shiftX=alignX/alignWeight+gradientX*warp, shiftY=alignY/alignWeight+gradientY*warp;
+          if (strokeField?.weights[index]&&!protectedPixels?.[index]) {
+            const t=clamp(Math.sqrt(nearestPlane)/guideFade);
+            const weight=t*t*(3-2*t)/Math.max(1,strokeField.weights[index]);
+            shiftX+=strokeField.dxField[index]*weight;
+            shiftY+=strokeField.dyField[index]*weight;
+          }
+          const u=clamp((px-left+shiftX)/spanX);
+          const v=clamp((py-top+shiftY)/spanY);
           sample(input,data,offset,u,v,shade?1-.27*curvature*heightField:1);
           if (guide&&(
             (u>0&&u<1&&Math.abs(u*16-Math.round(u*16))*spanX<13)||
@@ -669,7 +772,7 @@ window.AtelierProjection = (() => {
     if (points.length!==4||!window.AtelierGeometry.validFrame(points)) return;
     const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
     if (!flatOnly&&flatAreas.length) {
-      renderJoinedCushion(input,output,path,[polygon,...flatAreas],curvature,shade,meshGuide);
+      renderJoinedCushion(input,output,path,[polygon,...flatAreas],[points,...flatAreas],curvature,shade,meshGuide,decorations);
       return;
     }
     if (flatOnly&&polygon.length===4) {
@@ -2067,7 +2170,7 @@ window.AtelierProjection = (() => {
       get('add-middle').disabled=busy||Boolean(activePointer);
       get('add-middle').setAttribute('aria-pressed',String(addingMiddle&&showMiddle));
       get('remove-middle').disabled=busy||Boolean(activePointer)||middle?.[selectedMiddle]?.corner!==null;
-      get('mesh-options').hidden=!meshEditing()&&!areaEditing();
+      get('mesh-options').hidden=!meshEditing()&&!areaEditing()&&!(rimEditing()&&flatAreas.length);
       get('show-mesh').disabled=busy||Boolean(activePointer);
       for (const control of ['add-grip','remove-grip','reset-mesh']) get(control).hidden=Boolean(flatAreas.length)||areaEditing();
       get('add-grip').disabled=busy||Boolean(activePointer)||!showMesh;
@@ -2246,7 +2349,7 @@ window.AtelierProjection = (() => {
         : chosen.cushion&&!autoAvailable&&path.length<3
         ? 'Wähle für die automatische Erkennung ein Foto als Zielebene oder zeichne die Außenkontur.'
         : decorating
-        ? rimEditing()?'Zeichne einen Bogen zwischen flacher Mitte und Außenkontur. Der Rand rundet sich dort nach unten.'
+        ? rimEditing()?chosen.flatAreas.length?'Zeichne Bögen am Rand oder im Übergang zwischen den flachen Flächen.':'Zeichne einen Bogen zwischen flacher Mitte und Außenkontur. Der Rand rundet sich dort nach unten.'
           : decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
           : decorationMode()==='curtain'?editingFold
             ? 'Wähle eine Falte und verschiebe ihre Punkte. Der Ansatz am Saum bleibt fest.'
@@ -2254,7 +2357,7 @@ window.AtelierProjection = (() => {
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
         : areaEditing()?addingArea?'Tippe für eine kleine Fläche oder ziehe sie in der gewünschten Größe auf.':'Setze eine Fläche automatisch oder von Hand. Tippe auf eine vorhandene Fläche, um ihre Ecken zu verschieben.'
-        : meshEditing()&&flatAreas.length?'Die Wölbung stellt die Übergänge zwischen den flachen Flächen ein.'
+        : meshEditing()&&flatAreas.length?'Wölbungslinien formen das Motiv und das Gitter auch zwischen den flachen Flächen.'
         : meshEditing()?showMesh?addingGrip?'Tippe zwischen flacher Mitte und Außenkontur, um einen Punkt zu setzen.':'Ziehe einen Punkt in die gewünschte Richtung. Wähle einen Punkt aus, um ihn zu löschen.':'Blende das Gitter ein, um die Wölbung zu formen.'
         : isEdge
         ? chosen.inside
@@ -2313,9 +2416,13 @@ window.AtelierProjection = (() => {
           }
           const target=useDraft?draftContext:ctx;
           const guideEnabled=current.cushion&&!outlineOpen&&current.flatAreas.length&&get('show-mesh').checked&&
-            (meshEditing()||outlinePulling()||areaEditing());
+            (meshEditing()||outlinePulling()||areaEditing()||rimEditing());
           const guide=guideEnabled?target.createImageData(target.canvas.width,target.canvas.height):null;
-          const preview=current.cushion&&outlineOpen?{...current,path:[]}:{...current,meshGuide:guide};
+          const liveGuide=guideEnabled&&rimEditing()&&decorationDraft.length>2
+            ? {kind:'rim',path:decorationDraft,...foldControls()}:null;
+          const preview=current.cushion&&outlineOpen?{...current,path:[]}:{
+            ...current,meshGuide:guide,decorations:liveGuide?[...current.decorations,liveGuide]:current.decorations
+          };
           paint(useDraft?draftContext:ctx,preview,
             texture,flat,textureBounds,useDraft?draftLight:previewLight);
           const motifOpacity=choice==='none'?1:Number(opacity.value)/100;

@@ -1,3 +1,5 @@
+7.18 – Gezeichnete Wölbungslinien verformen Motiv und Gitter auch bei mehreren flachen Flächen. Die Übergänge zwischen den Flächen werden stärker sichtbar. Die Bögen können auch direkt in die Zwischenräume gezeichnet werden. Das Gitter richtet sich auf jeder flachen Fläche nach deren Kanten und läuft über die Übergänge weiter. Die Vorschau zeigt die Wirkung der Bögen schon beim Zeichnen.
+
 7.17 – Bei einer vorhandenen Kontur bleiben Motiv, Gitter und die Flächenbearbeitung während der automatischen Erkennung sichtbar. „Erkennung abbrechen“ beendet die Auswahl. Eine erneute Erkennung erhält vorhandene Flächen, wenn der neue Umriss sie vollständig enthält.
 
 7.16 – Mit „Fläche automatisch setzen“ schlägt Atelier eine weitere flache Fläche innerhalb des vorhandenen Umrisses vor. Beim Antippen probiert Atelier kleinere Flächen, wenn für die erste Größe kein Platz ist.
