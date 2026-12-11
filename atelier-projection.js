@@ -1558,7 +1558,7 @@ window.AtelierProjection = (() => {
     return contour;
   }
 
-  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange,cushionEdit=null}={},apply) {
+  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange,cushionEdit=null,startAdditionalRegion=false,includePlacedInRegion=true}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
@@ -3400,13 +3400,13 @@ window.AtelierProjection = (() => {
       stage.style.height=fitHeight+'px';
       setView(zoom);
     });
-    nextRegionButton.onclick=()=>{
-      if (!cushionEdit||additionalRegion||busy||activePointer) return;
+    function beginAdditionalRegion() {
+      if (additionalRegion||busy||activePointer) return;
       additionalRegion=true;
       regionPreview=canvas(w,h);
       const context=regionPreview.getContext('2d');
       if (behind) context.drawImage(behind,0,0,w,h);
-      context.drawImage(placed,0,0,w,h);
+      if (includePlacedInRegion) context.drawImage(placed,0,0,w,h);
       referenceSelect.value='scene';
       mode.value='sphere';
       get('sphere-shape').value='cushion';
@@ -3415,7 +3415,8 @@ window.AtelierProjection = (() => {
       get('cushion-edit').value='outline';
       update();
       get('hint').textContent='Zeichne den Umriss des weiteren Bereichs und übernimm ihn als eigene Ebene.';
-    };
+    }
+    nextRegionButton.onclick=beginAdditionalRegion;
     mode.addEventListener('change',reset);
     get('sphere-shape').addEventListener('change',reset);
     dialog.addEventListener('input',event=>{
@@ -3508,7 +3509,8 @@ window.AtelierProjection = (() => {
     document.body.append(dialog);
     dialog.showModal();
     observer.observe(stage.parentElement);
-    update();
+    if (startAdditionalRegion) beginAdditionalRegion();
+    else update();
   }
 
   return {open};

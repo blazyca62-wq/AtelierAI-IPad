@@ -1,3 +1,7 @@
+AtelierAI iPad 7.29 – Weitere Sofafläche direkt in Ebenen
+
+„Weiteren Bereich belegen“ steht direkt neben „Geometrie“, sobald eine Ebene gewählt ist. Am sichersten die ursprüngliche Motivebene auswählen. Bei einer bearbeitbaren Kissenprojektion wird das ursprüngliche Motiv automatisch geladen. Die neue Projektion ergänzt die vorhandenen Ebenen.
+
 AtelierAI iPad 7.28 – Weitere Sofafläche belegen
 
 Eine übernommene Projektion auswählen und Geometrie öffnen. „Weiteren Bereich belegen“ startet einen neuen Umriss mit dem ursprünglichen Motiv. „Übernehmen“ fügt hierfür eine eigene Ebene hinzu. Die erste Projektion bleibt sichtbar und separat bearbeitbar.
