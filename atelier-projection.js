@@ -2101,8 +2101,41 @@ window.AtelierProjection = (() => {
       return [[x-dx,y-dy],[x+dx,y-dy],[x+dx,y+dy],[x-dx,y+dy]];
     }
 
+    function placeDrawnArea(area) {
+      if (!area) return false;
+      const center=cushionCenter(area);
+      const {left,right,top,bottom}=lineBounds(area);
+      // Keep the intended position and aspect ratio when the drag crosses a boundary.
+      for (const scale of [1,.88,.75,.6,.45,.32,.22,.14]) {
+        if (Math.min((right-left)*w,(bottom-top)*h)*scale<2) break;
+        const candidate=area.map(vertex=>vertex.map((value,i)=>center[i]+(value-center[i])*scale));
+        if (setAdditionalArea(candidate)) return true;
+      }
+      return false;
+    }
+
     function setAreaAt(point) {
       return [.18,.12,.08,.04].some(size=>setAdditionalArea(areaAt(point,size)));
+    }
+
+    function moveAreaCorner(index,corner,point) {
+      const area=flatAreas[index], origin=area[corner];
+      const frameAt=amount=>area.map((vertex,i)=>i===corner
+        ? origin.map((value,axis)=>value+(point[axis]-value)*amount)
+        : vertex);
+      let next=frameAt(1);
+      if (!validNewArea(next,index)) {
+        // An invalid frame from an older project can still be moved directly to a valid position.
+        if (!validNewArea(area,index)) return;
+        let low=0, high=1;
+        next=area;
+        for (let i=0;i<8;i++) {
+          const amount=(low+high)/2, candidate=frameAt(amount);
+          if (validNewArea(candidate,index)) {low=amount;next=candidate;}
+          else high=amount;
+        }
+      }
+      if (next!==area) flatAreas=flatAreas.map((frame,i)=>i===index?next:frame);
     }
 
     get('suggest-area').onclick=()=>{
@@ -2188,6 +2221,8 @@ window.AtelierProjection = (() => {
       const next=nodes.map((node,i)=>i===index?{...node,point}:node);
       const polygon=next.map(node=>node.point), origin=cushionCenter(frame);
       if (!validCushionFrame(frame)||!validMiddle(polygon,origin)) return;
+      if (flatAreas.length&&allAreasInside(path)&&flatAreas.every(validNewArea)&&
+          (!polygonInsideContour(polygon,path)||flatAreas.some(area=>!separateFlatAreas(polygon,area)))) return;
       const inverse=window.AtelierGeometry.frameInverse(frame);
       const denominator=([x,y])=>inverse[6]*x+inverse[7]*y+inverse[8];
       const reference=denominator(origin);
@@ -2757,7 +2792,7 @@ window.AtelierProjection = (() => {
             : 'Zeichne den gewellten Saum. Unter Falten einzeln kannst du den Verlauf jeder Falte anpassen.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
-        : areaEditing()?addingArea?'Tippe für eine kleine Fläche oder ziehe sie in der gewünschten Größe auf.':'Setze eine Fläche automatisch oder von Hand. Tippe auf eine vorhandene Fläche, um ihre Ecken zu verschieben.'
+        : areaEditing()?addingArea?'Ziehe innerhalb der Kontur ein Rechteck auf oder tippe für eine kleine Fläche.':'Tippe auf „Fläche hinzufügen“ oder wähle eine vorhandene Fläche, um ihre Ecken zu verschieben.'
         : meshEditing()&&flatAreas.length?'Wölbungslinien formen das Motiv und das Gitter auch zwischen den flachen Flächen.'
         : meshEditing()?showMesh?addingGrip?'Tippe zwischen flacher Mitte und Außenkontur, um einen Punkt zu setzen.':'Ziehe einen Punkt in die gewünschte Richtung. Wähle einen Punkt aus, um ihn zu löschen.':'Blende das Gitter ein, um die Wölbung zu formen.'
         : isEdge
@@ -3129,8 +3164,7 @@ window.AtelierProjection = (() => {
         return;
       }
       if (activePointer.areaCorner!==undefined) {
-        const next=flatAreas[selectedArea].map((old,i)=>i===activePointer.areaCorner?point:old);
-        if (validAreaFrame(next)) flatAreas=flatAreas.map((old,i)=>i===selectedArea?next:old);
+        moveAreaCorner(selectedArea,activePointer.areaCorner,point);
         queueGestureUpdate();
         return;
       }
@@ -3239,11 +3273,11 @@ window.AtelierProjection = (() => {
           const [x,y]=position(event);
           const tap=Math.hypot((x-start[0])*box.width,(y-start[1])*box.height)<10;
           if (tap) setAreaAt(start);
-          else setAdditionalArea(areaDraft);
+          else if (!placeDrawnArea(areaDraft)) setAreaAt(cushionCenter(areaDraft));
         }
         areaDraft=null;
         update();
-        if (start&&addingArea) get('hint').textContent='Setze die Fläche innerhalb der Kontur mit Abstand zu den weiteren Flächen.';
+        if (start&&addingArea) get('hint').textContent='Hier ist zu wenig Platz. Ziehe die Fläche innerhalb der Kontur auf oder verkleinere zuerst die blaue Mitte.';
         else if (points!==oldPoints) get('hint').textContent='Die erste flache Fläche wurde schmaler gemacht, damit beide Flächen Platz haben.';
         else if (!start&&!validNewArea(flatAreas[selectedArea],selectedArea)) get('hint').textContent='Ziehe die goldene Fläche ganz in den Umriss und mit Abstand zur nächsten Fläche.';
         return;
@@ -3464,7 +3498,7 @@ window.AtelierProjection = (() => {
         if (chosen.cushion&&chosen.flatAreas.length) {
           const target=result.getContext('2d');
           const output=target.createImageData(width,height);
-          const work=joinedRender(input,output,chosen,motifBounds(input),12);
+          const work=joinedRender(input,output,chosen,motifBounds(input),1);
           let done=false;
           while (!done) {
             const deadline=performance.now()+9;
@@ -3484,6 +3518,7 @@ window.AtelierProjection = (() => {
           referenceLight:chosen.referenceLight,opacity:Number(opacity.value),
           referenceChoice:referenceSelect.value
         }:null;
+        get('hint').textContent='Projektion wird als Ebene übernommen …';
         await apply(result,name,edit,additionalRegion);
         dialog.close();
       } catch(error) {

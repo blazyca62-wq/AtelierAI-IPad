@@ -1,3 +1,7 @@
+AtelierAI iPad 7.30 – Zusatzflächen von Hand
+
+In „Weitere flache Flächen“ auf „Fläche hinzufügen“ tippen und innerhalb der Kontur ein Rechteck aufziehen. Bei Bedarf verkleinert Atelier die Fläche um ihren Mittelpunkt. Beim Ziehen der goldenen Ecken bleibt eine gültige Fläche innerhalb der Kontur und getrennt von den anderen Flächen.
+
 AtelierAI iPad 7.29 – Weitere Sofafläche direkt in Ebenen
 
 „Weiteren Bereich belegen“ steht direkt neben „Geometrie“, sobald eine Ebene gewählt ist. Am sichersten die ursprüngliche Motivebene auswählen. Bei einer bearbeitbaren Kissenprojektion wird das ursprüngliche Motiv automatisch geladen. Die neue Projektion ergänzt die vorhandenen Ebenen.
