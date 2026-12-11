@@ -1,3 +1,5 @@
+7.17 – Bei einer vorhandenen Kontur bleiben Motiv, Gitter und die Flächenbearbeitung während der automatischen Erkennung sichtbar. „Erkennung abbrechen“ beendet die Auswahl. Eine erneute Erkennung erhält vorhandene Flächen, wenn der neue Umriss sie vollständig enthält.
+
 7.16 – Mit „Fläche automatisch setzen“ schlägt Atelier eine weitere flache Fläche innerhalb des vorhandenen Umrisses vor. Beim Antippen probiert Atelier kleinere Flächen, wenn für die erste Größe kein Platz ist.
 
 7.15 – Das Gitter bleibt beim Einrichten zusätzlicher flacher Flächen sichtbar. Neue Flächen können angetippt oder aufgezogen werden. Bei Bedarf verkleinert Atelier die erste flache Fläche, damit beide Platz haben.

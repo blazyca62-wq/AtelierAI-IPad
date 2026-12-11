@@ -1627,6 +1627,7 @@ window.AtelierProjection = (() => {
 
     get('suggest-area').onclick=()=>{
       if (busy||activePointer||path.length<3||outlineOpen) return;
+      detectingCushion=false;
       const {left,right,top,bottom}=lineBounds(path);
       const center=cushionCenter(points);
       const candidates=[];
@@ -1647,11 +1648,13 @@ window.AtelierProjection = (() => {
     };
     get('add-area').onclick=()=>{
       if (busy||activePointer) return;
+      detectingCushion=false;
       addingArea=!addingArea;
       update();
     };
     get('remove-area').onclick=()=>{
       if (busy||activePointer||selectedArea<0) return;
+      detectingCushion=false;
       flatAreas=flatAreas.filter((_,i)=>i!==selectedArea);
       selectedArea=-1;
       update();
@@ -1725,6 +1728,18 @@ window.AtelierProjection = (() => {
       if (!frame||!quadInsideContour(frame,contour)) {
         update();
         get('hint').textContent='Kein klarer Kissenrand erkannt. Tippe näher zur Kissenmitte oder zeichne die Außenkontur.';
+        return;
+      }
+      if (!outlineOpen&&path.length>=3) {
+        if (!allAreasInside(contour)) {
+          update();
+          get('hint').textContent='Der erkannte Rand würde eine flache Fläche abschneiden. Brich die Erkennung ab oder tippe an eine andere Stelle.';
+          return;
+        }
+        rememberOutline();
+        path=contour;
+        detectingCushion=false;
+        update();
         return;
       }
       detectingCushion=false;
@@ -2027,17 +2042,19 @@ window.AtelierProjection = (() => {
       }
       const autoAvailable=Boolean(references[referenceSelect.value]||(referenceSelect.value==='scene'&&behind));
       const autoPicking=chosen.cushion&&detectingCushion&&autoAvailable;
+      const autoOnly=autoPicking&&(outlineOpen||path.length<3);
+      get('auto-cushion').textContent=autoPicking?'Erkennung abbrechen':'Kissen automatisch erkennen';
       get('auto-cushion').disabled=busy||!autoAvailable||Boolean(activePointer);
       get('auto-cushion').setAttribute('aria-pressed',String(autoPicking));
-      const showMesh=validCushion&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoPicking;
+      const showMesh=validCushion&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoOnly;
       const showGrips=showMesh&&meshEditing()&&!flatAreas.length;
-      const showAreas=areaEditing()&&!autoPicking;
+      const showAreas=areaEditing()&&!autoOnly;
       get('area-options').hidden=!showAreas;
       get('add-area').disabled=busy||Boolean(activePointer);
       get('add-area').setAttribute('aria-pressed',String(addingArea&&showAreas));
       get('suggest-area').disabled=busy||Boolean(activePointer)||outlineOpen||path.length<3;
       get('remove-area').disabled=busy||Boolean(activePointer)||selectedArea<0;
-      get('outline-options').hidden=autoPicking||(!outlineDrawing()&&!outlinePulling());
+      get('outline-options').hidden=autoOnly||(!outlineDrawing()&&!outlinePulling());
       get('outline-width-option').hidden=!outlinePulling();
       get('outline-width').disabled=busy||Boolean(activePointer);
       get('outline-width-value').value=get('outline-width').value+' %';
@@ -2045,7 +2062,7 @@ window.AtelierProjection = (() => {
       get('close-outline').disabled=busy||Boolean(activePointer)||!outlineOpen||path.length<3;
       get('undo-outline').disabled=busy||Boolean(activePointer)||!outlineHistory.length;
       get('new-outline').disabled=busy||Boolean(activePointer)||!path.length;
-      const showMiddle=middleEditing()&&!autoPicking;
+      const showMiddle=middleEditing()&&!autoOnly;
       get('middle-options').hidden=!showMiddle;
       get('add-middle').disabled=busy||Boolean(activePointer);
       get('add-middle').setAttribute('aria-pressed',String(addingMiddle&&showMiddle));
@@ -2057,7 +2074,7 @@ window.AtelierProjection = (() => {
       get('add-grip').setAttribute('aria-pressed',String(addingGrip&&showMesh));
       get('remove-grip').disabled=busy||Boolean(activePointer)||!showMesh||selectedGrip<0;
       get('reset-mesh').disabled=busy||Boolean(activePointer);
-      applyButton.disabled=busy||autoPicking||activePointer?.meshGrip!==undefined||activePointer?.middlePoint!==undefined||activePointer?.areaStart||activePointer?.areaCorner!==undefined||activePointer?.outlinePull||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      applyButton.disabled=busy||autoOnly||activePointer?.meshGrip!==undefined||activePointer?.middlePoint!==undefined||activePointer?.areaStart||activePointer?.areaCorner!==undefined||activePointer?.outlinePull||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',autoPicking||isEdge||align||chosen.wrapped||drawGuidedShape()||outlinePulling()||Boolean(cutRegion())||editZones()||decorating);
       const lines=get('lines');
       lines.replaceChildren();
@@ -2224,7 +2241,8 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=autoPicking
-        ? 'Tippe ungefähr in die Mitte des Kissens auf der Vorlage.'
+        ? autoOnly?'Tippe ungefähr in die Mitte des Kissens auf der Vorlage.'
+          :'Tippe zum erneuten Erkennen in die Mitte oder beende den Modus mit „Erkennung abbrechen“.'
         : chosen.cushion&&!autoAvailable&&path.length<3
         ? 'Wähle für die automatische Erkennung ein Foto als Zielebene oder zeichne die Außenkontur.'
         : decorating
@@ -2279,7 +2297,7 @@ window.AtelierProjection = (() => {
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         const upperReference=choice==='scene'?ahead:null;
-        if (detectingCushion||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
+        if ((detectingCushion&&(outlineOpen||path.length<3))||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
           const useDraft=current.cushion&&Boolean(activePointer);
@@ -2300,7 +2318,8 @@ window.AtelierProjection = (() => {
           const preview=current.cushion&&outlineOpen?{...current,path:[]}:{...current,meshGuide:guide};
           paint(useDraft?draftContext:ctx,preview,
             texture,flat,textureBounds,useDraft?draftLight:previewLight);
-          displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
+          const motifOpacity=choice==='none'?1:Number(opacity.value)/100;
+          displayContext.globalAlpha=detectingCushion?motifOpacity*.75:motifOpacity;
           displayContext.drawImage(useDraft?draft:overlay,0,0,w,h);
           displayContext.globalAlpha=1;
           if (guide) {
@@ -2863,6 +2882,7 @@ window.AtelierProjection = (() => {
     get('reset').onclick=reset;
     applyButton.onclick=async()=>{
       if (busy||applyButton.disabled) return;
+      detectingCushion=false;
       busy=true;
       const chosen=settings();
       for (const control of dialog.querySelectorAll('button,input,select')) control.disabled=true;
