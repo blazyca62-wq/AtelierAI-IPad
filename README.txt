@@ -1,3 +1,5 @@
+6.83 – Gezeichnete Kante: „Innen anformen“ füllt die gezeichnete Kontur mit dem gewählten Motiv. Außen bleibt die neue Ebene transparent. Die Referenz dient zur Ausrichtung.
+
 6.82 – Gezeichnete Kante erkennt die Motivseite anhand der Linie automatisch. Beim Anformen gehen die Linienenden sanft in die ursprüngliche Kante über. Die Motivseite kann weiterhin manuell gewählt werden.
 
 6.81 – Gezeichnete Kante: Anformen zieht auch unregelmäßig freigestellte Motivkanten bis zur gezeichneten Linie. Die Referenz bleibt beim Zeichnen sichtbar.

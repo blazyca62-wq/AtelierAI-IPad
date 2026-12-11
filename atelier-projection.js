@@ -226,12 +226,50 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function contourRows(path,width,height) {
+    const rows=Array.from({length:height},()=>[]);
+    for (let i=0;i<path.length;i++) {
+      const [x0,y0]=path[i], [x1,y1]=path[(i+1)%path.length];
+      const first=Math.max(0,Math.ceil(Math.min(y0,y1)*height-.5));
+      const end=Math.min(height,Math.ceil(Math.max(y0,y1)*height-.5));
+      for (let y=first;y<end;y++) {
+        const t=((y+.5)/height-y0)/(y1-y0);
+        rows[y].push((x0+(x1-x0)*t)*width);
+      }
+    }
+    for (const row of rows) row.sort((a,b)=>a-b);
+    return rows;
+  }
+
+  function renderContour(input,output,path,bounds) {
+    if (!bounds||path.length<3) return;
+    const {width,height,data}=output;
+    const {top,bottom}=lineBounds(path);
+    if (bottom<=top) return;
+    const rows=contourRows(path,width,height);
+    for (let y=0;y<height;y++) {
+      const row=rows[y];
+      if (row.length<2) continue;
+      const left=row[0], right=row[row.length-1];
+      if (right<=left) continue;
+      const v=bounds.top+clamp(((y+.5)/height-top)/(bottom-top))*(bounds.bottom-bounds.top);
+      for (let i=0;i+1<row.length;i+=2) {
+        const start=Math.max(0,Math.ceil(row[i]-.5));
+        const end=Math.min(width,Math.ceil(row[i+1]-.5));
+        for (let x=start;x<end;x++) {
+          const u=bounds.left+clamp((x+.5-left)/(right-left))*(bounds.right-bounds.left);
+          sample(input,data,(y*width+x)*4,u,v);
+        }
+      }
+    }
+  }
+
   function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[]}={},apply) {
     const ratio = Math.min(1,780/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
     const texture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
-    const flat=pixels(placed,w,h), bounds=motifBounds(flat);
+    const flat=pixels(placed,w,h), bounds=motifBounds(flat), textureBounds=motifBounds(texture);
     const dialog=document.createElement('dialog');
     dialog.className='atelier-geometry atelier-projection';
     dialog.setAttribute('aria-label','Projektion und Kante');
@@ -266,9 +304,9 @@ window.AtelierProjection = (() => {
         <label data-axis-option hidden>Bildkante <select data-axis><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
       </div>
       <div class="geometry-options" data-edge hidden>
-        <label>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
-        <label>Wirkung <select data-bend><option value="bend">Anformen</option><option value="cut">Abschneiden</option></select></label>
-        <label><input type="checkbox" data-straight> Gerade Linie</label>
+        <label data-side-option>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
+        <label>Wirkung <select data-bend><option value="inside">Innen anformen</option><option value="bend">Einzelne Kante anformen</option><option value="cut">Abschneiden</option></select></label>
+        <label data-straight-option><input type="checkbox" data-straight> Gerade Linie</label>
         <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
       </div>
       <div class="geometry-viewport"><div class="geometry-image">
@@ -298,18 +336,20 @@ window.AtelierProjection = (() => {
     get('reference-options').hidden=!references.length;
     let lastReference=null, referenceImage=null;
     let points=layouts.plane.points, center=[.5,.5], path=[], alignmentLine=[], activePointer=null, frame=0, busy=false;
-    const chosenPath=()=>get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
+    const inside=()=>mode.value==='edge'&&get('bend').value==='inside';
+    const chosenPath=()=>!inside()&&get('straight').checked&&path.length>1 ? [path[0],path[path.length-1]] : path;
     const settings=()=>({
       mode:mode.value, points, center,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
-      path:chosenPath(),
-      side:mode.value==='edge'?edgeSide(chosenPath(),get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
+      path:chosenPath(), inside:inside(),
+      side:mode.value==='edge'&&!inside()?edgeSide(chosenPath(),get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
     });
 
-    function paint(target,chosen,input,placedPixels) {
+    function paint(target,chosen,input,placedPixels,inputBounds=textureBounds) {
       const result=target.createImageData(target.canvas.width,target.canvas.height);
       if (chosen.mode==='sphere') renderSphere(input,result,chosen);
+      else if (chosen.inside) renderContour(input,result,chosen.path,inputBounds);
       else if (chosen.mode==='edge') renderEdge(placedPixels,result,chosen);
       else renderSurfaces(input,result,chosen);
       target.putImageData(result,0,0);
@@ -328,7 +368,11 @@ window.AtelierProjection = (() => {
       opacity.disabled=busy||referenceSelect.value==='none';
       get('opacity-value').value=(referenceSelect.value==='none' ? '100' : opacity.value)+' %';
       get('reach-option').hidden=!chosen.bend;
-      applyButton.disabled=busy||isEdge&&!chosen.side;
+      get('side-option').hidden=chosen.inside;
+      get('straight-option').hidden=chosen.inside;
+      const validContour=chosen.inside&&textureBounds&&path.length>=3&&contourRows(path,w,h)
+        .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
+      applyButton.disabled=busy||isEdge&&(chosen.inside?!validContour:!chosen.side);
       stage.classList.toggle('projection-drawing',isEdge||align);
       const lines=get('lines');
       lines.replaceChildren();
@@ -337,7 +381,7 @@ window.AtelierProjection = (() => {
         element.setAttribute('points',coordinates.map(point=>point.join(',')).join(' '));
         lines.append(element);
       }
-      if (isEdge&&path.length) line('polyline',chosen.path);
+      if (isEdge&&path.length) line(chosen.inside&&path.length>=3?'polygon':'polyline',chosen.path);
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const [indices] of faces) line('polygon',indices.map(i=>points[i]));
       handles.forEach((handle,i)=>{
@@ -349,7 +393,9 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=isEdge
-        ? chosen.side
+        ? chosen.inside
+          ? 'Umrunde die gewünschte Fläche in einem Zug. Atelier schließt die Kontur und formt das Motiv innen ein.'
+          : chosen.side
           ? 'Motivseite: '+({left:'links',right:'rechts',top:'oben',bottom:'unten'}[chosen.side])+'. Die Vorschau zeigt die neue Kante.'
           : 'Zeichne die neue Kante mit dem Finger oder Pencil. Bei Bedarf kannst du die Motivseite fest vorgeben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe eine Linie entlang der realen Kante. Für eine zweite Kante im Menü die passende Bildseite wählen.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
@@ -476,9 +522,10 @@ window.AtelierProjection = (() => {
         await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
         const result=canvas(width,height);
         const isEdge=chosen.mode==='edge';
-        const edgeInput=isEdge?pixels(placed,width,height):null;
-        paint(result.getContext('2d'),chosen,isEdge?null:pixels(source,source.width,source.height),edgeInput);
-        const name={plane:'Flächenprojektion',sphere:'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
+        const edgeInput=isEdge&&!chosen.inside?pixels(placed,width,height):null;
+        const input=!isEdge||chosen.inside?pixels(source,source.width,source.height):null;
+        paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null);
+        const name={plane:'Flächenprojektion',sphere:'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
         await apply(result,name);
         dialog.close();
       } catch(error) {
