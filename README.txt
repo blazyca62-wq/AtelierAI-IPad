@@ -1,3 +1,7 @@
+AtelierAI iPad 7.32 – Große Projektionsvorschau
+
+Beim Öffnen von „Projektion & Kante“ sind die Detailregler eingeklappt. „Einstellungen“ öffnet sie neben dem Bildbereich als einblendbare Leiste. Die Werkzeuge zum Zeichnen und Bearbeiten von Flächen bleiben oben erreichbar.
+
 AtelierAI iPad 7.31 – Projektion mit mehreren Flächen übernehmen
 
 Bei mehreren flachen Flächen begrenzt die gezeichnete Außenkontur das Ergebnis. Die Eckpunkte einer Zusatzfläche dürfen über den Umriss hinausreichen. Mit „Weiteren Bereich belegen“ entsteht weiterhin eine eigene Projektionsebene.

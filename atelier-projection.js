@@ -1569,89 +1569,21 @@ window.AtelierProjection = (() => {
     dialog.setAttribute('aria-label','Projektion und Kante');
     dialog.innerHTML=`
       <header><strong>Projektion &amp; Kante</strong>
-        <button type="button" class="secondary" data-next-region hidden>Weiteren Bereich belegen</button>
-        <button type="button" class="secondary" data-close>Schließen</button>
-        <button type="button" data-apply>Übernehmen</button></header>
-      <div class="geometry-options">
-        <label>Werkzeug <select data-mode>
-          <option value="plane">Fläche</option><option value="sphere">Kugel</option>
-          <option value="box">Kasten</option><option value="room">Zimmer</option>
-          <option value="edge">Gezeichnete Kante</option></select></label>
-        <label data-repeat-option>Muster <select data-pattern><option value="atlas">Über Kanten fortsetzen</option><option value="repeat">Je Fläche wiederholen</option></select></label>
-        <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
-        <button type="button" class="secondary" data-reset>Zurücksetzen</button>
         <div class="projection-zoom" role="group" aria-label="Vorschau vergrößern">
           <button type="button" class="secondary" data-zoom-out aria-label="Verkleinern">−</button>
           <button type="button" class="secondary" data-zoom-reset aria-label="Ansicht einpassen">100 %</button>
           <button type="button" class="secondary" data-zoom-in aria-label="Vergrößern">+</button>
         </div>
-      </div>
-      <div class="geometry-options" data-reference-options hidden>
-        <label>Zielebene als Vorlage <select data-reference>
-          <option value="scene">Alle sichtbaren Ebenen</option>
-          <option value="none">Keine</option>
-        </select></label>
-        <label>Motiv in Vorschau <input data-preview-opacity type="range" min="0" max="100" value="50">
-          <output data-opacity-value>50 %</output></label>
-      </div>
-      <div class="projection-extra" data-sphere hidden>
-        <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option><option value="cushion">Flache Mitte, gewölbte Ränder</option><option value="face">Gesicht mit Muster beziehen</option></select></label>
-        <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
-        <label data-cushion-edit-option>Bearbeiten <select data-cushion-edit>
-          <option value="outline">Außenkontur zeichnen</option><option value="inner">Flache Mitte setzen</option><option value="rim">Wölbungslinien zeichnen</option><option value="mesh">Wölbungsgitter</option><option value="outline-adjust">Außenkontur ziehen</option><option value="flat-areas">Weitere flache Flächen</option>
-        </select></label>
-        <label data-yaw-option>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
-        <label data-pitch-option>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
-        <label data-curvature-option>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
-          <output data-curvature-value>100 %</output></label>
-      </div>
-      <div class="geometry-options" data-motif-position hidden>
-        <label>Verschieben <select data-motif-scope>
-          <option value="all">Gesamtes Motiv</option>
-          <option value="0">Flache Mitte</option>
-        </select></label>
-        <label>Motiv links / rechts <input data-motif-x type="range" min="-25" max="25" step=".1" value="0">
-          <output data-motif-x-value>0 %</output></label>
-        <label>Motiv hoch / runter <input data-motif-y type="range" min="-25" max="25" step=".1" value="0">
-          <output data-motif-y-value>0 %</output></label>
-        <button type="button" class="secondary" data-center-motif>Motiv zentrieren</button>
-      </div>
-      <div class="geometry-options" data-material-options hidden>
-        <label><input type="checkbox" data-material-edit> Bilder je Fläche</label>
-        <label data-material-face-option hidden>Fläche <select data-material-face></select></label>
-        <label data-material-source-option hidden>Bild aus Ebene <select data-material-source></select></label>
-      </div>
-      <div class="geometry-options">
-        <label>Oberfläche <select data-decoration>
-          <option value="">Geometrie einstellen</option>
-          <option value="fold">Falte zeichnen</option>
-          <option value="curtain">Gardinenfalten vom Saum</option>
-          <option value="protect">Motiv vor Falten schützen</option>
-          <option value="occlude">Vordergrund aussparen</option>
-        </select></label>
-        <label data-fold-kind-option hidden>Falte <select data-fold-kind>
-          <option value="out">Wulst nach außen</option><option value="in">Falz nach innen</option>
-        </select></label>
-        <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"><output data-fold-width-value>12 %</output></label>
-        <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="75"><output data-fold-strength-value>75 %</output></label>
-        <label data-fold-light-option hidden>Licht an Falte <input data-fold-light type="range" min="0" max="100" value="70"><output data-fold-light-value>70 %</output></label>
-        <label data-curtain-draw-option hidden>Bearbeiten <select data-curtain-draw>
-          <option value="hem">Saumlinie</option><option value="guide">Falten einzeln</option>
-        </select></label>
-        <label data-curtain-fold-option hidden>Falte <select data-curtain-fold></select></label>
-        <button type="button" class="secondary" data-curtain-clear-guide hidden>Faltenverlauf zurücksetzen</button>
-        <label data-curtain-rise-option hidden>Höhe <input data-curtain-rise type="range" min="10" max="100" value="100"><output data-curtain-rise-value>100 %</output></label>
-        <label data-curtain-sweep-option hidden>Schwung <input data-curtain-sweep type="range" min="-100" max="100" value="25"><output data-curtain-sweep-value>25 %</output></label>
-        <label data-curtain-fade-option hidden><input type="checkbox" data-curtain-fade> Nach oben auslaufen</label>
-        <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
-        <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
-      </div>
+        <button type="button" class="secondary" data-settings-toggle aria-expanded="false" aria-controls="projection-settings">Einstellungen</button>
+        <button type="button" class="secondary" data-next-region hidden>Weiteren Bereich belegen</button>
+        <button type="button" class="secondary" data-close>Schließen</button>
+        <button type="button" data-apply>Übernehmen</button></header>
       <div class="geometry-options projection-cushion-steps" data-cushion-steps hidden role="group" aria-label="Kissen bearbeiten">
-        <button type="button" class="secondary" data-auto-cushion aria-pressed="false">Kissen automatisch erkennen</button>
+        <button type="button" class="secondary" data-auto-cushion aria-pressed="false">Kissen erkennen</button>
         <button type="button" class="secondary" data-cushion-step="inner">Flache Mitte</button>
-        <button type="button" class="secondary" data-cushion-step="flat-areas">Weitere flache Flächen</button>
-        <button type="button" class="secondary" data-cushion-step="outline">Außenkontur zeichnen</button>
-        <button type="button" class="secondary" data-cushion-step="outline-adjust">Außenkontur ziehen</button>
+        <button type="button" class="secondary" data-cushion-step="flat-areas">Zusatzflächen</button>
+        <button type="button" class="secondary" data-cushion-step="outline">Kontur zeichnen</button>
+        <button type="button" class="secondary" data-cushion-step="outline-adjust">Kontur ziehen</button>
         <button type="button" class="secondary" data-cushion-step="mesh">Wölbungsgitter</button>
         <button type="button" class="secondary" data-cushion-step="rim">Wölbungslinien zeichnen</button>
       </div>
@@ -1677,40 +1609,113 @@ window.AtelierProjection = (() => {
         <button type="button" class="secondary" data-remove-grip>Punkt löschen</button>
         <button type="button" class="secondary" data-reset-mesh>Gitter zurücksetzen</button>
       </div>
-      <div class="geometry-options" data-local-options hidden>
-        <label><input type="checkbox" data-local-edit> Wölbungspunkte setzen</label>
-        <label data-local-controls hidden>Punkt <select data-local-select></select></label>
-        <label data-local-radius-option hidden>Radius <input data-local-radius type="range" min="2" max="60" value="18"><output data-local-radius-value>18 %</output></label>
-        <label data-local-shape-option hidden>Form am Punkt <select data-local-shape>
-          <option value="round">Rund</option><option value="pointed">Spitz</option>
-        </select></label>
-        <label data-local-amount-option hidden>Wölbung am Punkt <input data-local-amount type="range" min="0" max="100" value="0"><output data-local-amount-value>0 %</output></label>
-        <button type="button" class="secondary" data-local-delete hidden>Punkt löschen</button>
+      <div class="projection-workspace">
+        <div class="geometry-viewport"><div class="geometry-image">
+          <svg data-lines viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
+        </div></div>
+        <div class="projection-settings" id="projection-settings" data-settings hidden>
+          <div class="geometry-options">
+            <label>Werkzeug <select data-mode>
+              <option value="plane">Fläche</option><option value="sphere">Kugel</option>
+              <option value="box">Kasten</option><option value="room">Zimmer</option>
+              <option value="edge">Gezeichnete Kante</option></select></label>
+            <label data-repeat-option>Muster <select data-pattern><option value="atlas">Über Kanten fortsetzen</option><option value="repeat">Je Fläche wiederholen</option></select></label>
+            <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
+            <button type="button" class="secondary" data-reset>Zurücksetzen</button>
+          </div>
+          <div class="geometry-options" data-reference-options hidden>
+            <label>Zielebene als Vorlage <select data-reference>
+              <option value="scene">Alle sichtbaren Ebenen</option>
+              <option value="none">Keine</option>
+            </select></label>
+            <label>Motiv in Vorschau <input data-preview-opacity type="range" min="0" max="100" value="50">
+              <output data-opacity-value>50 %</output></label>
+          </div>
+          <div class="projection-extra" data-sphere hidden>
+            <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option><option value="cushion">Flache Mitte, gewölbte Ränder</option><option value="face">Gesicht mit Muster beziehen</option></select></label>
+            <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
+            <label data-cushion-edit-option>Bearbeiten <select data-cushion-edit>
+              <option value="outline">Außenkontur zeichnen</option><option value="inner">Flache Mitte setzen</option><option value="rim">Wölbungslinien zeichnen</option><option value="mesh">Wölbungsgitter</option><option value="outline-adjust">Außenkontur ziehen</option><option value="flat-areas">Weitere flache Flächen</option>
+            </select></label>
+            <label data-yaw-option>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
+            <label data-pitch-option>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
+            <label data-curvature-option>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
+              <output data-curvature-value>100 %</output></label>
+          </div>
+          <div class="geometry-options" data-motif-position hidden>
+            <label>Verschieben <select data-motif-scope>
+              <option value="all">Gesamtes Motiv</option>
+              <option value="0">Flache Mitte</option>
+            </select></label>
+            <label>Motiv links / rechts <input data-motif-x type="range" min="-25" max="25" step=".1" value="0">
+              <output data-motif-x-value>0 %</output></label>
+            <label>Motiv hoch / runter <input data-motif-y type="range" min="-25" max="25" step=".1" value="0">
+              <output data-motif-y-value>0 %</output></label>
+            <button type="button" class="secondary" data-center-motif>Motiv zentrieren</button>
+          </div>
+          <div class="geometry-options" data-material-options hidden>
+            <label><input type="checkbox" data-material-edit> Bilder je Fläche</label>
+            <label data-material-face-option hidden>Fläche <select data-material-face></select></label>
+            <label data-material-source-option hidden>Bild aus Ebene <select data-material-source></select></label>
+          </div>
+          <div class="geometry-options">
+            <label>Oberfläche <select data-decoration>
+              <option value="">Geometrie einstellen</option>
+              <option value="fold">Falte zeichnen</option>
+              <option value="curtain">Gardinenfalten vom Saum</option>
+              <option value="protect">Motiv vor Falten schützen</option>
+              <option value="occlude">Vordergrund aussparen</option>
+            </select></label>
+            <label data-fold-kind-option hidden>Falte <select data-fold-kind>
+              <option value="out">Wulst nach außen</option><option value="in">Falz nach innen</option>
+            </select></label>
+            <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"><output data-fold-width-value>12 %</output></label>
+            <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="75"><output data-fold-strength-value>75 %</output></label>
+            <label data-fold-light-option hidden>Licht an Falte <input data-fold-light type="range" min="0" max="100" value="70"><output data-fold-light-value>70 %</output></label>
+            <label data-curtain-draw-option hidden>Bearbeiten <select data-curtain-draw>
+              <option value="hem">Saumlinie</option><option value="guide">Falten einzeln</option>
+            </select></label>
+            <label data-curtain-fold-option hidden>Falte <select data-curtain-fold></select></label>
+            <button type="button" class="secondary" data-curtain-clear-guide hidden>Faltenverlauf zurücksetzen</button>
+            <label data-curtain-rise-option hidden>Höhe <input data-curtain-rise type="range" min="10" max="100" value="100"><output data-curtain-rise-value>100 %</output></label>
+            <label data-curtain-sweep-option hidden>Schwung <input data-curtain-sweep type="range" min="-100" max="100" value="25"><output data-curtain-sweep-value>25 %</output></label>
+            <label data-curtain-fade-option hidden><input type="checkbox" data-curtain-fade> Nach oben auslaufen</label>
+            <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
+            <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
+          </div>
+          <div class="geometry-options" data-local-options hidden>
+            <label><input type="checkbox" data-local-edit> Wölbungspunkte setzen</label>
+            <label data-local-controls hidden>Punkt <select data-local-select></select></label>
+            <label data-local-radius-option hidden>Radius <input data-local-radius type="range" min="2" max="60" value="18"><output data-local-radius-value>18 %</output></label>
+            <label data-local-shape-option hidden>Form am Punkt <select data-local-shape>
+              <option value="round">Rund</option><option value="pointed">Spitz</option>
+            </select></label>
+            <label data-local-amount-option hidden>Wölbung am Punkt <input data-local-amount type="range" min="0" max="100" value="0"><output data-local-amount-value>0 %</output></label>
+            <button type="button" class="secondary" data-local-delete hidden>Punkt löschen</button>
+          </div>
+          <div class="geometry-options" data-face-options hidden>
+            <label>Zeichnen <select data-face-cut>
+              <option value="">Gesichtsform und Punkte</option><option value="left">Auge links im Bild</option>
+              <option value="right">Auge rechts im Bild</option><option value="mouth">Mund</option>
+            </select></label>
+            <button type="button" class="secondary" data-cut-clear hidden>Gezeichnete Aussparung löschen</button>
+            <label><input type="checkbox" data-face-eyes checked> Augen aussparen</label>
+            <label><input type="checkbox" data-face-lips checked> Lippen aussparen</label>
+            <label>Licht der Vorlage <input data-face-light type="range" min="0" max="100" value="55"></label>
+          </div>
+          <div class="geometry-options" data-alignment>
+            <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
+            <label data-axis-option hidden>Bildkante <select data-axis><option value="auto">Automatisch</option><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
+          </div>
+          <div class="geometry-options" data-edge hidden>
+            <label data-side-option>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
+            <label>Wirkung <select data-bend><option value="inside">Innen anformen</option><option value="bend">Einzelne Kante anformen</option><option value="cut">Abschneiden</option></select></label>
+            <label>Abschnitt <select data-line-style><option value="free">Freihand</option><option value="straight">Gerade Linie</option></select></label>
+            <button type="button" class="secondary" data-undo-section>Letzten Abschnitt zurück</button>
+            <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
+          </div>
+        </div>
       </div>
-      <div class="geometry-options" data-face-options hidden>
-        <label>Zeichnen <select data-face-cut>
-          <option value="">Gesichtsform und Punkte</option><option value="left">Auge links im Bild</option>
-          <option value="right">Auge rechts im Bild</option><option value="mouth">Mund</option>
-        </select></label>
-        <button type="button" class="secondary" data-cut-clear hidden>Gezeichnete Aussparung löschen</button>
-        <label><input type="checkbox" data-face-eyes checked> Augen aussparen</label>
-        <label><input type="checkbox" data-face-lips checked> Lippen aussparen</label>
-        <label>Licht der Vorlage <input data-face-light type="range" min="0" max="100" value="55"></label>
-      </div>
-      <div class="geometry-options" data-alignment>
-        <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
-        <label data-axis-option hidden>Bildkante <select data-axis><option value="auto">Automatisch</option><option value="0">Oben</option><option value="1">Rechts</option><option value="2">Unten</option><option value="3">Links</option></select></label>
-      </div>
-      <div class="geometry-options" data-edge hidden>
-        <label data-side-option>Motivseite <select data-side><option value="auto">Automatisch</option><option value="bottom">Unten</option><option value="top">Oben</option><option value="left">Links</option><option value="right">Rechts</option></select></label>
-        <label>Wirkung <select data-bend><option value="inside">Innen anformen</option><option value="bend">Einzelne Kante anformen</option><option value="cut">Abschneiden</option></select></label>
-        <label>Abschnitt <select data-line-style><option value="free">Freihand</option><option value="straight">Gerade Linie</option></select></label>
-        <button type="button" class="secondary" data-undo-section>Letzten Abschnitt zurück</button>
-        <label data-reach-option hidden>Übergang <input data-reach type="range" min="5" max="50" value="18"></label>
-      </div>
-      <div class="geometry-viewport"><div class="geometry-image">
-        <svg data-lines viewBox="0 0 1 1" preserveAspectRatio="none" aria-hidden="true"></svg>
-      </div></div>
       <p data-hint role="status"></p>`;
     const get=name=>dialog.querySelector('[data-'+name+']');
     const stage=dialog.querySelector('.geometry-image');
@@ -1879,6 +1884,11 @@ window.AtelierProjection = (() => {
       handles.push(button);
     }
     const mode=get('mode'), applyButton=get('apply'), nextRegionButton=get('next-region');
+    const settingsToggle=get('settings-toggle'), settingsPanel=get('settings');
+    settingsToggle.onclick=()=>{
+      settingsPanel.hidden=!settingsPanel.hidden;
+      settingsToggle.setAttribute('aria-expanded',String(!settingsPanel.hidden));
+    };
     let additionalRegion=false, regionPreview=null;
     const cushionSteps=[...dialog.querySelectorAll('[data-cushion-step]')];
     const gestureListeners=new AbortController();
@@ -2582,7 +2592,7 @@ window.AtelierProjection = (() => {
       const autoAvailable=Boolean(references[referenceSelect.value]||(referenceSelect.value==='scene'&&behind));
       const autoPicking=chosen.cushion&&detectingCushion&&autoAvailable;
       const autoOnly=autoPicking&&(outlineOpen||path.length<3);
-      get('auto-cushion').textContent=autoPicking?'Erkennung abbrechen':'Kissen automatisch erkennen';
+      get('auto-cushion').textContent=autoPicking?'Erkennung abbrechen':'Kissen erkennen';
       get('auto-cushion').disabled=busy||!autoAvailable||Boolean(activePointer);
       get('auto-cushion').setAttribute('aria-pressed',String(autoPicking));
       const showMesh=(flatAreas.length?closedCushion:validCushion)&&(meshEditing()||outlinePulling()||areaEditing())&&get('show-mesh').checked&&!autoOnly;
