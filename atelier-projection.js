@@ -107,7 +107,7 @@ window.AtelierProjection = (() => {
       const texture=assigned||input;
       const quad = indices.map(index=>settings.points[index]);
       const m = inverse(quad);
-      const [u0,v0,u1,v1] = assigned||settings.repeat ? rect : atlas;
+      const [u0,v0,u1,v1] = settings.textureRect ?? (assigned||settings.repeat ? rect : atlas);
       const xs = quad.map(([x])=>x), ys = quad.map(([,y])=>y);
       const left = Math.max(0,Math.floor(Math.min(...xs)*width));
       const right = Math.min(width,Math.ceil(Math.max(...xs)*width));
@@ -430,7 +430,12 @@ window.AtelierProjection = (() => {
   }
 
   function renderCushion(input,output,{path,points,curvature,shade}) {
-    if (path.length<3||!quadInsideContour(points,path)) return;
+    if (path.length<3||!quadInsideContour(points,path)) {
+      if (points.length===4&&window.AtelierGeometry.validFrame(points)) {
+        renderSurfaces(input,output,{mode:'plane',points,textureRect:[.15,.15,.85,.85]});
+      }
+      return;
+    }
     const {width,height,data}=output;
     const m=window.AtelierGeometry.frameInverse(points);
     const cx=points.reduce((sum,p)=>sum+p[0],0)/4;
@@ -579,7 +584,7 @@ window.AtelierProjection = (() => {
     return mask;
   }
 
-  function applyFold(result,fold,protectedPixels) {
+  function applyFold(result,fold,protectedPixels,flatFrame=null) {
     if (!fold.strength) return;
     const {width,height,data}=result;
     const radius=Math.max(2,fold.width*Math.min(width,height)/2);
@@ -594,6 +599,12 @@ window.AtelierProjection = (() => {
     const dxField=new Float32Array(size), dyField=new Float32Array(size), relief=new Float32Array(size);
     const lighting=fold.lighting??.7;
     const flatLight=surfaceLight(0,0,1);
+    const frameEdges=flatFrame?.map(([ax,ay],i)=>{
+      const [bx,by]=flatFrame[(i+1)%flatFrame.length];
+      const dx=(bx-ax)*width, dy=(by-ay)*height, length=Math.hypot(dx,dy);
+      return {x:ax*width,y:ay*height,nx:dy/length,ny:-dx/length};
+    });
+    const transition=Math.max(2,Math.min(radius*.45,Math.min(width,height)*.02));
     for (let i=1;i<fold.path.length;i++) {
       const a=fold.path[i-1], b=fold.path[i];
       const ax=a[0]*width, ay=a[1]*height, bx=b[0]*width, by=b[1]*height;
@@ -629,13 +640,111 @@ window.AtelierProjection = (() => {
       for (let x=x0;x<x1;x++) {
         const k=(y-y0)*stride+x-x0, index=y*width+x;
         if (!data[index*4+3]||protectedPixels?.[index]||!Number.isFinite(nearest[k])) continue;
-        const u=(x+.5+dxField[k])/width, v=(y+.5+dyField[k])/height;
+        let blend=1;
+        if (frameEdges) {
+          let outside=-Infinity;
+          for (const edge of frameEdges) {
+            outside=Math.max(outside,(x+.5-edge.x)*edge.nx+(y+.5-edge.y)*edge.ny);
+          }
+          if (outside<=0) continue;
+          const weight=clamp(outside/transition);
+          blend=weight*weight*(3-2*weight);
+        }
+        const u=(x+.5+dxField[k]*blend)/width, v=(y+.5+dyField[k]*blend)/height;
         const offset=index*4;
-        sample(input,data,offset,clamp(u),clamp(v),relief[k]);
+        sample(input,data,offset,clamp(u),clamp(v),1+(relief[k]-1)*blend);
         // Keep the projection silhouette and existing transparent details.
         data[offset+3]=input.data[offset+3];
       }
     }
+  }
+
+  function detectCurtainFolds(path) {
+    const length=512;
+    const ordered=path[0][0]<=path[path.length-1][0]?path:[...path].reverse();
+    const profile=edgeProfile(ordered,length,false);
+    const start=profile.findIndex(Number.isFinite), end=profile.findLastIndex(Number.isFinite);
+    if (start<0||end-start<12) return [];
+    const span=end-start, window=Math.max(2,Math.round(span*.017));
+    const wave=new Float32Array(length);
+    for (let x=start;x<=end;x++) {
+      let sum=0,count=0;
+      for (let i=Math.max(start,x-window);i<=Math.min(end,x+window);i++) {
+        if (Number.isFinite(profile[i])) {sum+=profile[i];count++;}
+      }
+      const baseline=profile[start]+(profile[end]-profile[start])*(x-start)/span;
+      wave[x]=count?sum/count-baseline:0;
+    }
+    const neighborhood=Math.max(window+1,Math.round(span*.04));
+    const candidates=[];
+    for (let x=start+neighborhood;x<=end-neighborhood;x++) {
+      const positive=wave[x]>=wave[x-1]&&wave[x]>wave[x+1];
+      const negative=wave[x]<=wave[x-1]&&wave[x]<wave[x+1];
+      if (!positive&&!negative) continue;
+      const prominence=Math.min(Math.abs(wave[x]-wave[x-neighborhood]),Math.abs(wave[x]-wave[x+neighborhood]));
+      if (prominence<.0015||!Number.isFinite(profile[x])) continue;
+      const last=candidates[candidates.length-1];
+      if (last&&x-last.x<neighborhood) {
+        if (prominence>last.prominence) candidates[candidates.length-1]={x,prominence};
+      } else candidates.push({x,prominence});
+    }
+    return candidates.map(({x})=>({x:(x+.5)/length,y:profile[x],points:null}));
+  }
+
+  function curtainCurve(points) {
+    const last=points.length-1;
+    const secants=points.slice(1).map(([x,y],i)=>(x-points[i][0])/(y-points[i][1]));
+    const tangents=points.map((_,i)=>{
+      if (i===0) return secants[0];
+      if (i===last) return secants[last-1];
+      const a=secants[i-1], b=secants[i];
+      return a*b>0?2*a*b/(a+b):0;
+    });
+    return y=>{
+      if (y<=points[0][1]) return points[0][0];
+      if (y>=points[last][1]) return points[last][0];
+      let i=0;
+      while (y>points[i+1][1]) i++;
+      const [x0,y0]=points[i], [x1,y1]=points[i+1];
+      const span=y1-y0, t=(y-y0)/span;
+      const t2=t*t, t3=t2*t;
+      return clamp((2*t3-3*t2+1)*x0+(t3-2*t2+t)*span*tangents[i]
+        +(-2*t3+3*t2)*x1+(t3-t2)*span*tangents[i+1],Math.min(x0,x1),Math.max(x0,x1));
+    };
+  }
+
+  function curtainAutoX(edit,fold,y,limits) {
+    const top=fold.y-(fold.y-Math.min(fold.y-.008,edit.top??0))*edit.rise;
+    const v=clamp((fold.y-y)/(fold.y-top));
+    const span=limits.right-limits.left;
+    const relative=(fold.x-limits.left)/span;
+    return fold.x+edit.sweep*span*.14*(Math.sin(Math.PI*v)+(relative-.5)*Math.sin(2*Math.PI*v));
+  }
+
+  function curtainMapping(edit,path,start,end,width,height) {
+    const folds=edit.folds;
+    if (!folds?.length) return null;
+    const inputs=[start,...folds.map(fold=>fold.x*width-.5),end];
+    const curves=folds.map(fold=>fold.points?curtainCurve(fold.points):null);
+    const hemBounds=lineBounds(path);
+    const rows=Array.from({length:height},(_,y)=>{
+      const py=(y+.5)/height;
+      return [start,...folds.map((fold,i)=>{
+        const x=inputs[i+1];
+        const target=(curves[i]?curves[i](py):curtainAutoX(edit,fold,py,hemBounds))*width-.5;
+        return clamp(target,(inputs[i]+x)/2+.001,(x+inputs[i+2])/2-.001);
+      }),end];
+    });
+    return (x,y)=>{
+      const targets=rows[y];
+      let lo=0, hi=targets.length-1;
+      while (hi-lo>1) {
+        const mid=(lo+hi)>>1;
+        if (x<targets[mid]) hi=mid;
+        else lo=mid;
+      }
+      return inputs[lo]+(x-targets[lo])/(targets[hi]-targets[lo])*(inputs[hi]-inputs[lo]);
+    };
   }
 
   function applyCurtain(result,edit,protectedPixels) {
@@ -646,6 +755,7 @@ window.AtelierProjection = (() => {
     if (start<0||end-start<3) return;
     const input={width,height,data:new Uint8ClampedArray(data)};
     const span=end-start, band=Math.max(2,Math.round(span*.07));
+    const mapping=curtainMapping(edit,path,start,end,width,height);
     const smoothing=Math.max(1,Math.round(span*.012));
     const waves=new Float32Array(width), slopes=new Float32Array(width);
     const top=new Int32Array(width).fill(height), bottom=new Int32Array(width);
@@ -686,8 +796,8 @@ window.AtelierProjection = (() => {
         if (center>=hem) {data[k+3]=0;continue;}
         const up=clamp((hem-center)/(hem-anchor));
         const influence=side*(edit.fade?1-up:1)*edit.strength;
-        // A shared bend plus a different drift across the fabric makes the folds curve.
-        const lateral=edit.sweep*span*.14*side*(Math.sin(Math.PI*up)+(relX-.5)*Math.sin(2*Math.PI*up));
+        const lateral=side*(mapping?x-mapping(x,y)
+          :edit.sweep*span*.14*(Math.sin(Math.PI*up)+(relX-.5)*Math.sin(2*Math.PI*up)));
         const lookup=clamp(Math.round(x-lateral),start,end);
         const slope=slopes[lookup]*influence;
         const sourceX=clamp(x-lateral*.32*edit.strength+waves[lookup]*slope*.55,start,end);
@@ -704,12 +814,13 @@ window.AtelierProjection = (() => {
     }
   }
 
-  function finishProjection(result,{decorations,referenceLight},reference) {
+  function finishProjection(result,{decorations,referenceLight,cushion,points},reference) {
     const {width,height,data}=result;
     const maskFor=kind=>contourMask(decorations.filter(edit=>edit.kind===kind).map(edit=>edit.path),width,height);
     const protectedPixels=maskFor('protect');
     for (const edit of decorations) {
       if (edit.kind==='fold') applyFold(result,edit,protectedPixels);
+      if (edit.kind==='rim'&&cushion&&points.length===4) applyFold(result,edit,protectedPixels,points);
       if (edit.kind==='curtain') applyCurtain(result,edit,protectedPixels);
     }
     const occlusion=maskFor('occlude');
@@ -776,7 +887,7 @@ window.AtelierProjection = (() => {
         <label>Form <select data-sphere-shape><option value="round">Rund</option><option value="outline">Gezeichnete Silhouette</option><option value="cushion">Flache Mitte, gewölbte Ränder</option><option value="face">Gesicht mit Muster beziehen</option></select></label>
         <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
         <label data-cushion-edit-option>Bearbeiten <select data-cushion-edit>
-          <option value="outline">Außenkontur zeichnen</option><option value="inner">Innenviereck verschieben</option>
+          <option value="outline">Außenkontur zeichnen</option><option value="inner">Flache Mitte setzen</option><option value="rim">Wölbungslinien zeichnen</option>
         </select></label>
         <label data-yaw-option>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
         <label data-pitch-option>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
@@ -802,6 +913,11 @@ window.AtelierProjection = (() => {
         <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"><output data-fold-width-value>12 %</output></label>
         <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="75"><output data-fold-strength-value>75 %</output></label>
         <label data-fold-light-option hidden>Licht an Falte <input data-fold-light type="range" min="0" max="100" value="70"><output data-fold-light-value>70 %</output></label>
+        <label data-curtain-draw-option hidden>Bearbeiten <select data-curtain-draw>
+          <option value="hem">Saumlinie</option><option value="guide">Falten einzeln</option>
+        </select></label>
+        <label data-curtain-fold-option hidden>Falte <select data-curtain-fold></select></label>
+        <button type="button" class="secondary" data-curtain-clear-guide hidden>Faltenverlauf zurücksetzen</button>
         <label data-curtain-rise-option hidden>Höhe <input data-curtain-rise type="range" min="10" max="100" value="100"><output data-curtain-rise-value>100 %</output></label>
         <label data-curtain-sweep-option hidden>Schwung <input data-curtain-sweep type="range" min="-100" max="100" value="25"><output data-curtain-sweep-value>25 %</output></label>
         <label data-curtain-fade-option hidden><input type="checkbox" data-curtain-fade> Nach oben auslaufen</label>
@@ -951,7 +1067,52 @@ window.AtelierProjection = (() => {
     };
     let decorations=[], decorationDraft=[], surfaceChoices=[];
     const previewMaterials=new Map();
-    const decorationMode=()=>get('decoration').value;
+    const rimEditing=()=>cushion()&&get('cushion-edit').value==='rim';
+    const decorationMode=()=>rimEditing()?'rim':get('decoration').value;
+    const curtainIndex=()=>decorations.findLastIndex(edit=>edit.kind==='curtain');
+    const curtainFoldSelect=get('curtain-fold');
+    const curtainFolds=()=>decorations[curtainIndex()]?.folds??[];
+    const editingCurtain=()=>decorationMode()==='curtain'&&get('curtain-draw').value==='guide'&&curtainFolds().length>0;
+    const foldSelection=()=>Number(curtainFoldSelect.value);
+    function foldPoints() {
+      const edit=decorations[curtainIndex()], fold=edit?.folds?.[foldSelection()];
+      if (!fold) return [];
+      if (fold.points) return fold.points;
+      const top=Math.max(0,Math.min(fold.y-.008,edit.top??0));
+      const first=fold.y-(fold.y-top)*edit.rise, limits=lineBounds(edit.path);
+      const selected=foldSelection(), folds=curtainFolds();
+      const left=(fold.x+(folds[selected-1]?.x??limits.left))/2+.002;
+      const right=(fold.x+(folds[selected+1]?.x??limits.right))/2-.002;
+      return Array.from({length:5},(_,i)=>{
+        const y=first+(fold.y-first)*i/4;
+        return [clamp(curtainAutoX(edit,fold,y,limits),left,right),y];
+      });
+    }
+    function setFoldPoints(points) {
+      const index=curtainIndex(), selected=foldSelection();
+      if (index<0||!curtainFolds()[selected]) return;
+      decorations=decorations.map((edit,i)=>i===index?{...edit,
+        folds:edit.folds.map((fold,j)=>j===selected?{...fold,points}:fold)}:edit);
+    }
+    function moveCurtainPoint(index,point) {
+      const current=foldPoints(), folds=curtainFolds(), selected=foldSelection();
+      if (index<0||index>=current.length-1) return;
+      const edit=decorations[curtainIndex()], fold=folds[selected];
+      const limits=lineBounds(edit.path);
+      const left=(fold.x+(folds[selected-1]?.x??limits.left))/2+.002;
+      const right=(fold.x+(folds[selected+1]?.x??limits.right))/2-.002;
+      const gap=Math.min(.008,(current[current.length-1][1]-current[0][1])/8);
+      const y=clamp(point[1],index?current[index-1][1]+gap:0,current[index+1][1]-gap);
+      const x=clamp(point[0],left,right);
+      if (Math.hypot(current[index][0]-x,current[index][1]-y)<.0001) return;
+      setFoldPoints(current.map((old,i)=>i===index?[x,y]:old));
+      update();
+    }
+    get('curtain-clear-guide').onclick=()=>{
+      if (busy||activePointer) return;
+      setFoldPoints(null);
+      update();
+    };
     const materialFace=get('material-face'), materialSource=get('material-source');
     materialSource.add(new Option('Gewähltes Motiv',''));
     references.forEach((reference,index)=>{
@@ -987,7 +1148,7 @@ window.AtelierProjection = (() => {
     }
     function editLastFold() {
       const kind=decorationMode();
-      if (kind!=='fold'&&kind!=='curtain') return;
+      if (kind!=='fold'&&kind!=='curtain'&&kind!=='rim') return;
       const index=decorations.findLastIndex(edit=>edit.kind===kind);
       if (index<0||busy) return;
       decorations=decorations.map((edit,i)=>i===index?{...edit,...foldControls()}:edit);
@@ -1049,14 +1210,28 @@ window.AtelierProjection = (() => {
       const align=!decorating&&faces.length>0&&get('align').checked;
       updateMaterials();
       for (const control of ['fold-kind-option','fold-width-option']) {
-        get(control).hidden=decorationMode()!=='fold';
+        get(control).hidden=decorationMode()!=='fold'&&!rimEditing();
       }
       for (const control of ['fold-strength-option','fold-light-option']) {
-        get(control).hidden=decorationMode()!=='fold'&&decorationMode()!=='curtain';
+        get(control).hidden=decorationMode()!=='fold'&&decorationMode()!=='curtain'&&!rimEditing();
       }
-      for (const control of ['curtain-rise-option','curtain-sweep-option','curtain-fade-option']) {
+      for (const control of ['curtain-rise-option','curtain-sweep-option','curtain-fade-option','curtain-draw-option']) {
         get(control).hidden=decorationMode()!=='curtain';
       }
+      const latestCurtain=decorations[curtainIndex()];
+      const folds=latestCurtain?.folds??[];
+      get('curtain-draw').options[1].disabled=!folds.length;
+      if (!folds.length) get('curtain-draw').value='hem';
+      get('curtain-draw').disabled=busy||Boolean(activePointer);
+      const editingFold=editingCurtain();
+      if (curtainFoldSelect.options.length!==folds.length) {
+        curtainFoldSelect.replaceChildren(...folds.map((_,i)=>new Option('Falte '+(i+1),String(i))));
+      }
+      get('curtain-fold-option').hidden=!editingFold;
+      curtainFoldSelect.disabled=busy||Boolean(activePointer);
+      get('curtain-sweep').disabled=busy;
+      get('curtain-clear-guide').hidden=!editingFold||!folds[foldSelection()]?.points;
+      get('curtain-clear-guide').disabled=busy||Boolean(activePointer);
       get('curtain-rise-value').value=get('curtain-rise').value+' %';
       get('curtain-sweep-value').value=get('curtain-sweep').value+' %';
       get('fold-width-value').value=get('fold-width').value+' %';
@@ -1064,7 +1239,7 @@ window.AtelierProjection = (() => {
       get('fold-light-value').value=get('fold-light').value+' %';
       get('reference-light-option').hidden=!references.length;
       get('reference-light').disabled=busy||referenceSelect.value==='none';
-      get('decoration').disabled=busy||Boolean(activePointer);
+      get('decoration').disabled=busy||Boolean(activePointer)||rimEditing();
       get('decoration-undo').hidden=!decorations.length;
       get('decoration-undo').disabled=busy||Boolean(activePointer);
       get('alignment').hidden=!faces.length;
@@ -1073,7 +1248,10 @@ window.AtelierProjection = (() => {
       get('size-option').hidden=chosen.wrapped||guidedShape();
       get('cushion-edit-option').hidden=!guidedShape();
       get('cushion-edit').options[1].disabled=points.length!==(chosen.face?faceTexture.length:4);
-      get('cushion-edit').options[1].textContent=chosen.face?'Gesichtspunkte verschieben':'Innenviereck verschieben';
+      get('cushion-edit').options[1].textContent=chosen.face?'Gesichtspunkte verschieben':'Flache Mitte setzen';
+      get('cushion-edit').options[2].hidden=!chosen.cushion;
+      get('cushion-edit').options[2].disabled=!chosen.cushion||path.length<3;
+      get('cushion-edit').disabled=busy||Boolean(activePointer);
       get('face-options').hidden=!chosen.face;
       get('face-cut').disabled=path.length<3||Boolean(activePointer);
       get('cut-clear').hidden=!cuts[cutRegion()];
@@ -1100,7 +1278,7 @@ window.AtelierProjection = (() => {
       const validContour=(chosen.inside||chosen.wrapped)&&textureBounds&&path.length>=3&&contourRows(path,w,h)
         .some(row=>row.some((x,i)=>i%2===0&&row[i+1]-x>=2));
       const validCushion=chosen.cushion&&textureBounds&&path.length>=3&&points.length===4&&quadInsideContour(points,path);
-      applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      applyButton.disabled=busy||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',isEdge||align||chosen.wrapped||drawGuidedShape()||Boolean(cutRegion())||editZones()||decorating);
       const lines=get('lines');
       lines.replaceChildren();
@@ -1118,8 +1296,16 @@ window.AtelierProjection = (() => {
       if (align&&alignmentLine.length) line('polyline',alignmentLine);
       for (const edge of surfaceEdges(faces)) line('polyline',edge.map(i=>points[i]));
       if (decorating) {
-        for (const edit of decorations.filter(item=>item.kind===decorationMode()&&item.kind!=='fold')) {
+        for (const edit of decorations.filter(item=>item.kind===decorationMode()&&item.kind!=='fold'&&item.kind!=='rim')) {
           line(edit.kind==='curtain'?'polyline':'polygon',edit.path,true);
+        }
+        if (editingFold) {
+          const points=foldPoints(), curve=curtainCurve(points);
+          const first=points[0][1], last=points[points.length-1][1];
+          line('polyline',Array.from({length:65},(_,i)=>{
+            const y=first+(last-first)*i/64;
+            return [curve(y),y];
+          }),true);
         }
         if (decorationDraft.length) line('polyline',decorationDraft,true);
       }
@@ -1146,16 +1332,19 @@ window.AtelierProjection = (() => {
       });
       if (chosen.cushion&&!drawGuidedShape()&&points.length===4) line('polygon',points,true);
       handles.forEach((handle,i)=>{
-        const point=decorating||editZones()||cutRegion()?null:guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
+        const point=editingFold?foldPoints().slice(0,-1)[i]:decorating||editZones()||cutRegion()?null:guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
         if (!point) return;
-        handle.setAttribute('aria-label',chosen.face?faceLabels[i]+' verschieben':sphere&&!chosen.cushion?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
+        handle.setAttribute('aria-label',editingFold?'Faltenpunkt '+(i+1)+' verschieben':chosen.face?faceLabels[i]+' verschieben':sphere&&!chosen.cushion?'Kugelmittelpunkt verschieben':'Ecke '+(i+1)+' verschieben');
         handle.style.left=point[0]*100+'%';
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=decorating
-        ? decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
-          : decorationMode()==='curtain'?'Zeichne den gewellten Saum quer zum Bild. Höhe und Schwung steuern den Verlauf der Falten.'
+        ? rimEditing()?'Zeichne Linien entlang der Wölbungen zwischen Mitte und Außenkontur. Die Mitte bleibt flach.'
+          : decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
+          : decorationMode()==='curtain'?editingFold
+            ? 'Wähle eine Falte und verschiebe ihre Punkte. Der Ansatz am Saum bleibt fest.'
+            : 'Zeichne den gewellten Saum. Unter Falten einzeln kannst du den Verlauf jeder Falte anpassen.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
         : isEdge
@@ -1170,8 +1359,9 @@ window.AtelierProjection = (() => {
           ? 'Zeichne den Gesichtsumriss in einem Zug.'
           : 'Setze die vier Punkte von links nach rechts auf die Augen sowie auf Nasenspitze und Mundmitte.'
         : chosen.cushion?drawGuidedShape()
-          ? 'Zeichne die Außenkontur in einem Zug. Danach kannst du die vier Ecken der flachen Mitte verschieben.'
-          : validCushion?'Verschiebe die vier Ecken der flachen Mitte. Wölbung wirkt auf den Rand.':'Schiebe alle vier Ecken innerhalb der Außenkontur.'
+          ? 'Zeichne die Außenkontur des Kissens in einem Zug.'
+          : path.length<3?'Setze das Viereck auf die flachste Stelle. Wähle danach Außenkontur zeichnen.'
+          : validCushion?'Passe die Mitte an oder wähle Wölbungslinien zeichnen.':'Schiebe alle vier Ecken innerhalb der Außenkontur.'
         : chosen.wrapped?'Zeichne den Umriss in einem Zug. Mit zwei Fingern kannst du die Vorschau zoomen und verschieben.'
         : sphere?'Ziehe einen Kreis auf oder verschiebe den Mittelpunkt. Drehung und Neigung ändern den sichtbaren Ausschnitt.':align?'Ziehe vom Anfang bis zum Ende der gewünschten Kante. Atelier richtet die passende Kante an der Linie aus.':'Ziehe die Eckpunkte auf die gewünschte Fläche.';
       if (frame) return;
@@ -1210,18 +1400,19 @@ window.AtelierProjection = (() => {
     }
 
     function reset() {
-      points=layouts[mode.value]?.points||[];
+      points=cushion()?layouts.plane.points:layouts[mode.value]?.points||[];
       center=[.5,.5];path=[];alignmentLine=[];
       sectionHistory.length=0;
       decorations=[];decorationDraft=[];surfaceChoices=[];
       get('decoration').value='';
+      get('curtain-draw').value='hem';
       get('material-edit').checked=false;
       zones=[];cuts={};cutDraft=[];
       selectZone(-1);
       get('face-cut').value='';
       get('local-edit').checked=false;
       get('size').value=70;get('yaw').value=0;get('pitch').value=0;
-      get('cushion-edit').value='outline';
+      get('cushion-edit').value=cushion()?'inner':'outline';
       get('curvature').value=cushion()?60:wrapped()?25:100;
       update();
     }
@@ -1261,6 +1452,18 @@ window.AtelierProjection = (() => {
 
     stage.addEventListener('pointerdown',event=>{
       if (busy||activePointer||(event.pointerType==='mouse'&&event.button!==0)) return;
+      if (editingCurtain()) {
+        const index=handles.indexOf(event.target), point=foldPoints()[index];
+        if (!point) return;
+        const contact=position(event);
+        activePointer={id:event.pointerId,curtainPoint:index,
+          offset:point.map((value,i)=>value-contact[i]),
+          previous:{path,points,center,alignmentLine,size:get('size').value,zones,activeZone,decorations}};
+        stage.setPointerCapture(event.pointerId);
+        update();
+        event.preventDefault();
+        return;
+      }
       const decoration=decorationMode();
       if (decoration) {
         decorationDraft=[position(event).map(value=>clamp(value))];
@@ -1324,7 +1527,9 @@ window.AtelierProjection = (() => {
     function track(event) {
       if (activePointer?.id!==event.pointerId) return;
       const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
-      if (activePointer.decoration) {
+      if (activePointer.curtainPoint!==undefined) {
+        moveCurtainPoint(activePointer.curtainPoint,point);
+      } else if (activePointer.decoration) {
         const next=extendPath(decorationDraft,point,null);
         if (next!==decorationDraft) {decorationDraft=next;update();}
       } else if (activePointer.cut) {
@@ -1355,6 +1560,7 @@ window.AtelierProjection = (() => {
       if (activePointer) {
         const previous=activePointer.previous;
         ({path,points,center,alignmentLine,zones}=previous);
+        if (previous.decorations) decorations=previous.decorations;
         selectZone(previous.activeZone);
         cutDraft=[];decorationDraft=[];
         get('size').value=previous.size;
@@ -1384,16 +1590,18 @@ window.AtelierProjection = (() => {
     stage.addEventListener('pointerup',event=>{
       track(event);
       if (activePointer?.id!==event.pointerId) return;
-      const {align,draw,continues,previous,cut,local,decoration}=activePointer;
+      const {align,draw,continues,previous,cut,local,decoration,curtainPoint}=activePointer;
       if (draw&&continues&&path!==previous.path) sectionHistory.push(previous.path);
       activePointer=null;
+      if (curtainPoint!==undefined) {update();return;}
       if (decoration) {
         const drawn=lineBounds(decorationDraft);
         const valid=decoration==='curtain'?decorationDraft.length>=2&&(drawn.right-drawn.left)*w>=4
-          :decoration==='fold'?decorationDraft.length>=2
+          :(decoration==='fold'||decoration==='rim')?decorationDraft.length>=2
           :decorationDraft.length>=3&&contourRows(decorationDraft,w,h).some(row=>row[1]-row[0]>=2);
-        if (valid) decorations=[...decorations,{kind:decoration,path:decorationDraft,
-          ...foldControls()}];
+        if (valid) decorations=[...decorations,{kind:decoration,path:decorationDraft,...foldControls(),
+          folds:decoration==='curtain'?detectCurtainFolds(decorationDraft):null,
+          top:path.length>=3?lineBounds(path).top:points.length>=4?lineBounds(points).top:bounds?.top??0}];
         decorationDraft=[];
         update();
         return;
@@ -1412,7 +1620,7 @@ window.AtelierProjection = (() => {
       if (draw&&guidedShape()) {
         const rows=contourRows(path,w,h);
         if (path.length>=3&&rows.some(row=>row[1]-row[0]>=2)) {
-          points=face()?initialFaceFrame(path):points.length===4&&quadInsideContour(points,path)?points:initialInnerFrame(path);
+          points=face()?initialFaceFrame(path):points.length===4?points:initialInnerFrame(path);
           get('cushion-edit').options[1].disabled=false;
           get('cushion-edit').value='inner';
         } else path=previous.path;
@@ -1437,6 +1645,7 @@ window.AtelierProjection = (() => {
       if (activePointer.align) alignmentLine=[];
       if (activePointer.cut) cutDraft=[];
       if (activePointer.decoration) decorationDraft=[];
+      if (activePointer.previous.decorations) decorations=activePointer.previous.decorations;
       if (activePointer.local) {
         zones=activePointer.previous.zones;
         selectZone(activePointer.previous.activeZone);
@@ -1448,8 +1657,11 @@ window.AtelierProjection = (() => {
       const delta={ArrowLeft:[-.01,0],ArrowRight:[.01,0],ArrowUp:[0,-.01],ArrowDown:[0,.01]}[event.key];
       if (!delta||busy) return;
       event.preventDefault();
-      const p=mode.value==='sphere'&&!guidedShape()?center:handlePoints()[i];
-      movePoint(i,[clamp(p[0]+delta[0]),clamp(p[1]+delta[1])]);
+      const p=editingCurtain()?foldPoints()[i]:mode.value==='sphere'&&!guidedShape()?center:handlePoints()[i];
+      if (!p) return;
+      const next=[clamp(p[0]+delta[0]),clamp(p[1]+delta[1])];
+      if (editingCurtain()) moveCurtainPoint(i,next);
+      else movePoint(i,next);
     }));
     const observer=new ResizeObserver(([entry])=>{
       const scale=Math.min(entry.contentRect.width/width,entry.contentRect.height/height);

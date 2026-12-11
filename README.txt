@@ -1,3 +1,7 @@
+7.01 – Flache Mitte, gewölbte Ränder: Erst das Motiv auf der flachen Stelle ausrichten, dann die Außenkontur und die Wölbungslinien zeichnen. Das Innenviereck bleibt vor den Wölbungslinien geschützt.
+
+7.00 – Gardinenfalten vom Saum: Einzelne Falten auswählen und ihre Verlaufspunkte verschieben. Die Verläufe bleiben am Saum verankert und lassen sich je Falte zurücksetzen.
+
 6.99 – Gardinenfalten vom Saum: Eine gezeichnete Wellenlinie bestimmt den unteren Rand und die Falten darüber. Höhe und Schwung sind einstellbar. Nach oben auslaufen ist optional.
 
 6.98 – Falten: Bei bestimmten Bildgrößen und Faltenbreiten konnten schwarze Flächen neben den Falten entstehen. Die Berechnung erfasst jetzt nur Pixel innerhalb der Faltenbreite.
