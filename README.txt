@@ -1,3 +1,5 @@
+6.97 – Falten wölben das Muster mit einem abgerundeten Profil. Die Schattierung folgt der Wölbung wie bei der Kugel. Mit „Licht an Falte“ lässt sich die Schattierung unabhängig von der Verformung regeln.
+
 6.96 – Falten: Breite und Tiefe ändern die zuletzt gezeichnete Falte direkt in der Vorschau. Die Falten verformen das Muster stärker und sind durch Licht- und Schattenkanten auch auf einfarbigen Flächen sichtbar.
 
 6.95 – Projektion & Kante: Falten zeichnen, Motivbereiche vor Falten schützen, Vordergrund aussparen und Licht und Schatten von der Vorlage übernehmen. Kasten und Zimmer unterstützen Bilder aus verschiedenen Ebenen je Fläche.

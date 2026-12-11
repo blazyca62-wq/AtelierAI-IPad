@@ -162,6 +162,10 @@ window.AtelierProjection = (() => {
     };
   }
 
+  function surfaceLight(nx,ny,nz) {
+    return .46+.54*clamp(-.38*nx-.43*ny+.81*nz);
+  }
+
   function curvedSampler(input,{data,width,height},{yaw,pitch,shade,curvature=1,zones=[]}) {
     const rotation=yaw/360, tilt=pitch*Math.PI/180;
     const cos=Math.cos(tilt), sin=Math.sin(tilt);
@@ -174,7 +178,7 @@ window.AtelierProjection = (() => {
       const sphereU=.5+longitude/TAU, sphereV=.5+latitude/Math.PI;
       const u=clamp(flatU+(sphereU-flatU)*amount+(local?.offsetU??0))+rotation;
       const v=flatV+(sphereV-flatV)*amount+(local?.offsetV??0);
-      const shadow=shade ? .54*(1-clamp(-.38*nx-.43*ny+.81*nz))*amount : 0;
+      const shadow=shade ? (1-surfaceLight(nx,ny,nz))*amount : 0;
       sample(input,data,index,((u%1)+1)%1,v,(1-shadow)*(shade?(local?.light??1):1),true);
     };
   }
@@ -587,9 +591,8 @@ window.AtelierProjection = (() => {
     const stride=x1-x0, size=stride*(y1-y0);
     const nearest=new Float32Array(size).fill(radius*radius);
     const dxField=new Float32Array(size), dyField=new Float32Array(size), relief=new Float32Array(size);
-    const first=fold.path[0], last=fold.path[fold.path.length-1];
-    const horizontal=Math.abs(last[0]-first[0])*width>=Math.abs(last[1]-first[1])*height;
-    const direction=(last[horizontal?0:1]-first[horizontal?0:1])<0?-1:1;
+    const lighting=fold.lighting??.7;
+    const flatLight=surfaceLight(0,0,1);
     for (let i=1;i<fold.path.length;i++) {
       const a=fold.path[i-1], b=fold.path[i];
       const ax=a[0]*width, ay=a[1]*height, bx=b[0]*width, by=b[1]*height;
@@ -599,7 +602,6 @@ window.AtelierProjection = (() => {
       const endX=Math.min(x1,Math.ceil(Math.max(ax,bx)+radius));
       const startY=Math.max(y0,Math.floor(Math.min(ay,by)-radius));
       const endY=Math.min(y1,Math.ceil(Math.max(ay,by)+radius));
-      const nx=-vy/length*direction, ny=vx/length*direction;
       for (let y=startY;y<endY;y++) {
         for (let x=startX;x<endX;x++) {
           const rx=x+.5-ax, ry=y+.5-ay;
@@ -609,12 +611,15 @@ window.AtelierProjection = (() => {
           if (distance>=nearest[k]) continue;
           nearest[k]=distance;
           const falloff=1-distance/(radius*radius);
-          const across=(dx*nx+dy*ny)/radius;
-          const shift=radius*.48*fold.strength*fold.sign*falloff*falloff;
-          dxField[k]=nx*shift;
-          dyField[k]=ny*shift;
-          // Adjacent highlight and shadow bands make the relief visible on solid colors.
-          relief[k]=fold.strength*fold.sign*falloff*falloff*(.20-2.1*across);
+          const profile=falloff*falloff*fold.strength;
+          const stretch=.42*profile;
+          dxField[k]=dx*stretch;
+          dyField[k]=dy*stretch;
+          // Normal of the rounded height profile h = sign * depth * (1 - r²)^3.
+          const slope=3.3*fold.sign*profile/radius;
+          const nx=dx*slope, ny=dy*slope;
+          const inverseLength=1/Math.hypot(nx,ny,1);
+          relief[k]=1+lighting*(surfaceLight(nx*inverseLength,ny*inverseLength,inverseLength)/flatLight-1);
         }
       }
     }
@@ -625,12 +630,7 @@ window.AtelierProjection = (() => {
         if (!data[index*4+3]||protectedPixels?.[index]||nearest[k]>=radius*radius) continue;
         const u=(x+.5+dxField[k])/width, v=(y+.5+dyField[k])/height;
         const offset=index*4;
-        sample(input,data,offset,clamp(u),clamp(v));
-        const light=clamp(relief[k],-.8,.8);
-        for (let channel=0;channel<3;channel++) {
-          const value=data[offset+channel];
-          data[offset+channel]=light>=0?value+(255-value)*light:value*(1+light);
-        }
+        sample(input,data,offset,clamp(u),clamp(v),relief[k]);
         // Keep the projection silhouette and existing transparent details.
         data[offset+3]=input.data[offset+3];
       }
@@ -730,6 +730,7 @@ window.AtelierProjection = (() => {
         </select></label>
         <label data-fold-width-option hidden>Breite <input data-fold-width type="range" min="2" max="40" value="12"><output data-fold-width-value>12 %</output></label>
         <label data-fold-strength-option hidden>Tiefe <input data-fold-strength type="range" min="0" max="100" value="75"><output data-fold-strength-value>75 %</output></label>
+        <label data-fold-light-option hidden>Licht an Falte <input data-fold-light type="range" min="0" max="100" value="70"><output data-fold-light-value>70 %</output></label>
         <label data-reference-light-option hidden>Licht und Schatten der Vorlage <input data-reference-light type="range" min="0" max="100" value="0"></label>
         <button type="button" class="secondary" data-decoration-undo hidden>Letzten Abschnitt zurück</button>
       </div>
@@ -903,6 +904,7 @@ window.AtelierProjection = (() => {
       return {
         width:Number(get('fold-width').value)/100,
         strength:Number(get('fold-strength').value)/100,
+        lighting:Number(get('fold-light').value)/100,
         sign:get('fold-kind').value==='in'?-1:1
       };
     }
@@ -913,7 +915,8 @@ window.AtelierProjection = (() => {
     }
     get('fold-width').addEventListener('input',editLastFold);
     get('fold-strength').addEventListener('input',editLastFold);
-    for (const control of ['fold-width','fold-strength','fold-kind']) {
+    get('fold-light').addEventListener('input',editLastFold);
+    for (const control of ['fold-width','fold-strength','fold-kind','fold-light']) {
       get(control).addEventListener('change',editLastFold);
     }
     get('decoration-undo').onclick=()=>{
@@ -964,11 +967,12 @@ window.AtelierProjection = (() => {
       const decorating=Boolean(decorationMode());
       const align=!decorating&&faces.length>0&&get('align').checked;
       updateMaterials();
-      for (const control of ['fold-kind-option','fold-width-option','fold-strength-option']) {
+      for (const control of ['fold-kind-option','fold-width-option','fold-strength-option','fold-light-option']) {
         get(control).hidden=decorationMode()!=='fold';
       }
       get('fold-width-value').value=get('fold-width').value+' %';
       get('fold-strength-value').value=get('fold-strength').value+' %';
+      get('fold-light-value').value=get('fold-light').value+' %';
       get('reference-light-option').hidden=!references.length;
       get('reference-light').disabled=busy||referenceSelect.value==='none';
       get('decoration').disabled=busy||Boolean(activePointer);
@@ -1061,7 +1065,7 @@ window.AtelierProjection = (() => {
         handle.style.top=point[1]*100+'%';
       });
       if (!busy) get('hint').textContent=decorating
-        ? decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite und Tiefe ändern danach die letzte Falte in der Vorschau.'
+        ? decorationMode()==='fold'?'Zeichne den Verlauf der Falte. Breite, Tiefe und Licht ändern danach die letzte Falte in der Vorschau.'
           : decorationMode()==='protect'?'Umrunde den Bereich, der beim Falten seine Form behalten soll.'
           : 'Umrunde den Bereich, in dem die Vorlage vor dem Motiv sichtbar bleiben soll.'
         : isEdge
