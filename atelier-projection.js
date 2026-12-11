@@ -1890,6 +1890,7 @@ window.AtelierProjection = (() => {
       settingsToggle.setAttribute('aria-expanded',String(!settingsPanel.hidden));
     };
     let additionalRegion=false, regionPreview=null;
+    let needsRegionFrame=false, manualRegionFrame=false;
     const cushionSteps=[...dialog.querySelectorAll('[data-cushion-step]')];
     const gestureListeners=new AbortController();
     const referenceSelect=get('reference'), opacity=get('preview-opacity');
@@ -2006,12 +2007,13 @@ window.AtelierProjection = (() => {
         return false;
       }
       const previousMiddle={points,middle};
-      fitMiddleToOutline(contour);
+      if (!manualRegionFrame) fitMiddleToOutline(contour);
+      needsRegionFrame=false;
       rememberOutline({path,outlineOpen},points!==previousMiddle.points?previousMiddle:null);
       path=contour;
       outlineOpen=false;
       const valid=polygonInsideContour(middlePolygon(),path);
-      get('cushion-edit').value=valid?'mesh':'outline-adjust';
+      get('cushion-edit').value=valid?'mesh':manualRegionFrame?'inner':'outline-adjust';
       get('show-mesh').checked=true;
       update();
       if (points!==previousMiddle.points) {
@@ -2275,6 +2277,8 @@ window.AtelierProjection = (() => {
         return;
       }
       detectingCushion=false;
+      needsRegionFrame=false;
+      manualRegionFrame=false;
       outlineHistory.length=0;
       path=contour;
       outlineOpen=false;
@@ -2611,7 +2615,7 @@ window.AtelierProjection = (() => {
       get('close-outline').disabled=busy||Boolean(activePointer)||!outlineOpen||path.length<3;
       get('undo-outline').disabled=busy||Boolean(activePointer)||!outlineHistory.length;
       get('new-outline').disabled=busy||Boolean(activePointer)||!path.length;
-      const showMiddle=middleEditing()&&!autoOnly;
+      const showMiddle=middleEditing()&&!autoOnly&&!needsRegionFrame;
       get('middle-options').hidden=!showMiddle;
       get('add-middle').disabled=busy||Boolean(activePointer);
       get('add-middle').setAttribute('aria-pressed',String(addingMiddle&&showMiddle));
@@ -2623,7 +2627,7 @@ window.AtelierProjection = (() => {
       get('add-grip').setAttribute('aria-pressed',String(addingGrip&&showMesh));
       get('remove-grip').disabled=busy||Boolean(activePointer)||!showMesh||selectedGrip<0;
       get('reset-mesh').disabled=busy||Boolean(activePointer);
-      applyButton.disabled=busy||autoOnly||activePointer?.meshGrip!==undefined||activePointer?.middlePoint!==undefined||activePointer?.areaStart||activePointer?.areaCorner!==undefined||activePointer?.outlinePull||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
+      applyButton.disabled=busy||autoOnly||Boolean(activePointer?.middleFrame)||activePointer?.meshGrip!==undefined||activePointer?.middlePoint!==undefined||activePointer?.areaStart||activePointer?.areaCorner!==undefined||activePointer?.outlinePull||(chosen.face&&(!textureBounds||path.length<3||!validFaceFrame(points)))||(chosen.cushion&&!validCushion)||Boolean(activePointer?.draw||activePointer?.align||activePointer?.cut||activePointer?.decoration)||activePointer?.curtainPoint!==undefined||(chosen.wrapped&&!validContour)||(isEdge&&(chosen.inside?!validContour:!chosen.side));
       stage.classList.toggle('projection-drawing',autoPicking||isEdge||align||chosen.wrapped||drawGuidedShape()||outlinePulling()||Boolean(cutRegion())||editZones()||decorating);
       const lines=get('lines');
       lines.replaceChildren();
@@ -2784,7 +2788,7 @@ window.AtelierProjection = (() => {
           lines.append(centerMark);
         }
       });
-      if (chosen.cushion&&!drawGuidedShape()&&(!meshEditing()||showMesh)&&points.length===4) line('polygon',middlePolygon(),true);
+      if (chosen.cushion&&(!needsRegionFrame||activePointer?.middleFrame)&&!drawGuidedShape()&&(!meshEditing()||showMesh)&&points.length===4) line('polygon',middlePolygon(),true);
       handles.forEach((handle,i)=>{
         const point=(meshEditing()||middleEditing()||outlinePulling()||areaEditing())?null:editingFold?foldPoints().slice(0,-1)[i]:decorating||editZones()||cutRegion()?null:guidedShape()?(!drawGuidedShape()?handlePoints()[i]:null):sphere?(i===0&&!chosen.wrapped?center:null):faces.length&&!align?points[i]:null;
         handle.hidden=!point;
@@ -2796,6 +2800,10 @@ window.AtelierProjection = (() => {
       if (!busy) get('hint').textContent=autoPicking
         ? autoOnly?'Tippe ungefähr in die Mitte des Kissens auf der Vorlage.'
           :'Tippe zum erneuten Erkennen in die Mitte oder beende den Modus mit „Erkennung abbrechen“.'
+        : middleEditing()&&needsRegionFrame
+        ? 'Ziehe auf dem Sofa die flache Mitte auf. Zeichne danach die Außenkontur.'
+        : middleEditing()&&!addingMiddle
+        ? 'Ziehe die blaue Fläche innen zum Verschieben oder an den Punkten zum Anpassen. Zeichne dann die Kontur.'
         : chosen.cushion&&!autoAvailable&&path.length<3
         ? 'Wähle für die automatische Erkennung ein Foto als Zielebene oder zeichne die Außenkontur.'
         : closedCushion&&!validCushion
@@ -2839,7 +2847,7 @@ window.AtelierProjection = (() => {
       frame=requestAnimationFrame(()=>{
         frame=0;
         const current=settings();
-        const choice=references.length?referenceSelect.value:'none';
+        const choice=references.length||regionPreview?referenceSelect.value:'none';
         const reference=references[choice];
         if (reference!==lastReference) {
           referenceImage=null;
@@ -2884,7 +2892,7 @@ window.AtelierProjection = (() => {
           !polygonInsideContour(middlePolygon(),current.path));
         if (inFlatPreview) {
           displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
-          displayContext.drawImage(getFlatPreview(current,null),0,0,w,h);
+          if (!needsRegionFrame||activePointer?.middleFrame) displayContext.drawImage(getFlatPreview(current,null),0,0,w,h);
           displayContext.globalAlpha=1;
         } else if (activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
@@ -2935,6 +2943,8 @@ window.AtelierProjection = (() => {
 
     function reset() {
       motifShift=[0,0];
+      needsRegionFrame=additionalRegion&&cushion();
+      manualRegionFrame=false;
       detectingCushion=false;
       middle=null;
       flatAreas=[];selectedArea=-1;addingArea=false;areaDraft=null;
@@ -3063,6 +3073,13 @@ window.AtelierProjection = (() => {
           middle,selectedMiddle,addingMiddle};
         const index=addingMiddle?insertMiddlePoint(contact,stage.getBoundingClientRect()):meshHandles.indexOf(event.target);
         const node=middleNodes()[index];
+        if (!addingMiddle&&!node&&(needsRegionFrame||pointInContour(middlePolygon(),...contact))) {
+          activePointer={id:event.pointerId,middleFrame:true,placing:needsRegionFrame,
+            start:contact,previous,offset:[0,0]};
+          stage.setPointerCapture(event.pointerId);
+          event.preventDefault();
+          return;
+        }
         if (!node) return;
         selectedMiddle=index;
         activePointer={id:event.pointerId,middlePoint:index,previous,
@@ -3173,6 +3190,31 @@ window.AtelierProjection = (() => {
     function track(event) {
       if (activePointer?.id!==event.pointerId||activePointer.autoCushion) return;
       const point=position(event).map((value,i)=>clamp(value+activePointer.offset[i]));
+      if (activePointer.middleFrame) {
+        const {start,placing,previous}=activePointer;
+        if (placing) {
+          const left=Math.min(start[0],point[0]), right=Math.max(start[0],point[0]);
+          const top=Math.min(start[1],point[1]), bottom=Math.max(start[1],point[1]);
+          const candidate=[[left,top],[right,top],[right,bottom],[left,bottom]];
+          if (!validCushionFrame(candidate)) return;
+          points=candidate;
+        } else {
+          const polygon=previous.middle?.map(node=>node.point)??previous.points;
+          const {left,right,top,bottom}=lineBounds(polygon);
+          const dx=Math.max(-left,Math.min(1-right,point[0]-start[0]));
+          const dy=Math.max(-top,Math.min(1-bottom,point[1]-start[1]));
+          const move=([x,y])=>[x+dx,y+dy];
+          const candidate=previous.points.map(move);
+          const movedPolygon=polygon.map(move);
+          if (!flatAreas.length||!allAreasInside(path)||
+              (polygonInsideContour(movedPolygon,path)&&flatAreas.every(area=>separateFlatAreas(movedPolygon,area)))) {
+            points=candidate;
+            middle=previous.middle?.map((node,i)=>({...node,point:movedPolygon[i]}))??null;
+          }
+        }
+        queueGestureUpdate();
+        return;
+      }
       if (activePointer.areaStart) {
         const [ax,ay]=activePointer.areaStart, [bx,by]=point;
         const left=Math.min(ax,bx), right=Math.max(ax,bx), top=Math.min(ay,by), bottom=Math.max(ay,by);
@@ -3241,7 +3283,7 @@ window.AtelierProjection = (() => {
         if (previous.grips) {
           ({grips,selectedGrip,addingGrip}=previous);
         }
-        if (activePointer.middlePoint!==undefined) {
+        if (activePointer.middleFrame||activePointer.middlePoint!==undefined) {
           ({middle,selectedMiddle,addingMiddle}=previous);
         }
         selectZone(previous.activeZone);
@@ -3281,6 +3323,21 @@ window.AtelierProjection = (() => {
         return;
       }
       track(event);
+      if (activePointer.middleFrame) {
+        const {placing,start,previous}=activePointer;
+        activePointer=null;
+        if (placing) {
+          const end=position(event);
+          const box=stage.getBoundingClientRect();
+          if (Math.abs(end[0]-start[0])*box.width<8||Math.abs(end[1]-start[1])*box.height<8) points=previous.points;
+          if (points!==previous.points) {
+            needsRegionFrame=false;
+            manualRegionFrame=true;
+          }
+        }
+        update();
+        return;
+      }
       if (activePointer.areaStart||activePointer.areaCorner!==undefined) {
         const start=activePointer.areaStart;
         activePointer=null;
@@ -3402,7 +3459,7 @@ window.AtelierProjection = (() => {
       if (activePointer.outlineStroke||activePointer.outlinePull) {
         ({path,outlineOpen}=activePointer.previous);
       }
-      if (activePointer.middlePoint!==undefined) {
+      if (activePointer.middleFrame||activePointer.middlePoint!==undefined) {
         ({points,middle,selectedMiddle,addingMiddle}=activePointer.previous);
       }
       if (activePointer.draw) path=activePointer.previous.path;
@@ -3462,10 +3519,7 @@ window.AtelierProjection = (() => {
       mode.value='sphere';
       get('sphere-shape').value='cushion';
       reset();
-      outlineOpen=true;
-      get('cushion-edit').value='outline';
       update();
-      get('hint').textContent='Zeichne den Umriss des weiteren Bereichs und übernimm ihn als eigene Ebene.';
     }
     nextRegionButton.onclick=beginAdditionalRegion;
     mode.addEventListener('change',reset);

@@ -1,3 +1,7 @@
+AtelierAI iPad 7.33 – Sofa-Bereich mit flacher Mitte beginnen
+
+Beim weiteren Bereich zuerst die flache Mitte aufziehen. Die Fläche lässt sich innen verschieben und an den Punkten anpassen. Danach die Kontur zeichnen und übernehmen.
+
 AtelierAI iPad 7.32 – Große Projektionsvorschau
 
 Beim Öffnen von „Projektion & Kante“ sind die Detailregler eingeklappt. „Einstellungen“ öffnet sie neben dem Bildbereich als einblendbare Leiste. Die Werkzeuge zum Zeichnen und Bearbeiten von Flächen bleiben oben erreichbar.
