@@ -1,3 +1,5 @@
+7.04 – Kissen: Automatisches Wölbungsgitter mit acht Griffen. Zeichne die Außenkontur und ziehe die Griffe zwischen Mitte und Außenkante. Wölbungslinien bleiben als Zeichenhilfe sichtbar. Das Gitter erscheint nur in der Vorschau.
+
 7.03 – Kissen: Gezeichnete Bögen führen die Rundung des Randes nach unten. Die flache Mitte und die Außenkontur bleiben an ihrem Platz.
 
 7.02 – Beim Kissen sind flache Mitte, Außenkontur und Wölbungslinien über eigene Tasten erreichbar. Nach einer gültigen Außenkontur wechselt Atelier direkt zu den Wölbungslinien. Ziehgesten werden auch beim Abheben außerhalb der Vorschau beendet.
