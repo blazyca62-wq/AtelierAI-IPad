@@ -597,12 +597,13 @@ window.AtelierProjection = (() => {
 
   function renderCushion(input,output,{path,points,middle,curvature,shade,decorations,grips}) {
     const polygon=middle?.length?middle.map(node=>node.point):points;
-    if (path.length<3||!quadInsideContour(points,path)||!polygonInsideContour(polygon,path)) {
-      if (points.length===4&&window.AtelierGeometry.validFrame(points)) {
-        renderSurfaces(input,output,{mode:'plane',points,textureRect:[.15,.15,.85,.85]});
-      }
+    if (points.length!==4||!window.AtelierGeometry.validFrame(points)) return;
+    const flatOnly=path.length<3||!polygonInsideContour(polygon,path);
+    if (flatOnly&&polygon.length===4) {
+      renderSurfaces(input,output,{mode:'plane',points,textureRect:[.15,.15,.85,.85]});
       return;
     }
+    const surface=flatOnly?polygon:path;
     const {width,height,data}=output;
     const m=window.AtelierGeometry.frameInverse(points);
     const [cx,cy]=cushionCenter(points);
@@ -611,7 +612,7 @@ window.AtelierProjection = (() => {
     const directions=2048;
     const outer=Float32Array.from({length:directions},(_,i)=>{
       const angle=i*TAU/directions;
-      return rayExit(path,cx,cy,Math.cos(angle),Math.sin(angle));
+      return rayExit(surface,cx,cy,Math.cos(angle),Math.sin(angle));
     });
     const extended=polygon.length>4;
     const innerRadii=extended?Float32Array.from(outer,(_,i)=>{
@@ -655,7 +656,7 @@ window.AtelierProjection = (() => {
       const den=m[6]*x+m[7]*y+m[8];
       return [(m[0]*x+m[1]*y+m[2])/den,(m[3]*x+m[4]*y+m[5])/den];
     });
-    const rows=contourRows(path,width,height);
+    const rows=contourRows(surface,width,height);
     for (let y=0;y<height;y++) {
       const row=rows[y], py=(y+.5)/height;
       for (let i=0;i+1<row.length;i+=2) {
@@ -685,7 +686,7 @@ window.AtelierProjection = (() => {
               t=Math.min(1,inner/distance);
             }
           }
-          if (t<1) {
+          if (!flatOnly&&t<1) {
             const endRadius=outer[direction];
             edge=clamp((1-t)*distance/Math.max(1e-8,endRadius-t*distance));
             if (!protectedPixels?.[y*width+x]) {
@@ -704,6 +705,7 @@ window.AtelierProjection = (() => {
               }
             }
           }
+          if (flatOnly) t=1;
           const den=d0+(d-d0)*t;
           const u=clamp(((shiftedU??(u0+(hu-u0)*t)/den)-uvBounds.left)/(uvBounds.right-uvBounds.left));
           const v=clamp(((shiftedV??(v0+(hv-v0)*t)/den)-uvBounds.top)/(uvBounds.bottom-uvBounds.top));
@@ -1361,25 +1363,43 @@ window.AtelierProjection = (() => {
     const outlineHistory=[];
     const outlineDrawing=()=>cushion()&&get('cushion-edit').value==='outline';
     const outlinePulling=()=>cushion()&&get('cushion-edit').value==='outline-adjust';
-    const rememberOutline=(entry={path,outlineOpen})=>{
-      outlineHistory.push({path:entry.path,outlineOpen:entry.outlineOpen});
+    const rememberOutline=(entry={path,outlineOpen},restorePoints=null)=>{
+      outlineHistory.push({path:entry.path,outlineOpen:entry.outlineOpen,restorePoints});
       if (outlineHistory.length>40) outlineHistory.shift();
     };
-    get('close-outline').onclick=()=>{
-      if (busy||activePointer||!outlineOpen||path.length<3) return;
-      if (!simpleOutline(path)||!contourRows(path,w,h).some(row=>row[1]-row[0]>=2)) {
-        get('hint').textContent='Korrigiere den letzten Abschnitt, damit sich die Kontur sauber schließen lässt.';
-        return;
+    function closeOutline(candidate=path) {
+      if (!outlineOpen||candidate.length<3) return false;
+      const start=candidate[0];
+      let end=candidate.length;
+      while (end>3&&Math.hypot((candidate[end-1][0]-start[0])*w,(candidate[end-1][1]-start[1])*h)<2) end--;
+      const contour=candidate.slice(0,end);
+      if (!simpleOutline(contour)||!contourRows(contour,w,h).some(row=>row[1]-row[0]>=2)) {
+        get('hint').textContent='Die Kontur kreuzt sich oder ist zu klein. Nimm den letzten Abschnitt zurück und zeichne ihn neu.';
+        return false;
       }
-      rememberOutline();
+      const fitMiddle=!middle&&points===layouts.plane.points&&!polygonInsideContour(points,contour);
+      rememberOutline({path,outlineOpen},fitMiddle?points:null);
+      path=contour;
       outlineOpen=false;
-      get('cushion-edit').value='outline-adjust';
+      if (fitMiddle) {
+        const {left,right,top,bottom}=lineBounds(path);
+        points=detectedCushionFrame(path,[(left+right)/2,(top+bottom)/2]);
+      }
+      const valid=polygonInsideContour(middlePolygon(),path);
+      get('cushion-edit').value=valid?'mesh':'outline-adjust';
+      get('show-mesh').checked=true;
       update();
+      return true;
+    }
+    get('close-outline').onclick=()=>{
+      if (!busy&&!activePointer) closeOutline();
     };
     get('undo-outline').onclick=()=>{
       if (busy||activePointer||!outlineHistory.length) return;
-      ({path,outlineOpen}=outlineHistory.pop());
-      if (outlineOpen||path.length<3) get('cushion-edit').value='outline';
+      const previous=outlineHistory.pop();
+      ({path,outlineOpen}=previous);
+      if (!middle&&previous.restorePoints) points=previous.restorePoints;
+      get('cushion-edit').value=outlineOpen||path.length<3?'outline':'outline-adjust';
       update();
     };
     get('new-outline').onclick=()=>{
@@ -1949,9 +1969,11 @@ window.AtelierProjection = (() => {
           : 'Setze die vier Punkte von links nach rechts auf die Augen sowie auf Nasenspitze und Mundmitte.'
         : chosen.cushion?outlineDrawing()
           ? outlineOpen||path.length<3
-            ? 'Zeichne die Kontur in Abschnitten. Setze zum Weiterzeichnen an der markierten Stelle wieder an.'
+            ? 'Setze am gelben Punkt weiter an. Zeichne zum Startpunkt zurück oder tippe auf „Kontur schließen“.'
             : 'Ziehe die vorhandene Kontur oder beginne mit „Neu zeichnen“.'
-          : outlinePulling()?'Setze direkt auf die Kontur und ziehe sie nach innen oder außen.' 
+          : outlinePulling()?validCushion
+            ? 'Setze direkt auf die Kontur und ziehe sie nach innen oder außen.'
+            : 'Ziehe die Außenkontur um die blaue Mitte herum oder passe die flache Mitte an.'
           : addingMiddle?'Tippe auf die blaue Linie, um einen Randpunkt einzufügen.'
           : path.length<3?'Passe den blauen Rand an die flache Mitte an. Zeichne danach die Außenkontur.'
           : validCushion?'Passe die Mitte an oder öffne das Wölbungsgitter.':'Schiebe den blauen Rand innerhalb der Außenkontur.'
@@ -1975,7 +1997,7 @@ window.AtelierProjection = (() => {
         const underlay=choice==='scene'?behind:referenceImage;
         if (underlay) displayContext.drawImage(underlay,0,0,w,h);
         const upperReference=choice==='scene'?ahead:null;
-        if (detectingCushion||(current.cushion&&outlineOpen)||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
+        if (detectingCushion||(current.cushion&&outlineOpen&&!middleEditing())||activePointer?.draw||activePointer?.align||activePointer?.cut||cutRegion()||(activePointer?.decoration==='occlude')) {
           if (!underlay&&!upperReference) displayContext.drawImage(placed,0,0,w,h);
         } else {
           const sourceForLight=(current.face&&current.faceLight||current.referenceLight)?underlay:null;
@@ -1983,7 +2005,7 @@ window.AtelierProjection = (() => {
             lightSource=sourceForLight;
             previewLight=lightSource?pixels(lightSource,w,h):null;
           }
-          paint(ctx,current,texture,flat,textureBounds,previewLight);
+          paint(ctx,current.cushion&&outlineOpen?{...current,path:[]}:current,texture,flat,textureBounds,previewLight);
           displayContext.globalAlpha=choice==='none'?1:Number(opacity.value)/100;
           displayContext.drawImage(overlay,0,0);
           displayContext.globalAlpha=1;
@@ -2310,13 +2332,22 @@ window.AtelierProjection = (() => {
       if (activePointer.outlineStroke||activePointer.outlinePull) {
         const {previous,outlinePull}=activePointer;
         activePointer=null;
-        if (outlinePull&&path!==previous.path&&(!simpleOutline(path)||!polygonInsideContour(middlePolygon(),path))) {
+        if (outlinePull&&path!==previous.path&&(!simpleOutline(path)||(polygonInsideContour(middlePolygon(),previous.path)&&!polygonInsideContour(middlePolygon(),path)))) {
           path=previous.path;
           update();
           get('hint').textContent='Ziehe etwas kürzer. Die Außenkontur muss um die flache Mitte herum verlaufen.';
           return;
         }
         if (path!==previous.path) rememberOutline(previous);
+        if (!outlinePull&&path.length>=4) {
+          const box=stage.getBoundingClientRect();
+          const distance=point=>Math.hypot((point[0]-path[0][0])*box.width,(point[1]-path[0][1])*box.height);
+          if (distance(path.at(-1))<22&&path.some(point=>distance(point)>36)) {
+            let end=path.length;
+            while (end>3&&distance(path[end-1])<5) end--;
+            if (closeOutline(path.slice(0,end))) return;
+          }
+        }
         update();
         return;
       }

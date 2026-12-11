@@ -1,3 +1,5 @@
+7.10 – Zurück zum Startpunkt schließt die Kissenkontur und öffnet das Wölbungsgitter. In der Vorschau füllt das Motiv auch die erweiterte flache Mitte vor dem Schließen des Umrisses.
+
 7.09 – Außenkontur des Kissens abschnittsweise zeichnen und einzelne Schritte zurücknehmen. Eine geschlossene Kontur lässt sich an jeder Stelle lokal nach innen oder außen ziehen.
 
 7.08 – Flache Mitte beim Kissen: Randpunkte können entlang der blauen Linie ergänzt, verschoben und gelöscht werden. Das Wölbungsgitter folgt der neuen Form. Die Randpunkte bleiben beim erneuten Öffnen erhalten.
