@@ -1,3 +1,7 @@
+7.06 – Kissen automatisch erkennen: Zielfoto wählen, die Erkennung starten und ungefähr in die Kissenmitte tippen. Atelier sucht einen zusammenhängenden Rand im Bild und schlägt eine flache Mitte und ein bearbeitbares Wölbungsgitter vor.
+
+7.05 – Im Wölbungsgitter lassen sich Punkte frei setzen, auswählen, löschen und innerhalb des Randes in alle Richtungen bewegen. Die Gitterlinien und das Motiv folgen der Verformung.
+
 7.04 – Kissen: Automatisches Wölbungsgitter mit acht Griffen. Zeichne die Außenkontur und ziehe die Griffe zwischen Mitte und Außenkante. Wölbungslinien bleiben als Zeichenhilfe sichtbar. Das Gitter erscheint nur in der Vorschau.
 
 7.03 – Kissen: Gezeichnete Bögen führen die Rundung des Randes nach unten. Die flache Mitte und die Außenkontur bleiben an ihrem Platz.
