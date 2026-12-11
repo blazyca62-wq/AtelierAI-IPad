@@ -120,12 +120,25 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function curvedSampler(input,data,{yaw,pitch,shade,curvature=1}) {
+    const rotation=yaw/360, tilt=pitch*Math.PI/180;
+    const cos=Math.cos(tilt), sin=Math.sin(tilt);
+    return (index,nx,ny,nz,flatU,flatV)=>{
+      const latitude=Math.asin(clamp(ny*cos+nz*sin,-1,1));
+      const longitude=Math.atan2(nx,nz*cos-ny*sin);
+      const sphereU=.5+longitude/TAU, sphereV=.5+latitude/Math.PI;
+      const u=flatU+(sphereU-flatU)*curvature+rotation;
+      const v=flatV+(sphereV-flatV)*curvature;
+      const shadow=shade ? .54*(1-clamp(-.38*nx-.43*ny+.81*nz))*curvature : 0;
+      sample(input,data,index,((u%1)+1)%1,v,1-shadow,true);
+    };
+  }
+
   function renderSphere(input,output,settings) {
     const {width,height,data} = output;
     const [cx,cy] = settings.center;
     const radius = settings.radius*Math.min(width,height);
-    const yaw = settings.yaw*Math.PI/180, pitch = settings.pitch*Math.PI/180;
-    const cos = Math.cos(pitch), sin = Math.sin(pitch);
+    const project=curvedSampler(input,data,settings);
     for (let y=Math.max(0,Math.floor(cy*height-radius));y<Math.min(height,Math.ceil(cy*height+radius));y++) {
       const ny = (y+.5-cy*height)/radius;
       for (let x=Math.max(0,Math.floor(cx*width-radius));x<Math.min(width,Math.ceil(cx*width+radius));x++) {
@@ -133,11 +146,7 @@ window.AtelierProjection = (() => {
         const z2 = 1-nx*nx-ny*ny;
         if (z2<0) continue;
         const nz = Math.sqrt(z2);
-        const latitude = Math.asin(clamp(ny*cos+nz*sin,-1,1));
-        const longitude = Math.atan2(nx,nz*cos-ny*sin)+yaw;
-        const u = ((.5+longitude/TAU)%1+1)%1;
-        const light = settings.shade ? .46+.54*clamp(-.38*nx-.43*ny+.81*nz) : 1;
-        sample(input,data,(y*width+x)*4,u,.5+latitude/Math.PI,light,true);
+        project((y*width+x)*4,nx,ny,nz,(nx+1)/2,(ny+1)/2);
       }
     }
   }
@@ -293,19 +302,21 @@ window.AtelierProjection = (() => {
   }
 
 
-  function renderWrapped(input,output,{path,yaw,pitch,shade}) {
+  function renderWrapped(input,output,settings) {
+    const {path}=settings;
     if (path.length<3) return;
     const {width,height,data}=output;
-    const {top,bottom}=lineBounds(path);
-    if (top>=bottom) return;
-    const tilt=pitch*Math.PI/180, rotation=yaw*Math.PI/180;
-    const cos=Math.cos(tilt), sin=Math.sin(tilt);
+    const bounds=lineBounds(path);
+    const shapeWidth=bounds.right-bounds.left, shapeHeight=bounds.bottom-bounds.top;
+    if (shapeWidth<=0||shapeHeight<=0) return;
+    const project=curvedSampler(input,data,settings);
     const rows=contourRows(path,width,height);
     for (let y=0;y<height;y++) {
       const row=rows[y];
       const left=row[0], span=row[row.length-1]-left;
       if (!(span>0)) continue;
-      const ny=clamp(2*((y+.5)/height-top)/(bottom-top)-1,-1,1);
+      const v=clamp(((y+.5)/height-bounds.top)/shapeHeight);
+      const ny=2*v-1;
       const radius=Math.sqrt(1-ny*ny);
       for (let i=0;i+1<row.length;i+=2) {
         const start=Math.max(0,Math.ceil(row[i]-.5));
@@ -313,11 +324,8 @@ window.AtelierProjection = (() => {
         for (let x=start;x<end;x++) {
           const across=clamp(2*(x+.5-left)/span-1,-1,1);
           const nx=across*radius, nz=radius*Math.sqrt(1-across*across);
-          const latitude=Math.asin(clamp(ny*cos+nz*sin,-1,1));
-          const longitude=Math.atan2(nx,nz*cos-ny*sin)+rotation;
-          const u=((.5+longitude/TAU)%1+1)%1;
-          const light=shade ? .46+.54*clamp(-.38*nx-.43*ny+.81*nz) : 1;
-          sample(input,data,(y*width+x)*4,u,.5+latitude/Math.PI,light,true);
+          const u=clamp(((x+.5)/width-bounds.left)/shapeWidth);
+          project((y*width+x)*4,nx,ny,nz,u,v);
         }
       }
     }
@@ -372,6 +380,8 @@ window.AtelierProjection = (() => {
         <label data-size-option>Durchmesser <input data-size type="range" min="10" max="95" value="70"></label>
         <label>Drehung <input data-yaw type="range" min="-180" max="180" value="0"></label>
         <label>Neigung <input data-pitch type="range" min="-90" max="90" value="0"></label>
+        <label>Wölbung <input data-curvature type="range" min="0" max="100" value="100">
+          <output data-curvature-value>100 %</output></label>
       </div>
       <div class="geometry-options" data-alignment>
         <label><input type="checkbox" data-align> Gerade Kante zeichnen</label>
@@ -450,6 +460,7 @@ window.AtelierProjection = (() => {
     const settings=()=>({
       mode:mode.value, points, center,
       radius:+get('size').value/200,yaw:+get('yaw').value,pitch:+get('pitch').value,
+      curvature:+get('curvature').value/100,
       repeat:get('pattern').value==='repeat',shade:get('shade').checked,
       path, inside:inside(), wrapped:wrapped(),
       side:mode.value==='edge'&&!inside()?edgeSide(path,get('side').value,bounds,w,h):null,bend:get('bend').value==='bend',reach:+get('reach').value/100
@@ -473,6 +484,7 @@ window.AtelierProjection = (() => {
       get('axis-option').hidden=!align||chosen.mode!=='plane';
       get('sphere').hidden=!sphere;
       get('size-option').hidden=chosen.wrapped;
+      get('curvature-value').value=get('curvature').value+' %';
       get('edge').hidden=!isEdge;
       get('repeat-option').hidden=faces.length<2;
       get('shade-option').hidden=isEdge||chosen.mode==='plane';
@@ -551,6 +563,7 @@ window.AtelierProjection = (() => {
       center=[.5,.5];path=[];alignmentLine=[];
       sectionHistory.length=0;
       get('size').value=70;get('yaw').value=0;get('pitch').value=0;
+      get('curvature').value=wrapped()?25:100;
       update();
     }
     function position(event) {
