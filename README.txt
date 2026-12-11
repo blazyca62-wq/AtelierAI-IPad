@@ -1,3 +1,7 @@
+AtelierAI iPad 7.22 – Gitter zwischen Flächen
+
+Das Wölbungsgitter verbindet gegenüberliegende Kanten benachbarter Flächen.
+
 7.21 – Alle flachen Flächen zeigen das Motiv sofort. Die Vorschau bleibt beim Zeichnen einer offenen Kontur sichtbar. Beim Berechnen der gewölbten Übergänge bleiben die flachen Flächen als Vorschau verfügbar.
 
 7.20 – Das Mehrflächen-Gitter wird als feine Vektorlinien über der Bildvorschau gezeichnet und bleibt beim Zoomen dünn. Kleine flache Flächen können unabhängig von ihrer Größe im Foto bearbeitet werden.

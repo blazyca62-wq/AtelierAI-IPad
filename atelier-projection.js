@@ -780,6 +780,89 @@ window.AtelierProjection = (() => {
     }
   }
 
+  function edgeJoinedGrid({points,middle,flatAreas,path},width,height) {
+    const mix=(a,b,t)=>a.map((value,i)=>value+(b[i]-value)*t);
+    const distance=(a,b)=>Math.hypot((a[0]-b[0])*width,(a[1]-b[1])*height);
+    const frames=[points,...flatAreas];
+    const outlines=[middle?.map(node=>node.point)??points,...flatAreas];
+    const edges=frames.map((frame,index)=>frame.map((start,corner)=>{
+      const end=frame[(corner+1)%4];
+      if (!middle||index!==0) return t=>mix(start,end,t);
+      const vertices=[start];
+      let i=(middle.findIndex(node=>node.corner===corner)+1)%middle.length;
+      while (middle[i].corner===null) {
+        vertices.push(middle[i].point);
+        i=(i+1)%middle.length;
+      }
+      vertices.push(end);
+      const lengths=[0];
+      for (let j=1;j<vertices.length;j++) lengths.push(lengths[j-1]+distance(vertices[j-1],vertices[j]));
+      return t=>{
+        const offset=t*lengths[lengths.length-1];
+        const j=lengths.findIndex((length,i)=>i>0&&length>=offset);
+        const length=lengths[j]-lengths[j-1];
+        return length?mix(vertices[j-1],vertices[j],(offset-lengths[j-1])/length):end;
+      };
+    }));
+    const candidates=[];
+    for (let i=0;i<frames.length;i++) for (let j=0;j<frames.length;j++) {
+      if (i===j) continue;
+      for (const [exit,entry,axis] of [[2,0,1],[1,3,0]]) {
+        const a=t=>edges[i][exit](1-t), b=edges[j][entry];
+        const corners=[a(0),a(1),b(1),b(0)];
+        if (!validCushionFrame(corners)||!pointInContour(path,...mix(a(.5),b(.5),.5))) continue;
+        const crossAxis=1-axis;
+        const overlap=Math.min(Math.max(a(0)[crossAxis],a(1)[crossAxis]),Math.max(b(0)[crossAxis],b(1)[crossAxis]))-
+          Math.max(Math.min(a(0)[crossAxis],a(1)[crossAxis]),Math.min(b(0)[crossAxis],b(1)[crossAxis]));
+        if (overlap<=0||b(0)[axis]<a(0)[axis]||b(1)[axis]<a(1)[axis]) continue;
+        if (outlines.some((area,k)=>k!==i&&k!==j&&!separateFlatAreas(corners,area))) continue;
+        candidates.push({i,j,exit,entry,a,b,axis,weight:distance(a(.5),b(.5))});
+      }
+    }
+    const used=new Set(), connections=[];
+    for (const candidate of candidates.sort((a,b)=>a.weight-b.weight)) {
+      const {i,j,exit,entry}=candidate;
+      const from=i*4+exit, to=j*4+entry;
+      if (used.has(from)||used.has(to)) continue;
+      used.add(from);
+      used.add(to);
+      connections.push(candidate);
+    }
+    if (!connections.length) return '';
+
+    const segments=[];
+    const divisions=12;
+    const curve=(point,count=24)=>{
+      for (let i=0;i<=count;i++) {
+        const [x,y]=point(i/count);
+        segments.push((i?'L':'M')+Math.round(x*10000)+' '+Math.round(y*10000));
+      }
+    };
+    edges.forEach(([top,right,bottom,left],index)=>{
+      // Interpolate the actual edges, including any extra control points.
+      const surface=(u,v)=>{
+        const across=mix(top(u),bottom(1-u),v);
+        const down=mix(left(1-v),right(v),u);
+        const frame=frames[index];
+        const base=mix(mix(frame[0],frame[1],u),mix(frame[3],frame[2],u),v);
+        return across.map((value,i)=>value+down[i]-base[i]);
+      };
+      const columns=used.has(index*4)||used.has(index*4+2)?divisions:4;
+      const rows=used.has(index*4+1)||used.has(index*4+3)?divisions:4;
+      for (let i=1;i<columns;i++) curve(v=>surface(i/columns,v));
+      for (let i=1;i<rows;i++) curve(u=>surface(u,i/rows));
+    });
+    for (const {a,b} of connections) {
+      // The same edge fractions are used on both faces and in the gap.
+      for (let i=0;i<=divisions;i++) {
+        const t=i/divisions;
+        curve(v=>mix(a(t),b(t),v),1);
+      }
+      for (let i=1;i<4;i++) curve(t=>mix(a(t),b(t),i/4));
+    }
+    return segments.join('');
+  }
+
   function* traceJoinedGrid({width,height,u,v}) {
     const path=[];
     const xy=(x,y)=>Math.round((x+.5)/width*10000)+' '+Math.round((y+.5)/height*10000);
@@ -1611,7 +1694,9 @@ window.AtelierProjection = (() => {
       displayContext.drawImage(ready?joinedImage:getFlatPreview(view.settings,view.settings.path),0,0,w,h);
       displayContext.globalAlpha=1;
       if (view.upper) displayContext.drawImage(view.upper,0,0,w,h);
-      joinedGridSvg.style.display=view.guide&&ready&&joinedResult?.grid?'':'none';
+      if (view.edgeGrid) joinedGridPath.setAttribute('d',view.edgeGrid);
+      joinedGridSvg.style.clipPath=view.clipPath;
+      joinedGridSvg.style.display=view.edgeGrid||(view.guide&&ready&&joinedResult?.grid)?'':'none';
     }
 
     function advanceJoinedPreview() {
@@ -2578,8 +2663,11 @@ window.AtelierProjection = (() => {
             joinedReference=light;
             joinedLight=light?pixels(light,joinedImage.width,joinedImage.height):null;
           }
-          joinedView={settings,underlay,upper:upperReference,guide,opacity:choice==='none'?1:Number(opacity.value)/100};
-          joinedPending={settings,light:joinedLight,guide};
+          const edgeGrid=guide?edgeJoinedGrid(settings,w,h):'';
+          const clipPath=edgeGrid?'polygon('+settings.path.map(([x,y])=>(x*100)+'% '+(y*100)+'%').join(',')+')':'';
+          if (!edgeGrid&&joinedView?.edgeGrid) joinedGridPath.removeAttribute('d');
+          joinedView={settings,underlay,upper:upperReference,guide,edgeGrid,clipPath,opacity:choice==='none'?1:Number(opacity.value)/100};
+          joinedPending={settings,light:joinedLight,guide:guide&&!edgeGrid};
           drawJoinedPreview();
           if (!joinedFrame) joinedFrame=requestAnimationFrame(advanceJoinedPreview);
           return;
