@@ -17,7 +17,7 @@
   <script src="./atelier-geometry.js"></script>
   <script src="./atelier-projection.js"></script>
   <link rel="stylesheet" href="./atelier-geometry.css">
-  <title>AtelierAI iPad 7.06</title>
+  <title>AtelierAI iPad 7.07</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -18998,7 +18998,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   async function capturePngStack(includeVariants=true){
     flushReflection();
-    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+    const encode=async ({file,data,image,name,study,visible,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto,projectionEdit})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+      projectionEdit:projectionEdit?.resultData===data&&projectionEdit?{
+        source:projectionEdit.source,settings:projectionEdit.settings,reference:projectionEdit.reference
+      }:null,
       name,data:data??(file?await bridge.encodeFile(file):await bridge.encodeCanvas(image)),study:{...study},visible,position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:shared?{id:shared.id,data:shared.data,name:shared.name,x:shared.x,y:shared.y,scale:shared.scale}:null,clip:clip?{maskData:clip.maskData,x:clip.x,y:clip.y,scale:clip.scale,baseScale:clip.baseScale,name:clip.name}:null,softMask:softMask?{data:softMask.data??await bridge.encodeCanvas(softMask.image)}:null,paintOverlay:paintOverlay?{data:paintOverlay.data??await bridge.encodeCanvas(paintOverlay.image)}:null,revealOverlay:revealOverlay?{data:revealOverlay.data??await bridge.encodeCanvas(revealOverlay.image)}:null,variantSource:variantSource?{name:variantSource.name,data:variantSource.data??await bridge.encodeCanvas(variantSource.image)}:null,variantOverlay:variantOverlay?{data:variantOverlay.data??await bridge.encodeCanvas(variantOverlay.image)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
     const [base,...layers]=await Promise.all([pngBase,...pngLayers].map(encode));
@@ -19008,7 +19011,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return includeVariants?{...scene,variants:compositionVariants.map(v=>v.id===activeVariantId?{...v,scene,thumb}:v),activeVariantId}:scene;
   }
 
-  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+  const decodePngEntry=async ({name,data,visible,study,position,transform,harmony,creative,toneEmptyBase,fx,clip,softMask,paintOverlay,shared,revealOverlay,variantSource,variantOverlay,reflectionSettings,shiftSettings,surfaceSettings,studioKey,studioEffect,bakedSceneLight,rainSettings,fitWholePhoto,projectionEdit})=>({fitWholePhoto:fitWholePhoto===true,rainSettings:rainSettings?.kind==='rain'?{...rainSettings}:null,bakedSceneLight:bakedSceneLight===true,toneEmptyBase:toneEmptyBase===true,
+      projectionEdit:projectionEdit?.settings?.version===1&&isImageData(projectionEdit.source)
+        ? {...projectionEdit,resultData:data}:null,
       name,data,image:await bridge.decodeImage(data),visible:visible!==false,study:normalizeStudy(study),position:normalizePosition(position),transform:normalizeTransform(transform),harmony:normalizeHarmony(harmony),creative:normalizeCreative(creative),fx:normalizeFx(fx),studioKey:typeof studioKey==='string'?studioKey:null,studioEffect:normalizeStudioEffect(studioEffect),shared:normalizeShared(shared),clip:normalizeClip(clip),softMask:softMask&&isImageData(softMask.data)?{data:softMask.data,image:await bridge.decodeImage(softMask.data)}:null,paintOverlay:paintOverlay&&isImageData(paintOverlay.data)?{data:paintOverlay.data,image:await bridge.decodeImage(paintOverlay.data)}:null,revealOverlay:revealOverlay&&isImageData(revealOverlay.data)?{data:revealOverlay.data,image:await bridge.decodeImage(revealOverlay.data)}:null,variantSource:variantSource&&isImageData(variantSource.data)?{name:String(variantSource.name||"Zweite Fassung").slice(0,100),data:variantSource.data,image:await bridge.decodeImage(variantSource.data)}:null,variantOverlay:variantOverlay&&isImageData(variantOverlay.data)?{data:variantOverlay.data,image:await bridge.decodeImage(variantOverlay.data)}:null,reflectionSettings:reflectionSettings?{...reflectionSettings}:null,shiftSettings:shiftSettings?{...shiftSettings}:null,surfaceSettings:surfaceSettings?normalizeSurfaceSettings(surfaceSettings):null
     });
 
@@ -20432,6 +20437,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgGeometryOpen').addEventListener('click',()=>{
     const entry=selectedStudyLayer();
     if(!entry||busy||moduleWorkspace)return;
+    if(editableCushion(entry)){openLayerProjection();return;}
     try{
       window.AtelierGeometry.open(entry.image,entry.name,async result=>{
         const data=await bridge.encodeCanvas(result);
@@ -20447,15 +20453,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }catch(error){say(error.message);}
   });
 
-  let projectionReference;
-  function openLayerProjection(){
+  let projectionReference,openingProjection=false;
+  function editableCushion(entry){
+    const edit=entry?.projectionEdit;
+    return edit?.resultData===entry?.data&&edit?.settings?.version===1?edit:null;
+  }
+  async function openLayerProjection(){
     const entry=selectedStudyLayer();
-    if(!entry||busy||moduleWorkspace)return;
+    if(!entry||busy||moduleWorkspace||openingProjection)return;
+    openingProjection=true;
     try{
       stopFxTools();
+      const edit=editableCushion(entry);
+      let texture;
+      if(edit){
+        texture=await bridge.decodeImage(edit.source);
+        if(selectedStudyLayer()!==entry||busy||moduleWorkspace)return;
+      }else{
+        texture=canvas(entry.image.width,entry.image.height);
+        drawStudyLayer(texture.getContext('2d'),entry,0,0,texture.width,texture.height);
+      }
       const index=studyIndex,{width,height}=pngFrame();
-      const texture=canvas(entry.image.width,entry.image.height);
-      drawStudyLayer(texture.getContext('2d'),entry,0,0,texture.width,texture.height);
       const placed=fullStudyLayer(entry,index);
       const {below,above}=moduleContext(index);
       const referenceLayers=pngLayers.map((layer,layerIndex)=>({layer,layerIndex}));
@@ -20463,8 +20481,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const targets=referenceLayers.filter(target=>target.layerIndex!==index&&target.layer?.image);
       const chosenIndex=targets.findIndex(target=>target.layer===projectionReference);
       const backgroundIndex=targets.findIndex(target=>target.layerIndex<0);
-      const referenceChoice=typeof projectionReference==='string'?projectionReference
+      let referenceChoice=typeof projectionReference==='string'?projectionReference
         :chosenIndex>=0?chosenIndex:backgroundIndex>=0?backgroundIndex:'scene';
+      if(edit){
+        const saved=edit.reference;
+        if(saved==='scene'||saved==='none')referenceChoice=saved;
+        else{
+          const restored=targets.findIndex(target=>saved?.base
+            ? target.layerIndex<0
+            : target.layerIndex>=0&&(saved?.key?target.layer.studioKey===saved.key:target.layer.name===saved?.name));
+          referenceChoice=restored>=0?restored:backgroundIndex>=0?backgroundIndex:'scene';
+        }
+      }
       const references=targets.map(target=>({
         name:target.layerIndex<0?'Hintergrund':(target.layerIndex+1)+'. '+target.layer.name,
         draw:(ctx,w,h)=>drawPlacedStudyLayer(ctx,target.layer,target.layerIndex,w,h),
@@ -20474,16 +20502,32 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           return material;
         }
       }));
-      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references,referenceChoice,
+      window.AtelierProjection.open(texture,{width,height,placed,behind:below,ahead:above,references,referenceChoice,cushionEdit:edit?.settings,
         onReferenceChange:choice=>{
           projectionReference=targets[choice]?.layer??choice;
         }
-      },async(result,name)=>{
+      },async(result,name,settings)=>{
         const data=await bridge.encodeCanvas(result);
+        let projectionEdit=null;
+        if(settings){
+          const {referenceChoice,...recipe}=settings;
+          const target=targets[referenceChoice];
+          const reference=target?{base:target.layerIndex<0,key:target.layer.studioKey??null,name:target.layer.name}:referenceChoice;
+          projectionEdit={source:edit?.source??await bridge.encodeCanvas(texture),settings:recipe,reference,resultData:data};
+        }
         if(selectedStudyLayer()!==entry||busy)throw Error('Die gewählte Ebene hat sich geändert.');
+        if(edit&&projectionEdit){
+          rememberPngScene();
+          fragmentSession=fragmentGesture=null;
+          Object.assign(entry,{image:result,data,file:null,projectionEdit,studyCanvas:null,hitCanvas:null,
+            focusCanvas:null,harmonyCanvas:null,harmonySource:null,fxCanvas:null,fxSource:null});
+          showPngRows();renderPngStack();
+          say('Kissenprojektion aktualisiert.');
+          return;
+        }
         const projected=plainDerived(entry,name+' · '+entry.name,result,data);
         Object.assign(projected,{transform:normalizeTransform(),position:normalizePosition(),creative:normalizeCreative(),
-          frame:null,studioEffect:null,coverage:null});
+          frame:null,studioEffect:null,coverage:null,projectionEdit});
         rememberPngScene();
         fragmentSession=fragmentGesture=null;
         entry.visible=false;
@@ -20496,6 +20540,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         say(name+' als eigene Ebene übernommen.');
       });
     }catch(error){say(error.message);}
+    finally{openingProjection=false;}
   }
 
   $('bgLayerUndoScene').addEventListener('click',()=>{

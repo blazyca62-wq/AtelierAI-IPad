@@ -1040,7 +1040,7 @@ window.AtelierProjection = (() => {
     return [...base,point];
   }
 
-  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange}={},apply) {
+  function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange,cushionEdit=null}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
     const textureRatio=Math.min(1,900/Math.max(source.width,source.height));
@@ -2159,7 +2159,13 @@ window.AtelierProjection = (() => {
         }
         paint(result.getContext('2d'),chosen,input,edgeInput,chosen.inside?motifBounds(input):null,lightPixels,true);
         const name={plane:'Flächenprojektion',sphere:chosen.face?'Gesicht mit Muster':chosen.cushion?'Gewölbte Ränder':chosen.wrapped?'Umwickelte Form':'Kugel',box:'Kasten',room:'Zimmer',edge:chosen.inside?'Innen angeformtes Motiv':chosen.bend?'Angeformte Kante':'Kantenschnitt'}[chosen.mode];
-        await apply(result,name);
+        const edit=chosen.cushion?{
+          version:1,path:chosen.path,points:chosen.points,grips:chosen.grips,
+          decorations:chosen.decorations,curvature:chosen.curvature,shade:chosen.shade,
+          referenceLight:chosen.referenceLight,opacity:Number(opacity.value),
+          referenceChoice:referenceSelect.value
+        }:null;
+        await apply(result,name,edit);
         dialog.close();
       } catch(error) {
         busy=false;
@@ -2168,6 +2174,17 @@ window.AtelierProjection = (() => {
         get('hint').textContent=error.message;
       }
     };
+    if (cushionEdit) {
+      mode.value='sphere';
+      get('sphere-shape').value='cushion';
+      get('cushion-edit').value='mesh';
+      ({path,points,grips,decorations}=structuredClone(cushionEdit));
+      get('curvature').value=100*cushionEdit.curvature;
+      get('shade').checked=cushionEdit.shade;
+      get('reference-light').value=100*cushionEdit.referenceLight;
+      opacity.value=cushionEdit.opacity;
+      get('show-mesh').checked=true;
+    }
     document.body.append(dialog);
     dialog.showModal();
     observer.observe(stage.parentElement);
