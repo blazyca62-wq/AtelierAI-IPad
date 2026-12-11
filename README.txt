@@ -1,3 +1,7 @@
+6.76 – Geometrie im Hauptfenster und in Ebenen: „Linien frei verschieben“ aktiviert vier Griffe für die Bildkanten und vier für die Ecken. Die Griffe verschieben den Bildrahmen innerhalb der ursprünglichen Pixelmaße. Die zuvor eingestellten Reglerwerte sind im Reglermodus weiterhin verfügbar.
+
+6.75 – Waagerechte Perspektive von −80 % bis +80 % in 0,2 %-Schritten. Sehr starke waagerechte und senkrechte Korrekturen werden beim Kombinieren gemeinsam begrenzt, damit das ganze Bild abbildbar bleibt.
+
 6.74 – Geometrie im Hauptfenster und in Ebenen: Drehung bis ±180°. Den Winkel per Regler oder direkt als Zahl in Grad eingeben. „Ganzes Bild behalten“ passt auch gedrehte Bilder in den vorhandenen Rahmen ein.
 
 6.73 – Geometrie: Sturzlinien bis ±80 %, mit 0,2 %-Schritten. „Ganzes Bild behalten“ passt die korrigierten Bildkanten in die ursprünglichen Pixelmaße ein. Transparente Ränder können dabei entstehen. Für einen Ausschnitt den Haken entfernen und den Zoom einstellen.
