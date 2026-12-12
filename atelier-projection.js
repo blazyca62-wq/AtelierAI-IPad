@@ -1558,6 +1558,329 @@ window.AtelierProjection = (() => {
     return contour;
   }
 
+  function patternMesh(bounds, columns, rows) {
+    const points=[], triangles=[], lines=[], edges=new Set();
+    for(let y=0;y<=rows;y++) for(let x=0;x<=columns;x++){
+      const index=points.length;
+      points.push([bounds.left+(bounds.right-bounds.left)*x/columns,bounds.top+(bounds.bottom-bounds.top)*y/rows]);
+      if(x===0||x===columns||y===0||y===rows) edges.add(index);
+      if(x<columns) lines.push([index,index+1]);
+      if(y<rows) lines.push([index,index+columns+1]);
+      if(x<columns&&y<rows){
+        const below=index+columns+1;
+        triangles.push([index,index+1,below+1],[index,below+1,below]);
+      }
+    }
+    const adjacent=points.map(()=>[]);
+    for(const triangle of triangles) for(const index of triangle) adjacent[index].push(triangle);
+    return {points,triangles,lines,edges,adjacent};
+  }
+
+  function patternArea(a,b,c) {
+    return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+  }
+
+  function patternOutlineArea(path) {
+    return path.reduce((total,[x,y],index)=>{
+      const [nextX,nextY]=path[(index+1)%path.length];
+      return total+x*nextY-y*nextX;
+    },0)/2;
+  }
+
+  function openPattern(source,{width,height,behind,references,referenceChoice},apply) {
+    const dialog=document.createElement('dialog');
+    dialog.className='atelier-pattern';
+    dialog.setAttribute('aria-label','Muster verformen');
+    dialog.innerHTML=`
+      <header><strong>Muster verformen</strong>
+        <button type="button" class="secondary" data-close>Schließen</button>
+        <button type="button" data-apply>Als Ebene übernehmen</button>
+        <button type="button" class="secondary" data-save>Hülle als PNG</button></header>
+      <div class="pattern-tools">
+        <label>Gitter <select data-kind><option value="face">Gesicht</option><option value="body">Ganzer Körper</option></select></label>
+        <label>Vorlage <select data-ref></select></label>
+        <label>Werkzeug <select data-tool>
+          <option value="outline">Außenkontur zeichnen</option><option value="mesh">Gitterpunkte ziehen</option>
+          <option value="pin">Punkte fixieren / lösen</option><option value="cut">Aussparung zeichnen</option>
+          <option value="pan">Ansicht verschieben</option></select></label>
+        <button type="button" class="secondary" data-undo>Rückgängig</button>
+        <label>Zoom <select data-zoom><option value="1">Einpassen</option><option value="1.5">150 %</option><option value="2">200 %</option><option value="3">300 %</option></select></label>
+        <label><input type="checkbox" data-guide checked> Gitter zeigen</label>
+      </div>
+      <div class="pattern-viewport" data-view><canvas data-stage aria-label="Zeichenfläche für Kontur und Verformung"></canvas></div>
+      <div class="pattern-controls">
+        <label>Vorschau <input type="range" min="0" max="100" value="60" data-opacity></label>
+        <label>Licht der Vorlage <input type="range" min="0" max="100" value="55" data-light></label>
+        <label>Mustergröße <input type="range" min="100" max="260" value="115" data-scale></label>
+        <label>Muster links/rechts <input type="range" min="-50" max="50" value="0" data-shift-x></label>
+        <label>Muster oben/unten <input type="range" min="-50" max="50" value="0" data-shift-y></label>
+      </div>
+      <p data-hint role="status">Umfahre das Gesicht oder die ganze Figur mit dem Pencil oder Finger.</p>`;
+    const get=name=>dialog.querySelector('[data-'+name+']');
+    const stage=get('stage'), view=get('view'), ref=get('ref'), tool=get('tool');
+    const ratio=Math.min(1,720/Math.max(width,height));
+    const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
+    stage.width=w;stage.height=h;
+    const textureRatio=Math.min(1,1200/Math.max(source.width,source.height));
+    const previewTexture=pixels(source,Math.max(1,Math.round(source.width*textureRatio)),Math.max(1,Math.round(source.height*textureRatio)));
+    const fullBounds=motifBounds(previewTexture);
+    if(behind) ref.add(new Option('Sichtbarer Aufbau darunter','scene'));
+    references.forEach((item,index)=>ref.add(new Option(item.name,String(index))));
+    ref.value=(references[referenceChoice]||(referenceChoice==='scene'&&behind))
+      ? String(referenceChoice) : ref.options[0]?.value??'';
+    const previewRef=canvas(w,h), output=canvas(w,h);
+    const history=[];
+    let outline=[], cuts=[], mesh=null, points=[], pins=new Set(), bounds=null;
+    let gesture=null, frame=0, busy=false, previewLight=null, previewMask=null, downloadUrl=null;
+    let kind=get('kind').value;
+    const meshState=()=>({outline,cuts,mesh,points,pins,bounds,kind});
+    const remember=()=>{history.push(meshState());if(history.length>30) history.shift();};
+    function regenerate(){
+      const box=lineBounds(outline);
+      const dx=(box.right-box.left)*.09, dy=(box.bottom-box.top)*.09;
+      bounds={left:clamp(box.left-dx),right:clamp(box.right+dx),top:clamp(box.top-dy),bottom:clamp(box.bottom+dy)};
+      const body=kind==='body';
+      mesh=patternMesh(bounds,body?8:6,body?12:7);
+      points=mesh.points;
+      pins=new Set(mesh.edges);
+    }
+    function drawReference(target){
+      const ctx=target.getContext('2d',{willReadFrequently:true});
+      ctx.clearRect(0,0,target.width,target.height);
+      if(references[ref.value]) references[ref.value].draw(ctx,target.width,target.height);
+      else if(behind) ctx.drawImage(behind,0,0,target.width,target.height);
+      return ctx.getImageData(0,0,target.width,target.height);
+    }
+    function polygon(ctx,path,ww,hh){
+      ctx.beginPath();
+      path.forEach(([x,y],index)=>index?ctx.lineTo(x*ww,y*hh):ctx.moveTo(x*ww,y*hh));
+    }
+    function mask(ww,hh){
+      const ctx=canvas(ww,hh).getContext('2d',{willReadFrequently:true});
+      polygon(ctx,outline,ww,hh);ctx.fill();
+      ctx.globalCompositeOperation='destination-out';
+      for(const path of cuts){polygon(ctx,path,ww,hh);ctx.fill();}
+      return ctx.getImageData(0,0,ww,hh).data;
+    }
+    function warp(target,input,light,alpha){
+      const ctx=target.getContext('2d');
+      const ww=target.width,hh=target.height;
+      const image=ctx.createImageData(ww,hh);
+      const material=fullBounds??{left:0,right:1,top:0,bottom:1};
+      const spanU=material.right-material.left,spanV=material.bottom-material.top;
+      const spanX=bounds.right-bounds.left,spanY=bounds.bottom-bounds.top;
+      const targetAspect=spanX*ww/(spanY*hh), inputAspect=spanU*source.width/(spanV*source.height);
+      const zoom=Number(get('scale').value)/100;
+      const uScale=Math.min(1,targetAspect/inputAspect)/zoom, vScale=Math.min(1,inputAspect/targetAspect)/zoom;
+      const uOffset=(1-uScale)/2*(1-Number(get('shift-x').value)/50);
+      const vOffset=(1-vScale)/2*(1-Number(get('shift-y').value)/50);
+      const uv=mesh.points.map(([x,y])=>[
+        material.left+spanU*(uOffset+uScale*(x-bounds.left)/spanX),
+        material.top+spanV*(vOffset+vScale*(y-bounds.top)/spanY)
+      ]);
+      const strength=Number(get('light').value)/100;
+      for(const [a,b,c] of mesh.triangles){
+        const A=points[a],B=points[b],C=points[c];
+        const area=patternArea(A,B,C);
+        const x0=Math.max(0,Math.floor(Math.min(A[0],B[0],C[0])*ww));
+        const x1=Math.min(ww,Math.ceil(Math.max(A[0],B[0],C[0])*ww));
+        const y0=Math.max(0,Math.floor(Math.min(A[1],B[1],C[1])*hh));
+        const y1=Math.min(hh,Math.ceil(Math.max(A[1],B[1],C[1])*hh));
+        for(let y=y0;y<y1;y++) for(let x=x0;x<x1;x++){
+          const i=(y*ww+x)*4;
+          if(!alpha[i+3]) continue;
+          const px=(x+.5)/ww,py=(y+.5)/hh;
+          const v=((px-A[0])*(C[1]-A[1])-(py-A[1])*(C[0]-A[0]))/area;
+          const t=((B[0]-A[0])*(py-A[1])-(B[1]-A[1])*(px-A[0]))/area;
+          const u=1-v-t;
+          if(Math.min(u,v,t)<-1e-8) continue;
+          const l=light?.[i+3]?(.2126*light[i]+.7152*light[i+1]+.0722*light[i+2])/255:.5;
+          sample(input,image.data,i,uv[a][0]*u+uv[b][0]*v+uv[c][0]*t,uv[a][1]*u+uv[b][1]*v+uv[c][1]*t,1+strength*(l-.5)*1.25);
+          image.data[i+3]*=alpha[i+3]/255;
+        }
+      }
+      ctx.putImageData(image,0,0);
+    }
+    const ctx=stage.getContext('2d');
+    function preview(){
+      frame=0;
+      ctx.clearRect(0,0,w,h);
+      ctx.drawImage(previewRef,0,0);
+      if(mesh){
+        previewMask??=mask(w,h);
+        warp(output,previewTexture,previewLight,previewMask);
+        ctx.globalAlpha=Number(get('opacity').value)/100;
+        ctx.drawImage(output,0,0);
+        ctx.globalAlpha=1;
+      }
+      if(get('guide').checked){
+        ctx.strokeStyle='#e7fffb';
+        ctx.lineWidth=1.2;
+        for(const path of [outline,...cuts]){
+          if(path.length<3) continue;
+          polygon(ctx,path,w,h);ctx.closePath();ctx.stroke();
+        }
+        if(mesh){
+          ctx.beginPath();
+          for(const [a,b] of mesh.lines){
+            ctx.moveTo(points[a][0]*w,points[a][1]*h);
+            ctx.lineTo(points[b][0]*w,points[b][1]*h);
+          }
+          ctx.stroke();
+          points.forEach(([x,y],index)=>{
+            ctx.beginPath();ctx.arc(x*w,y*h,pins.has(index)?3.8:3,0,TAU);
+            ctx.fillStyle=pins.has(index)?'#ffc04f':'#006958';ctx.fill();ctx.stroke();
+          });
+        }
+      }
+      if(gesture?.path?.length){
+        ctx.strokeStyle='#41ffc3';ctx.lineWidth=2;
+        polygon(ctx,gesture.path,w,h);ctx.stroke();
+        const [x,y]=gesture.path[0];
+        ctx.beginPath();ctx.arc(x*w,y*h,5,0,TAU);ctx.stroke();
+      }
+    }
+    function queue(){if(!frame) frame=requestAnimationFrame(preview);}
+    function sync(){
+      get('undo').disabled=busy||!history.length;
+      get('apply').disabled=get('save').disabled=busy||!mesh;
+      for(const name of ['mesh','pin','cut']) tool.querySelector('option[value="'+name+'"]').disabled=!mesh;
+      stage.style.touchAction=tool.value==='pan'?'auto':'none';
+      queue();
+    }
+    function resize(){
+      const fit=Math.min(view.clientWidth/w,view.clientHeight/h);
+      const zoom=Number(get('zoom').value);
+      stage.style.width=Math.max(1,Math.floor(w*fit*zoom))+'px';
+      stage.style.height=Math.max(1,Math.floor(h*fit*zoom))+'px';
+    }
+    function position(event){
+      const box=stage.getBoundingClientRect();
+      return [clamp((event.clientX-box.left)/box.width),clamp((event.clientY-box.top)/box.height)];
+    }
+    function near(point){
+      let index=-1, distance=24;
+      const box=stage.getBoundingClientRect();
+      points.forEach(([x,y],i)=>{
+        const d=Math.hypot((x-point[0])*box.width,(y-point[1])*box.height);
+        if(d<distance){index=i;distance=d;}
+      });
+      return index;
+    }
+    stage.onpointerdown=event=>{
+      if(busy||gesture||tool.value==='pan'||event.button!==0) return;
+      const mode=tool.value,p=position(event);
+      if(mode==='outline'||mode==='cut') gesture={id:event.pointerId,mode,path:[p]};
+      else{
+        const index=near(p);
+        if(index<0||mesh.edges.has(index)) return;
+        if(mode==='pin'){
+          remember();pins=new Set(pins);
+          if(pins.has(index)) pins.delete(index);else pins.add(index);
+          sync();return;
+        }
+        if(pins.has(index)) return;
+        gesture={id:event.pointerId,mode,index,initial:points,changed:false};
+      }
+      stage.setPointerCapture(event.pointerId);
+      queue();
+    };
+    stage.onpointermove=event=>{
+      if(gesture?.id!==event.pointerId) return;
+      const p=position(event);
+      if(gesture.path){
+        const last=gesture.path.at(-1);
+        if(Math.hypot((last[0]-p[0])*w,(last[1]-p[1])*h)>=2) gesture.path.push(p);
+      }else{
+        const index=gesture.index, next=points.slice();
+        next[index]=p;
+        if(mesh.adjacent[index].every(([a,b,c])=>patternArea(next[a],next[b],next[c])>.10*patternArea(mesh.points[a],mesh.points[b],mesh.points[c]))){
+          points=next;gesture.changed=true;
+        }
+      }
+      queue();
+    };
+    function finish(event,commit){
+      if(gesture?.id!==event.pointerId) return;
+      const g=gesture;gesture=null;
+      if(g.path){
+        if(commit&&g.path.length>=3&&Math.abs(patternOutlineArea(g.path))>0.00005){
+          remember();
+          if(g.mode==='outline'){
+            outline=g.path;cuts=[];regenerate();tool.value='mesh';
+            get('hint').textContent='Ziehe die grünen Punkte. Fixiere wichtige Stellen mit „Punkte fixieren / lösen“. Goldene Punkte bleiben fest.';
+          }else cuts=[...cuts,g.path];
+          previewMask=null;
+        }else if(commit) get('hint').textContent='Die Kontur ist zu klein. Umfahre die gewünschte Fläche noch einmal.';
+      }else if(!commit) points=g.initial;
+      else if(g.changed){
+        const adjusted=points;points=g.initial;remember();points=adjusted;
+      }
+      sync();
+    }
+    stage.onpointerup=event=>finish(event,true);
+    stage.onpointercancel=stage.onlostpointercapture=event=>finish(event,false);
+    get('undo').onclick=()=>{
+      const saved=history.pop();
+      if(!saved) return;
+      ({outline,cuts,mesh,points,pins,bounds}=saved);
+      get('kind').value=kind=saved.kind;
+      if(!mesh) tool.value='outline';
+      previewMask=null;sync();
+    };
+    get('kind').onchange=()=>{
+      if(mesh) remember();
+      kind=get('kind').value;
+      if(mesh) regenerate();
+      sync();
+    };
+    ref.onchange=()=>{previewLight=drawReference(previewRef).data;queue();};
+    tool.onchange=sync;
+    get('zoom').onchange=resize;
+    for(const name of ['guide','opacity','light','scale','shift-x','shift-y']) get(name).oninput=queue;
+    async function deliver(save){
+      if(busy||!mesh||gesture) return;
+      busy=true;sync();
+      for(const control of dialog.querySelectorAll('button,select,input')) control.disabled=true;
+      get('hint').textContent='Hülle in Originalgröße wird berechnet …';
+      try{
+        await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
+        const result=canvas(width,height);
+        const light=Number(get('light').value)?drawReference(canvas(width,height)).data:null;
+        warp(result,pixels(source,source.width,source.height),light,mask(width,height));
+        if(save){
+          const blob=await new Promise(resolve=>result.toBlob(resolve,'image/png'));
+          if(!blob) throw Error('Die PNG-Datei konnte nicht erstellt werden.');
+          if(downloadUrl) URL.revokeObjectURL(downloadUrl);
+          downloadUrl=URL.createObjectURL(blob);
+          const link=document.createElement('a');
+          link.href=downloadUrl;link.download='Atelier_Musterhuelle.png';dialog.append(link);link.click();link.remove();
+          get('hint').textContent='Transparente PNG-Hülle erstellt.';
+        }else{
+          await apply(result,get('kind').value==='body'?'Körper mit Muster':'Gesicht mit Muster',null,false);
+          dialog.close();
+        }
+      }catch(error){get('hint').textContent=error.message;}
+      finally{
+        busy=false;
+        for(const control of dialog.querySelectorAll('button,select,input')) control.disabled=false;
+        if(dialog.open) sync();
+      }
+    }
+    get('save').onclick=()=>deliver(true);
+    get('apply').onclick=()=>deliver(false);
+    get('close').onclick=()=>{if(!busy) dialog.close();};
+    const observer=new ResizeObserver(resize);
+    dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
+    dialog.addEventListener('close',()=>{
+      observer.disconnect();cancelAnimationFrame(frame);
+      if(downloadUrl) setTimeout(()=>URL.revokeObjectURL(downloadUrl),1000);
+      dialog.remove();
+    },{once:true});
+    document.body.append(dialog);dialog.showModal();observer.observe(view);resize();
+    previewLight=drawReference(previewRef).data;sync();
+  }
+
   function open(source,{width=source.width,height=source.height,placed=source,behind=null,ahead=null,references=[],referenceChoice='scene',onReferenceChange,cushionEdit=null,startAdditionalRegion=false,includePlacedInRegion=true}={},apply) {
     const ratio = Math.min(1,1200/Math.max(width,height));
     const w=Math.max(1,Math.round(width*ratio)), h=Math.max(1,Math.round(height*ratio));
@@ -1574,6 +1897,7 @@ window.AtelierProjection = (() => {
           <button type="button" class="secondary" data-zoom-reset aria-label="Ansicht einpassen">100 %</button>
           <button type="button" class="secondary" data-zoom-in aria-label="Vergrößern">+</button>
         </div>
+        <button type="button" class="secondary" data-pattern-warp hidden>Muster verformen</button>
         <button type="button" class="secondary" data-settings-toggle aria-expanded="false" aria-controls="projection-settings">Einstellungen</button>
         <button type="button" class="secondary" data-next-region hidden>Weiteren Bereich belegen</button>
         <button type="button" class="secondary" data-close>Schließen</button>
@@ -3539,6 +3863,15 @@ window.AtelierProjection = (() => {
     dialog.addEventListener('cancel',event=>{if(busy) event.preventDefault();});
     dialog.addEventListener('close',()=>{gestureListeners.abort();cancelAnimationFrame(frame);cancelAnimationFrame(gestureFrame);clearJoinedPreview();observer.disconnect();dialog.remove();},{once:true});
     get('close').onclick=()=>dialog.close();
+    const patternButton=get('pattern-warp');
+    patternButton.hidden=!behind&&!references.length;
+    patternButton.onclick=()=>{
+      if(busy||activePointer) return;
+      openPattern(source,{width,height,behind,references,referenceChoice:referenceSelect.value},async(...args)=>{
+        await apply(...args);
+        dialog.close();
+      });
+    };
     get('reset').onclick=reset;
     get('center-motif').onclick=()=>{
       setMotifShift([0,0]);

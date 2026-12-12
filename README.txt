@@ -1,3 +1,7 @@
+AtelierAI iPad 7.38 – Muster für Gesicht und Körper verformen
+
+In Ebenen das Muster wählen, dann Geometrie → Projektion & Kante → Muster verformen. Zielfoto wählen, Gitter für Gesicht oder ganzen Körper einstellen, Kontur zeichnen und die grünen Gitterpunkte ziehen. Punkte lassen sich fixieren; Augen, Zwischenräume und andere Stellen können ausgespart werden. „Hülle als PNG“ exportiert die transparente Musterebene in Projektgröße.
+
 AtelierAI iPad 7.37 – Durchsuchbares Handbuch
 
 „Hilfe“ öffnet das Handbuch in der oberen Leiste, unter „Export & Hilfe“ und im Ebenenfenster. Du kannst alle Anleitungen nach Kapiteln durchblättern oder mit mehreren Stichwörtern suchen. Die Hilfe ist in Atelier eingebaut und funktioniert offline.

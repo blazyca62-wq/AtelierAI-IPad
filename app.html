@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.37"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.37">
-  <title>AtelierAI iPad 7.37</title>
+  <script src="./atelier-projection.js?v=7.38"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.38">
+  <title>AtelierAI iPad 7.38</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1314,7 +1314,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.37</div>
+    <div class="title">AtelierAI 7.38</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15376,7 +15376,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.37</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.38</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19588,7 +19588,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.37':'Hintergrund ersetzen · AtelierAI 7.37');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.38':'Hintergrund ersetzen · AtelierAI 7.38');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -23247,6 +23247,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Ebenenaufbau sichern oder exportieren", "Ebenen → Übernehmen & zum Projekt", "Ebenen PNG Export JSON transparente Ränder Format", ["Übernimm den Aufbau ins Projekt und speichere für später eine .atelierprojekt-Datei. Der PNG-Export hält die sichtbare Komposition fest. In „Ansicht & Auswahl“ kannst du mit „Transparente Ränder zuschneiden“ den Rahmen am sichtbaren Aufbau ausrichten. Prüfe danach, ob der gewählte Ausschnitt und das Raster zur Malvorlage passen."]]
     ]],
     ["Geometrie & Projektion", [
+      ["Muster am Gesicht oder ganzen Körper verformen", "Ebenen → Geometrie → Projektion & Kante → Muster verformen", "Monet Haut Hülle Verformungsgitter Körper Gesicht Fixpunkte PNG", ["Wähle die Musterebene. Öffne in der Projektion „Muster verformen“ und wähle das Porträt oder Körperfoto als Vorlage. Wähle Gesicht oder Ganzer Körper und zeichne die Außenkontur in einem Zug. Atelier schließt sie beim Abheben.", "Ziehe die grünen Gitterpunkte entlang der Gesichtszüge oder der Körperform. Mit „Punkte fixieren / lösen“ bleiben einzelne Punkte beim Bearbeiten fest. Zeichne Augen, Zwischenräume oder weitere freie Stellen als Aussparungen.", "Passe Mustergröße, Position und Vorlagenlicht an. Mit „Hülle als PNG“ speicherst du nur das Muster mit transparenten Aussparungen in Projektgröße. „Als Ebene übernehmen“ fügt dieselbe Hülle in den Ebenenstapel ein."]],
       ["Bild begradigen oder perspektivisch korrigieren", "Geometrie", "Sturzlinien Drehung Linien frei verschieben Beschnitt Hilfsraster", ["Stelle Drehung, waagerechte Perspektive oder Sturzlinien in der Vorschau ein. Mit „Linien frei verschieben“ ziehst du Kanten oder Eckgriffe direkt. „Ganzes Bild behalten“ passt die Korrektur in die vorhandenen Pixelmaße ein. Für einen engeren Ausschnitt passe den Zoom an. In Ebenen wirkt die Korrektur auf die gewählte Ebene."]],
       ["Motiv auf eine Fläche, einen Kasten oder ein Zimmer legen", "Geometrie → Projektion & Kante", "Perspektive Fläche Würfel Kasten Raum Textur Referenz", ["Wähle die Form und richte die Ecken im Zielfoto aus. Flächen mit gemeinsamen Ecken bleiben verbunden. Mit „Gerade Kante zeichnen“ gibst du einer Kante eine Richtung. Je nach Form lässt sich das Motiv pro Fläche wiederholen oder fortsetzen. In Ebenen kannst du eine Zielebene als ausrichtbare Vorlage wählen. Die Vorschau-Deckkraft hilft, Motiv und Vorlage gleichzeitig zu sehen."]],
       ["Kugel, Silhouette und Gesicht beziehen", "Geometrie → Projektion & Kante → Kugel", "rund Gesicht Augen Mund Lippen Nase Wölbung", ["Bestimme bei einer runden Kugel Mittelpunkt und Radius. Für eine freie Form wähle „Gezeichnete Silhouette“ und umrande die Form. Stelle Wölbung und räumliches Licht ein. Im Gesichtsmodus richtest du die Referenzpunkte an Augen, Nasenspitze und Mund aus. Zeichne Aussparungen, wenn Augen oder Lippen frei bleiben sollen."]],
