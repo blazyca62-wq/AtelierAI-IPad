@@ -1,3 +1,7 @@
+AtelierAI iPad 7.40 – Pigmentstaub ins Gemälde
+
+In „Ins Gemälde verlaufen“ ist Pigmentstaub voreingestellt. Markiere den Übergang und wische vom Motiv zum Gemälde. Zu Beginn behalten die Körner ihre Motivfarbe. Entlang der Wischrichtung nehmen sie die lokalen Farben der Zielebene an. Unter „Übergang“ kannst du auch „Tropfen“ wählen.
+
 AtelierAI iPad 7.39 – Ins Gemälde verlaufen
 
 Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Stelle Zerfall, Tropfengröße und Verschiebung ein und übernimm den Übergang als Ebene.
