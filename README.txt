@@ -1,3 +1,7 @@
+AtelierAI iPad 7.41 – Transparenz zum Gemälde
+
+Unter „Ins Gemälde verlaufen“ → „Pigmentstaub“ steuert „Transparenz zum Gemälde“, wie stark die Körner entlang der Wischrichtung ausblenden. Bei 100 % verschwinden sie vollständig ab dem Ende der Wischstrecke. Bei 0 % gibt es keine zusätzliche Ausblendung. Die Voreinstellung ist 70 %.
+
 AtelierAI iPad 7.40 – Pigmentstaub ins Gemälde
 
 In „Ins Gemälde verlaufen“ ist Pigmentstaub voreingestellt. Markiere den Übergang und wische vom Motiv zum Gemälde. Zu Beginn behalten die Körner ihre Motivfarbe. Entlang der Wischrichtung nehmen sie die lokalen Farben der Zielebene an. Unter „Übergang“ kannst du auch „Tropfen“ wählen.
