@@ -1,3 +1,7 @@
+AtelierAI iPad 7.37 – Durchsuchbares Handbuch
+
+„Hilfe“ öffnet das Handbuch in der oberen Leiste, unter „Export & Hilfe“ und im Ebenenfenster. Du kannst alle Anleitungen nach Kapiteln durchblättern oder mit mehreren Stichwörtern suchen. Die Hilfe ist in Atelier eingebaut und funktioniert offline.
+
 AtelierAI iPad 7.36 – Warme Untermalung
 
 Unter Großformen im Farbmodus „Untermalung · Siena gebrannt“ oder „Untermalung · Schwarz-Weiß“ auswählen. Die Tontrennung wird dabei automatisch aktiviert. Standard sind fünf Stufen. „Als Malvorlage übernehmen“ übernimmt die Vorschau.
