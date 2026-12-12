@@ -1,3 +1,7 @@
+AtelierAI iPad 7.42 – Motiv und Gemälde verschmelzen
+
+In Fragmentieren → Ins Gemälde verlaufen → Pigmentstaub beide Seiten des Übergangs umranden und vom Motiv ins Bild wischen. „Transparenz zum Gemälde“ blendet in der Markierung sowohl Motiv als auch Staub aus. „Gemälde ins Motiv“ überträgt die lokalen Farben und die Bildstruktur in noch sichtbare Teile des Motivs. Unter „Zielebene“ ist standardmäßig „Sichtbares Bild darunter“ eingestellt.
+
 AtelierAI iPad 7.41 – Transparenz zum Gemälde
 
 Unter „Ins Gemälde verlaufen“ → „Pigmentstaub“ steuert „Transparenz zum Gemälde“, wie stark die Körner entlang der Wischrichtung ausblenden. Bei 100 % verschwinden sie vollständig ab dem Ende der Wischstrecke. Bei 0 % gibt es keine zusätzliche Ausblendung. Die Voreinstellung ist 70 %.

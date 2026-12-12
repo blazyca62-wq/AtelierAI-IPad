@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.41"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.41">
-  <title>AtelierAI iPad 7.41</title>
+  <script src="./atelier-projection.js?v=7.42"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.42">
+  <title>AtelierAI iPad 7.42</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15059,6 +15059,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgFlowTargetRow" hidden>Zielebene <select id="bgFlowTarget"></select></label>
 <label id="bgFlowStyleRow" hidden>Übergang <select id="bgFlowStyle"><option value="dust">Pigmentstaub</option><option value="water">Tropfen</option></select></label>
 <label id="bgFlowFadeRow" hidden>Transparenz zum Gemälde <input id="bgFlowFade" type="range" min="0" max="100" value="70"><output id="bgFlowFadeVal" for="bgFlowFade">70 %</output></label>
+<label id="bgFlowBlendRow" hidden>Gemälde ins Motiv <input id="bgFlowBlend" type="range" min="0" max="100" value="75"><output id="bgFlowBlendVal" for="bgFlowBlend">75 %</output></label>
 <div id="bgFragmentColorOptions" hidden>
 <label>Farbähnlichkeit <input id="bgFragmentColorTolerance" type="range" min="0" max="100" value="18"><output id="bgFragmentColorToleranceVal">18 %</output></label>
 <label><input id="bgFragmentColorLocal" type="checkbox" checked> Nur angetippter Bereich</label>
@@ -16978,6 +16979,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const grain=fineSlider(Number($('bgFragmentSize').value));
     const style=$('bgFlowStyle').value,dust=style==='dust';
     const fade=Number($('bgFlowFade').value)/100;
+    const blend=Number($('bgFlowBlend').value)/100;
     const scatter={};
     const wet=canvas(w,h),wetCtx=wet.getContext('2d',{willReadFrequently:true});
     renderOrganicFragments(wet,source,region,{...session,mode:style,start:null,direction,across:false},amount,grain,scatter);
@@ -16996,17 +16998,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!data[i+3]&&!particles[i+3])continue;
       const along=((x/w-start.x)*direction.x+(y/h-start.y)*direction.y)/length;
       const texture=fragmentNoise(x/w*34,y/h*34)*.15;
-      const mix=fragmentSmooth(.12,1,dust?along:along+texture)*target[i+3]/255;
+      const coverage=target[i+3]/255;
+      const mix=fragmentSmooth(.12,1,along+texture)*coverage;
       const grainAlpha=particles[i+3]/255;
-      const dustFade=fade*fragmentSmooth(.12,1,along);
-      const drop=grainAlpha*(dust?1-dustFade:1),base=data[i+3]/255*(1-drop);
+      const dustFade=dust?fade*fragmentSmooth(-.08,.88,along):0;
+      const intrusion=dust?blend*fragmentSmooth(-.38,.68,along+2*texture)*coverage:0;
+      const drop=grainAlpha*(1-dustFade);
+      const base=data[i+3]/255*(1-drop)*(1-dustFade);
+      const pigmentMatch=Math.max(mix,intrusion);
       const alpha=base+drop;
       if(!alpha){data[i+3]=0;continue;}
       for(let c=0;c<3;c++){
         const pigment=particles[i+c];
         if(dust){
-          const matched=pigment+(target[i+c]-pigment)*mix;
-          data[i+c]=(data[i+c]*base+matched*drop)/alpha;
+          const targetColor=target[i+c];
+          const matched=pigment+(targetColor-pigment)*pigmentMatch;
+          const motif=data[i+c]+(targetColor-data[i+c])*intrusion;
+          data[i+c]=(motif*base+matched*drop)/alpha;
         }else{
           const color=(data[i+c]*base+pigment*drop)/alpha;
           data[i+c]=color+(target[i+c]-color)*mix*amount;
@@ -17015,7 +17023,31 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       data[i+3]=255*alpha*(dust?1:1-mix*amount*.78);
     }
     wetCtx.putImageData(faded,0,0);
-    ctx.save();ctx.clip(region);ctx.clearRect(0,0,w,h);ctx.drawImage(wet,0,0);ctx.restore();
+    if(!dust){
+      ctx.save();ctx.clip(region);ctx.clearRect(0,0,w,h);ctx.drawImage(wet,0,0);ctx.restore();
+      return out;
+    }
+    const mask=scatter.particles,maskCtx=mask.getContext('2d');
+    maskCtx.clearRect(0,0,w,h);
+    maskCtx.fillStyle='#fff';
+    maskCtx.fill(region);
+    maskCtx.save();
+    maskCtx.globalCompositeOperation='destination-out';
+    maskCtx.lineJoin='round';
+    const feather=Math.max(2,Math.min(w,h)*.022);
+    for(let i=8;i>=1;i--){
+      maskCtx.globalAlpha=1/i;
+      maskCtx.lineWidth=feather*i/4;
+      maskCtx.stroke(region);
+    }
+    maskCtx.restore();
+    wetCtx.globalCompositeOperation='destination-in';
+    wetCtx.drawImage(mask,0,0);
+    ctx.globalCompositeOperation='destination-out';
+    ctx.drawImage(mask,0,0);
+    ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(wet,0,0);
+    ctx.globalCompositeOperation='source-over';
     return out;
   }
 
@@ -17213,16 +17245,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function syncFlowTarget(){
     const select=$('bgFlowTarget'),previous=select.selectedOptions[0]?.layer;
     const entries=flowTargets().reverse();
-    select.replaceChildren(...entries.map((entry,i)=>{
+    const visible=new Option('Sichtbares Bild darunter','visible');
+    select.replaceChildren(visible,...entries.map((entry,i)=>{
       const option=new Option(entry.name,String(i));option.layer=entry;return option;
     }));
-    const index=entries.indexOf(previous);
-    if(index>=0)select.selectedIndex=index;
+    select.selectedIndex=entries.indexOf(previous)+1;
   }
   $('bgFlowTarget').addEventListener('change',()=>startFragment());
   $('bgFlowStyle').addEventListener('change',()=>{syncFragment();queueFragment();});
-  $('bgFlowFade').addEventListener('input',()=>{
-    $('bgFlowFadeVal').textContent=$('bgFlowFade').value+' %';
+  for(const id of ['bgFlowFade','bgFlowBlend'])$(id).addEventListener('input',()=>{
+    $(id+'Val').textContent=$(id).value+' %';
     if(fragmentValid())queueFragment();
   });
   function syncFragment(){
@@ -17233,8 +17265,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgFlowTargetRow').hidden=$('bgFlowStyleRow').hidden=!flow;
     $('bgFlowStyle').disabled=busy;
     const flowDust=flow&&$('bgFlowStyle').value==='dust';
-    $('bgFlowFadeRow').hidden=!flowDust;
-    $('bgFlowFade').disabled=busy;
+    $('bgFlowFadeRow').hidden=$('bgFlowBlendRow').hidden=!flowDust;
+    $('bgFlowFade').disabled=$('bgFlowBlend').disabled=busy;
     if(flow)syncFlowTarget();
     $('bgFlowTarget').disabled=busy;
     $('bgFragmentColorOptions').hidden=!pickedColor;
@@ -17354,14 +17386,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const flow=mode==='layerFlow';
     if(flow)syncFlowTarget();
     const flowTarget=flow?$('bgFlowTarget').selectedOptions[0]?.layer:null;
-    if(flow&&(index<0||!entry?.visible||!flowTarget)){
+    if(flow&&(index<0||!entry?.visible||!flowTargets().length)){
       fragmentSession=fragmentGesture=null;
       $('bgFragmentInfo').textContent='Wähle ein sichtbares Motiv mit einem sichtbaren Gemälde darunter.';
       queueFragment();return;
     }
     if(flow)soloLayer.checked=paintSequence.checked=false;
-    const backdrop=flow?fullStudyLayer(flowTarget,flowTarget===pngBase?-1:pngLayers.indexOf(flowTarget)):
-      growth?growthBackdrop(index,width,height):null;
+    const backdrop=flowTarget?fullStudyLayer(flowTarget,flowTarget===pngBase?-1:pngLayers.indexOf(flowTarget)):
+      flow||growth?growthBackdrop(index,width,height):null;
     if(growth&&!fragmentLayerHasPixels(backdrop)){
       fragmentSession=fragmentGesture=null;
       $('bgFragmentInfo').textContent='Blende eine Bildebene unter dem Motiv ein.';
@@ -22168,7 +22200,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
       ["Doppelbelichtung, Struktur und überlagerte Farbebenen", "Kreativstudio → Bildaufbau", "Strukturtextur Doppelbelichtung Motivmaske versetzte Farbebenen", ["Bei der Doppelbelichtung lädst du ein zweites Bild, richtest es auf dem Motiv aus und regelst die Überlagerung. Transparente Bereiche der Motivform bleiben frei. Die Übernahme ergibt eine eigene Ebene. Mit „Farbebenen auseinanderziehen“ lassen sich markierte Farbebenen als versetzte Kopien anordnen."]],
       ["Digitale Lasuren, Licht und gemeinsame Stimmung", "Kreativstudio → Farben & Licht", "Goldocker Siena Umbra Bernsteinlicht Reflexe Lichtsaum warm kalt", ["Wähle eine Ebene und stelle Lasur-Preset und Lasurstärke ein. Lichter und Schatten können getrennt gefärbt werden. Für eine gemeinsame Stimmung wende die Farbwirkung gezielt auf alle Ebenen an. „Gemeinsames Licht“ stimmt die Lichtseite der Motive mit dem Hintergrund ab. Wähle Richtung, Lichtfarbe, Tiefe der Schatten und Lichtsaum."]],
-      ["Ins Gemälde verlaufen", "Kreativstudio → Bildaufbau → Fragmentieren", "Übergang Ebenen Lasso Tropfen Farbangleichung", ["Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Unter „Übergang“ stehen Pigmentstaub und Tropfen zur Wahl. Pigmentstaub nimmt in Wischrichtung nach und nach die Farben der Zielebene auf. „Transparenz zum Gemälde“ lässt den Staub zunehmend durchscheinend werden. Bei 100 % verschwinden die Körner ab dem Ende der Wischstrecke vollständig. Stelle Zerfall, Körnung und Verschiebung ein und übernimm den Übergang als Ebene."]],
+      ["Ins Gemälde verlaufen", "Kreativstudio → Bildaufbau → Fragmentieren", "Übergang Ebenen Lasso Tropfen Farbangleichung", ["Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Unter „Übergang“ stehen Pigmentstaub und Tropfen zur Wahl. Pigmentstaub nimmt in Wischrichtung nach und nach die Farben der Zielebene auf. „Transparenz zum Gemälde“ lässt den Staub zunehmend durchscheinend werden. Bei 100 % verschwinden Motiv und Körner in der markierten Fläche zum Ende der Wischstrecke. „Gemälde ins Motiv“ überträgt lokale Farben und Struktur in die noch sichtbaren Motivteile. Standardmäßig dient das sichtbare Bild unter dem Motiv als Vorlage. Stelle Zerfall, Körnung und Verschiebung ein und übernimm den Übergang als Ebene."]],
       ["Fragmentieren mit Wind, Wasser oder Pigmentstaub", "Kreativstudio → Bildaufbau → Fragmentieren", "Zerfall Sprengung Abblättern Fetzen Schollen Partikel Startpunkt", ["Wähle gewählte Ebene, markierte Ebenen oder ganzes Bild. Entscheide dich für Wind, Sprengung, Abblättern, Wasser oder Pigmentstaub und stelle Zerfall, Stückgröße, Verschiebung und Richtung ein. Mit Startpunkt oder Linie begrenzt du, wo sich der Effekt zuerst zeigt. Nutze die Vorschau und übernimm den gewünschten Stand. Wenn du Teilchen separat weiterbearbeiten willst, wähle die getrennte Übernahme für Teilchen und Motivrest."]],
       ["Einzelne Farben in Pigment zerfließen lassen", "Kreativstudio → Fragmentieren → Farbe fragmentieren", "Pigment Staub Körnung Ölpinsel Farbähnlichkeit", ["Tippe die Motivfarbe an und regle Farbähnlichkeit und Stärke. Wähle feine Linien, Fetzen, Verwischen oder Staub. Zeichne mehrere Linien oder wische eine gemeinsame Richtung. „Übernehmen & nächste Farbe“ eignet sich für mehrere Farben nacheinander. „Pigment-Look automatisch“ bietet eine bildweite Fassung nach Bildfarben."]],
       ["Kontur auflösen und Motiv mit Umgebung verbinden", "Kreativstudio → Konturen auflösen / Farbe im Motiv auflösen", "Innenlöcher Außenkante Startpunkt Farbkanten", ["Wähle Außenkonturen, Innenlöcher oder zusätzlich markante Farbkanten. Stelle Breite und Stärke ein. Ein Startpunkt begrenzt die Wirkung lokal. „Mit Hintergrund verschmelzen“ erzeugt weichere Transparenz an Fragmenträndern. Bei „Farbe im Motiv auflösen“ bestimmst du mit der Pipette, welche Motivfarbe durchscheinend werden soll."]],
