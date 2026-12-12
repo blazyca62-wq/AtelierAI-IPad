@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.35"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.35">
-  <title>AtelierAI iPad 7.35</title>
+  <script src="./atelier-projection.js?v=7.36"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.36">
+  <title>AtelierAI iPad 7.36</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1483,8 +1483,13 @@
           <label style="display:block;margin-bottom:8px"><input type="checkbox" id="formsPosterize"> <strong>Posterize (Tontrennung) einschalten</strong></label>
           <label for="formsPosterizeSteps">Tonwertstufen: <span id="formsPosterizeStepsVal">5</span></label>
           <input id="formsPosterizeSteps" type="range" min="3" max="8" step="1" value="5" style="width:100%;min-height:44px">
-          <label style="display:block;margin-top:8px"><input id="formsPosterizeGray" type="checkbox"> Schwarz-Weiß statt Farbe</label>
-          <p class="tiny">Posterize teilt das Foto in 3–8 klar getrennte Helligkeitsstufen. Farbig bleiben die ursprünglichen Farbtöne möglichst erhalten. Ausschalten zeigt wieder die gewohnten Großformen. Die Darstellung kann als Malvorlage übernommen werden.</p>
+          <label for="formsPosterizePalette" style="display:block;margin-top:8px">Farbmodus</label>
+          <select id="formsPosterizePalette" style="width:100%;min-height:44px">
+            <option value="original">Originalfarben</option>
+            <option value="siena">Untermalung · Siena gebrannt</option>
+            <option value="gray">Untermalung · Schwarz-Weiß</option>
+          </select>
+          <p class="tiny">Posterize teilt das Foto in 3–8 klar getrennte Helligkeitsstufen. Siena und Schwarz-Weiß erzeugen eine einfarbige Untermalung. Bei Originalfarben bleiben die Farbtöne möglichst erhalten. Ausschalten zeigt wieder die gewohnten Großformen. Die Darstellung kann als Malvorlage übernommen werden.</p>
         </div>
         <button id="formsApply" type="button" style="width:100%;margin-bottom:8px" disabled>Als Malvorlage übernehmen</button>
         <p class="tiny">Hält die Großformen als neue Arbeitsvorlage für alle anderen Module fest. Das ursprüngliche Foto bleibt separat gespeichert und kann hier wiederhergestellt werden.</p>
@@ -10454,7 +10459,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {level:formLevel,squint:document.getElementById('formsSquint').checked,
       blur:document.getElementById('formsSquintBlur').value,
       light:document.getElementById('formsSquintLight').value,
-      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterGray:document.getElementById('formsPosterizeGray').checked};
+      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterPalette:document.getElementById('formsPosterizePalette').value};
   }
   function captureCroppedForms(cell){
     if(!formLevel)return null;
@@ -10476,7 +10481,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     document.getElementById('formsPosterize').checked=!!settings.poster;
     document.getElementById('formsPosterizeSteps').value=settings.posterSteps||5;
     document.getElementById('formsPosterizeStepsVal').textContent=settings.posterSteps||5;
-    document.getElementById('formsPosterizeGray').checked=!!settings.posterGray;
+    document.getElementById('formsPosterizePalette').value=settings.posterPalette||(settings.posterGray?'gray':'original');
     formsSquintPreview=settings.soft;syncSquintPreview();
     setFormLevel(settings.level);
     if(snapshot.preview)toggleFormsOriginal();
@@ -10492,7 +10497,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     cx.drawImage(sourceCanvas,0,0,ww,wh);
     const src=cx.getImageData(0,0,ww,wh);
     const steps=Math.max(3,Math.min(8,Number(document.getElementById('formsPosterizeSteps').value)||5));
-    const gray=document.getElementById('formsPosterizeGray').checked;
+    const palette=document.getElementById('formsPosterizePalette').value;
     const data=src.data;
     // sRGB lightness representation: equal bins in perceptual Lab L*.
     const toLinear=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
@@ -10502,13 +10507,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const y=L>8?Math.pow((L+16)/116,3):L/903.2963;
       return toSrgb(y);
     });
+    const sienaStops=[[43,24,16],[91,52,33],[157,95,60],[210,154,112],[249,222,188]];
+    const sienaLevels=levels.map((_,index)=>{
+      const position=index*(sienaStops.length-1)/(steps-1);
+      const left=Math.floor(position);
+      const right=Math.ceil(position);
+      return sienaStops[left].map((channel,c)=>Math.round(channel+(sienaStops[right][c]-channel)*(position-left)));
+    });
     for(let i=0;i<data.length;i+=4){
       const r=data[i],g=data[i+1],b=data[i+2];
       const Y=.2126*toLinear(r)+.7152*toLinear(g)+.0722*toLinear(b);
       const L=Y>0.0088564517?116*Math.cbrt(Y)-16:903.2963*Y;
       const bin=Math.min(steps-1,Math.floor(L*steps/100));
       const target=levels[bin];
-      if(gray){data[i]=target;data[i+1]=target;data[i+2]=target;}
+      if(palette==='gray'){data[i]=target;data[i+1]=target;data[i+2]=target;}
+      else if(palette==='siena'){
+        const [red,green,blue]=sienaLevels[bin];
+        data[i]=red;data[i+1]=green;data[i+2]=blue;
+      }
       else{
         // Retain each pixel's hue/saturation while snapping overall brightness.
         const current=toSrgb(Y),ratio=target/Math.max(1,current);
@@ -10534,7 +10550,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       croppedFormsSnapshot=null;renderedFormLevel=null;
     }
-    const mode=formsOriginalPreview?'original':document.getElementById('formsPosterize').checked?'posterize:'+document.getElementById('formsPosterizeSteps').value+':'+document.getElementById('formsPosterizeGray').checked:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
+    const mode=formsOriginalPreview?'original':document.getElementById('formsPosterize').checked?'posterize:'+document.getElementById('formsPosterizeSteps').value+':'+document.getElementById('formsPosterizePalette').value:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
     if(renderedFormLevel===formLevel && renderedFormMode===mode){
       if(formLevel && renderedFormSpots!==Number(document.getElementById('formsSpots').value))renderFormsFilled();
       return;
@@ -11085,7 +11101,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   document.getElementById('formsPosterize').addEventListener('change',()=>setFormLevel(formLevel||3));
   document.getElementById('formsPosterizeSteps').addEventListener('input',e=>{document.getElementById('formsPosterizeStepsVal').textContent=e.target.value;});
   document.getElementById('formsPosterizeSteps').addEventListener('change',()=>{if(document.getElementById('formsPosterize').checked)setFormLevel(formLevel||3);});
-  document.getElementById('formsPosterizeGray').addEventListener('change',()=>{if(document.getElementById('formsPosterize').checked)setFormLevel(formLevel||3);});
+  document.getElementById('formsPosterizePalette').addEventListener('change',()=>{
+    document.getElementById('formsPosterize').checked=true;
+    setFormLevel(formLevel||3);
+  });
   formsOriginal.addEventListener('click',toggleFormsOriginal);
   syncFormsOriginal();
   formsSlider.addEventListener('input',()=>setFormLevel(formsSlider.value));

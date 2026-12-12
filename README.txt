@@ -1,3 +1,7 @@
+AtelierAI iPad 7.36 – Warme Untermalung
+
+Unter Großformen im Farbmodus „Untermalung · Siena gebrannt“ oder „Untermalung · Schwarz-Weiß“ auswählen. Die Tontrennung wird dabei automatisch aktiviert. Standard sind fünf Stufen. „Als Malvorlage übernehmen“ übernimmt die Vorschau.
+
 AtelierAI iPad 7.35 – Automatisch weiterarbeiten
 
 Beim Start im selben Browser oder in derselben installierten App öffnet Atelier das zuletzt aktive Projekt mit dem gespeicherten Bereich. „Projekt schließen“ und „Neues Projekt“ beenden die automatische Fortsetzung. Änderungen im Projekt werden nach kurzer Pause lokal gesichert. Offene Werkzeugvorschauen bitte zuerst übernehmen.
