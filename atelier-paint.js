@@ -175,10 +175,9 @@ window.AtelierPaint = (() => {
     };
   }
 
-  function surroundStroke(ctx, options, sample, first) {
-    const {radius, strength, distance, soft, areas} = options;
-    const offsets = Array.from({length: 8}, (_, i) =>
-      [Math.cos(i * tau / 8) * distance, Math.sin(i * tau / 8) * distance]);
+  function surroundStroke(ctx, options, first) {
+    const {radius, strength, soft, areas} = options;
+    const color = options.startColor;
     let mask;
     if (areas.length) {
       const canvas = document.createElement('canvas');
@@ -216,17 +215,10 @@ window.AtelierPaint = (() => {
           if (reach <= 0) continue;
           const alpha = Math.round(255 * strength * (soft ? Math.min(1, reach / soft) : 1));
           if (alpha <= pixels.data[i + 3]) continue;
-          let red = 0, green = 0, blue = 0, weight = 0;
-          for (const [ox, oy] of offsets) {
-            const color = sample(x + .5 + ox, y + .5 + oy);
-            if (!color) continue;
-            red += color[0] * color[3];
-            green += color[1] * color[3];
-            blue += color[2] * color[3];
-            weight += color[3];
-          }
-          if (!weight) continue;
-          pixels.data.set([red / weight, green / weight, blue / weight, alpha], i);
+          pixels.data[i] = color[0];
+          pixels.data[i + 1] = color[1];
+          pixels.data[i + 2] = color[2];
+          pixels.data[i + 3] = alpha;
           marked = true;
         }
       }
@@ -237,7 +229,7 @@ window.AtelierPaint = (() => {
   }
 
   function newStroke(ctx, options, sample, first, seed) {
-    if (options.mode === 'surround') return surroundStroke(ctx, options, sample, first);
+    if (options.mode === 'surround') return surroundStroke(ctx, options, first);
     const {mode, style, radius, strength, color, useImage} = options;
     const random = randomFrom(seed);
     const pull = mode === 'carry' ? directionalPull(ctx, sample, first, radius, strength, random) : null;

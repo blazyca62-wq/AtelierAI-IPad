@@ -1,8 +1,8 @@
-AtelierAI iPad 7.40 – Umgebungspinsel
+AtelierAI iPad 7.41 – Umgebungspinsel
 
-Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Werkzeug → Umgebungspinsel · Farbe automatisch aufnehmen.
-Atelier mischt beim Streichen benachbarte Farben aus dem sichtbaren Gesamtbild vor Beginn des Strichs.
-Abtastradius steuert den Abstand der Farbproben. Deckkraft steuert den Farbauftrag.
+Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Werkzeug → Umgebungspinsel · Startfarbe mitnehmen.
+Bei jedem Aufsetzen übernimmt der Pinsel die sichtbare Farbe am Startpunkt bis zum Abheben.
+Die Deckkraft startet bei 100 %.
 „Bereich schützen“ anklicken und Motiv oder Kante umzeichnen. Weitere Konturen ergänzen den Schutz. Türkis markiert die ausgesparten Stellen in der Vorschau. „Schutz aufheben“ entfernt die Markierungen.
 Pinsel einschalten, malen und als eigene transparente Ebene übernehmen. Der letzte Pinselstrich lässt sich zurücknehmen.
 

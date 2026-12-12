@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.40"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.40">
-  <title>AtelierAI iPad 7.40</title>
+  <script src="./atelier-projection.js?v=7.41"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.41">
+  <title>AtelierAI iPad 7.41</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1314,7 +1314,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.40</div>
+    <div class="title">AtelierAI 7.41</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15376,7 +15376,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.40</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.41</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -15526,7 +15526,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p class="studio-purpose">Direkt im Bild malen. Zwei Finger verschieben und zoomen die Ansicht.</p>
 <label>Werkzeug <select id="bgPaintMode">
 <option value="pull">Farben ineinanderziehen</option>
-<option value="surround">Umgebungspinsel · Farbe automatisch aufnehmen</option>
+<option value="surround">Umgebungspinsel · Startfarbe mitnehmen</option>
 <option value="spray">Farbe spritzen</option>
 <option value="scrape">Schabespuren</option>
 <option value="dab">Frische Farbe auftupfen</option>
@@ -15543,7 +15543,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </optgroup>
 </select></label>
 <div id="bgSurround" hidden>
-<label>Abtastradius <input id="bgRadius" type="range" min="2" max="200" value="36"><output id="bgRadiusVal">36 px</output></label>
 <label>Weiche Pinselkante <input id="bgSoft" type="range" min="0" max="100" value="80"><output id="bgSoftVal">80 %</output></label>
 <div class="bg-choice"><button type="button" id="bgProtect">Bereich schützen</button><button type="button" id="bgUnprotect" class="secondary">Schutz aufheben</button></div>
 </div>
@@ -18221,8 +18220,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   // Malwerkzeuge arbeiten in Bildkoordinaten, Schabespuren in lokalen Ebenenkoordinaten.
   const paintModes={
-    surround:{width:60,amount:39,label:'Deckkraft',fine:true,
-      help:'Pinsel einschalten und malen. Der Abtastradius bestimmt den Abstand der Farbproben. Mit „Bereich schützen“ ein Motiv oder einen Streifen um eine Kante umzeichnen. Türkise Bereiche werden ausgespart.'},
+    surround:{width:60,amount:100,label:'Deckkraft',fine:true,
+      help:'Auf der gewünschten Farbe ansetzen und ziehen. Jeder Strich behält seine Startfarbe bis zum Abheben. Mit „Bereich schützen“ ein Motiv oder einen Streifen um eine Kante umzeichnen. Türkise Bereiche werden ausgespart.'},
     pull:{width:44,amount:72,label:'Farbmitnahme',styles:[['soft','Weich'],['comb','Kämmen']],
       help:'In einer Farbe ansetzen und in die nächste ziehen. Hohe Farbmitnahme trägt die Startfarbe weiter.'},
     spray:{width:13,amount:70,label:'Menge',styles:[['mist','Feiner Nebel'],['flick','Pinselspritzer'],['wet','Nasse Kleckse']],
@@ -18253,9 +18252,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const isPaintMask=mode=>mode==='scrape'||mode==='paletteScrape';
   let paintSession=null, paintStroke=null, paintArmed=false, paintPicking=false, paintRenderFrame=0;
   let paintModeKey='pull',drawingProtection=false;
-  for(const id of ['bgRadius','bgSoft']){
-    $(id).oninput=()=>$(id+'Val').textContent=$(id).value+(id==='bgRadius'?' px':' %');
-  }
+  $('bgSoft').oninput=()=>$('bgSoftVal').textContent=$('bgSoft').value+' %';
   $('bgProtect').onclick=()=>{
     if(drawingProtection){pausePaint();return;}
     if(!paintArmed)openPaintInput(false);
@@ -18380,7 +18377,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function makePaintSession(mode){
     const frame=pngFrame(),entry=selectedStudyLayer(),scratch=isPaintMask(mode);
     const width=scratch?entry.image.width:frame.width,height=scratch?entry.image.height:frame.height;
-    const scale=Math.min(1,1100/Math.max(frame.width,frame.height));
+    const scale=mode==='surround'?1:Math.min(1,1100/Math.max(frame.width,frame.height));
     const sw=Math.max(1,Math.round(frame.width*scale)),sh=Math.max(1,Math.round(frame.height*scale));
     const source=scratch?null:composePngLayers(sw,sh,false);
     return {base:pngBase,entry,mode,frame,source,originalMask:entry?.softMask,
@@ -18430,10 +18427,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       strength:info.fine?amount**2:amount,color:fxRgb($('bgPaintColor').value),useImage:$('bgPaintSample').checked||mode==='edge'||mode==='print'};
     if(mode==='surround'){
       options.areas=s.areas||[];
-      options.distance=Number($('bgRadius').value);
+      // Sample one project pixel, including earlier strokes, once per pointer down.
+      const x=Math.floor(first.x),y=Math.floor(first.y);
+      const pixel=canvas(1,1).getContext('2d');
+      pixel.drawImage(s.source,x,y,1,1,0,0,1,1);
+      pixel.drawImage(s.work,x,y,1,1,0,0,1,1);
+      options.startColor=pixel.getImageData(0,0,1,1).data;
+      if(!options.startColor[3]){
+        paintMessage('Der Startpunkt ist transparent. Auf einer sichtbaren Farbe ansetzen.');
+        return;
+      }
+      paintMessage(paintModes.surround.help);
       options.soft=Number($('bgSoft').value)/100;
     }
-    const seed=Math.floor(Math.random()*4294967296),sample=paintSampler(s,mode==='pull'||mode==='surround');
+    const seed=Math.floor(Math.random()*4294967296),sample=mode==='surround'?null:paintSampler(s,mode==='pull');
     paintStroke={options,seed,points:[first],engine:window.AtelierPaint.newStroke(ctx,options,sample,first,seed)};
     syncPaint();
   }
@@ -18496,7 +18503,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     s.strokes=[];
     for(const stroke of keep){
       live.clearRect(0,0,s.live.width,s.live.height);
-      const engine=window.AtelierPaint.newStroke(live,stroke.options,paintSampler(s,s.mode==='pull'||s.mode==='surround'),stroke.points[0],stroke.seed);
+      const engine=window.AtelierPaint.newStroke(live,stroke.options,s.mode==='surround'?null:paintSampler(s,s.mode==='pull'),stroke.points[0],stroke.seed);
       for(const q of stroke.points.slice(1))engine.move(q);
       if(engine.finish())ctx.drawImage(s.live,0,0);
       s.strokes.push(stroke);
@@ -19644,7 +19651,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.40':'Hintergrund ersetzen · AtelierAI 7.40');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.41':'Hintergrund ersetzen · AtelierAI 7.41');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
@@ -23322,7 +23329,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Einzelne Farben in Pigment zerfließen lassen", "Kreativstudio → Fragmentieren → Farbe fragmentieren", "Pigment Staub Körnung Ölpinsel Farbähnlichkeit", ["Tippe die Motivfarbe an und regle Farbähnlichkeit und Stärke. Wähle feine Linien, Fetzen, Verwischen oder Staub. Zeichne mehrere Linien oder wische eine gemeinsame Richtung. „Übernehmen & nächste Farbe“ eignet sich für mehrere Farben nacheinander. „Pigment-Look automatisch“ bietet eine bildweite Fassung nach Bildfarben."]],
       ["Kontur auflösen und Motiv mit Umgebung verbinden", "Kreativstudio → Konturen auflösen / Farbe im Motiv auflösen", "Innenlöcher Außenkante Startpunkt Farbkanten", ["Wähle Außenkonturen, Innenlöcher oder zusätzlich markante Farbkanten. Stelle Breite und Stärke ein. Ein Startpunkt begrenzt die Wirkung lokal. „Mit Hintergrund verschmelzen“ erzeugt weichere Transparenz an Fragmenträndern. Bei „Farbe im Motiv auflösen“ bestimmst du mit der Pipette, welche Motivfarbe durchscheinend werden soll."]],
       ["Regen, Schnee, Nebel und nasse Scheibe", "Kreativstudio → Regen, Schnee, Nebel & Fensterscheibe", "Starkregen Schneesturm Flocken Beschlag Tropfen Pause", ["Wähle den Effekt und stelle Dichte, Größe, Tempo und Richtung ein. Starkregen und Schneesturm haben eigene Voreinstellungen. Auf der nassen Scheibe lässt sich Beschlag getrennt von den verlaufenden Tropfen einstellen. Pausiere die Bewegung für einen bestimmten Moment. „Als Ebene übernehmen“ speichert diesen Stand. Für eine vorhandene Wetterebene kannst du die passende Aktualisierung verwenden."]],
-      ["Umgebungspinsel und geschützte Bereiche", "Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Umgebungspinsel · Farbe automatisch aufnehmen", "Umgebungsfarbe Abtastradius Lasso Kantenschutz", ["Male mit Farben aus dem sichtbaren Gesamtbild. Abtastradius regelt den Abstand der Farbproben, Deckkraft den Farbauftrag.", "Tippe auf „Bereich schützen“ und umzeichne das Motiv oder einen schmalen Bereich entlang einer Kante. Geschützte Stellen sind türkis markiert. Du kannst weitere Bereiche hinzufügen oder den Schutz aufheben."]],
+      ["Umgebungspinsel und geschützte Bereiche", "Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Umgebungspinsel · Startfarbe mitnehmen", "Umgebungsfarbe Abtastradius Lasso Kantenschutz", ["Bei jedem Aufsetzen übernimmt der Pinsel die sichtbare Farbe am Startpunkt für den ganzen Strich.", "Tippe auf „Bereich schützen“ und umzeichne das Motiv oder einen schmalen Bereich entlang einer Kante. Geschützte Stellen sind türkis markiert. Du kannst weitere Bereiche hinzufügen oder den Schutz aufheben."]],
       ["Gesamtbildvarianten und künstlerische Gestaltung", "Kreativstudio → Varianten / Künstlerische Gestaltung", "Kompositionsvarianten Stilisieren Retusche", ["Vergleiche Fassungen des sichtbaren Bildaufbaus mit „Kompositionsvarianten“. „Künstlerische Gestaltung“ in der Hauptansicht bietet Rezepte für Licht, Farbe und Kontrast sowie Pinsel zum Malen, Weichzeichnen und Radieren. Im Hintergrundeditor lassen sich Motiv und Hintergrund getrennt gestalten."]]
     ]],
     ["Draw Things & Fehlerbehebung", [
