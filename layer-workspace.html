@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.41"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.41">
-  <title>AtelierAI iPad 7.41</title>
+  <script src="./atelier-projection.js?v=7.39"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.39">
+  <title>AtelierAI iPad 7.39</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -15000,11 +15000,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p id="bgPhotoInfo" role="status"></p>
 </details></details>
 <details data-studio-category><summary>Malen &amp; Farbauftrag</summary>
-<details id="bgPaintTools" data-studio-tool><summary>Mit Farben malen</summary>
+<details id="bgPaintTools" data-studio-tool><summary>Farbe ziehen, spritzen &amp; bearbeiten</summary>
 <p class="studio-purpose">Direkt im Bild malen. Zwei Finger verschieben und zoomen die Ansicht.</p>
 <label>Werkzeug <select id="bgPaintMode">
 <option value="pull">Farben ineinanderziehen</option>
-<option value="surround">Umgebungspinsel · Startfarbe mitnehmen</option>
 <option value="spray">Farbe spritzen</option>
 <option value="scrape">Schabespuren</option>
 <option value="dab">Frische Farbe auftupfen</option>
@@ -15020,10 +15019,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="echo">Farbe als Echo</option>
 </optgroup>
 </select></label>
-<div id="bgSurround" hidden>
-<label>Weiche Pinselkante <input id="bgSoft" type="range" min="0" max="100" value="80"><output id="bgSoftVal">80 %</output></label>
-<div class="bg-choice"><button type="button" id="bgProtect">Bereich schützen</button><button type="button" id="bgUnprotect" class="secondary">Schutz aufheben</button></div>
-</div>
 <label id="bgPaintStyleRow"><span id="bgPaintStyleLabel">Pinselspitze</span> <select id="bgPaintStyle"></select></label>
 <label><span id="bgPaintWidthLabel">Pinselbreite</span> <input id="bgPaintWidth" type="range" min="2" max="180" value="44"> <output id="bgPaintWidthVal">44 px</output></label>
 <label><span id="bgPaintAmountLabel">Farbmitnahme</span> <input id="bgPaintAmount" type="range" min="0" max="100" value="72"> <output id="bgPaintAmountVal">72 %</output></label>
@@ -15060,7 +15055,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </div>
 <label id="bgFragmentTargetRow">Bereich <select id="bgFragmentTarget"><option value="layer">Gewählte Ebene</option><option value="marked">Markierte Ebenen</option><option value="lasso">Lasso auf gewählter Ebene</option><option value="whole">Ganzes Bild (Ebenen zusammenfassen)</option></select></label>
 <fieldset id="bgFragmentTargets" hidden><legend>Sichtbare Ebenen markieren</legend><div id="bgFragmentTargetList"></div></fieldset>
-<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="pigmentLook">Pigment-Look automatisch</option><option value="dust">Pigmentstaub</option><option value="pigmentLine">In Pigment zerfließen</option><option value="growth">Aus dem Hintergrund wachsen</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="pickedColor">Farbe fragmentieren</option><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label>Effekt <select id="bgFragmentMode"><optgroup label="Malerisch"><option value="pigmentLook">Pigment-Look automatisch</option><option value="dust">Pigmentstaub</option><option value="pigmentLine">In Pigment zerfließen</option><option value="growth">Aus dem Hintergrund wachsen</option><option value="soak">Aquarell im Wasser</option><option value="water">Mit Wasser verlaufen</option><option value="layerFlow">Ins Gemälde verlaufen</option><option value="rain">Regentropfen</option></optgroup><optgroup label="Fragmente"><option value="pickedColor">Farbe fragmentieren</option><option value="wind">Wind</option><option value="burst">Sprengung</option><option value="flake">Abblättern</option></optgroup></select></label>
+<label id="bgFlowTargetRow" hidden>Zielebene <select id="bgFlowTarget"></select></label>
 <div id="bgFragmentColorOptions" hidden>
 <label>Farbähnlichkeit <input id="bgFragmentColorTolerance" type="range" min="0" max="100" value="18"><output id="bgFragmentColorToleranceVal">18 %</output></label>
 <label><input id="bgFragmentColorLocal" type="checkbox" checked> Nur angetippter Bereich</label>
@@ -16137,7 +16133,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return ['dust','water','wind','burst','flake'].includes(mode);
   }
   function fragmentAcross(session){
-    return !session.start&&canFragmentAcross(session.mode)&&$('bgFragmentAcross').checked;
+    return session.across!==false&&!session.start&&canFragmentAcross(session.mode)&&$('bgFragmentAcross').checked;
   }
   function renderOrganicFragments(out,source,region,session,amount,grain,layers,protectOriginal=false){
     const {width:w,height:h}=out,span=Math.min(w,h);
@@ -16957,6 +16953,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return out;
   }
   function renderFragments(source,session,w,h,layers=null,preview=false){
+    if(session.mode==='layerFlow')return renderLayerFlow(source,session,w,h);
     const result=renderFragmentsUnclipped(source,session,w,h,layers,preview);
     if(session.target==='whole'){
       clipToLayerImageEdge(result.getContext('2d'),w,h);
@@ -16964,6 +16961,51 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     return result;
   }
+  function renderLayerFlow(source,session,w,h){
+    const out=canvas(w,h),ctx=out.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(source,0,0,w,h);
+    const amount=fineSlider(Number($('bgFragmentAmount').value));
+    if(!amount||!session.flowLine||session.region.length<3)return out;
+
+    const region=new Path2D();
+    session.region.forEach((point,i)=>i?region.lineTo(point.x*w,point.y*h):region.moveTo(point.x*w,point.y*h));
+    region.closePath();
+    const [start,end]=session.flowLine;
+    const dx=end.x-start.x,dy=end.y-start.y,length=Math.hypot(dx,dy);
+    const direction={x:dx/length,y:dy/length};
+    const grain=fineSlider(Number($('bgFragmentSize').value));
+    const scatter={};
+    const wet=canvas(w,h),wetCtx=wet.getContext('2d',{willReadFrequently:true});
+    renderOrganicFragments(wet,source,region,{...session,mode:'water',start:null,direction,across:false},amount,grain,scatter);
+    const faded=wetCtx.getImageData(0,0,w,h);
+    const particles=scatter.particles.getContext('2d').getImageData(0,0,w,h).data;
+    wetCtx.clearRect(0,0,w,h);
+    wetCtx.drawImage(session.backdrop,0,0,w,h);
+    const target=wetCtx.getImageData(0,0,w,h).data;
+    const data=faded.data;
+    const left=Math.max(0,Math.floor(Math.min(...session.region.map(p=>p.x))*w));
+    const right=Math.min(w,Math.ceil(Math.max(...session.region.map(p=>p.x))*w));
+    const top=Math.max(0,Math.floor(Math.min(...session.region.map(p=>p.y))*h));
+    const bottom=Math.min(h,Math.ceil(Math.max(...session.region.map(p=>p.y))*h));
+    for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+      const i=(y*w+x)*4;
+      if(!data[i+3]&&!particles[i+3])continue;
+      const along=((x/w-start.x)*direction.x+(y/h-start.y)*direction.y)/length;
+      const texture=fragmentNoise(x/w*34,y/h*34)*.15;
+      const mix=fragmentSmooth(.12,1,along+texture)*amount*target[i+3]/255;
+      const drop=particles[i+3]/255,base=data[i+3]/255*(1-drop);
+      const alpha=base+drop;
+      for(let c=0;c<3;c++){
+        const color=(data[i+c]*base+particles[i+c]*drop)/alpha;
+        data[i+c]=color+(target[i+c]-color)*mix;
+      }
+      data[i+3]=255*alpha*(1-mix*.78);
+    }
+    wetCtx.putImageData(faded,0,0);
+    ctx.save();ctx.clip(region);ctx.clearRect(0,0,w,h);ctx.drawImage(wet,0,0);ctx.restore();
+    return out;
+  }
+
   function renderFragmentsUnclipped(source,session,w,h,layers,preview){
     const out=canvas(w,h),ctx=out.getContext('2d');
     ctx.drawImage(source,0,0,w,h);
@@ -17152,11 +17194,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     return false;
   }
+  function flowTargets(){
+    return pngBase?[pngBase,...pngLayers.slice(0,Math.max(0,studyIndex))].filter(entry=>entry.visible):[];
+  }
+  function syncFlowTarget(){
+    const select=$('bgFlowTarget'),previous=select.selectedOptions[0]?.layer;
+    const entries=flowTargets().reverse();
+    select.replaceChildren(...entries.map((entry,i)=>{
+      const option=new Option(entry.name,String(i));option.layer=entry;return option;
+    }));
+    const index=entries.indexOf(previous);
+    if(index>=0)select.selectedIndex=index;
+  }
+  $('bgFlowTarget').addEventListener('change',()=>startFragment());
   function syncFragment(){
     const active=!!fragmentValid();
     if(!active)fragmentSession=fragmentGesture=null;
     const session=fragmentSession,mode=$('bgFragmentMode').value;
-    const growth=mode==='growth',pickedColor=mode==='pickedColor';
+    const growth=mode==='growth',pickedColor=mode==='pickedColor',flow=mode==='layerFlow';
+    $('bgFlowTargetRow').hidden=!flow;
+    if(flow)syncFlowTarget();
+    $('bgFlowTarget').disabled=busy;
     $('bgFragmentColorOptions').hidden=!pickedColor;
     $('bgGrowthOptions').hidden=!growth;
     const pigmentLook=mode==='pigmentLook',manualPigment=mode==='pigmentLine';
@@ -17173,11 +17231,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgPigmentFinish').options[0].textContent=manualPigment?'Zerfließen':'Sprenkel';
     $('bgPigmentColorsRow').hidden=!pigmentLook;
     $('bgPigmentLook').disabled=busy||!pngBase;
-    $('bgFragmentTargetRow').hidden=growth;
-    const marked=!growth&&$('bgFragmentTarget').value==='marked';
+    $('bgFragmentTargetRow').hidden=growth||flow;
+    const marked=!growth&&!flow&&$('bgFragmentTarget').value==='marked';
     $('bgFragmentTargets').hidden=!marked;
     $('bgFragmentTargets').disabled=busy;
-    $('bgFragmentShapeRow').hidden=organicFragmentMode(mode)||pickedColor||pigmentLook;
+    $('bgFragmentShapeRow').hidden=flow||organicFragmentMode(mode)||pickedColor||pigmentLook;
     $('bgFragmentColorShapeRow').hidden=!pickedColor;
     const dust=mode==='dust'||pickedColor&&$('bgFragmentColorShape').value==='dust';
     $('bgDustDensityRow').hidden=!dust;
@@ -17194,20 +17252,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgPigmentDirectionClear').disabled=busy;
     $('bgFragmentAmountLabel').textContent=mode==='pigmentLine'||growth||pickedColor||pigmentLook?'Stärke':'Zerfall';
     $('bgFragmentSeparateLabel').textContent=mode==='pigmentLine'?'Farbschleier als eigene Ebene':'Teilchen als eigene Ebene';
-    $('bgFragmentPoint').parentElement.hidden=mode==='pigmentLine'||growth||pigmentLook;
+    $('bgFragmentPoint').parentElement.hidden=flow||mode==='pigmentLine'||growth||pigmentLook;
     $('bgFragmentPoint').disabled=busy||!pngBase;
     $('bgFragmentPoint').textContent=pickedColor?(fragmentGesture?.kind==='colorPoint'?'Farbauswahl abbrechen':session?.colorPoint?'Andere Farbe antippen':'Farbe antippen'):fragmentGesture?.kind==='start'?'Punktwahl abbrechen':session?.start?'Startpunkt ändern':'Startpunkt setzen';
     $('bgFragmentPointClear').hidden=pickedColor||!session?.start;
-    $('bgFragmentSeparateRow').hidden=growth||!fragmentCanSeparate(mode);
-    $('bgFragmentApply').textContent=growth?'Struktur als Ebene übernehmen':fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
-    $('bgFragmentSizeLabel').textContent=oil?'Strichgröße':growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||dust?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
-    $('bgFragmentStart').disabled=busy||!pngBase||(growth&&studyIndex<0)||(marked&&!markedFragmentEntries().length);
+    $('bgFragmentSeparateRow').hidden=growth||flow||!fragmentCanSeparate(mode);
+    $('bgFragmentApply').textContent=flow?'Übergang als Ebene übernehmen':growth?'Struktur als Ebene übernehmen':fragmentCanSeparate(mode)&&$('bgFragmentSeparate').checked?'Als Ebenen übernehmen':'Als Ebene übernehmen';
+    $('bgFragmentSizeLabel').textContent=flow?'Tropfengröße':oil?'Strichgröße':growth?'Reichweite':mode==='pigmentLine'?'Breite':pigmentLook||dust?'Körnung':mode==='soak'?'Ausbreitung':mode==='water'?'Pigmentflecken':mode==='rain'?'Tropfengröße':'Stückgröße';
+    $('bgFragmentStart').disabled=busy||!pngBase||(flow&&(studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length))||(growth&&studyIndex<0)||(marked&&!markedFragmentEntries().length);
     $('bgFragmentCancel').disabled=!active||busy;
-    $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(session.target==='lasso'&&!session.region.length)||(pickedColor&&!session.colorPoint)||(mode==='pigmentLine'&&!session.pigmentPaths.length)||(growth&&session.growthMode!=='auto'&&!session.growthPath.length);
+    $('bgFragmentApply').disabled=!active||busy||!Number($('bgFragmentAmount').value)||(flow&&!session.flowLine)||(session.target==='lasso'&&!session.region.length)||(pickedColor&&!session.colorPoint)||(mode==='pigmentLine'&&!session.pigmentPaths.length)||(growth&&session.growthMode!=='auto'&&!session.growthPath.length);
     $('bgFragmentNextColor').hidden=!pickedColor||marked;
     $('bgFragmentNextColor').disabled=$('bgFragmentApply').disabled;
     $('bgFragmentGesture').hidden=!active||pigmentLook&&session.target!=='lasso'||(pickedColor&&!session?.colorPoint)||(growth&&session.growthMode==='auto')||(session.mode==='flake'||session.mode==='rain'||session.mode==='soak')&&session.target!=='lasso';
-    $('bgFragmentGesture').textContent=fragmentGesture?(fragmentGesture.kind==='pigmentLine'?'Zeichnen beenden':'Zeichnen abbrechen'):growth?(session?.growthMode==='point'?'Startpunkt antippen':'Linie zeichnen'):session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':session?.mode==='pigmentLine'?(session.pigmentPaths.length?'Weitere Linie zeichnen':'Linie zeichnen'):['wind','dust','water','pickedColor'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
+    $('bgFragmentGesture').textContent=fragmentGesture?(fragmentGesture.kind==='pigmentLine'?'Zeichnen beenden':'Zeichnen abbrechen'):growth?(session?.growthMode==='point'?'Startpunkt antippen':'Linie zeichnen'):session?.target==='lasso'&&!session.region.length?'Lasso zeichnen':flow?'Fließrichtung wischen':session?.mode==='pigmentLine'?(session.pigmentPaths.length?'Weitere Linie zeichnen':'Linie zeichnen'):['wind','dust','water','pickedColor'].includes(session?.mode)?'Richtung wischen':session?.mode==='burst'?'Ausgangspunkt antippen':'Lasso neu zeichnen';
   }
   function usesFastWindPreview(session){
     return session?.mode==='wind'&&$('bgFragmentShape').value!=='line';
@@ -17263,7 +17321,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function startFragment(regionToKeep=null){
     if(busy||!pngMode||!pngBase)return;
     const previous=fragmentValid()?fragmentSession:null;
-    const mode=$('bgFragmentMode').value,target=mode==='growth'?'layer':$('bgFragmentTarget').value;
+    const mode=$('bgFragmentMode').value,target=mode==='layerFlow'?'lasso':mode==='growth'?'layer':$('bgFragmentTarget').value;
     const entry=selectedStudyLayer(),index=studyIndex,{width,height}=pngFrame();
     const growth=mode==='growth';
     if(growth&&(index<0||!entry?.visible)){
@@ -17271,7 +17329,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       $('bgFragmentInfo').textContent='Wähle ein sichtbares Motiv mit einer Bildebene darunter.';
       queueFragment();return;
     }
-    const backdrop=growth?growthBackdrop(index,width,height):null;
+    const flow=mode==='layerFlow';
+    if(flow)syncFlowTarget();
+    const flowTarget=flow?$('bgFlowTarget').selectedOptions[0]?.layer:null;
+    if(flow&&(index<0||!entry?.visible||!flowTarget)){
+      fragmentSession=fragmentGesture=null;
+      $('bgFragmentInfo').textContent='Wähle ein sichtbares Motiv mit einem sichtbaren Gemälde darunter.';
+      queueFragment();return;
+    }
+    if(flow)soloLayer.checked=paintSequence.checked=false;
+    const backdrop=flow?fullStudyLayer(flowTarget,flowTarget===pngBase?-1:pngLayers.indexOf(flowTarget)):
+      growth?growthBackdrop(index,width,height):null;
     if(growth&&!fragmentLayerHasPixels(backdrop)){
       fragmentSession=fragmentGesture=null;
       $('bgFragmentInfo').textContent='Blende eine Bildebene unter dem Motiv ein.';
@@ -17305,12 +17373,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     if(target==='whole')clipToLayerImageEdge(source.getContext('2d'),width,height);
     const growthMode=$('bgGrowthMode').value;
-    fragmentSession={base:pngBase,entry,index,target,mode,source,parts,backdrop,growthMode,
+    fragmentSession={base:pngBase,entry,index,target,mode,source,parts,backdrop,growthMode,flowLine:previous?.mode===mode?previous.flowLine:null,
       colorPoint:null,colorMask:null,growthInner:$('bgGrowthInner').checked,growthPath:previous?.growthMode===growthMode?previous.growthPath??[]:[],
       bounds:fragmentBounds(source),oilGuides:mode==='pigmentLook'&&previous?.mode===mode?previous.oilGuides??[]:[],pigmentPaths:previous?.target===target?previous.pigmentPaths:[],
       pigmentDirection:previous?.pigmentDirection??null,start:previous?.start??null,origin:previous?.origin??{x:.5,y:.5},
       direction:previous?.mode===mode?previous.direction:mode==='water'?{x:.22,y:.976}:{x:1,y:0},region:target==='lasso'?regionToKeep??previous?.region??[]:[]};
-    if(mode!=='pigmentLook')setFragmentPieces(fragmentSession,usesFastWindPreview(fragmentSession));
+    if(mode!=='pigmentLook'&&!flow)setFragmentPieces(fragmentSession,usesFastWindPreview(fragmentSession));
     fragmentGesture=null;
     if(growth&&growthMode!=='auto'&&!fragmentSession.growthPath.length||target==='lasso'&&!fragmentSession.region.length||mode==='pigmentLine'&&!fragmentSession.pigmentPaths.length||mode==='pickedColor')armFragment();
     else $('bgFragmentInfo').textContent=growth?'Struktur der sichtbaren Ebenen darunter wächst über die Motivkante hinein.':mode==='soak'?'Pigmente breiten sich weich nach außen und oben aus.':mode==='pigmentLook'?'Wähle Bildfarben und Auftrag. Beim Ölpinsel kannst du den Pinsel direkt in der Vorschau wechseln und den Bereich mit dem Lasso eingrenzen.':'Mit „Zerfall“ die Vorschau verändern.';
@@ -17321,7 +17389,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(fragmentGesture){fragmentGesture=null;syncFragment();render();return;}
     stopFxTools();pngMoveMode=false;
     const s=fragmentSession;
-    const kind=s.mode==='growth'?(s.growthMode==='point'?'growthPoint':'growthLine'):s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain'||s.mode==='soak'||s.mode==='pigmentLook')?'lasso':s.mode==='pigmentLine'?'pigmentLine':s.mode==='pickedColor'?(s.colorPoint?'wind':'colorPoint'):s.mode==='dust'||s.mode==='water'?'wind':s.mode;
+    const kind=s.mode==='growth'?(s.growthMode==='point'?'growthPoint':'growthLine'):s.target==='lasso'&&(!s.region.length||s.mode==='flake'||s.mode==='rain'||s.mode==='soak'||s.mode==='pigmentLook')?'lasso':s.mode==='pigmentLine'?'pigmentLine':s.mode==='pickedColor'?(s.colorPoint?'wind':'colorPoint'):s.mode==='dust'||s.mode==='water'||s.mode==='layerFlow'?'wind':s.mode;
     fragmentGesture={kind,path:[]};
     $('bgFragmentInfo').textContent=kind==='lasso'?'Mit Finger oder Pencil umranden. Loslassen schließt die Auswahl.':kind==='wind'?'Auf dem Bild in die gewünschte Richtung wischen.':kind==='pigmentLine'?$('bgPigmentFinish').value==='oil'?'Führe Finger oder Pencil in der gewünschten Strichrichtung.':'Zeichne Linien an den Stellen, die zerfließen sollen.':kind==='growthPoint'?'Tippe nahe an der gewünschten Motivkante.':kind==='growthLine'?'Zeichne entlang der gewünschten Motivkante.':kind==='colorPoint'?'Tippe mit Finger oder Pencil auf die Farbe im Bild.':'Auf den Ausgangspunkt im Bild tippen.';
     syncFragment();
@@ -17385,7 +17453,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         if(kind==='pigmentDirection'){
           if(d>Math.max(3,Math.min(s.source.width,s.source.height)*.008))s.pigmentDirection={x:dx/d,y:dy/d};
           if(resumeDrawing)fragmentGesture={kind:'pigmentLine',path:[]};
-        }else if(d>3)s.direction={x:dx/d,y:dy/d};
+        }else if(d>3){
+          s.direction={x:dx/d,y:dy/d};
+          if(s.mode==='layerFlow')s.flowLine=[a,b];
+        }
       }
     }
     if(s?.mode==='pickedColor'){
@@ -17396,6 +17467,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       queueFragment();
       return;
+    }
+    if(s?.mode==='layerFlow'){
+      if(kind==='lasso'&&s.region.length)armFragment();
+      $('bgFragmentInfo').textContent=s.flowLine?'Stärke und Tropfengröße einstellen.':'Wische vom Motiv in Richtung Gemälde.';
+      queueFragment();return;
     }
     $('bgFragmentInfo').textContent=s?.mode==='growth'?(s.growthPath.length?'Verlauf gesetzt. Stelle Reichweite und Stärke ein.':'Lege den gewünschten Verlauf auf dem Bild fest.'):kind==='pigmentDirection'&&s?.pigmentDirection?'Richtung gesetzt. Alle Linien verteilen Pigment in diese Richtung.':s?.mode==='pigmentLine'?(s.pigmentPaths.length===1?'1 Linie. Zeichne weitere Linien oder passe Breite und Stärke an.':s.pigmentPaths.length?s.pigmentPaths.length+' Linien. Du kannst direkt weiterzeichnen.':'Zeichne eine Linie auf dem Bild.'):s?.mode==='pigmentLook'?'Lasso gesetzt. Passe Strichgröße und Stärke an.':s?.start?'Startpunkt gesetzt. „Zerfall“ lässt den Effekt von dort weiterlaufen.':'Mit „Zerfall“ die Vorschau verändern.';
     queueFragment();
@@ -17614,7 +17690,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       const sourceName=s.target==='whole'?'Ganzes Bild':s.entry.name.replace(/^Motivrest · Farbe fragmentieren · /,'');
       const name=(s.mode==='pigmentLook'||s.mode==='pigmentLine')&&$('bgPigmentFinish').value==='oil'?'Ölpinsel · '+sourceName:s.mode==='pigmentLook'?'Pigment-Look':$('bgFragmentMode').selectedOptions[0].textContent+' · '+sourceName;
-      const separated=nextColor||fragmentCanSeparate(s.mode)&&$('bgFragmentSeparate').checked?{}:null;
+      const separated=s.mode!=='layerFlow'&&(nextColor||fragmentCanSeparate(s.mode)&&$('bgFragmentSeparate').checked)?{}:null;
+      if(s.mode==='layerFlow'&&!s.flowLine)return;
       const rest=renderFragments(s.source,s,width,height,separated);
       const particles=separated?.particles;
       const hasParticles=fragmentLayerHasPixels(particles);
@@ -17655,8 +17732,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   // Malwerkzeuge arbeiten in Bildkoordinaten, Schabespuren in lokalen Ebenenkoordinaten.
   const paintModes={
-    surround:{width:60,amount:100,label:'Deckkraft',fine:true,
-      help:'Auf der gewünschten Farbe ansetzen und ziehen. Jeder Strich behält seine Startfarbe bis zum Abheben. Mit „Bereich schützen“ ein Motiv oder einen Streifen um eine Kante umzeichnen. Türkise Bereiche werden ausgespart.'},
     pull:{width:44,amount:72,label:'Farbmitnahme',styles:[['soft','Weich'],['comb','Kämmen']],
       help:'In einer Farbe ansetzen und in die nächste ziehen. Hohe Farbmitnahme trägt die Startfarbe weiter.'},
     spray:{width:13,amount:70,label:'Menge',styles:[['mist','Feiner Nebel'],['flick','Pinselspritzer'],['wet','Nasse Kleckse']],
@@ -17686,21 +17761,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   const isPaintMask=mode=>mode==='scrape'||mode==='paletteScrape';
   let paintSession=null, paintStroke=null, paintArmed=false, paintPicking=false, paintRenderFrame=0;
-  let paintModeKey='pull',drawingProtection=false;
-  $('bgSoft').oninput=()=>$('bgSoftVal').textContent=$('bgSoft').value+' %';
-  $('bgProtect').onclick=()=>{
-    if(drawingProtection){pausePaint();return;}
-    if(!paintArmed)openPaintInput(false);
-    drawingProtection=paintArmed;
-    syncPaint();
-    if(drawingProtection)paintMessage('Bereich umzeichnen und loslassen. Danach kannst du direkt malen.');
-  };
-  $('bgUnprotect').onclick=()=>{
-    if(validPaint())paintSession.areas=[];
-    drawingProtection=false;
-    syncPaint();queuePaint();
-    paintMessage(paintModes.surround.help);
-  };
+  let paintModeKey='pull';
   const paintSettings={};
   function validPaint(){
     const s=paintSession;
@@ -17716,10 +17777,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function syncPaint(){
     const mode=$('bgPaintMode').value,info=paintModes[mode],hasColor=mode==='spray'||info.color;
     const hasDraft=validPaint()&&paintSession.strokes.length>0;
-    $('bgSurround').hidden=mode!=='surround';
-    $('bgProtect').disabled=busy||!!paintStroke||!pngBase;
-    $('bgProtect').textContent=drawingProtection?'Umzeichnen abbrechen':'Bereich schützen';
-    $('bgUnprotect').disabled=busy||!!paintStroke||!paintSession?.areas?.length;
     $('bgPaintMode').disabled=busy||hasDraft||!!paintStroke;
     $('bgPaintStyleRow').hidden=!info.styles;
     $('bgPaintStyleLabel').textContent=mode==='spray'?'Spritzart':'Pinselspitze';
@@ -17769,7 +17826,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   });
   function pausePaint(){
     const active=!!paintStroke||paintArmed||paintPicking;
-    drawingProtection=false;paintStroke=null;paintArmed=paintPicking=false;
+    paintStroke=null;paintArmed=paintPicking=false;
     syncPaint();
     if(active)queuePaint();
   }
@@ -17812,7 +17869,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function makePaintSession(mode){
     const frame=pngFrame(),entry=selectedStudyLayer(),scratch=isPaintMask(mode);
     const width=scratch?entry.image.width:frame.width,height=scratch?entry.image.height:frame.height;
-    const scale=mode==='surround'?1:Math.min(1,1100/Math.max(frame.width,frame.height));
+    const scale=Math.min(1,1100/Math.max(frame.width,frame.height));
     const sw=Math.max(1,Math.round(frame.width*scale)),sh=Math.max(1,Math.round(frame.height*scale));
     const source=scratch?null:composePngLayers(sw,sh,false);
     return {base:pngBase,entry,mode,frame,source,originalMask:entry?.softMask,
@@ -17847,10 +17904,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!validPaint())paintSession=makePaintSession(mode);
     const s=paintSession,first=paintPoint(p,event,s);
     if(!first||first.x<0||first.y<0||first.x>=s.work.width||first.y>=s.work.height)return true;
-    if(drawingProtection&&mode==='surround'){
-      paintStroke={protect:true,points:[first]};
-      syncPaint();queuePaint();return true;
-    }
     const localScale=isPaintMask(mode)?layerGeometry(s.entry,studyIndex).scale:1;
     beginPaintMark(s,first,localScale);
     return true;
@@ -17860,22 +17913,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const ctx=s.live.getContext('2d');ctx.clearRect(0,0,s.live.width,s.live.height);
     const options={mode,style:$('bgPaintStyle').value,radius:Math.min(160,Number($('bgPaintWidth').value)/2/localScale),
       strength:info.fine?amount**2:amount,color:fxRgb($('bgPaintColor').value),useImage:$('bgPaintSample').checked||mode==='edge'||mode==='print'};
-    if(mode==='surround'){
-      options.areas=s.areas||[];
-      // Sample one project pixel, including earlier strokes, once per pointer down.
-      const x=Math.floor(first.x),y=Math.floor(first.y);
-      const pixel=canvas(1,1).getContext('2d');
-      pixel.drawImage(s.source,x,y,1,1,0,0,1,1);
-      pixel.drawImage(s.work,x,y,1,1,0,0,1,1);
-      options.startColor=pixel.getImageData(0,0,1,1).data;
-      if(!options.startColor[3]){
-        paintMessage('Der Startpunkt ist transparent. Auf einer sichtbaren Farbe ansetzen.');
-        return;
-      }
-      paintMessage(paintModes.surround.help);
-      options.soft=Number($('bgSoft').value)/100;
-    }
-    const seed=Math.floor(Math.random()*4294967296),sample=mode==='surround'?null:paintSampler(s,mode==='pull');
+    const seed=Math.floor(Math.random()*4294967296),sample=paintSampler(s,mode==='pull');
     paintStroke={options,seed,points:[first],engine:window.AtelierPaint.newStroke(ctx,options,sample,first,seed)};
     syncPaint();
   }
@@ -17909,20 +17947,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const q=paintPoint(p,event,paintSession);
     if(!q)return;
     paintStroke.points.push(q);
-    paintStroke.engine?.move(q);
+    paintStroke.engine.move(q);
     queuePaint();
   }
   function endPaintStroke(commit){
     if(!paintStroke)return;
     const {engine,...stroke}=paintStroke;
     paintStroke=null;
-    if(stroke.protect){
-      if(commit&&validPaint()&&stroke.points.length>=3){
-        paintSession.areas=[...(paintSession.areas||[]),stroke.points];
-        drawingProtection=false;
-        paintMessage(paintModes.surround.help);
-      }
-    }else if(commit&&validPaint()&&engine.finish()){
+    if(commit&&validPaint()&&engine.finish()){
       const s=paintSession;
       s.work.getContext('2d').drawImage(s.live,0,0);
       s.strokes.push(stroke);
@@ -17938,7 +17970,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     s.strokes=[];
     for(const stroke of keep){
       live.clearRect(0,0,s.live.width,s.live.height);
-      const engine=window.AtelierPaint.newStroke(live,stroke.options,s.mode==='surround'?null:paintSampler(s,s.mode==='pull'),stroke.points[0],stroke.seed);
+      const engine=window.AtelierPaint.newStroke(live,stroke.options,paintSampler(s,s.mode==='pull'),stroke.points[0],stroke.seed);
       for(const q of stroke.points.slice(1))engine.move(q);
       if(engine.finish())ctx.drawImage(s.live,0,0);
       s.strokes.push(stroke);
@@ -17989,20 +18021,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const w=v.scene.width*drawScale,h=v.scene.height*drawScale;
     if(s){
       screenCtx.drawImage(s.work,drawX,drawY,w,h);
-      if(paintStroke&&!paintStroke.protect)screenCtx.drawImage(s.live,drawX,drawY,w,h);
-    }
-    if(draft.mode==='surround'){
-      screenCtx.save();
-      screenCtx.strokeStyle='#00bcb8';screenCtx.lineWidth=1.5;
-      screenCtx.fillStyle='rgba(0,190,185,.19)';
-      const areas=[...(draft.areas||[])];
-      if(paintStroke?.protect)areas.push(paintStroke.points);
-      for(const area of areas){
-        screenCtx.beginPath();
-        for(const point of area)screenCtx.lineTo(drawX+point.x*w/draft.frame.width,drawY+point.y*h/draft.frame.height);
-        screenCtx.closePath();screenCtx.fill('evenodd');screenCtx.stroke();
-      }
-      screenCtx.restore();
+      if(paintStroke)screenCtx.drawImage(s.live,drawX,drawY,w,h);
     }
     draft.suggestions?.forEach((point,index)=>{
       if(draft.strokes.some(stroke=>stroke.points[0]===point))return;
@@ -22127,11 +22146,11 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
       ["Doppelbelichtung, Struktur und überlagerte Farbebenen", "Kreativstudio → Bildaufbau", "Strukturtextur Doppelbelichtung Motivmaske versetzte Farbebenen", ["Bei der Doppelbelichtung lädst du ein zweites Bild, richtest es auf dem Motiv aus und regelst die Überlagerung. Transparente Bereiche der Motivform bleiben frei. Die Übernahme ergibt eine eigene Ebene. Mit „Farbebenen auseinanderziehen“ lassen sich markierte Farbebenen als versetzte Kopien anordnen."]],
       ["Digitale Lasuren, Licht und gemeinsame Stimmung", "Kreativstudio → Farben & Licht", "Goldocker Siena Umbra Bernsteinlicht Reflexe Lichtsaum warm kalt", ["Wähle eine Ebene und stelle Lasur-Preset und Lasurstärke ein. Lichter und Schatten können getrennt gefärbt werden. Für eine gemeinsame Stimmung wende die Farbwirkung gezielt auf alle Ebenen an. „Gemeinsames Licht“ stimmt die Lichtseite der Motive mit dem Hintergrund ab. Wähle Richtung, Lichtfarbe, Tiefe der Schatten und Lichtsaum."]],
+      ["Ins Gemälde verlaufen", "Kreativstudio → Bildaufbau → Fragmentieren", "Übergang Ebenen Lasso Tropfen Farbangleichung", ["Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Stelle Zerfall, Tropfengröße und Verschiebung ein und übernimm den Übergang als Ebene."]],
       ["Fragmentieren mit Wind, Wasser oder Pigmentstaub", "Kreativstudio → Bildaufbau → Fragmentieren", "Zerfall Sprengung Abblättern Fetzen Schollen Partikel Startpunkt", ["Wähle gewählte Ebene, markierte Ebenen oder ganzes Bild. Entscheide dich für Wind, Sprengung, Abblättern, Wasser oder Pigmentstaub und stelle Zerfall, Stückgröße, Verschiebung und Richtung ein. Mit Startpunkt oder Linie begrenzt du, wo sich der Effekt zuerst zeigt. Nutze die Vorschau und übernimm den gewünschten Stand. Wenn du Teilchen separat weiterbearbeiten willst, wähle die getrennte Übernahme für Teilchen und Motivrest."]],
       ["Einzelne Farben in Pigment zerfließen lassen", "Kreativstudio → Fragmentieren → Farbe fragmentieren", "Pigment Staub Körnung Ölpinsel Farbähnlichkeit", ["Tippe die Motivfarbe an und regle Farbähnlichkeit und Stärke. Wähle feine Linien, Fetzen, Verwischen oder Staub. Zeichne mehrere Linien oder wische eine gemeinsame Richtung. „Übernehmen & nächste Farbe“ eignet sich für mehrere Farben nacheinander. „Pigment-Look automatisch“ bietet eine bildweite Fassung nach Bildfarben."]],
       ["Kontur auflösen und Motiv mit Umgebung verbinden", "Kreativstudio → Konturen auflösen / Farbe im Motiv auflösen", "Innenlöcher Außenkante Startpunkt Farbkanten", ["Wähle Außenkonturen, Innenlöcher oder zusätzlich markante Farbkanten. Stelle Breite und Stärke ein. Ein Startpunkt begrenzt die Wirkung lokal. „Mit Hintergrund verschmelzen“ erzeugt weichere Transparenz an Fragmenträndern. Bei „Farbe im Motiv auflösen“ bestimmst du mit der Pipette, welche Motivfarbe durchscheinend werden soll."]],
       ["Regen, Schnee, Nebel und nasse Scheibe", "Kreativstudio → Regen, Schnee, Nebel & Fensterscheibe", "Starkregen Schneesturm Flocken Beschlag Tropfen Pause", ["Wähle den Effekt und stelle Dichte, Größe, Tempo und Richtung ein. Starkregen und Schneesturm haben eigene Voreinstellungen. Auf der nassen Scheibe lässt sich Beschlag getrennt von den verlaufenden Tropfen einstellen. Pausiere die Bewegung für einen bestimmten Moment. „Als Ebene übernehmen“ speichert diesen Stand. Für eine vorhandene Wetterebene kannst du die passende Aktualisierung verwenden."]],
-      ["Umgebungspinsel und geschützte Bereiche", "Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Umgebungspinsel · Startfarbe mitnehmen", "Umgebungsfarbe Abtastradius Lasso Kantenschutz", ["Bei jedem Aufsetzen übernimmt der Pinsel die sichtbare Farbe am Startpunkt für den ganzen Strich.", "Tippe auf „Bereich schützen“ und umzeichne das Motiv oder einen schmalen Bereich entlang einer Kante. Geschützte Stellen sind türkis markiert. Du kannst weitere Bereiche hinzufügen oder den Schutz aufheben."]],
       ["Gesamtbildvarianten und künstlerische Gestaltung", "Kreativstudio → Varianten / Künstlerische Gestaltung", "Kompositionsvarianten Stilisieren Retusche", ["Vergleiche Fassungen des sichtbaren Bildaufbaus mit „Kompositionsvarianten“. „Künstlerische Gestaltung“ in der Hauptansicht bietet Rezepte für Licht, Farbe und Kontrast sowie Pinsel zum Malen, Weichzeichnen und Radieren. Im Hintergrundeditor lassen sich Motiv und Hintergrund getrennt gestalten."]]
     ]],
     ["Draw Things & Fehlerbehebung", [

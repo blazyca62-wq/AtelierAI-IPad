@@ -1,10 +1,6 @@
-AtelierAI iPad 7.41 – Umgebungspinsel
+AtelierAI iPad 7.39 – Ins Gemälde verlaufen
 
-Ebenen → Kreativstudio → Malen & Farbauftrag → Mit Farben malen → Werkzeug → Umgebungspinsel · Startfarbe mitnehmen.
-Bei jedem Aufsetzen übernimmt der Pinsel die sichtbare Farbe am Startpunkt bis zum Abheben.
-Die Deckkraft startet bei 100 %.
-„Bereich schützen“ anklicken und Motiv oder Kante umzeichnen. Weitere Konturen ergänzen den Schutz. Türkis markiert die ausgesparten Stellen in der Vorschau. „Schutz aufheben“ entfernt die Markierungen.
-Pinsel einschalten, malen und als eigene transparente Ebene übernehmen. Der letzte Pinselstrich lässt sich zurücknehmen.
+Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Stelle Zerfall, Tropfengröße und Verschiebung ein und übernimm den Übergang als Ebene.
 
 AtelierAI iPad 7.38 – Muster für Gesicht und Körper verformen
 
