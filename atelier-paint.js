@@ -175,7 +175,69 @@ window.AtelierPaint = (() => {
     };
   }
 
+  function surroundStroke(ctx, options, sample, first) {
+    const {radius, strength, distance, soft, areas} = options;
+    const offsets = Array.from({length: 8}, (_, i) =>
+      [Math.cos(i * tau / 8) * distance, Math.sin(i * tau / 8) * distance]);
+    let mask;
+    if (areas.length) {
+      const canvas = document.createElement('canvas');
+      canvas.width = ctx.canvas.width;
+      canvas.height = ctx.canvas.height;
+      mask = canvas.getContext('2d', {willReadFrequently: true});
+      for (const area of areas) {
+        mask.beginPath();
+        for (const point of area) mask.lineTo(point.x, point.y);
+        mask.closePath();
+        mask.fill('evenodd');
+      }
+    }
+    let previous = first, marked = false;
+    function move(point) {
+      const start = previous;
+      previous = point;
+      const left = Math.max(0, Math.floor(Math.min(start.x, point.x) - radius));
+      const top = Math.max(0, Math.floor(Math.min(start.y, point.y) - radius));
+      const right = Math.min(ctx.canvas.width, Math.ceil(Math.max(start.x, point.x) + radius));
+      const bottom = Math.min(ctx.canvas.height, Math.ceil(Math.max(start.y, point.y) + radius));
+      const width = right - left, height = bottom - top;
+      if (width <= 0 || height <= 0 || !strength) return;
+      const pixels = ctx.getImageData(left, top, width, height);
+      const protectedPixels = mask?.getImageData(left, top, width, height).data;
+      const dx = point.x - start.x, dy = point.y - start.y;
+      const lengthSquared = dx * dx + dy * dy;
+      for (let y = top; y < bottom; y++) {
+        for (let x = left; x < right; x++) {
+          const i = ((y - top) * width + x - left) * 4;
+          if (protectedPixels?.[i + 3]) continue;
+          const vx = x + .5 - start.x, vy = y + .5 - start.y;
+          const t = lengthSquared ? bound((vx * dx + vy * dy) / lengthSquared, 0, 1) : 0;
+          const reach = 1 - Math.hypot(vx - t * dx, vy - t * dy) / radius;
+          if (reach <= 0) continue;
+          const alpha = Math.round(255 * strength * (soft ? Math.min(1, reach / soft) : 1));
+          if (alpha <= pixels.data[i + 3]) continue;
+          let red = 0, green = 0, blue = 0, weight = 0;
+          for (const [ox, oy] of offsets) {
+            const color = sample(x + .5 + ox, y + .5 + oy);
+            if (!color) continue;
+            red += color[0] * color[3];
+            green += color[1] * color[3];
+            blue += color[2] * color[3];
+            weight += color[3];
+          }
+          if (!weight) continue;
+          pixels.data.set([red / weight, green / weight, blue / weight, alpha], i);
+          marked = true;
+        }
+      }
+      ctx.putImageData(pixels, left, top);
+    }
+    move(first);
+    return {move, finish: () => marked};
+  }
+
   function newStroke(ctx, options, sample, first, seed) {
+    if (options.mode === 'surround') return surroundStroke(ctx, options, sample, first);
     const {mode, style, radius, strength, color, useImage} = options;
     const random = randomFrom(seed);
     const pull = mode === 'carry' ? directionalPull(ctx, sample, first, radius, strength, random) : null;
