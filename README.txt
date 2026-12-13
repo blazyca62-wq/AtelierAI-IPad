@@ -1,3 +1,11 @@
+AtelierAI iPad 7.46 – Kurze Erklärungen direkt am Werkzeug
+
+Die wichtigen Module beginnen mit einem Satz dazu, wofür sie gedacht sind.
+In „Farben gezielt bearbeiten“ stehen Farbtoleranz, Auswahlvorschau und
+Pinselkorrekturen zusammen unter „Ähnliche Farben und Auswahl korrigieren“.
+Im Kreativstudio, bei den Ebenen, in der Geometrie und beim Radieren geben
+kurze Hinweise den nächsten Schritt oder ein konkretes Beispiel.
+
 AtelierAI iPad 7.45 – Farben gezielt bearbeiten: neue Seitenstruktur
 
 Bild anpassen → Farben gezielt bearbeiten

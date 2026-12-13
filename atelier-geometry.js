@@ -145,6 +145,7 @@ window.AtelierGeometry = (() => {
           ? '<input type="number" data-angle-value min="-180" max="180" step="0.1" value="0" aria-label="Drehwinkel in Grad">'
           : `<output for="geometry-${id}"></output>`}</label>`).join('')}
       </div>
+      <p class="atelier-tool-hint">Drehung richtet einen schiefen Horizont auf. Mit Sturzlinien korrigierst du kippende Gebäude. Unter „Projektion &amp; Kante“ passt du ein Motiv an eine Fläche an.</p>
       <div class="geometry-options">
         <label><input type="checkbox" data-free> Linien frei verschieben</label>
         <label data-fit-option><input type="checkbox" data-fit checked> Ganzes Bild behalten</label>

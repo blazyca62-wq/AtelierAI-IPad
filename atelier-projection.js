@@ -1947,6 +1947,7 @@ window.AtelierProjection = (() => {
             <label data-shade-option><input type="checkbox" data-shade checked> Räumliches Licht</label>
             <button type="button" class="secondary" data-reset>Zurücksetzen</button>
           </div>
+          <p class="atelier-tool-hint">Fläche ist für eine ebene Form. Kugel folgt einer Rundung. Kasten und Zimmer teilen das Motiv auf mehrere Flächen. Bei „Gezeichnete Kante“ führst du das Motiv an einer eigenen Linie entlang.</p>
           <div class="geometry-options" data-reference-options hidden>
             <label>Zielebene als Vorlage <select data-reference>
               <option value="scene">Alle sichtbaren Ebenen</option>

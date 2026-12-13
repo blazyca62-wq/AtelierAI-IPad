@@ -133,11 +133,12 @@ window.AtelierColorEraser = (() => {
         <span data-swatch aria-hidden="true"></span>
         <button type="button" class="secondary" data-area aria-pressed="false">Ganze Pinselspur</button>
         <label>Pinselgröße <input data-size type="range" min="4" max="420" value="64"> <output data-size-value>64 px</output></label>
-        <label>Farbtoleranz <input data-tolerance type="range" min="1" max="100" value="23"> <output data-tolerance-value>23 %</output></label>
+        <label>Farbtoleranz <input data-tolerance aria-describedby="eraserToleranceHelp" type="range" min="1" max="100" value="23"> <output data-tolerance-value>23 %</output></label>
         <button type="button" class="secondary" data-undo disabled>Strich zurück</button>
         <button type="button" class="secondary" data-fit>Einpassen</button>
       </div>
-      <p data-status role="status">Tippe die Farbe an, die du entfernen möchtest. Zwei Finger zoomen und verschieben.</p>
+      <div class="eraser-guidance"><p class="atelier-tool-hint" id="eraserToleranceHelp">Kleine Toleranz erfasst beim Radieren vor allem die angetippte Farbe. Größere Toleranz erfasst mehr verwandte Farbtöne entlang der Pinselspur.</p>
+      <p data-status role="status">Tippe die Farbe an, die du entfernen möchtest. Zwei Finger zoomen und verschieben.</p></div>
       <div data-stage><canvas aria-label="Bild zum Farbe aufnehmen und Radieren"></canvas><canvas data-guide aria-hidden="true"></canvas></div>`;
     const get = name => dialog.querySelector('[data-' + name + ']');
     get('title').textContent = title;
@@ -316,6 +317,7 @@ document.head.insertAdjacentHTML('beforeend', `<style>
 .atelier-color-eraser input { width:clamp(72px,14vw,150px); }
 .atelier-color-eraser output { min-width:43px; }
 .atelier-color-eraser p { margin:0; font-size:14px; }
+.atelier-color-eraser #eraserToleranceHelp { color:#e0e7ed; font-size:13px; margin-bottom:3px; }
 .atelier-color-eraser [data-swatch] { width:24px; height:24px; border:1px solid #aaa; border-radius:4px; }
 .atelier-color-eraser [data-stage] { position:relative; overflow:hidden; touch-action:none; background:#454545; }
 .atelier-color-eraser canvas { position:absolute; inset:auto; top:0; left:0; width:auto; height:auto; max-width:none; max-height:none; transform-origin:0 0; pointer-events:none; }
