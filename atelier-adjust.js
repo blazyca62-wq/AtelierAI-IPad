@@ -163,26 +163,71 @@
 
   const alignment = document.createElement('dialog');
   alignment.setAttribute('aria-labelledby', 'proportionTitle');
-  alignment.style.cssText = 'box-sizing:border-box;width:min(96vw,1100px);max-width:96vw;max-height:94vh;overflow:auto;background:#fff;color:#18251e;border:1px solid #adbcb3;border-radius:12px;padding:14px';
+  alignment.id = 'proportionDialog';
   alignment.innerHTML = `
-    <h2 id="proportionTitle" style="margin:0 0 8px">Proportionen angleichen</h2>
-    <div style="display:flex;flex-wrap:wrap;gap:8px">
-      <button type="button" class="secondary" data-pick>Oilist-Bild wählen</button>
-      <input type="file" accept="image/*" hidden>
-      <button type="button" class="secondary" data-close-align>Schließen</button>
-    </div>
-    <p>Öffne in Atelier das Original. Wenn beide Bilder denselben Ausschnitt zeigen, kannst du direkt das Seitenverhältnis angleichen. Bei Versatz tippe in beiden Bildern dieselben drei Punkte in derselben Reihenfolge an, zum Beispiel beide Pupillen und die Nasenspitze.</p>
-    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+    <style>
+      #proportionDialog {
+        box-sizing: border-box;
+        width: min(96vw, 1100px);
+        max-height: 92vh;
+        overflow: auto;
+        padding: 0;
+        background: #fff;
+        color: #18251e;
+        border: 1px solid #adbcb3;
+        border-radius: 12px;
+      }
+      #proportionDialog::backdrop { background: #17231fb3; }
+      #proportionDialog header { position: sticky; top: 0; z-index: 1; background: #fff; padding: 12px; }
+      #proportionDialog h2 { margin: 0 0 8px; }
+      #proportionDialog p { margin: 6px 0 0; }
+      #proportionDialog .proportion-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+      #proportionDialog .proportion-actions button { min-height: 44px; margin: 0; }
+      #proportionDialog .proportion-controls { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+      #proportionDialog label { flex: 1 1 190px; }
+      #proportionDialog input[type=range] { width: 100%; }
+      #proportionDialog .proportion-images {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+        padding: 0 12px 12px;
+      }
+      #proportionDialog canvas {
+        position: static;
+        inset: auto;
+        display: block;
+        width: auto;
+        height: auto;
+        max-width: 100%;
+        max-height: 50vh;
+        touch-action: manipulation;
+        background: #c6ccc9;
+      }
+    </style>
+    <header>
+      <h2 id="proportionTitle">Größe und Proportionen angleichen</h2>
+      <div class="proportion-actions">
+        <button type="button" class="secondary" data-pick>Oilist-Bild wählen</button>
+        <input type="file" accept="image/*" hidden>
+        <button type="button" class="secondary" data-preview-align>Vorschau</button>
+        <button type="button" class="secondary" data-undo-align>Letzten Punkt löschen</button>
+        <button type="button" data-save-align>Als Ebene übernehmen</button>
+        <button type="button" class="secondary" data-close-align>Schließen</button>
+      </div>
+      <div class="proportion-controls">
+        <label data-size-label hidden>Motivgröße <output>100 %</output>
+          <input type="range" min="25" max="200" value="100" data-motif-size>
+        </label>
+        <label data-opacity-label hidden>Original einblenden
+          <input type="range" min="0" max="100" value="35" data-align-opacity>
+        </label>
+      </div>
+      <p role="status"></p>
+    </header>
+    <div class="proportion-images">
       <div>Vorlage<canvas aria-label="Vorlage für drei Passpunkte"></canvas></div>
       <div><span data-image-label>Oilist</span><canvas aria-label="Oilist-Bild für drei Passpunkte und Vorschau"></canvas></div>
-    </div>
-    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
-      <button type="button" class="secondary" data-undo-align>Letzten Punkt löschen</button>
-      <button type="button" class="secondary" data-preview-align>Vorschau</button>
-      <label data-opacity-label hidden>Original einblenden <input type="range" min="0" max="100" value="35"></label>
-      <button type="button" data-save-align>Als Ebene übernehmen</button>
-    </div>
-    <p role="status" style="margin:6px 0 0"></p>`;
+    </div>`;
   document.body.append(alignment);
 
   const alignEl = selector => alignment.querySelector(selector);
@@ -191,16 +236,120 @@
   const alignmentStatus = alignEl('[role=status]');
   const alignmentSave = alignEl('[data-save-align]');
   const alignmentPreview = alignEl('[data-preview-align]');
-  const alignmentOpacity = alignEl('input[type=range]');
+  const alignmentOpacity = alignEl('[data-align-opacity]');
+  const alignmentSize = alignEl('[data-motif-size]');
   const alignmentUndo = alignEl('[data-undo-align]');
   const points = [[], []];
   const taps = [];
-  let alignmentSource, oilist, showingAlignment = false, alignmentBusy = false, alignmentJob = 0;
+  let alignmentSource, oilist, automaticAlignment, showingAlignment = false, alignmentBusy = false, alignmentJob = 0;
+
+  // Compare coarse contours in normalized coordinates so different pixel sizes are comparable.
+  const contourSize = 48;
+  function alignmentContours(image) {
+    const canvas = document.createElement('canvas');
+    const size = canvas.width = canvas.height = contourSize;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.fillStyle = '#888';
+    ctx.fillRect(0, 0, size, size);
+    ctx.drawImage(image, 0, 0, size, size);
+    const pixels = ctx.getImageData(0, 0, size, size).data;
+    const gray = Float32Array.from({ length: size * size }, (_, i) =>
+      luma(pixels[4 * i], pixels[4 * i + 1], pixels[4 * i + 2]));
+    const contours = new Float32Array(size * size * 2);
+    for (let y = 2; y < size - 2; y++) {
+      for (let x = 2; x < size - 2; x++) {
+        const i = y * size + x;
+        let gx = 0, gy = 0;
+        for (let step = -1; step <= 1; step++) {
+          gx += gray[i + step * size + 2] - gray[i + step * size - 2];
+          gy += gray[i + 2 * size + step] - gray[i - 2 * size + step];
+        }
+        const weight = 1 / Math.sqrt(30 + Math.hypot(gx, gy));
+        contours[2 * i] = gx * weight;
+        contours[2 * i + 1] = gy * weight;
+      }
+    }
+    return contours;
+  }
+
+  function findAlignment(reference, comparison) {
+    const size = contourSize;
+    function score([sx, sy, dx, dy]) {
+      let dot = 0, refEnergy = 0, cmpEnergy = 0;
+      for (let y = 3; y < size - 3; y++) {
+        const py = Math.round((y - size / 2 - dy) / sy + size / 2);
+        for (let x = 3; x < size - 3; x++) {
+          const i = 2 * (y * size + x);
+          const ax = reference[i], ay = reference[i + 1];
+          refEnergy += ax * ax + ay * ay;
+          const px = Math.round((x - size / 2 - dx) / sx + size / 2);
+          if (px < 2 || px >= size - 2 || py < 2 || py >= size - 2) continue;
+          const j = 2 * (py * size + px);
+          const bx = comparison[j], by = comparison[j + 1];
+          dot += ax * bx + ay * by;
+          cmpEnergy += bx * bx + by * by;
+        }
+      }
+      return dot / (Math.sqrt(refEnergy * cmpEnergy) || 1);
+    }
+
+    let best = [1, 1, 0, 0];
+    const baseline = score(best);
+    let quality = baseline;
+    function consider(candidate) {
+      const match = score(candidate);
+      if (match <= quality) return;
+      quality = match;
+      best = candidate;
+    }
+    for (const sx of [0.7, 0.85, 1, 1.15, 1.3]) {
+      for (const sy of [0.7, 0.85, 1, 1.15, 1.3]) {
+        for (const dx of [-8, -4, 0, 4, 8]) {
+          for (const dy of [-8, -4, 0, 4, 8]) consider([sx, sy, dx, dy]);
+        }
+      }
+    }
+    for (const [scaleStep, shiftStep] of [[0.065, 2], [0.032, 1], [0.016, 0.5]]) {
+      const center = best;
+      for (const sx of [-1, 0, 1]) {
+        for (const sy of [-1, 0, 1]) {
+          for (const dx of [-1, 0, 1]) {
+            for (const dy of [-1, 0, 1]) {
+              consider([center[0] + sx * scaleStep, center[1] + sy * scaleStep,
+                center[2] + dx * shiftStep, center[3] + dy * shiftStep]);
+            }
+          }
+        }
+      }
+    }
+    if (quality < 0.55 || quality - baseline < 0.09) return { matrix: [1, 0, 0, 1, 0, 0], reliable: baseline >= 0.65, corrected: false };
+    const [sx, sy, dx, dy] = best;
+    return { matrix: [sx, 0, 0, sy, (1 - sx) / 2 + dx / size, (1 - sy) / 2 + dy / size], reliable: true, corrected: true };
+  }
+
+  function alignmentSummary() {
+    const aspectRatio = oilist.width * alignmentSource.height / (oilist.height * alignmentSource.width);
+    const proportions = Math.abs(Math.log(aspectRatio)) > 0.006
+      ? 'Anderes Seitenverhältnis erkannt und an die Vorlage angepasst.'
+      : 'Seitenverhältnis stimmt überein.';
+    const motif = automaticAlignment.corrected ? 'Motivgröße und Position automatisch abgeglichen.'
+      : automaticAlignment.reliable ? 'Die Motivkonturen liegen bereits weitgehend übereinander.'
+      : 'Motivkonturen sind für die Automatik zu unterschiedlich. Bei Bedarf drei Punkte setzen.';
+    return proportions + ' ' + motif;
+  }
 
   function alignmentMatrix() {
-    if (!taps.length) return [1, 0, 0, 1, 0, 0];
-    if (points.every(list => list.length === 3)) return proportionTransform(points[1], points[0]);
-    return null;
+    const matrix = !taps.length ? automaticAlignment?.matrix
+      : points.every(list => list.length === 3) ? proportionTransform(points[1], points[0]) : null;
+    if (!matrix) return null;
+    const [a, b, c, d, x, y] = matrix;
+    const size = Number(alignmentSize.value) / 100;
+    return [
+      a * size, b * size, c * size, d * size,
+      x + (a + c) * (1 - size) / 2,
+      y + (b + d) * (1 - size) / 2
+    ];
   }
 
   function drawAlignment(canvas, matrix) {
@@ -220,6 +369,9 @@
     alignmentSave.disabled = alignmentPreview.disabled = !canApply || alignmentBusy;
     alignmentUndo.disabled = !taps.length || alignmentBusy;
     alignEl('[data-opacity-label]').hidden = !showingAlignment;
+    alignEl('[data-size-label]').hidden = !oilist;
+    alignmentSize.disabled = !canApply || alignmentBusy;
+    alignEl('[data-size-label] output').value = alignmentSize.value + ' %';
     alignmentPreview.textContent = showingAlignment ? 'Punkte bearbeiten' : 'Vorschau';
     alignEl('[data-image-label]').textContent = showingAlignment ? 'Ausgerichtetes Oilist-Bild' : 'Oilist';
     const reference = alignmentSource;
@@ -257,13 +409,13 @@
       });
     });
     alignmentStatus.textContent = !oilist ? 'Wähle das Oilist-Bild aus.'
-      : canApply ? (taps.length ? 'Drei Punktpaare gesetzt.' : 'Das Oilist-Bild wird auf die Maße der Vorlage eingepasst.')
+      : canApply ? (taps.length ? 'Drei Punktpaare gesetzt.' : showingAlignment ? alignmentSummary() : 'Tippe in beiden Bildern dieselben drei Punkte in gleicher Reihenfolge an.')
       : taps.length === 6 ? 'Wähle drei weiter auseinanderliegende Punkte in derselben Reihenfolge.'
       : `Punkte gesetzt · Vorlage ${points[0].length}/3 · Oilist ${points[1].length}/3`;
   }
 
   for (const [index, canvas] of alignmentCanvases.entries()) {
-    canvas.style.cssText = 'display:block;width:auto;height:auto;max-width:100%;max-height:48vh;touch-action:manipulation;cursor:crosshair;background:#c6ccc9';
+    canvas.style.cursor = 'crosshair';
     canvas.addEventListener('click', event => {
       if (!oilist || alignmentBusy || showingAlignment || points[index].length === 3) return;
       const rect = canvas.getBoundingClientRect();
@@ -290,10 +442,12 @@
       image.src = url;
       await image.decode();
       if (job !== alignmentJob || !alignment.open) return;
+      automaticAlignment = findAlignment(alignmentContours(alignmentSource), alignmentContours(image));
       oilist = image;
+      alignmentSize.value = 100;
       points.forEach(list => { list.length = 0; });
       taps.length = 0;
-      showingAlignment = false;
+      showingAlignment = true;
       renderAlignment();
     } catch {
       if (job === alignmentJob) alignmentStatus.textContent = 'Das Oilist-Bild konnte nicht geöffnet werden.';
@@ -309,12 +463,16 @@
     renderAlignment();
   });
   alignmentOpacity.addEventListener('input', renderAlignment);
+  alignmentSize.addEventListener('input', () => {
+    showingAlignment = true;
+    renderAlignment();
+  });
   alignEl('[data-close-align]').addEventListener('click', () => { if (!alignmentBusy) alignment.close(); });
   alignment.addEventListener('cancel', event => { if (alignmentBusy) event.preventDefault(); });
   alignment.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
   alignment.addEventListener('close', () => {
     alignmentJob++;
-    alignmentSource = oilist = null;
+    alignmentSource = oilist = automaticAlignment = null;
     showingAlignment = false;
     points.forEach(list => { list.length = 0; });
     taps.length = 0;
@@ -324,6 +482,7 @@
     const matrix = alignmentMatrix();
     if (alignmentBusy || !oilist || !matrix) return;
     alignmentBusy = alignmentSave.disabled = true;
+    alignmentSize.disabled = alignmentPreview.disabled = alignmentUndo.disabled = alignmentOpacity.disabled = true;
     alignEl('[data-pick]').disabled = true;
     alignmentJob++;
     alignmentStatus.textContent = 'Ebene wird übernommen …';
@@ -339,7 +498,9 @@
       alignmentStatus.textContent = error.message;
     } finally {
       alignmentBusy = false;
-      alignmentSave.disabled = false;
+      alignmentOpacity.disabled = false;
+      alignmentSave.disabled = alignmentPreview.disabled = alignmentSize.disabled = false;
+      alignmentUndo.disabled = !taps.length;
       alignEl('[data-pick]').disabled = false;
     }
   });

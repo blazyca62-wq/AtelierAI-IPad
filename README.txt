@@ -1,3 +1,13 @@
+AtelierAI iPad 7.73 – Automatischer Proportionsabgleich
+
+Original öffnen, dann Bild anpassen → Fotoregler → Proportionen angleichen.
+Beim Öffnen des Oilist-Bildes meldet Atelier ein abweichendes Seitenverhältnis,
+vergleicht die Motivkonturen und zeigt die ausgerichtete Vorschau. Bei genügend
+ähnlichen Konturen korrigiert Atelier auch Maßstab und Versatz. „Motivgröße“
+und drei manuelle Punktpaare stehen für Korrekturen zur Verfügung. Die
+Bedienleiste steht oberhalb der Vorschau. „Als Ebene übernehmen“ speichert
+das Ergebnis auf einer eigenen Ebene in den Maßen der Vorlage.
+
 AtelierAI iPad 7.72 – Proportionen angleichen
 
 Original in Atelier öffnen. Unter Bild anpassen → Fotoregler →
