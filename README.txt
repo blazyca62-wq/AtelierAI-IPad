@@ -1,3 +1,26 @@
+AtelierAI iPad 7.43 – Große Bildfläche und klarere Werkzeugwege
+
+Start: ZIP vollständig entpacken und START.html öffnen. Für eine gehostete
+Offline-Kopie alle Dateien gemeinsam aktualisieren.
+
+• Ebenen und Kreativstudio sind direkt in der Hauptleiste erreichbar.
+  Ein aktuell geöffnetes Bild wird beim direkten Einstieg als Hintergrund
+  angezeigt, sofern kein Ebenen- oder Freistellstand geladen ist.
+• Form & Licht enthält jetzt auch das Raster. Farben & Mischen bündelt
+  Pipette, Mischwerkzeuge und den Lasurenplan. Unter Bild anpassen liegen
+  Farbkorrektur, Farbübertragung, Gestaltung, Radieren, Geometrie und Freistellen.
+• Im Ebenenfenster und in der Farbkorrektur blendet „Werkzeuge einklappen“
+  nur die Regler aus. Bildausschnitt und Zoom bleiben beim Ein- und Ausklappen
+  stehen. Antippen von „Werkzeuge anzeigen“ holt die Regler zurück.
+• In „Farben gezielt bearbeiten“ stehen Helligkeit, Wärme und Sättigung
+  direkt unter dem Lasso. Für alle Farben in der Auswahl den entsprechenden
+  Eintrag bei „Betroffene Ausgangsfarben“ wählen.
+• Bei einer sichtbaren Motivebene über einem sichtbaren Hintergrund führt
+  „Motiv ins Gemälde einarbeiten“ direkt zum Werkzeug „Ins Gemälde verlaufen“.
+• Die vorherige ZIP bleibt als separate Version nutzbar.
+
+Vorherige Versionshinweise
+--------------------------
 AtelierAI iPad 7.42 – Motiv und Gemälde verschmelzen
 
 In Fragmentieren → Ins Gemälde verlaufen → Pigmentstaub beide Seiten des Übergangs umranden und vom Motiv ins Bild wischen. „Transparenz zum Gemälde“ blendet in der Markierung sowohl Motiv als auch Staub aus. „Gemälde ins Motiv“ überträgt die lokalen Farben und die Bildstruktur in noch sichtbare Teile des Motivs. Unter „Zielebene“ ist standardmäßig „Sichtbares Bild darunter“ eingestellt.

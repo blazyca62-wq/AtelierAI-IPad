@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.42"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.42">
-  <title>AtelierAI iPad 7.42</title>
+  <script src="./atelier-projection.js?v=7.43"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.43">
+  <title>AtelierAI iPad 7.43</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -406,6 +406,7 @@
     .toolnav-group>summary::-webkit-details-marker{display:none;}
     .toolnav-group>summary::after{content:"";width:6px;height:6px;border:solid currentColor;
       border-width:0 1.5px 1.5px 0;transform:rotate(45deg) translateY(-2px);}
+    .toolnav-direct{min-height:44px;padding:6px 9px;border-radius:9px;font-size:14px;white-space:nowrap;}
     .toolnav-group[open]>summary{background:#303530;color:white;}
     .toolnav-group[data-current]>summary{box-shadow:inset 0 -2px 0 #60806b;}
     .toolnav-menu{
@@ -1314,7 +1315,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.42</div>
+    <div class="title">AtelierAI 7.43</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1362,7 +1363,7 @@
           <button id="inspectorSettings" class="secondary" type="button" aria-pressed="true">Einstellungen</button>
           <button id="inspectorColors" class="secondary" type="button" aria-pressed="false">Erkannte Farben</button>
         </div>
-        <button id="inspectorClose" class="secondary" type="button">Schließen</button>
+        <button id="inspectorClose" class="secondary" type="button">Werkzeuge einklappen</button>
       </div>
     
 <section id="promptGeneratorPanel" class="section">
@@ -12055,21 +12056,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const close=document.getElementById('inspectorClose');
     const opener=document.getElementById('imageFocusBtn');
     const groups=[
-      {name:'Vorlage', pages:[
-        ['toolPanel','Bewegen & Zoom'],['gridSavePanel','Raster einrichten'],['promptGeneratorPanel','Prompt-Generator']
-      ], actions:['bgReplaceOpen','fitBtn','visibleCropBtn','gridCellCropBtn','applyAllModulesBtn']},
+      {name:'Malvorlage', pages:[
+        ['toolPanel','Bewegen & Zoom'],['promptGeneratorPanel','Prompt-Generator']
+      ], actions:['fitBtn','visibleCropBtn','gridCellCropBtn','applyAllModulesBtn']},
       {name:'Form & Licht', pages:[
-        ['formsPanel','Großformen'],['tonesPanel','Tonwerte'],['sketchPanel','Vorzeichnung']
+        ['formsPanel','Großformen'],['tonesPanel','Tonwerte'],['sketchPanel','Vorzeichnung'],
+        ['gridSavePanel','Raster einrichten']
       ]},
-      {name:'Farben', pages:[
-        ['build32Panel','Farbaufbau · 8 bis 64 Farben'],['sampleColorPanel','Farbanalyse'],
-        ['paintMixPanel','Farbmischung'],['mixWheelPanel','Farbmischkreis'],['colorAdvisorPanel','Farbmischpult'],
-        ['mixPalettePanel','Zweiermischungen']
+      {name:'Farben & Mischen', pages:[
+        ['sampleColorPanel','Farbanalyse'],['build32Panel','Farbaufbau · 8 bis 64 Farben'],
+        ['paintMixPanel','Mischrezept finden'],['mixWheelPanel','Farbmischkreis'],['colorAdvisorPanel','Farbmischpult'],
+        ['mixPalettePanel','Zweiermischungen'],['surfaceAdvisorPanel','Flächenberater'],
+        ['colorJourneyPanel','Farbreise'],['correctionStudioPanel','Mischung korrigieren'],
+        ['glazePanel','Lasuren fürs Gemälde planen']
       ], actions:['mainPaletteLabel']},
-      {name:'Ausarbeiten', pages:[
-        ['glazePanel','Lasuren'],['surfaceAdvisorPanel','Flächenberater'],
-        ['colorJourneyPanel','Farbreise'],['correctionStudioPanel','Korrektur']
-      ], actions:['colorEditOpen','colorTransferOpen','artOpenBtn']},
+      {name:'Bild anpassen', actions:[
+        'colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
+      ]},
       {name:'Export & Hilfe', actions:[
         'mainExportBtn','savePngBtn','saveJpegBtn','saveCurrentViewBtn',
         'atelierHelpOpen','offlineInfo','offlineUpdate','resetBtn'
@@ -12231,6 +12234,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         const button=event.target.closest('button');
         if(button&&!button.hasAttribute('aria-controls'))closeGroup();
       },true);
+    }
+
+    for(const [id,label] of [['openLayers','Ebenen'],['openCreativeStudio','Kreativstudio']]){
+      const button=document.createElement('button');
+      button.type='button';
+      button.id=id;
+      button.className='secondary toolnav-direct';
+      button.textContent=label;
+      button.setAttribute('aria-haspopup','dialog');
+      button.addEventListener('click',()=>closeGroup());
+      nav.append(button);
     }
 
     document.addEventListener('pointerdown',event=>{
@@ -12825,12 +12839,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   // 2.47: selective, non-destructive colour editor. All masks refer to input photo.
   (()=>{
-    const button=document.createElement('button');button.textContent='Farben bearbeiten';button.id='colorEditOpen';
+    const button=document.createElement('button');button.textContent='Farben gezielt bearbeiten';button.id='colorEditOpen';
     document.getElementById('pendingToolActions').append(button);
     const panel=document.createElement('div');panel.id='colorEditor';panel.hidden=true;
-    panel.innerHTML=`<div class="ce-head"><strong>Farben gezielt bearbeiten</strong><button id="ceClose" class="secondary">Menü schließen</button></div>
-    <div class="ce-body"><div class="ce-stage"><canvas id="ceCanvas"></canvas><canvas id="ceReviewCanvas" hidden aria-hidden="true"></canvas><span id="ceReviewBadge" hidden>Prüfansicht</span><svg id="ceLassoOutline" aria-hidden="true"></svg><div id="ceCircle" hidden aria-hidden="true"></div></div><div class="ce-controls">
-    <button id="ceFit" class="secondary">Bild einpassen · <span id="ceZoomVal">100 %</span></button><p class="tiny">Zwei Finger: vergrößern und verschieben. Bei aktiver Pipette: Kreis mit einem Finger setzen oder verschieben.</p><button id="ceLasso" class="secondary" aria-pressed="false">Bereich mit Lasso auswählen</button><button id="ceLassoClear" class="secondary" disabled>Bereichsauswahl aufheben</button><p id="ceRegionStatus" class="tiny" role="status">Kein Lasso: Farbharmonie und Linienverlauf gelten im ganzen Bild.</p><details id="ceGradientPanel" open><summary>Linienverlauf · ganzes Bild</summary>
+    panel.innerHTML=`<div class="ce-head"><strong>Farben gezielt bearbeiten</strong><div class="ce-head-actions">
+      <button id="ceControlsToggle" type="button" class="secondary" aria-controls="ceControls" aria-expanded="true">Werkzeuge einklappen</button>
+      <button id="ceClose" class="secondary">Zurück</button></div></div>
+    <div class="ce-body"><div class="ce-stage"><canvas id="ceCanvas"></canvas><canvas id="ceReviewCanvas" hidden aria-hidden="true"></canvas><span id="ceReviewBadge" hidden>Prüfansicht</span><svg id="ceLassoOutline" aria-hidden="true"></svg><div id="ceCircle" hidden aria-hidden="true"></div></div><div class="ce-controls" id="ceControls">
+    <button id="ceFit" class="secondary">Bild einpassen · <span id="ceZoomVal">100 %</span></button><p class="tiny">Zwei Finger: vergrößern und verschieben. Bei aktiver Pipette: Kreis mit einem Finger setzen oder verschieben.</p><button id="ceLasso" class="secondary" aria-pressed="false">Bereich mit Lasso auswählen</button><button id="ceLassoClear" class="secondary" disabled>Bereichsauswahl aufheben</button><p id="ceRegionStatus" class="tiny" role="status">Kein Lasso: Farbharmonie und Linienverlauf gelten im ganzen Bild.</p><strong>Helligkeit, Wärme &amp; Sättigung</strong>
+    <label>Betroffene Ausgangsfarben<select id="ceFamily"><option value="all">Alle Farben im Lasso oder Bild</option><option value="green">Grün / Oliv</option><option value="yellow">Gelb</option><option value="ochre">Ocker</option><option value="orange">Orange</option><option value="red">Rot / Rosa</option><option value="brown">Braun / Siena / Umbra</option><option value="turquoise">Türkis</option><option value="blue">Blau</option><option value="violet">Violett</option><option value="neutral">Weiß / Grau / Schwarz</option><option value="pick" selected>Einzelne Farbe · Pipette</option></select></label>
+    <label>Heller / dunkler <output id="ceLightVal"></output><input id="ceLight" type="range" min="-40" max="40" step="0.5" value="0"></label>
+    <label>Kühler / wärmer <output id="ceWarmVal"></output><input id="ceWarm" type="range" min="-30" max="30" step="0.5" value="0"></label>
+    <label>Sättigung <output id="ceSaturationVal">0 %</output><input id="ceSaturation" type="range" min="-100" max="100" step="1" value="0"></label>
+    <details id="ceGradientPanel"><summary>Linienverlauf · ganzes Bild</summary>
     <button id="ceGradientDraw" class="secondary" aria-pressed="false">Verlaufslinie zeichnen</button><button id="ceGradientAdd" class="secondary" disabled>Weitere Linie hinzufügen</button><button id="ceGradientUndo" class="secondary" disabled>Letzte Linie entfernen</button><p class="tiny">Mehrere unabhängige Linien bilden zusammen ein weiches Farbfeld. Die Farbwirkung konzentriert sich in Richtung der B-Enden. Jede Linie kann danach einzeln verschoben werden.</p><p id="ceGradientStatus" class="tiny" role="status">Mit einem Finger von A nach B ziehen.</p>
     <label><input id="ceGradientHarmony" type="checkbox"> Farbharmonie im Linienverlauf steuern (Mischen / Ersetzen)</label>
     <p class="tiny">Die Leitfarbe und der Modus kommen aus „Farbharmonie“. Ohne Lasso wirkt der Linienverlauf im ganzen Bild. Mit Lasso wirkt er nur innerhalb der Auswahl. A und B bestimmen, wie viel der eingestellten Stärke am jeweiligen Ende wirkt. Funktioniert mit allen Farben. Die übrigen Verlaufseinstellungen bleiben unabhängig.</p>
@@ -12848,12 +12869,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     <label>Unschärfe <output id="ceGradBlurBVal">0 %</output><input id="ceGradBlurB" type="range" min="0" max="100" step="1" value="0"></label>
     <button id="ceGradientReverse" class="secondary">Richtung umkehren</button><button id="ceGradientClear" class="secondary">Verlauf entfernen</button>
     <label><input id="ceGradientVisible" type="checkbox" checked> Verlaufslinien anzeigen / ausblenden (alle Linien)</label>
-    <p class="tiny">Unschärfe: 0 % = scharf, 100 % = stark weichgezeichnet. A = 0 und B = 50 ergibt zunehmende Unschärfe. Der Tonwertschutz gilt für Farbregler, nicht für die Unschärfe. 0 bedeutet unverändert. Der Verlauf ergänzt die normalen Farbregler. Ohne Lasso wirkt er auf das ganze Bild, mit Lasso nur innerhalb der Auswahl. Vor A und hinter B bleibt der jeweilige Endwert konstant. Bei aktivierter Farbharmonie steuern A/B die Wirkung der ausgewählten Zielfarbe von 0–100 % der eingestellten Stärke. „Änderung merken“ speichert den Verlauf.</p></details><details id="ceColorPanel" open><summary>Farbänderung · direkt</summary>
-    <label>Betroffene Ausgangsfarben<select id="ceFamily"><option value="all">Alle Farben (bewusst gesamtes Bild / Lasso)</option><option value="green">Grün / Oliv</option><option value="yellow">Gelb</option><option value="ochre">Ocker</option><option value="orange">Orange</option><option value="red">Rot / Rosa</option><option value="brown">Braun / Siena / Umbra</option><option value="turquoise">Türkis</option><option value="blue">Blau</option><option value="violet">Violett</option><option value="neutral">Weiß / Grau / Schwarz</option><option value="pick" selected>Einzelne Farbe · Pipette</option></select></label>
+    <p class="tiny">Unschärfe: 0 % = scharf, 100 % = stark weichgezeichnet. A = 0 und B = 50 ergibt zunehmende Unschärfe. Der Tonwertschutz gilt für Farbregler, nicht für die Unschärfe. 0 bedeutet unverändert. Der Verlauf ergänzt die normalen Farbregler. Ohne Lasso wirkt er auf das ganze Bild, mit Lasso nur innerhalb der Auswahl. Vor A und hinter B bleibt der jeweilige Endwert konstant. Bei aktivierter Farbharmonie steuern A/B die Wirkung der ausgewählten Zielfarbe von 0–100 % der eingestellten Stärke. „Änderung merken“ speichert den Verlauf.</p></details><details id="ceColorPanel"><summary>Farbänderung · direkt</summary>
     <button id="cePick" class="secondary">Nur angetippte Ausgangsfarbe ändern</button><p class="tiny">Nach dem Zeichnen eines Lassos wird die Ausgangs-Pipette automatisch aktiviert. Dieser Knopf begrenzt die Farbänderung auf ähnliche Stellen der aufgenommenen Ausgangsfarbe. „Leitfarbe aus dem Bild“ wählt dagegen die NEUE Zielfarbe.</p><label>Kreisgröße <output id="ceDiameterVal">32 px</output><input id="ceDiameter" type="range" min="8" max="80" step="2" value="32"></label><div id="ceSample">Noch keine Ausgangsfarbe gewählt · keine Farbänderung</div>
     <label>Ähnlichkeit der angetippten Farbe <output id="ceRangeVal"></output><input id="ceRange" type="range" min="5" max="100" value="30"></label>
     <label><input id="ceMask" type="checkbox"> Betroffene Stellen anzeigen (Vorschau)</label><p class="tiny">Ähnlichkeit kleiner: nur nahe Farbtöne. Größer: mehr ähnliche Stellen. Die Vorschau markiert die betroffenen Stellen; beim Speichern wird die Markierung nicht übernommen. Ohne Pipettenfarbe ist keine Farbauswahl möglich.</p>
-    <details id="ceHarmonyPanel" open><summary>Farbharmonie · aus</summary>
+    <details id="ceHarmonyPanel"><summary>Farbharmonie · aus</summary>
     <p class="tiny">Einen Farbton aus dem Bild aufnehmen. „Mischen“ simuliert eine transparente Lasur und lässt etwas Ursprungsfarbe sichtbar. „Ersetzen“ tauscht den Farbton vollständig aus. Beide bewahren die Licht- und Schattenstruktur. Bei aktiviertem Tonwertschutz bleiben die Tonwerte in beiden Modi erhalten.</p>
     <button id="ceTargetPick" class="secondary" aria-pressed="false">Neue Zielfarbe aus dem Bild aufnehmen</button>
     <label>Leitfarbe <input id="ceTarget" type="color" value="#b49a45"></label>
@@ -12864,11 +12884,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     <div style="display:flex;gap:6px"><button id="ceHarmonySoft" class="secondary">Sanft · 15 %</button><button id="ceHarmonyClear" class="secondary">Aus</button></div>
     <p class="tiny">Zum Einstieg 5–20 %. Bei neuem Lasso wartet die Farbharmonie auf deine Ausgangsfarbe. „Alle Farben“ ist nur bewusst wählbar und verändert die ganze Lasso-Fläche bzw. das ganze Bild. Für nur eine Farbe oben „Nur angetippte Ausgangsfarbe ändern“ verwenden.</p>
     </details>
-    <details id="ceAdvancedPanel"><summary>Erweitert · Auswahl und Feineinstellung</summary>
+    <details id="ceAdvancedPanel"><summary>Erweitert · Schutz und Feineinstellung</summary>
     
-    <label>Heller / dunkler <output id="ceLightVal"></output><input id="ceLight" type="range" min="-40" max="40" step="0.5" value="0"></label>
-    <label>Kühler / wärmer <output id="ceWarmVal"></output><input id="ceWarm" type="range" min="-30" max="30" step="0.5" value="0"></label>
-    <label>Sättigung <output id="ceSaturationVal">0 %</output><input id="ceSaturation" type="range" min="-100" max="100" step="1" value="0"></label>
     <details id="ceProtectPanel"><summary>Licht und Tonwerte schützen · aus</summary>
     <label><input id="ceProtectTone" type="checkbox"> Tonwerte schützen</label><p class="tiny">Helligkeit bleibt erhalten; der Heller-/Dunkler-Regler pausiert.</p>
     <label><input id="ceProtectHighlights" type="checkbox"> Lichter und Papierweiß schützen</label><p class="tiny">Helle Stellen werden sanft ausgespart, sehr helle bleiben unverändert.</p>
@@ -12921,7 +12938,25 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     </div></div>`;
     document.body.append(panel);
     const css=document.createElement('style');css.textContent=`#colorEditor[hidden]{display:none}#colorEditor{position:fixed;inset:0;z-index:10000;background:#f2f1ed;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.ce-head{display:flex;justify-content:space-between;align-items:center}.ce-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-height:0;flex:1}.ce-stage{touch-action:none;isolation:isolate;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;background:#777;min-height:0;overflow:hidden;border-radius:12px}#ceReviewCanvas[hidden],#ceReviewBadge[hidden]{display:none}#ceReviewBadge{position:absolute;top:8px;left:8px;z-index:2;padding:5px 9px;border-radius:6px;background:#172822d9;color:white;font-size:12px;pointer-events:none}#ceCanvas,#ceReviewCanvas{position:absolute;inset:auto;left:0;top:0;width:auto;height:auto;max-width:none;max-height:none;transform-origin:0 0;touch-action:none;pointer-events:none}#ceLassoOutline{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}#ceCircle{position:absolute;z-index:1;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px black,inset 0 0 0 1px #0006;transform:translate(-50%,-50%);pointer-events:none}#ceCircle[hidden]{display:none}.ce-controls button[aria-pressed=true]{outline:2px solid #59776b}.ce-controls{position:relative;min-height:0;overflow:auto;background:white;padding:14px;border-radius:12px}.ce-controls details{margin:12px 0;padding:10px;border:1px solid #c4ccc7;border-radius:8px}.ce-controls summary{cursor:pointer;font-weight:bold}.ce-controls>label,.ce-controls details>label{display:block;margin:12px 0}.ce-controls input[type=range]{width:100%;min-height:36px}.ce-controls select{width:100%;min-height:44px}.ce-controls button{width:100%;margin:4px 0;font-size:14px}.ce-controls output{float:right;font-variant-numeric:tabular-nums}.ce-controls input[type=color]{width:70px;height:44px;vertical-align:middle}.ce-controls input[type=checkbox]{width:20px;height:20px}#ceProjectPanel button[aria-pressed=true]{background:#345c4a;color:white;outline:2px solid #84a893}#ceProjectName{font:inherit;min-height:40px;padding:6px}#ceSample{padding:8px;border-radius:6px;border:1px solid #aaa}.ce-controls details details{margin:10px 0 0}.ce-controls details details summary{font-weight:600}@media(max-width:650px){.ce-body{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,42%)}.ce-head strong{font-size:15px}}`;document.head.append(css);
+    css.textContent+=`
+      #colorEditor .ce-head{gap:6px;flex-wrap:wrap}
+      .ce-head-actions{display:flex;flex-wrap:wrap;gap:6px}
+      .ce-head-actions button{min-height:44px;padding:7px 10px;font-size:14px}
+      #colorEditor .ce-body{position:relative;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+      #ceControls{position:absolute;z-index:3;inset:8px 8px 8px auto;width:min(330px,calc(100% - 16px));
+        box-shadow:0 6px 24px #0003;overscroll-behavior:contain}
+      #ceControls[hidden]{display:none}
+      @media(orientation:portrait),(max-width:730px){
+        #ceControls{inset:auto 8px 8px;width:auto;max-height:44%}
+      }
+    `;
     const el=id=>document.getElementById('ce'+id),cv=el('Canvas'),ctx=cv.getContext('2d');
+    function showColorControls(show){
+      el('Controls').hidden=!show;
+      el('ControlsToggle').setAttribute('aria-expanded',String(show));
+      el('ControlsToggle').textContent=show?'Werkzeuge einklappen':'Werkzeuge anzeigen';
+    }
+    el('ControlsToggle').onclick=()=>showColorControls(el('Controls').hidden);
     // Use the chosen paint palette; do not silently fall back to Artisan when painting in acrylic.
     const artisanSelect=el('ArtisanPick');
     function refreshEditorPaintPalette(){
@@ -13214,8 +13249,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         const f=Math.min(1,900/Math.max(base.width,base.height));cv.width=Math.max(1,Math.round(base.width*f));cv.height=Math.max(1,Math.round(base.height*f));
         ctx.drawImage(base,0,0,cv.width,cv.height);preview=ctx.getImageData(0,0,cv.width,cv.height);
       }
-      if(!sample&&el('Family').value==='all'){el('Family').value='pick';el('Range').value=12;}
-      refreshEditorPaintPalette();panel.hidden=false;fitEditor();syncRegion();render();
+      if(!sample&&el('Family').value==='all'&&!region){el('Family').value='pick';el('Range').value=12;}
+      refreshEditorPaintPalette();showColorControls(true);panel.hidden=false;fitEditor();syncRegion();render();
     };
     el('Close').onclick=()=>{panel.hidden=true;revision++;clearGesture();button.focus();};
     for(const n of ['Range','Light','Blend','Warm','Saturation','Target','Original','Mask','ProtectTone','ProtectHighlights'])el(n).addEventListener('input',render);
@@ -13404,7 +13439,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const draft=lassoDraft;lassoDraft=null;
       if(draft&&draft.length>=3){
         const xs=draft.map(p=>p.x),ys=draft.map(p=>p.y),w=(Math.max(...xs)-Math.min(...xs))*cv.width*view.k,h=(Math.max(...ys)-Math.min(...ys))*cv.height*view.k;
-        if(w>=5&&h>=5){region=draft.map(p=>({...p}));lassoArmed=false;sample=null;el('Family').value='pick';el('Range').value=12;el('Diameter').value=8;syncRegion();armPicker(false);el('Sample').textContent='Lasso bereit · jetzt eine AUSGANGSFARBE innerhalb der Auswahl antippen. Bis dahin bleibt das Bild unverändert.';render();return;}
+        if(w>=5&&h>=5){region=draft.map(p=>({...p}));lassoArmed=false;sample=null;el('Family').value='pick';el('Range').value=12;el('Diameter').value=8;syncRegion();armPicker(false);el('Sample').textContent='Lasso bereit · eine Ausgangsfarbe im Bild antippen oder bei „Betroffene Ausgangsfarben“ alle Farben wählen.';render();return;}
       }
       syncRegion();el('RegionStatus').textContent='Auswahl zu klein – bitte einen Bereich umzeichnen.';
     }
@@ -13582,7 +13617,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     // A new edit in the original view starts a fresh edit without locking controls.
     function resumeEditing(e){
       if(!resetSnapshot||busy)return;
-      if(e.target.closest?.('#ceProjectPanel')||e.target.closest?.('#ceReviewPanel')||['ceReset','ceClose','ceFit','ceSave','ceApply'].includes(e.target.id))return;
+      if(e.target.closest?.('#ceProjectPanel')||e.target.closest?.('#ceReviewPanel')||['ceReset','ceClose','ceFit','ceSave','ceApply','ceControlsToggle'].includes(e.target.id))return;
       resetSnapshot=null;syncResetToggle();
     }
     panel.addEventListener('input',resumeEditing,true);
@@ -15373,16 +15408,33 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgVariantStudio .studio-purpose{font-size:12px;color:#52675f;border-left:3px solid #86a597;padding-left:7px}
 #bgVariantStudio [hidden]{display:none!important}
 #bgStudioSearch{width:100%;min-height:40px;box-sizing:border-box}
+#bgEditorBox{width:100%;height:100%}
+#bgEditorHead{flex-wrap:wrap;padding:6px 9px;gap:5px}
+#bgEditorHead strong{font-size:15px}
+#bgEditorHead button{padding:7px 9px;min-height:44px}
+#bgEditorBox #bgEditorWork{position:relative;isolation:isolate;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr)}
+#bgStage{min-height:0}
+#bgSide{position:absolute;z-index:1;inset:8px 8px 8px auto;width:min(325px,calc(100% - 16px));
+  min-height:0;max-height:none;background:#f4f3ef;border:1px solid #d8d6d0;border-radius:12px;
+  box-shadow:0 6px 24px #0004;overscroll-behavior:contain}
+#bgSide[hidden]{display:none}
+@media(orientation:portrait),(max-width:730px){
+  #bgSide{inset:auto 8px 8px;width:auto;max-height:44%}
+  #bgEditorWork:has(#bgSide:not([hidden])) #bgLassoActions{inset:8px 8px auto}
+}
+@media(orientation:landscape) and (min-width:731px){
+  #bgEditorWork:has(#bgSide:not([hidden])) #bgLassoActions{right:341px}
+}
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.42</strong><div class="bg-head-actions"><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.43</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
         <div class="bg-choice" role="group" aria-label="Arbeitsweise">
           <button id="bgCutoutMode" class="secondary" type="button" aria-pressed="true">Freistellen</button>
-          <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">PNG-Ebenen</button>
+          <button id="bgLayersMode" class="secondary" type="button" aria-pressed="false">Ebenen</button>
         </div>
         <button id="aiWholeQuick" type="button" style="background:#176b59;color:white;min-height:44px">Ganzes Bild mit KI bearbeiten · ohne Lasso</button>
         <div id="bgLayerControls" hidden>
@@ -15463,7 +15515,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p>Das Bild wird separat eingefügt und proportional eingepasst. Vorhandene Ebenen bleiben erhalten. Freistellen und Bearbeiten sind anschließend mit den bisherigen Werkzeugen möglich. Beim Bearbeiten bleibt die Originalebene erhalten. Die Transparenzmaske kann übernommen werden; neu erfundene Konturen werden dadurch abgeschnitten.</p>
 </div></details>
 
-<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><button id="bgNextProjectionRegion" class="secondary" type="button">Weiteren Bereich belegen</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button><label id="bgLayerLockRow" hidden><input id="bgLayerLockAngle" type="checkbox" checked> Winkel halten</label></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgLightPaintPanel"><summary>Mit Licht malen</summary><div class="bg-ui-inner"><p>Male Licht und Schatten direkt auf die gewählte Motivebene. Die Wirkung bleibt separat, folgt der Objektform und lässt sich jederzeit zurücksetzen.</p><div class="bg-choice"><button id="bgLightPaintOn" type="button" class="secondary" aria-pressed="false">Licht malen</button><button id="bgShadowPaintOn" type="button" class="secondary" aria-pressed="false">Schatten malen</button></div><div class="bg-choice" role="group" aria-label="Lichtwirkung"><button id="bgLightStyleNatural" type="button" aria-pressed="true">Farbabhängig</button><button id="bgLightStyleSun" type="button" class="secondary" aria-pressed="false">Sonnenlicht</button></div><label>Lichtfarbe <input id="bgLightPaintColor" type="color" value="#ffe4a8"></label><label>Schattenfarbe <input id="bgShadowPaintColor" type="color" value="#526b91"></label><label>Pinselgröße <input id="bgLightPaintSize" type="range" min="2" max="600" step="1" value="110"><output id="bgLightPaintSizeVal">110 px</output></label><div class="bg-brush-fine" role="group" aria-label="Pinselgröße fein einstellen"><button type="button" data-light-size="-5" class="secondary">−5</button><button type="button" data-light-size="-1" class="secondary">−1</button><span>Pixel</span><button type="button" data-light-size="1" class="secondary">+1</button><button type="button" data-light-size="5" class="secondary">+5</button></div><label>Stärke <input id="bgLightPaintStrength" type="range" min="1" max="100" value="28"><output id="bgLightPaintStrengthVal">28 %</output></label><label>Weiche Kante <input id="bgLightPaintEdge" type="range" min="0" max="100" value="85"><output id="bgLightPaintEdgeVal">85 %</output></label><div class="bg-choice"><button id="bgLightPaintOff" class="secondary" type="button">Lichtpinsel aus</button><button id="bgLightPaintReset" class="secondary" type="button">Lichtmalerei löschen</button></div><p>Das Licht verändert die vorhandenen Bildfarben statt eine helle Farbe darüberzulegen. „Farbabhängig“ hellt möglichst farbtreu auf; „Sonnenlicht“ bringt warme, goldene Lichtwirkung. Schatten werden farbig und kühl abgetönt. Zwei Finger zoomen weiterhin.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
+<div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><button id="bgIntegrateMotif" class="secondary" type="button" hidden>Motiv ins Gemälde einarbeiten</button><button id="bgNextProjectionRegion" class="secondary" type="button">Weiteren Bereich belegen</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button><label id="bgLayerLockRow" hidden><input id="bgLayerLockAngle" type="checkbox" checked> Winkel halten</label></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgLightPaintPanel"><summary>Mit Licht malen</summary><div class="bg-ui-inner"><p>Male Licht und Schatten direkt auf die gewählte Motivebene. Die Wirkung bleibt separat, folgt der Objektform und lässt sich jederzeit zurücksetzen.</p><div class="bg-choice"><button id="bgLightPaintOn" type="button" class="secondary" aria-pressed="false">Licht malen</button><button id="bgShadowPaintOn" type="button" class="secondary" aria-pressed="false">Schatten malen</button></div><div class="bg-choice" role="group" aria-label="Lichtwirkung"><button id="bgLightStyleNatural" type="button" aria-pressed="true">Farbabhängig</button><button id="bgLightStyleSun" type="button" class="secondary" aria-pressed="false">Sonnenlicht</button></div><label>Lichtfarbe <input id="bgLightPaintColor" type="color" value="#ffe4a8"></label><label>Schattenfarbe <input id="bgShadowPaintColor" type="color" value="#526b91"></label><label>Pinselgröße <input id="bgLightPaintSize" type="range" min="2" max="600" step="1" value="110"><output id="bgLightPaintSizeVal">110 px</output></label><div class="bg-brush-fine" role="group" aria-label="Pinselgröße fein einstellen"><button type="button" data-light-size="-5" class="secondary">−5</button><button type="button" data-light-size="-1" class="secondary">−1</button><span>Pixel</span><button type="button" data-light-size="1" class="secondary">+1</button><button type="button" data-light-size="5" class="secondary">+5</button></div><label>Stärke <input id="bgLightPaintStrength" type="range" min="1" max="100" value="28"><output id="bgLightPaintStrengthVal">28 %</output></label><label>Weiche Kante <input id="bgLightPaintEdge" type="range" min="0" max="100" value="85"><output id="bgLightPaintEdgeVal">85 %</output></label><div class="bg-choice"><button id="bgLightPaintOff" class="secondary" type="button">Lichtpinsel aus</button><button id="bgLightPaintReset" class="secondary" type="button">Lichtmalerei löschen</button></div><p>Das Licht verändert die vorhandenen Bildfarben statt eine helle Farbe darüberzulegen. „Farbabhängig“ hellt möglichst farbtreu auf; „Sonnenlicht“ bringt warme, goldene Lichtwirkung. Schatten werden farbig und kühl abgetönt. Zwei Finger zoomen weiterhin.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
               <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
@@ -15609,7 +15661,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <label>Überlagerungsstärke <input id="bgBlendStrength" type="range" min="0" max="100" value="100"><output id="bgBlendStrengthVal">100 %</output></label>
 <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
             <p>0 % zeigt die normale Ebene, 100 % die volle Überlagerung mit den unteren Ebenen. Die Ebenendeckkraft bleibt unabhängig. Für Überlagerungen „Alle anzeigen“ wählen.</p>
-<label>Lasur-Preset <select id="bgGlazePreset"><option value="off">Keine Lasur</option><option value="gold">Goldocker</option><option value="sienna">Siena gebrannt</option><option value="umber">Umbra · Tiefe</option><option value="blue">Ultramarin</option><option value="indigo">Indigo · Schatten</option><option value="olive">Olive</option><option value="emerald">Smaragd</option><option value="turquoise">Türkis</option><option value="rose">Rosé</option><option value="violet">Violett</option><option value="amber">Bernsteinlicht</option><option value="pearl">Perlmutt · Licht</option></select></label>
+<label>Digitale Lasur <select id="bgGlazePreset"><option value="off">Keine Lasur</option><option value="gold">Goldocker</option><option value="sienna">Siena gebrannt</option><option value="umber">Umbra · Tiefe</option><option value="blue">Ultramarin</option><option value="indigo">Indigo · Schatten</option><option value="olive">Olive</option><option value="emerald">Smaragd</option><option value="turquoise">Türkis</option><option value="rose">Rosé</option><option value="violet">Violett</option><option value="amber">Bernsteinlicht</option><option value="pearl">Perlmutt · Licht</option></select></label>
 <label>Lasurstärke <input id="bgGlazeStrength" type="range" min="0" max="100" value="0"><output id="bgGlazeStrengthVal">0 %</output></label><button id="bgGlazeReset" class="secondary" type="button">Lasur zurücksetzen</button><p>Farbige Lasuren wirken direkt auf die gewählte Ebene, auch einzeln und auf dem Hintergrund. Mit 10–30 % beginnen. Transparente Stellen bleiben frei.</p></details><details data-studio-tool><summary>Gemeinsame Farbstimmung</summary><p class="studio-purpose">Alle Ebenen · Farben gemeinsam abstimmen.</p><label>Stimmung <select id="bgMoodPreset"><option value="warm">Warmes Abendlicht</option><option value="cool">Kühles Morgenlicht</option><option value="muted">Gedämpfte Farbpalette</option><option value="rose">Rosé &amp; Violett</option></select></label>
 <label>Stärke <input id="bgMoodStrength" type="range" min="0" max="100" value="35"><output id="bgMoodStrengthVal">35 %</output></label>
 <button id="bgMoodApply" type="button">Auf alle Ebenen abstimmen</button><button id="bgMoodReset" class="secondary" type="button">Gemeinsame Stimmung entfernen</button><p>Gilt für Hintergrund und Motive, auch ausgeblendete. Die Tonwerte bleiben weitgehend erhalten.</p></details><details data-studio-tool><summary>Licht- und Schattenfarben</summary><p class="studio-purpose">Gewählte Ebene oder alle · Lichter und Schatten färben.</p><label>Preset <select id="bgSplitPreset"><option value="gold">Warme Lichter · kühle Schatten</option><option value="moon">Kühle Lichter · warme Schatten</option><option value="rose">Rosélicht · violette Schatten</option><option value="earth">Elfenbeinlicht · erdige Schatten</option></select></label><label>Lichtfarbe <input id="bgSplitLight" type="color" value="#f3c382"></label><label>Schattenfarbe <input id="bgSplitDark" type="color" value="#58658e"></label>
@@ -17817,6 +17869,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     select.selectedIndex=entries.indexOf(previous)+1;
   }
   $('bgFlowTarget').addEventListener('change',()=>startFragment());
+  $('bgIntegrateMotif').addEventListener('click',()=>{
+    if(busy||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length)return;
+    const search=$('bgStudioSearch');
+    if(search.value){
+      search.value='';
+      search.dispatchEvent(new Event('input'));
+    }
+    const mode=$('bgFragmentMode');
+    const tool=mode.closest('[data-studio-tool]');
+    $('bgVariantStudio').open=true;
+    tool.closest('[data-studio-category]').open=true;
+    tool.open=true;
+    if(mode.value!=='layerFlow'){
+      mode.value='layerFlow';
+      mode.dispatchEvent(new Event('change'));
+    }
+    mode.focus({preventScroll:true});
+    const side=$('bgSide');
+    side.scrollTop+=tool.getBoundingClientRect().top-side.getBoundingClientRect().top;
+  });
   $('bgFlowStyle').addEventListener('change',()=>{syncFragment();queueFragment();});
   for(const id of ['bgFlowFade','bgFlowBlend'])$(id).addEventListener('input',()=>{
     $(id+'Val').textContent=$(id).value+' %';
@@ -19724,8 +19796,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.42':'Hintergrund ersetzen · AtelierAI 7.42');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.43':'Hintergrund ersetzen · AtelierAI 7.43');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
+    $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
     if(pngBase?.toneEmptyBase){$('bgLayerBaseRow').hidden=true;$('bgLayerFileName').hidden=true;}
     $('bgPaintSequenceHelp').hidden=!pngBase||soloLayer.checked||!paintSequence.checked;
@@ -20945,7 +21018,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!working())throw Error('Die Auswahl im Projekt konnte nicht gelesen werden.');
     rebuildBrush();
   }
-  async function start(){
+  function showBackgroundControls(show){
+    $('bgSide').hidden=!show;
+    const toggle=$('bgControlsToggle');
+    toggle.setAttribute('aria-expanded',String(show));
+    toggle.textContent=show?'Werkzeuge einklappen':'Werkzeuge anzeigen';
+  }
+  $('bgControlsToggle').onclick=()=>showBackgroundControls($('bgSide').hidden);
+
+  async function start(destination){
+    if(launcher.disabled||!overlay.hidden)return;
     const current=bridge.photo();
     const hasPhoto=current?.loaded&&current.canvas?.width;
     launcher.disabled=true;
@@ -20965,12 +21047,31 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }else{
         pngMode=true;
       }
+      if(destination){
+        if(!pngMode)setPngMode(true);
+        if(!data&&hasPhoto&&!pngBase){
+          const image=canvas(current.canvas.width,current.canvas.height);
+          image.getContext('2d').drawImage(current.canvas,0,0);
+          pngBase={name:'Originalbild',image,visible:true,fitWholePhoto:true,
+            study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+          studyIndex=-1;
+          showPngRows();renderPngStack();
+        }
+      }
+      showBackgroundControls(true);
       $('bgSide').scrollTop=0;
       overlay.hidden=false;ui();fit();
       const message=pngMode
         ?(pngBase?'PNG-Ebenen aus dem Projekt geöffnet.':'Zuerst das Hintergrundbild öffnen.')
         :(data?'Projekt geöffnet. Motiv und Hintergrund sind getrennt bearbeitbar.':mask?'Freistellung erkannt. Bei „Art“ kannst du direkt eine Farbe oder ein eigenes Bild wählen.':'Hintergrund antippen, das Motiv umranden oder direkt radieren. Schwarz ist voreingestellt.');
       say(message);
+      if(destination==='studio'&&pngBase){
+        const studio=$('bgVariantStudio');
+        studio.open=true;
+        const summary=studio.querySelector('summary');
+        summary.focus({preventScroll:true});
+        $('bgSide').scrollTop=summary.getBoundingClientRect().top-$('bgSide').getBoundingClientRect().top;
+      }
     }catch(error){
       close();
       alert('Hintergrund konnte nicht geöffnet werden. '+error.message);
@@ -21004,7 +21105,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     setPngMode(true);showPngRows();renderPngStack();
     say('Neue Komposition. Hintergrund öffnen oder aus dem Hauptfenster eine Ebene hinzufügen.');
   });
-  launcher.addEventListener('click',start);$('bgClose').addEventListener('click',cancel);
+  launcher.addEventListener('click',()=>start());
+  $('openLayers').addEventListener('click',()=>start('layers'));
+  $('openCreativeStudio').addEventListener('click',()=>start('studio'));
+  $('bgClose').addEventListener('click',cancel);
   $('bgCutoutMode').addEventListener('click',()=>{if(pngMode)setPngMode(false);});
   $('bgLayersMode').addEventListener('click',()=>{if(!pngMode)setPngMode(true);});
   $('bgLayerBaseOpen').addEventListener('click',()=>layerBaseInput.click());
@@ -23343,41 +23447,41 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     ["Einstieg & Projekte", [
       ["Vom Foto zur Malvorlage", "Foto öffnen", "Einstieg Start Original Arbeitsvorlage", ["Öffne dein Foto und wähle, was du untersuchen willst: Großformen für die Komposition, Tonwerte für Licht und Schatten, Farbaufbau für eine begrenzte Palette oder Vorzeichnung für übertragbare Linien.", "Mit „Als Malvorlage übernehmen“ wird die Vorschau zur Arbeitsgrundlage für weitere Module. Wo vorhanden, führt „Originalfoto wiederherstellen“ unter Großformen zurück zum Ausgangsfoto. Wenn du das Ergebnis nur als Datei brauchst, wähle „Bild exportieren“."]],
       ["Projekte lokal und als Datei sichern", "Projekt", "Autosave automatisch weiterarbeiten Backup .atelierprojekt Dateien letzter Stand verloren iPad schließt", ["„Projekt speichern“ erstellt eine bearbeitbare .atelierprojekt-Datei. Öffne sie später über „Projekt öffnen“ und „Aus Dateien auswählen …“. Nutze die Datei auch, wenn du zwischen Safari, einer installierten Web-App oder Scriptable wechselst.", "Atelier setzt im selben Browserkontext das zuletzt aktive Projekt mit dem gespeicherten Bereich fort. „Projekt schließen“ und „Neues Projekt“ beenden diese Fortsetzung. Übernimm offene Werkzeugvorschauen vor dem Schließen oder Exportieren des Projekts."]],
-      ["Bereiche, Varianten und Notizen", "Projekt → Bereiche · eigene Bildteile / Farben bearbeiten → Mein Malprojekt", "Bildteile Varianten A B C Farbstudie", ["Nutze Projektbereiche für getrennte Bildteile und Detailstudien. Bereiche lassen sich hinzufügen und umbenennen. Öffne den gewünschten Bereich, bevor du die Bearbeitung übernimmst.", "Unter „Mein Malprojekt · Varianten & Notizen“ kannst du verschiedene Farbideen in A, B und C vergleichen und Farbnotizen an Bildstellen ergänzen. Varianten sind für Vergleiche gedacht, Ebenen für den gemeinsamen Bildaufbau."]],
-      ["Bild bewegen und zoomen", "Vorlage → Bewegen & Zoom", "iPad Finger Pencil Pinch Pan einpassen", ["Ziehe in der Bewegungsansicht, um den Bildausschnitt zu verschieben. Mit zwei Fingern kannst du hinein- und herauszoomen. „Einpassen“ zeigt das ganze Bild. Ein aktives Zeichen-, Auswahl- oder Pipettenwerkzeug verwendet einen einzelnen Tipp oder Strich für seine eigene Aufgabe."]],
+      ["Bereiche, Varianten und Notizen", "Projekt → Bereiche · eigene Bildteile / Bild anpassen → Farben gezielt bearbeiten → Mein Malprojekt", "Bildteile Varianten A B C Farbstudie", ["Nutze Projektbereiche für getrennte Bildteile und Detailstudien. Bereiche lassen sich hinzufügen und umbenennen. Öffne den gewünschten Bereich, bevor du die Bearbeitung übernimmst.", "Unter „Mein Malprojekt · Varianten & Notizen“ kannst du verschiedene Farbideen in A, B und C vergleichen und Farbnotizen an Bildstellen ergänzen. Varianten sind für Vergleiche gedacht, Ebenen für den gemeinsamen Bildaufbau."]],
+      ["Bild bewegen und zoomen", "Malvorlage → Bewegen & Zoom", "iPad Finger Pencil Pinch Pan einpassen", ["Ziehe in der Bewegungsansicht, um den Bildausschnitt zu verschieben. Mit zwei Fingern kannst du hinein- und herauszoomen. „Einpassen“ zeigt das ganze Bild. Ein aktives Zeichen-, Auswahl- oder Pipettenwerkzeug verwendet einen einzelnen Tipp oder Strich für seine eigene Aufgabe."]],
       ["Bild als PNG oder JPEG ausgeben", "Bild exportieren / Export & Hilfe", "herunterladen teilen Fotos Dateien Auflösung Transparenz Druck", ["Wähle Gesamtbild oder Ausschnitt und schalte das Raster im Exportdialog nach Bedarf ein. Speichere PNG für Transparenz und klare Linien oder JPEG für eine kompaktere Bilddatei. Prüfe die Vorschau und wähle „Herunterladen“ oder „Teilen“.", "Ein Bildexport hält die sichtbare Ansicht fest. Für eine spätere Änderung von Ebenen, Masken oder Projektbereichen speichere zusätzlich das Projekt."]],
-      ["Englischsprachige Bild-Prompts bauen", "Vorlage → Prompt-Generator", "KI Text Negativprompt kopieren", ["Wähle Motiv, Pose, Malweise, Farbe und Licht. Atelier baut einen englischen Prompt und einen Negativ-Prompt. „Groß öffnen“ bietet mehr Platz, „Zum Prompt“ zeigt die Ausgabe. Kopiere den fertigen Text oder ergänze ihn direkt. Eine neue Auswahl erzeugt den Text aus den Auswahlfeldern erneut."]]
+      ["Englischsprachige Bild-Prompts bauen", "Malvorlage → Prompt-Generator", "KI Text Negativprompt kopieren", ["Wähle Motiv, Pose, Malweise, Farbe und Licht. Atelier baut einen englischen Prompt und einen Negativ-Prompt. „Groß öffnen“ bietet mehr Platz, „Zum Prompt“ zeigt die Ausgabe. Kopiere den fertigen Text oder ergänze ihn direkt. Eine neue Auswahl erzeugt den Text aus den Auswahlfeldern erneut."]]
     ]],
     ["Form, Licht & Raster", [
       ["Untermalung mit fünf Stufen in Siena oder Schwarz-Weiß", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle im „Farbmodus“ „Untermalung · Siena gebrannt“ oder „Untermalung · Schwarz-Weiß“. Atelier aktiviert die Tontrennung automatisch.", "3. Lass „Tonwertstufen“ auf 5 oder wähle zwischen 3 und 8. Siena legt warme Töne von dunkler Erde bis zu hellem Beige auf dieselben Helligkeitsgruppen. „Originalfarben“ behält die Farbtöne des Fotos möglichst bei.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
       ["Großformen und ruhige Farbflächen", "Form & Licht → Großformen", "Augen zusammenkneifen Flecken Komposition Flächen", ["Wähle eine Großformenstufe und vergleiche mit dem Original. Große zusammenhängende Flächen helfen dir, das Motiv beim Malen zu gliedern. „Augen zusammenkneifen“ und „Ruhige Großflächen“ lassen kleine Farbinseln zurücktreten. Schalte Posterize aus, um wieder die klassische Großformenansicht zu sehen."]],
       ["Hell, Mittel und Dunkel einzeln untersuchen", "Form & Licht → Tonwerte", "Licht Schatten Schwarzweiß transparente Tonwertebene Original einblenden", ["Die drei Regler blenden unterschiedliche Helligkeitsgruppen ein. Bei 0 ist die Gruppe verborgen, bei 100 vollständig sichtbar. Die Richtung legt fest, welche Stellen der Gruppe beim Aufziehen zuerst erscheinen. Nutze „Nur Tonwert“, um die ausgewählten Stellen isoliert zu prüfen, oder „Original einblenden“ als Orientierung.", "„Sichtbare Tonwerte als eine Ebene übernehmen“ erzeugt eine Ebene mit transparenten Stellen außerhalb der sichtbaren Tonwerte. Für eine flächige Vorlage mit genau fünf Helligkeiten nutze die Tontrennung unter Großformen."]],
       ["Vorzeichnung für Öl oder Aquarell", "Form & Licht → Vorzeichnung", "Linien Konturen drucken Zeichenvorlage Formverlauf", ["Starte mit „Aquarell · ruhig“ für wenige Linien oder „Öl · ausführlich“ für mehr Formverläufe. Regle Formverlauf, Linienkraft und Linienbreite und prüfe die Vorlage gegen das Original. „Vorzeichnung als PNG speichern“ erstellt eine Druckvorlage auf weißem Grund."]],
-      ["Raster an Leinwand oder Vorlage ausrichten", "Vorlage → Raster einrichten", "Kästchen Größe Position Breite Höhe fein fixieren Proportionen", ["Stelle die Einteilung ein. Unter „Raster an Ölbild anpassen“ kannst du das Raster in der Größe, horizontal und vertikal verschieben und Breite und Höhe getrennt anpassen. „Fein einstellen · langsam“ und die Plus-/Minustasten helfen bei kleinen Schritten. Fixiere das Raster nach dem Ausrichten.", "Wenn du einen Ausschnitt als Malvorlage übernommen hast, lassen sich Ursprungsraster und Feinraster separat zeigen. Eine Änderung am Raster kann eine aktive Detail-Kästchenanalyse aufheben."]],
-      ["Ausschnitt oder Rasterkästchen übernehmen", "Vorlage → Rasterkästchen als Malvorlage auswählen", "Detail Kästchen zuschneiden Gesamtbild Feinraster", ["Markiere ein Kästchen oder mehrere benachbarte Kästchen, die zusammen ein Rechteck bilden. Übernimm die Auswahl als Malvorlage. Bei einem frei eingestellten Zoom kannst du stattdessen den sichtbaren Ausschnitt übernehmen. „Zum Gesamtbild“ führt zurück, wenn ein Ausschnitt aktiv ist."]],
-      ["Bildwirkung aus Abstand prüfen", "Farben bearbeiten → Bildwirkung prüfen", "spiegeln Augen zusammenkneifen Fokus Kontrast", ["Wechsle die Prüfansicht auf Schwarz-Weiß, horizontal gespiegelt oder eine weichere Zusammenkneifen-Ansicht. Prüfe Schwerpunkt, Lichtverteilung und große Formen. Wechsel zur normalen Ansicht zurück, bevor du präzise auswählst oder zeichnest."]]
+      ["Raster an Leinwand oder Vorlage ausrichten", "Form & Licht → Raster einrichten", "Kästchen Größe Position Breite Höhe fein fixieren Proportionen", ["Stelle die Einteilung ein. Unter „Raster an Ölbild anpassen“ kannst du das Raster in der Größe, horizontal und vertikal verschieben und Breite und Höhe getrennt anpassen. „Fein einstellen · langsam“ und die Plus-/Minustasten helfen bei kleinen Schritten. Fixiere das Raster nach dem Ausrichten.", "Wenn du einen Ausschnitt als Malvorlage übernommen hast, lassen sich Ursprungsraster und Feinraster separat zeigen. Eine Änderung am Raster kann eine aktive Detail-Kästchenanalyse aufheben."]],
+      ["Ausschnitt oder Rasterkästchen übernehmen", "Malvorlage → Rasterkästchen als Malvorlage auswählen", "Detail Kästchen zuschneiden Gesamtbild Feinraster", ["Markiere ein Kästchen oder mehrere benachbarte Kästchen, die zusammen ein Rechteck bilden. Übernimm die Auswahl als Malvorlage. Bei einem frei eingestellten Zoom kannst du stattdessen den sichtbaren Ausschnitt übernehmen. „Zum Gesamtbild“ führt zurück, wenn ein Ausschnitt aktiv ist."]],
+      ["Bildwirkung aus Abstand prüfen", "Bild anpassen → Farben gezielt bearbeiten → Bildwirkung prüfen", "spiegeln Augen zusammenkneifen Fokus Kontrast", ["Wechsle die Prüfansicht auf Schwarz-Weiß, horizontal gespiegelt oder eine weichere Zusammenkneifen-Ansicht. Prüfe Schwerpunkt, Lichtverteilung und große Formen. Wechsel zur normalen Ansicht zurück, bevor du präzise auswählst oder zeichnest."]]
     ]],
     ["Farben & Mischrezepte", [
-      ["Farbe mit Punkt- oder Kreis-Pipette aufnehmen", "Farben → Farbmischung / Farbanalyse", "Smart-Pipette Maler-Pipette Radius ähnliche Farbe", ["Die Punkt-Pipette nimmt eine einzelne Stelle auf. Die Kreis-Pipette mittelt eine Fläche. Verkleinere den Radius bei Kanten und feinen Details. Die Smart-Pipette schwächt Glanzlichter und Farbausreißer ab. Durchschnitt und korrigierter Zielton können unterschiedlich aussehen.", "„Nur diese Farbe zeigen“ hilft dir, ähnliche Bildstellen zu finden. Prüfe ihre Verteilung, bevor du eine Farbauswahl als Ebene oder Vorlage übernimmst."]],
-      ["Farben auf 8, 16, 32, 48 oder 64 reduzieren", "Farben → Farbaufbau · 8 bis 64 Farben", "Farbfamilien nur Ergänzungen Farbflecken", ["Wähle Gesamtbild, Lasso oder Detail-Kästchen und tippe auf „Farben erkennen“. Blende Farbfamilien ein oder untersuche eine erkannte Farbe einzeln. Mit „Originalfarbe ersetzen“ kannst du eine erkannte Farbe gezielt tauschen. „Angrenzende Farben verblenden“ macht Übergänge weicher, „Kleine Farbflecken auffüllen“ beruhigt Farbinseln.", "Für den Malaufbau bereite die Stufen mit „8 → 16 → 32 → 48 → 64 vorbereiten“ vor. Beginne mit 8 Farben und blende neue helle oder dunkle Farben getrennt zu. „Nur Ergänzungen“ zeigt die neu hinzugekommenen Farben."]],
-      ["Palette und Tubenfarben wählen", "Farben → Aktive Mischpalette / Farbmischung", "Winsor Newton Artisan Öl Schmincke Horadam Akademie Aquarell Daler Rowney System3 Acryl", ["Wähle das passende Material. Passe unter „Meine Farben“ oder „Eigene Palette“ die verfügbaren Tuben an. Nimm eine Zielfarbe auf und lies die Anteile im Mischvorschlag. Die angegebene Übereinstimmung vergleicht simulierte Bildschirmfarben. Prüfe das Rezept auf deinem Malgrund."]],
-      ["Farbmischkreis, Mischpult und Zweiermischungen", "Farben → Farbmischkreis / Farbmischpult / Zweiermischungen", "Farbrad Regler Tuben Mischverhältnis Komplementärfarben", ["Im Farbmischkreis tippst du Tubenfarben an und dosierst rechts die Anteile. Erneutes Antippen entfernt eine Farbe. Das Farbmischpult dient zum gezielten Variieren und Vergleichen von Mischungen. „Zweiermischungen“ prüft Paare aus den aktiven Tubenfarben und sucht passende Verhältnisse zur Zielfarbe."]],
-      ["Farbplan und gemeinsame Basismischung", "Farben → Farbmischung / Palettenplan", "Grundmischung Tubenfarben vorbereiten", ["Speichere aufgenommene Farben und die passenden Rezepte. Prüfe im Paletten- oder Mischplan, welche verwandten Bildtöne sich aus einer gemeinsamen Grundmischung entwickeln lassen. Die Einzelrezepte kannst du weiterhin vergleichen."]],
-      ["Eine fertige Mischung korrigieren", "Ausarbeiten → Korrektur", "Helligkeit Wärme Sättigung Farbton Titanweiß Aufhellungsreihe", ["Übernimm ein Rezept mit „Diese Mischung korrigieren“ oder nimm die Pipettenfarbe als Ausgangspunkt. Stelle Helligkeit, Wärme, Sättigung und Farbton ein. „Rezept zur Korrektur suchen“ schlägt Zugaben zu deiner Mischung vor und zeigt alternative Rezepte. Für Öl kannst du aus einem Grundton eine Aufhellungsreihe mit Titanweiß berechnen."]],
-      ["Farben und Nuancen einer Fläche planen", "Ausarbeiten → Flächenberater", "Kreis Rechteck Nuancen Flächenanteile Grundfarbe", ["Wähle Kreis oder Rechteck und markiere eine Bildfläche. Der Berater zeigt die erkannten Farben von hell nach dunkel. Wähle bei Bedarf einen Ton als Basis für Varianten. „Nuancen aus einer Zielfarbe erzeugen“ schlägt abgestimmte Abstufungen und Flächenanteile zu einem gewählten Ton vor."]],
-      ["Zwischenfarben und Übergänge finden", "Ausarbeiten → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
-      ["Lasuren für ein vorhandenes Gemälde planen", "Ausarbeiten → Lasuren", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
-      ["Referenzfarben auf ein Bild übertragen", "Ausarbeiten → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Dieses Modul verwendet die Farbwirkung der Referenz bei erhaltener Bildform."]],
-      ["Eine einzelne Farbe oder einen Bereich umgestalten", "Ausarbeiten → Farben bearbeiten → Farbharmonie", "Lasso Pipette Leitfarbe ersetzen mischen Farbton", ["Zeichne optional ein Lasso. Wähle „Einzelne Farbe · Pipette“ und tippe die Ausgangsfarbe an. Wähle in „Farbharmonie“ die Leitfarbe als Ziel. „Mischen“ wirkt lasurartig, „Ersetzen“ verändert den Farbton deutlicher. Regle Ähnlichkeit, Stärke und Tonwertschutz. Mit „Änderung merken · nächste Farbe“ kannst du eine weitere Auswahl bearbeiten."]],
-      ["Farbe oder Unschärfe entlang von Linien steuern", "Farben bearbeiten → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],
+      ["Farbe mit Punkt- oder Kreis-Pipette aufnehmen", "Farben & Mischen → Mischrezept finden / Farbanalyse", "Smart-Pipette Maler-Pipette Radius ähnliche Farbe", ["Die Punkt-Pipette nimmt eine einzelne Stelle auf. Die Kreis-Pipette mittelt eine Fläche. Verkleinere den Radius bei Kanten und feinen Details. Die Smart-Pipette schwächt Glanzlichter und Farbausreißer ab. Durchschnitt und korrigierter Zielton können unterschiedlich aussehen.", "„Nur diese Farbe zeigen“ hilft dir, ähnliche Bildstellen zu finden. Prüfe ihre Verteilung, bevor du eine Farbauswahl als Ebene oder Vorlage übernimmst."]],
+      ["Farben auf 8, 16, 32, 48 oder 64 reduzieren", "Farben & Mischen → Farbaufbau · 8 bis 64 Farben", "Farbfamilien nur Ergänzungen Farbflecken", ["Wähle Gesamtbild, Lasso oder Detail-Kästchen und tippe auf „Farben erkennen“. Blende Farbfamilien ein oder untersuche eine erkannte Farbe einzeln. Mit „Originalfarbe ersetzen“ kannst du eine erkannte Farbe gezielt tauschen. „Angrenzende Farben verblenden“ macht Übergänge weicher, „Kleine Farbflecken auffüllen“ beruhigt Farbinseln.", "Für den Malaufbau bereite die Stufen mit „8 → 16 → 32 → 48 → 64 vorbereiten“ vor. Beginne mit 8 Farben und blende neue helle oder dunkle Farben getrennt zu. „Nur Ergänzungen“ zeigt die neu hinzugekommenen Farben."]],
+      ["Palette und Tubenfarben wählen", "Farben & Mischen → Aktive Mischpalette / Farbmischung", "Winsor Newton Artisan Öl Schmincke Horadam Akademie Aquarell Daler Rowney System3 Acryl", ["Wähle das passende Material. Passe unter „Meine Farben“ oder „Eigene Palette“ die verfügbaren Tuben an. Nimm eine Zielfarbe auf und lies die Anteile im Mischvorschlag. Die angegebene Übereinstimmung vergleicht simulierte Bildschirmfarben. Prüfe das Rezept auf deinem Malgrund."]],
+      ["Farbmischkreis, Mischpult und Zweiermischungen", "Farben & Mischen → Farbmischkreis / Farbmischpult / Zweiermischungen", "Farbrad Regler Tuben Mischverhältnis Komplementärfarben", ["Im Farbmischkreis tippst du Tubenfarben an und dosierst rechts die Anteile. Erneutes Antippen entfernt eine Farbe. Das Farbmischpult dient zum gezielten Variieren und Vergleichen von Mischungen. „Zweiermischungen“ prüft Paare aus den aktiven Tubenfarben und sucht passende Verhältnisse zur Zielfarbe."]],
+      ["Farbplan und gemeinsame Basismischung", "Farben & Mischen → Mischrezept finden / Palettenplan", "Grundmischung Tubenfarben vorbereiten", ["Speichere aufgenommene Farben und die passenden Rezepte. Prüfe im Paletten- oder Mischplan, welche verwandten Bildtöne sich aus einer gemeinsamen Grundmischung entwickeln lassen. Die Einzelrezepte kannst du weiterhin vergleichen."]],
+      ["Eine fertige Mischung korrigieren", "Farben & Mischen → Mischung korrigieren", "Helligkeit Wärme Sättigung Farbton Titanweiß Aufhellungsreihe", ["Übernimm ein Rezept mit „Diese Mischung korrigieren“ oder nimm die Pipettenfarbe als Ausgangspunkt. Stelle Helligkeit, Wärme, Sättigung und Farbton ein. „Rezept zur Korrektur suchen“ schlägt Zugaben zu deiner Mischung vor und zeigt alternative Rezepte. Für Öl kannst du aus einem Grundton eine Aufhellungsreihe mit Titanweiß berechnen."]],
+      ["Farben und Nuancen einer Fläche planen", "Farben & Mischen → Flächenberater", "Kreis Rechteck Nuancen Flächenanteile Grundfarbe", ["Wähle Kreis oder Rechteck und markiere eine Bildfläche. Der Berater zeigt die erkannten Farben von hell nach dunkel. Wähle bei Bedarf einen Ton als Basis für Varianten. „Nuancen aus einer Zielfarbe erzeugen“ schlägt abgestimmte Abstufungen und Flächenanteile zu einem gewählten Ton vor."]],
+      ["Zwischenfarben und Übergänge finden", "Farben & Mischen → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
+      ["Lasuren für ein vorhandenes Gemälde planen", "Farben & Mischen → Lasuren fürs Gemälde planen", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
+      ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Dieses Modul verwendet die Farbwirkung der Referenz bei erhaltener Bildform."]],
+      ["Eine einzelne Farbe oder einen Bereich umgestalten", "Bild anpassen → Farben gezielt bearbeiten → Farbharmonie", "Lasso Pipette Leitfarbe ersetzen mischen Farbton", ["Zeichne optional ein Lasso. Wähle „Einzelne Farbe · Pipette“ und tippe die Ausgangsfarbe an. Wähle in „Farbharmonie“ die Leitfarbe als Ziel. „Mischen“ wirkt lasurartig, „Ersetzen“ verändert den Farbton deutlicher. Regle Ähnlichkeit, Stärke und Tonwertschutz. Mit „Änderung merken · nächste Farbe“ kannst du eine weitere Auswahl bearbeiten."]],
+      ["Farbe oder Unschärfe entlang von Linien steuern", "Bild anpassen → Farben gezielt bearbeiten → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],
       ["Farbe radieren oder kleine Störstellen auffüllen", "Farbe radieren / Ebenen → Gewählte Ebene", "Retusche Farbtoleranz Pinsel Farbschleier", ["Nimm die unerwünschte Farbe im Bild auf und streiche über die betroffene Stelle. Bei niedriger Toleranz wirken nur sehr ähnliche Farben. Mit 100 % erfasst die Spur alle sichtbaren Farben. „Ganze Pinselspur“ eignet sich für mehrfarbige Störstellen. Atelier füllt bearbeitete Stellen mit Farbe aus der Umgebung. Für transparente Löcher nutze den Freistell-Radierer."]],
-      ["Komplementärfarbe bestimmen und mischen", "Farben → Farbmischung / Farbmischkreis → Komplementärfarbe", "Gegenfarbe Farbkreis RYB", ["Öffne „Komplementärfarbe“ an einer verfügbaren Farbprobe, um den Gegenfarbton im malerischen Farbkreis zu sehen. Wenn ein Rezept angeboten wird, öffne es über das Farbfeld. Die Anzeige dient als Ausgangspunkt für Farbkontraste oder zum Neutralisieren einer Mischung."]],
-      ["Automatische Farbebenen anlegen", "Farben → Farbmischung → Automatische Farbebenen", "transparente PNG Farbe separat restliche Farben Ebenen", ["Farbebenen trennen die erkannten Bildfarben für eine spätere Bearbeitung. Wähle die Farbauswahl und prüfe in der Vorschau, ob feine Farbgrenzen vollständig erfasst werden. Beim Ausschalten einer Ebene bleiben andere Farben im Stapel sichtbar, sofern ihre Sichtbarkeit eingeschaltet ist."]]
+      ["Komplementärfarbe bestimmen und mischen", "Farben & Mischen → Mischrezept finden / Farbmischkreis → Komplementärfarbe", "Gegenfarbe Farbkreis RYB", ["Öffne „Komplementärfarbe“ an einer verfügbaren Farbprobe, um den Gegenfarbton im malerischen Farbkreis zu sehen. Wenn ein Rezept angeboten wird, öffne es über das Farbfeld. Die Anzeige dient als Ausgangspunkt für Farbkontraste oder zum Neutralisieren einer Mischung."]],
+      ["Automatische Farbebenen anlegen", "Farben & Mischen → Mischrezept finden → Automatische Farbebenen", "transparente PNG Farbe separat restliche Farben Ebenen", ["Farbebenen trennen die erkannten Bildfarben für eine spätere Bearbeitung. Wähle die Farbauswahl und prüfe in der Vorschau, ob feine Farbgrenzen vollständig erfasst werden. Beim Ausschalten einer Ebene bleiben andere Farben im Stapel sichtbar, sofern ihre Sichtbarkeit eingeschaltet ist."]]
     ]],
     ["Freistellen & Ebenen", [
-      ["Hintergrund antippen oder Motiv mit Lasso freistellen", "Vorlage → Hintergrund ersetzen → Freistellen", "ausschneiden transparent Magnet-Lasso PNG Alpha", ["Bei ruhigem Hintergrund tippe mit „Hintergrund antippen“ auf zusammenhängende Flächen und passe „Ähnlichkeit“ an. Bei unruhigem Hintergrund zeichne ein Motiv-Lasso. Schließe die Auswahl, korrigiere bei Bedarf ein Linienstück oder nimm den letzten Abschnitt zurück.", "Mit „Radieren und Zurückmalen“ kannst du die Maske lokal bearbeiten. Kleine Stärke und eine weiche Pinselkante eignen sich für Haare oder feine Äste. „Rand bereinigen“, „Kante glätten“ und „Weiche Kante“ helfen bei Farbsäumen und harten Konturen."]],
+      ["Hintergrund antippen oder Motiv mit Lasso freistellen", "Bild anpassen → Hintergrund ersetzen → Freistellen", "ausschneiden transparent Magnet-Lasso PNG Alpha", ["Bei ruhigem Hintergrund tippe mit „Hintergrund antippen“ auf zusammenhängende Flächen und passe „Ähnlichkeit“ an. Bei unruhigem Hintergrund zeichne ein Motiv-Lasso. Schließe die Auswahl, korrigiere bei Bedarf ein Linienstück oder nimm den letzten Abschnitt zurück.", "Mit „Radieren und Zurückmalen“ kannst du die Maske lokal bearbeiten. Kleine Stärke und eine weiche Pinselkante eignen sich für Haare oder feine Äste. „Rand bereinigen“, „Kante glätten“ und „Weiche Kante“ helfen bei Farbsäumen und harten Konturen."]],
       ["Neues Hintergrundbild einsetzen und Motiv integrieren", "Hintergrund ersetzen → Motiv platzieren / Hintergrund anpassen", "Hintergrundfarbe Farbharmonie Licht Größenanpassung Schachbrett", ["Wähle eine Farbe, ein Foto oder einen transparenten Hintergrund. Passe Größe, Position und Deckkraft des Motivs an. Stimme Licht, Tonwerte und Farbharmonie von Motiv und Hintergrund getrennt ab. „Motiv als transparentes PNG speichern“ exportiert nur das freigestellte Motiv. „Übernehmen & zum Projekt“ erhält die Komposition zur weiteren Bearbeitung."]],
-      ["PNG-Ebenen aufbauen und sortieren", "Hintergrund ersetzen → PNG-Ebenen", "Ebenen stapeln Hintergrund Reihenfolge vorne hinten", ["Öffne oder wechsle den Hintergrund und füge mit „PNG-Ebene hinzufügen“ Motive hinzu. Die Liste läuft von hinten nach vorne. Wähle den Ebenennamen für Bearbeitungen, schalte die Sichtbarkeit über die Häkchen und ändere die Position im Stapel unter „Reihenfolge & Ebene ersetzen“. „Aufbau-Schritt zurück“ hilft nach einer unerwünschten Änderung am Aufbau."]],
+      ["PNG-Ebenen aufbauen und sortieren", "Ebenen", "Ebenen stapeln Hintergrund Reihenfolge vorne hinten", ["Öffne oder wechsle den Hintergrund und füge mit „PNG-Ebene hinzufügen“ Motive hinzu. Die Liste läuft von hinten nach vorne. Wähle den Ebenennamen für Bearbeitungen, schalte die Sichtbarkeit über die Häkchen und ändere die Position im Stapel unter „Reihenfolge & Ebene ersetzen“. „Aufbau-Schritt zurück“ hilft nach einer unerwünschten Änderung am Aufbau."]],
       ["Ebene verschieben, skalieren, drehen und spiegeln", "Ebenen → Gewählte Ebene → Position, Größe, Drehung & Spiegelung", "zwei Finger Winkel halten", ["Wähle die Ebene. Nutze „Ebene verschieben“ und ziehe mit einem Finger, oder ändere Position und Größe unter den Ebeneneinstellungen. Zwei Finger verschieben und skalieren. Deaktiviere „Winkel halten“, wenn du dabei auch drehen willst. Drehung und Spiegelung lassen sich ebenso über die Bedienelemente einstellen."]],
       ["Einzelne Ebene bearbeiten oder mehrere auswählen", "Ebenen → Ansicht & Auswahl / Gewählte Ebene", "solo Malfolge Markieren Tonwerte Module", ["Mit der Einzelansicht prüfst du eine Ebene, mit dem Malaufbau die sichtbaren Ebenen bis zur gewählten Position. Die Sichtbarkeitshäkchen bleiben bei der Einzelansicht erhalten. Im Bereich „Gewählte Ebene“ kannst du Atelier-Module für die aktive Ebene öffnen. Markiere für Werkzeuge wie Fragmentieren mehrere sichtbare Ebenen und wähle sie ausdrücklich als Bearbeitungsbereich."]],
       ["Ebenenaufbau sichern oder exportieren", "Ebenen → Übernehmen & zum Projekt", "Ebenen PNG Export JSON transparente Ränder Format", ["Übernimm den Aufbau ins Projekt und speichere für später eine .atelierprojekt-Datei. Der PNG-Export hält die sichtbare Komposition fest. In „Ansicht & Auswahl“ kannst du mit „Transparente Ränder zuschneiden“ den Rahmen am sichtbaren Aufbau ausrichten. Prüfe danach, ob der gewählte Ausschnitt und das Raster zur Malvorlage passen."]]
@@ -23398,7 +23502,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
       ["Doppelbelichtung, Struktur und überlagerte Farbebenen", "Kreativstudio → Bildaufbau", "Strukturtextur Doppelbelichtung Motivmaske versetzte Farbebenen", ["Bei der Doppelbelichtung lädst du ein zweites Bild, richtest es auf dem Motiv aus und regelst die Überlagerung. Transparente Bereiche der Motivform bleiben frei. Die Übernahme ergibt eine eigene Ebene. Mit „Farbebenen auseinanderziehen“ lassen sich markierte Farbebenen als versetzte Kopien anordnen."]],
       ["Digitale Lasuren, Licht und gemeinsame Stimmung", "Kreativstudio → Farben & Licht", "Goldocker Siena Umbra Bernsteinlicht Reflexe Lichtsaum warm kalt", ["Wähle eine Ebene und stelle Lasur-Preset und Lasurstärke ein. Lichter und Schatten können getrennt gefärbt werden. Für eine gemeinsame Stimmung wende die Farbwirkung gezielt auf alle Ebenen an. „Gemeinsames Licht“ stimmt die Lichtseite der Motive mit dem Hintergrund ab. Wähle Richtung, Lichtfarbe, Tiefe der Schatten und Lichtsaum."]],
-      ["Ins Gemälde verlaufen", "Kreativstudio → Bildaufbau → Fragmentieren", "Übergang Ebenen Lasso Tropfen Farbangleichung", ["Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Unter „Übergang“ stehen Pigmentstaub und Tropfen zur Wahl. Pigmentstaub nimmt in Wischrichtung nach und nach die Farben der Zielebene auf. „Transparenz zum Gemälde“ lässt den Staub zunehmend durchscheinend werden. Bei 100 % verschwinden Motiv und Körner in der markierten Fläche zum Ende der Wischstrecke. „Gemälde ins Motiv“ überträgt lokale Farben und Struktur in die noch sichtbaren Motivteile. Standardmäßig dient das sichtbare Bild unter dem Motiv als Vorlage. Stelle Zerfall, Körnung und Verschiebung ein und übernimm den Übergang als Ebene."]],
+      ["Ins Gemälde verlaufen", "Ebenen → Motiv ins Gemälde einarbeiten", "Übergang Ebenen Lasso Tropfen Farbangleichung Fragmentieren", ["Wähle die obere Motivebene. Öffne Kreativstudio → Bildaufbau → Fragmentieren und wähle „Ins Gemälde verlaufen“. Wähle die sichtbare Zielebene darunter. Starte die Vorschau, umfahre die Übergangszone und wische vom Motiv zum Gemälde. Unter „Übergang“ stehen Pigmentstaub und Tropfen zur Wahl. Pigmentstaub nimmt in Wischrichtung nach und nach die Farben der Zielebene auf. „Transparenz zum Gemälde“ lässt den Staub zunehmend durchscheinend werden. Bei 100 % verschwinden Motiv und Körner in der markierten Fläche zum Ende der Wischstrecke. „Gemälde ins Motiv“ überträgt lokale Farben und Struktur in die noch sichtbaren Motivteile. Standardmäßig dient das sichtbare Bild unter dem Motiv als Vorlage. Stelle Zerfall, Körnung und Verschiebung ein und übernimm den Übergang als Ebene."]],
       ["Fragmentieren mit Wind, Wasser oder Pigmentstaub", "Kreativstudio → Bildaufbau → Fragmentieren", "Zerfall Sprengung Abblättern Fetzen Schollen Partikel Startpunkt", ["Wähle gewählte Ebene, markierte Ebenen oder ganzes Bild. Entscheide dich für Wind, Sprengung, Abblättern, Wasser oder Pigmentstaub und stelle Zerfall, Stückgröße, Verschiebung und Richtung ein. Mit Startpunkt oder Linie begrenzt du, wo sich der Effekt zuerst zeigt. Nutze die Vorschau und übernimm den gewünschten Stand. Wenn du Teilchen separat weiterbearbeiten willst, wähle die getrennte Übernahme für Teilchen und Motivrest."]],
       ["Einzelne Farben in Pigment zerfließen lassen", "Kreativstudio → Fragmentieren → Farbe fragmentieren", "Pigment Staub Körnung Ölpinsel Farbähnlichkeit", ["Tippe die Motivfarbe an und regle Farbähnlichkeit und Stärke. Wähle feine Linien, Fetzen, Verwischen oder Staub. Zeichne mehrere Linien oder wische eine gemeinsame Richtung. „Übernehmen & nächste Farbe“ eignet sich für mehrere Farben nacheinander. „Pigment-Look automatisch“ bietet eine bildweite Fassung nach Bildfarben."]],
       ["Kontur auflösen und Motiv mit Umgebung verbinden", "Kreativstudio → Konturen auflösen / Farbe im Motiv auflösen", "Innenlöcher Außenkante Startpunkt Farbkanten", ["Wähle Außenkonturen, Innenlöcher oder zusätzlich markante Farbkanten. Stelle Breite und Stärke ein. Ein Startpunkt begrenzt die Wirkung lokal. „Mit Hintergrund verschmelzen“ erzeugt weichere Transparenz an Fragmenträndern. Bei „Farbe im Motiv auflösen“ bestimmst du mit der Pipette, welche Motivfarbe durchscheinend werden soll."]],
@@ -23564,7 +23668,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     else parent.append(button);
   }
 
-  addLauncher(document.querySelector('.topbar'), 'atelierHelpTop');
   addLauncher(document.getElementById('pendingToolActions') || document.querySelector('.topbar'), 'atelierHelpOpen');
   addLauncher(document.querySelector('#bgEditorHead .bg-head-actions'), 'atelierHelpLayers',
     chapters.findIndex(([title]) => title === 'Freistellen & Ebenen'), true);
