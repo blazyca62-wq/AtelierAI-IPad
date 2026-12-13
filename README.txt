@@ -1,3 +1,13 @@
+AtelierAI iPad 7.72 – Proportionen angleichen
+
+Original in Atelier öffnen. Unter Bild anpassen → Fotoregler →
+Proportionen angleichen das Oilist-Bild wählen. Bei gleichem Ausschnitt
+kannst du direkt auf die Maße der Vorlage einpassen. Bei Versatz in
+beiden Bildern dieselben drei Punkte in gleicher Reihenfolge antippen.
+Die Vorschau lässt sich mit dem Original überblenden. Als Ebene
+übernehmen speichert das ausgerichtete Oilist-Bild mit transparenten
+Rändern, wo nach der Ausrichtung kein Oilist-Bild liegt.
+
 AtelierAI iPad 7.71 – Getrennte Glanzlicht- und Schattenebenen
 
 „Als getrennte Ebenen übernehmen“ speichert markierte Glanzlichter und

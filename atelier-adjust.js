@@ -139,6 +139,211 @@
   }
 
   const bridge = window.__atelierArtBridge;
+  // Map three corresponding points with one affine transform.
+  function proportionTransform(from, to) {
+    const [p, q, r] = from;
+    const [s, t, u] = to;
+    const dx = q.x - p.x, dy = q.y - p.y;
+    const ex = r.x - p.x, ey = r.y - p.y;
+    const determinant = dx * ey - dy * ex;
+    const targetArea = (t.x - s.x) * (u.y - s.y) - (t.y - s.y) * (u.x - s.x);
+    if (Math.abs(determinant) < 0.0005 || Math.abs(targetArea) < 0.0005 || determinant * targetArea < 0) return null;
+    const a = ((t.x - s.x) * ey - (u.x - s.x) * dy) / determinant;
+    const b = ((t.y - s.y) * ey - (u.y - s.y) * dy) / determinant;
+    const c = ((u.x - s.x) * dx - (t.x - s.x) * ex) / determinant;
+    const d = ((u.y - s.y) * dx - (t.y - s.y) * ex) / determinant;
+    return [a, b, c, d, s.x - a * p.x - c * p.y, s.y - b * p.x - d * p.y];
+  }
+
+  const proportionButton = document.createElement('button');
+  proportionButton.type = 'button';
+  proportionButton.className = 'secondary';
+  proportionButton.textContent = 'Proportionen angleichen';
+  fields.prepend(proportionButton);
+
+  const alignment = document.createElement('dialog');
+  alignment.setAttribute('aria-labelledby', 'proportionTitle');
+  alignment.style.cssText = 'box-sizing:border-box;width:min(96vw,1100px);max-width:96vw;max-height:94vh;overflow:auto;background:#fff;color:#18251e;border:1px solid #adbcb3;border-radius:12px;padding:14px';
+  alignment.innerHTML = `
+    <h2 id="proportionTitle" style="margin:0 0 8px">Proportionen angleichen</h2>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <button type="button" class="secondary" data-pick>Oilist-Bild wählen</button>
+      <input type="file" accept="image/*" hidden>
+      <button type="button" class="secondary" data-close-align>Schließen</button>
+    </div>
+    <p>Öffne in Atelier das Original. Wenn beide Bilder denselben Ausschnitt zeigen, kannst du direkt das Seitenverhältnis angleichen. Bei Versatz tippe in beiden Bildern dieselben drei Punkte in derselben Reihenfolge an, zum Beispiel beide Pupillen und die Nasenspitze.</p>
+    <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px">
+      <div>Vorlage<canvas aria-label="Vorlage für drei Passpunkte"></canvas></div>
+      <div><span data-image-label>Oilist</span><canvas aria-label="Oilist-Bild für drei Passpunkte und Vorschau"></canvas></div>
+    </div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-top:8px">
+      <button type="button" class="secondary" data-undo-align>Letzten Punkt löschen</button>
+      <button type="button" class="secondary" data-preview-align>Vorschau</button>
+      <label data-opacity-label hidden>Original einblenden <input type="range" min="0" max="100" value="35"></label>
+      <button type="button" data-save-align>Als Ebene übernehmen</button>
+    </div>
+    <p role="status" style="margin:6px 0 0"></p>`;
+  document.body.append(alignment);
+
+  const alignEl = selector => alignment.querySelector(selector);
+  const alignmentFile = alignEl('input[type=file]');
+  const alignmentCanvases = [...alignment.querySelectorAll('canvas')];
+  const alignmentStatus = alignEl('[role=status]');
+  const alignmentSave = alignEl('[data-save-align]');
+  const alignmentPreview = alignEl('[data-preview-align]');
+  const alignmentOpacity = alignEl('input[type=range]');
+  const alignmentUndo = alignEl('[data-undo-align]');
+  const points = [[], []];
+  const taps = [];
+  let alignmentSource, oilist, showingAlignment = false, alignmentBusy = false, alignmentJob = 0;
+
+  function alignmentMatrix() {
+    if (!taps.length) return [1, 0, 0, 1, 0, 0];
+    if (points.every(list => list.length === 3)) return proportionTransform(points[1], points[0]);
+    return null;
+  }
+
+  function drawAlignment(canvas, matrix) {
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.save();
+    const [a, b, c, d, x, y] = matrix;
+    const { width, height } = canvas;
+    ctx.setTransform(a * width, b * height, c * width, d * height, x * width, y * height);
+    ctx.drawImage(oilist, 0, 0, 1, 1);
+    ctx.restore();
+  }
+
+  function renderAlignment() {
+    const matrix = alignmentMatrix();
+    const canApply = !!(oilist && matrix);
+    alignmentSave.disabled = alignmentPreview.disabled = !canApply || alignmentBusy;
+    alignmentUndo.disabled = !taps.length || alignmentBusy;
+    alignEl('[data-opacity-label]').hidden = !showingAlignment;
+    alignmentPreview.textContent = showingAlignment ? 'Punkte bearbeiten' : 'Vorschau';
+    alignEl('[data-image-label]').textContent = showingAlignment ? 'Ausgerichtetes Oilist-Bild' : 'Oilist';
+    const reference = alignmentSource;
+    const images = [reference, showingAlignment ? reference : oilist];
+    alignmentCanvases.forEach((canvas, index) => {
+      const current = images[index];
+      canvas.style.display = current ? 'block' : 'none';
+      if (!current) return;
+      const scale = Math.min(1, 850 / Math.max(current.width, current.height));
+      canvas.width = Math.max(1, Math.round(current.width * scale));
+      canvas.height = Math.max(1, Math.round(current.height * scale));
+      const ctx = canvas.getContext('2d');
+      if (index && showingAlignment) {
+        drawAlignment(canvas, matrix);
+        ctx.globalAlpha = Number(alignmentOpacity.value) / 100;
+        ctx.drawImage(reference, 0, 0, canvas.width, canvas.height);
+        ctx.globalAlpha = 1;
+        return;
+      }
+      ctx.drawImage(current, 0, 0, canvas.width, canvas.height);
+      points[index].forEach(({x, y}, position) => {
+        const px = x * canvas.width, py = y * canvas.height;
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.lineWidth = 4;
+        ctx.strokeStyle = '#111';
+        ctx.fillStyle = '#fff';
+        ctx.strokeText(position + 1, px, py - 15);
+        ctx.fillText(position + 1, px, py - 15);
+        ctx.beginPath();
+        ctx.arc(px, py, 5, 0, 2 * Math.PI);
+        ctx.stroke();
+        ctx.fill();
+      });
+    });
+    alignmentStatus.textContent = !oilist ? 'Wähle das Oilist-Bild aus.'
+      : canApply ? (taps.length ? 'Drei Punktpaare gesetzt.' : 'Das Oilist-Bild wird auf die Maße der Vorlage eingepasst.')
+      : taps.length === 6 ? 'Wähle drei weiter auseinanderliegende Punkte in derselben Reihenfolge.'
+      : `Punkte gesetzt · Vorlage ${points[0].length}/3 · Oilist ${points[1].length}/3`;
+  }
+
+  for (const [index, canvas] of alignmentCanvases.entries()) {
+    canvas.style.cssText = 'display:block;width:auto;height:auto;max-width:100%;max-height:48vh;touch-action:manipulation;cursor:crosshair;background:#c6ccc9';
+    canvas.addEventListener('click', event => {
+      if (!oilist || alignmentBusy || showingAlignment || points[index].length === 3) return;
+      const rect = canvas.getBoundingClientRect();
+      points[index].push({x: (event.clientX - rect.left) / rect.width, y: (event.clientY - rect.top) / rect.height});
+      taps.push(index);
+      renderAlignment();
+    });
+  }
+
+  proportionButton.addEventListener('click', () => {
+    alignmentSource = source;
+    renderAlignment();
+    alignment.showModal();
+  });
+  alignEl('[data-pick]').addEventListener('click', () => alignmentFile.click());
+  alignmentFile.addEventListener('change', async () => {
+    const file = alignmentFile.files[0];
+    alignmentFile.value = '';
+    if (!file) return;
+    const job = ++alignmentJob;
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (job !== alignmentJob || !alignment.open) return;
+      oilist = image;
+      points.forEach(list => { list.length = 0; });
+      taps.length = 0;
+      showingAlignment = false;
+      renderAlignment();
+    } catch {
+      if (job === alignmentJob) alignmentStatus.textContent = 'Das Oilist-Bild konnte nicht geöffnet werden.';
+    } finally { URL.revokeObjectURL(url); }
+  });
+  alignmentUndo.addEventListener('click', () => {
+    points[taps.pop()].pop();
+    showingAlignment = false;
+    renderAlignment();
+  });
+  alignmentPreview.addEventListener('click', () => {
+    showingAlignment = !showingAlignment;
+    renderAlignment();
+  });
+  alignmentOpacity.addEventListener('input', renderAlignment);
+  alignEl('[data-close-align]').addEventListener('click', () => { if (!alignmentBusy) alignment.close(); });
+  alignment.addEventListener('cancel', event => { if (alignmentBusy) event.preventDefault(); });
+  alignment.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
+  alignment.addEventListener('close', () => {
+    alignmentJob++;
+    alignmentSource = oilist = null;
+    showingAlignment = false;
+    points.forEach(list => { list.length = 0; });
+    taps.length = 0;
+    for (const canvas of alignmentCanvases) canvas.width = canvas.height = 1;
+  });
+  alignmentSave.addEventListener('click', async () => {
+    const matrix = alignmentMatrix();
+    if (alignmentBusy || !oilist || !matrix) return;
+    alignmentBusy = alignmentSave.disabled = true;
+    alignEl('[data-pick]').disabled = true;
+    alignmentJob++;
+    alignmentStatus.textContent = 'Ebene wird übernommen …';
+    try {
+      const result = document.createElement('canvas');
+      result.width = alignmentSource.width;
+      result.height = alignmentSource.height;
+      drawAlignment(result, matrix);
+      await bridge.addAlignedLayer(result);
+      alignment.close();
+      dialog.close();
+    } catch (error) {
+      alignmentStatus.textContent = error.message;
+    } finally {
+      alignmentBusy = false;
+      alignmentSave.disabled = false;
+      alignEl('[data-pick]').disabled = false;
+    }
+  });
+
   const lights = document.createElement('details');
   lights.innerHTML = `<summary>Glanzlichter und Schatten vom Original übernehmen</summary>
     <div class="photo-adjust-actions">
