@@ -1,3 +1,7 @@
+AtelierAI iPad 7.49 – Markierung übernehmen
+
+Mit „Markierungsfarbe“ stellst du die Farbe ein. Solange „Betroffene Stellen markieren“ aktiv ist, erscheint der Effekt auch in der übernommenen Ebene, der Malvorlage und dem gespeicherten PNG.
+
 AtelierAI iPad 7.48 – Linienverlauf direkt öffnen
 
 Unter „Werkzeuge → Bild anpassen → Linienverlauf“ öffnest du das Werkzeug direkt. Mit „Alle Farben“ wirkt es auf das ganze Bild. Ein Lasso begrenzt den Bereich.
