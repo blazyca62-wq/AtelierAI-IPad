@@ -1,3 +1,11 @@
+AtelierAI iPad 7.56 – Spielwürfel in den Bildwerkzeugen
+
+Der Würfel sitzt an den zugehörigen Einstellungen. Ein Wurf erzeugt
+eine Vorschau oder stellt die Regler für den jeweiligen Arbeitsschritt ein.
+Bei Werkzeugen mit „Erstellen“ oder „Anwenden“ folgt dieser Schritt wie gewohnt.
+„Vorheriger Wurf“ holt die letzte Variante zurück, wo der Würfel diesen Knopf zeigt.
+In der Farbübertragung kannst du auch eine ausgewählte Farbgruppe würfeln.
+
 AtelierAI iPad 7.55 – Lichtstimmung und Farbwürfel
 
 Unter Farbübertragung ist „Lichtstimmung der Vorlage übernehmen“ beim Start
