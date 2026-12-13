@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.54"></script>
-  <script src="./atelier-geometry.js?v=7.54"></script>
-  <script src="./atelier-projection.js?v=7.54"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.54">
-  <title>AtelierAI iPad 7.54</title>
+  <script src="./atelier-color-eraser.js?v=7.55"></script>
+  <script src="./atelier-geometry.js?v=7.55"></script>
+  <script src="./atelier-projection.js?v=7.55"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.55">
+  <title>AtelierAI iPad 7.55</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1317,7 +1317,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.54</div>
+    <div class="title">AtelierAI 7.55</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -15166,7 +15166,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    #transferDialog #transferZoomStage{height:clamp(350px,58dvh,700px);min-height:350px}
  }
 
- </style><section id="transferPanel" role="dialog" aria-modal="true" aria-label="Farbübertragung"><header id="transferHeader"><h2 style="font-size:20px;margin:0">Farbübertragung · 4.48</h2><button type="button" id="transferClose" class="secondary">Schließen ✕</button></header><div id="transferContent"><div id="transferControls"><p style="font-size:13px">Übernimmt die Farbwelt eines Referenzbilds. Formen, Kanten und Bildausschnitt des Originalfotos werden nicht verschoben. Die Helligkeitsabstufungen bleiben möglichst erhalten.</p><div style="margin:12px 0"><label for="transferNativeFile" style="display:block;margin:0 0 5px;font-size:14px">Referenzbild auswählen</label><input id="transferNativeFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" style="display:block;position:relative;width:100%;min-height:56px;background:#e8f4ee;border:2px solid #226a56;border-radius:8px;padding:10px;font-size:15px;color:#174f40;opacity:1;pointer-events:auto;z-index:2"><p id="transferSelectedFile" style="font-size:13px;margin:6px 0">Noch kein Referenzbild ausgewählt</p><img id="transferReferenceThumb" alt="Vorschau Referenzbild"></div><label style="display:block">Stärke <input id="transferStrength" type="range" min="0" max="100" value="75" style="width:100%;min-height:36px"><output id="transferStrengthLabel">75 %</output></label><label style="display:block">Farbsättigung der Vorlage <input id="transferChroma" type="range" min="0" max="150" value="100" style="width:100%;min-height:36px"><output id="transferChromaLabel">100 %</output></label><label style="display:block">Selektive Pastellfarben <input id="transferPastel" type="range" min="0" max="100" value="60" style="width:100%;min-height:36px"><output id="transferPastelLabel">60 %</output></label><label style="display:block">Nur Farbgrenzen glätten <input id="transferEdges" type="range" min="0" max="100" value="0" style="width:100%;min-height:36px"><output id="transferEdgesLabel">0 % (aus)</output></label><p style="font-size:12px;margin:2px 0 8px;color:#555">0 %: reine 1-zu-1-Farbpaare. Der Regler glättet ausschließlich Farbwechsel an benachbarten Flächen – nicht die Bilddetails.</p><label style="display:flex;gap:7px;align-items:center;margin:8px 0"><input id="transferOriginal" type="checkbox"> Original vergleichen</label></div><div id="transferDisplay"><div id="transferZoomHelp"><span>Zwei Finger: Zoom · Ein Finger: Verschieben (bei Zoom)</span><button id="transferZoomReset" type="button" class="secondary">Einpassen</button></div><div id="transferZoomStage" aria-label="Foto-Vorschau mit Zwei-Finger-Zoom"><canvas id="transferPreview"></canvas></div><p id="transferStatus" role="status" style="font-size:13px">Bitte Referenzbild auswählen.</p><details id="transferPairDetails" style="margin:8px 0;font-size:12px"><summary>Farben manuell ändern</summary><p>Tippe eine Farbgruppe an, um ihre Flächen im Bild zu sehen. * markiert bearbeitete Gruppen.</p><div id="transferGroupControls"><label for="transferGroupCount">Farbgruppen <select id="transferGroupCount"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label><button type="button" id="transferGroupMix" disabled>Mischen</button><button type="button" id="transferGroupClear" disabled>Ganzes Bild zeigen</button></div><div id="transferPairSwatches"></div></details><div id="transferActions"><button id="transferSave" type="button">PNG speichern</button><button id="transferApply" type="button" class="secondary">Für alle Module übernehmen</button></div></div></div></section>`;
+ </style><section id="transferPanel" role="dialog" aria-modal="true" aria-label="Farbübertragung"><header id="transferHeader"><h2 style="font-size:20px;margin:0">Farbübertragung</h2><button type="button" id="transferClose" class="secondary">Schließen ✕</button></header><div id="transferContent"><div id="transferControls"><p style="font-size:13px">Übernimmt die Farbwelt eines Referenzbilds. Formen, Kanten und Bildausschnitt des Originalfotos werden nicht verschoben. </p><div style="margin:12px 0"><label for="transferNativeFile" style="display:block;margin:0 0 5px;font-size:14px">Referenzbild auswählen</label><input id="transferNativeFile" type="file" accept="image/*,.jpg,.jpeg,.png,.webp,.heic,.heif" style="display:block;position:relative;width:100%;min-height:56px;background:#e8f4ee;border:2px solid #226a56;border-radius:8px;padding:10px;font-size:15px;color:#174f40;opacity:1;pointer-events:auto;z-index:2"><p id="transferSelectedFile" style="font-size:13px;margin:6px 0">Noch kein Referenzbild ausgewählt</p><img id="transferReferenceThumb" alt="Vorschau Referenzbild"></div><label style="display:flex;gap:7px;align-items:center;margin:10px 0 4px"><input id="transferLight" type="checkbox" checked> Lichtstimmung der Vorlage übernehmen</label><p style="font-size:12px;margin:0 0 10px">Verteilt Licht, Mitteltöne und Schatten ähnlich wie in der Vorlage.</p><div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px"><button type="button" class="secondary" id="transferDice" disabled>🎲 Farben würfeln</button><button type="button" class="secondary" id="transferDiceReset" disabled>Zur automatischen Farbe</button></div><p style="font-size:12px;margin:0 0 10px">Der Würfel verteilt die Vorlagenfarben neu. Manuell gemischte Farben bleiben erhalten.</p><label style="display:block">Stärke <input id="transferStrength" type="range" min="0" max="100" value="75" style="width:100%;min-height:36px"><output id="transferStrengthLabel">75 %</output></label><label style="display:block">Farbsättigung der Vorlage <input id="transferChroma" type="range" min="0" max="150" value="100" style="width:100%;min-height:36px"><output id="transferChromaLabel">100 %</output></label><label style="display:block">Selektive Pastellfarben <input id="transferPastel" type="range" min="0" max="100" value="60" style="width:100%;min-height:36px"><output id="transferPastelLabel">60 %</output></label><label style="display:block">Nur Farbgrenzen glätten <input id="transferEdges" type="range" min="0" max="100" value="0" style="width:100%;min-height:36px"><output id="transferEdgesLabel">0 % (aus)</output></label><p style="font-size:12px;margin:2px 0 8px;color:#555">0 %: reine 1-zu-1-Farbpaare. Der Regler glättet ausschließlich Farbwechsel an benachbarten Flächen – nicht die Bilddetails.</p><label style="display:flex;gap:7px;align-items:center;margin:8px 0"><input id="transferOriginal" type="checkbox"> Original vergleichen</label></div><div id="transferDisplay"><div id="transferZoomHelp"><span>Zwei Finger: Zoom · Ein Finger: Verschieben (bei Zoom)</span><button id="transferZoomReset" type="button" class="secondary">Einpassen</button></div><div id="transferZoomStage" aria-label="Foto-Vorschau mit Zwei-Finger-Zoom"><canvas id="transferPreview"></canvas></div><p id="transferStatus" role="status" style="font-size:13px">Bitte Referenzbild auswählen.</p><details id="transferPairDetails" style="margin:8px 0;font-size:12px"><summary>Farben manuell ändern</summary><p>Tippe eine Farbgruppe an, um ihre Flächen im Bild zu sehen. * markiert bearbeitete Gruppen.</p><div id="transferGroupControls"><label for="transferGroupCount">Farbgruppen <select id="transferGroupCount"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label><button type="button" id="transferGroupMix" disabled>Mischen</button><button type="button" id="transferGroupClear" disabled>Ganzes Bild zeigen</button></div><div id="transferPairSwatches"></div></details><div id="transferActions"><button id="transferSave" type="button">PNG speichern</button><button id="transferApply" type="button" class="secondary">Für alle Module übernehmen</button></div></div></div></section>`;
  document.body.append(wrap);
  const get=id=>shadow.querySelector('#'+id), preview=get('transferPreview'), ctx=preview.getContext('2d',{willReadFrequently:true});
  // A real, visible native file input receives the user's tap directly.
@@ -15304,7 +15304,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    }
    const result=new Int32Array(n);for(let j=1;j<=n;j++)result[p[j]-1]=j-1;return Array.from(result);
  };
- const matchOneToOne=(src,dst)=>{
+ const matchOneToOne=(src,dst,curve=null)=>{
    const sumS=src.weights.reduce((a,b)=>a+b,0),sumT=dst.weights.reduce((a,b)=>a+b,0);
    const stat=(pal,sum)=>{
      let ml=0,mc=0;
@@ -15317,13 +15317,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    const shift=clamp(tStat.ml-sStat.ml,-.09,.24);
    const chromaScale=clamp(tStat.mc/Math.max(.015,sStat.mc),.50,1.32);
    const colorCost=(s,d)=>{
-     const dl=(s[0]+shift)-d[0];
+     const dl=(curve ? toneAt(curve,s[0]) : s[0]+shift)-d[0];
      const a=s[1]*chromaScale,b=s[2]*chromaScale;
      const cs=Math.hypot(a,b),cd=Math.hypot(d[1],d[2]);
      const dot=a*d[1]+b*d[2];
      const hue=cs>.008&&cd>.008?clamp(dot/(cs*cd),-1,1):1;
      // Soft family preference, never a rigid rule: burgundy may become rosy.
-     return 1.85*dl*dl+2.65*((a-d[1])**2+(b-d[2])**2)
+     return (curve ? 5 : 1.85)*dl*dl+2.65*((a-d[1])**2+(b-d[2])**2)
            +.22*(cs-cd)**2+.010*(1-hue);
    };
    const cost=src.colors.map((s,i)=>dst.colors.map((d,j)=>{
@@ -15370,7 +15370,44 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    }
    return mapping;
  };
+ function toneAt(curve,lightness){
+   const position=clamp(lightness)*512;
+   const lower=Math.min(511,Math.floor(position));
+   const fraction=position-lower;
+   return curve[lower]*(1-fraction)+curve[lower+1]*fraction;
+ }
  let model=null,pixelDelta=0;
+ function transferStyle(colorModel){
+   const light=get('transferLight').checked;
+   return {
+     light,
+     mapping:light?colorModel.lightMapping:colorModel.mapping,
+     hues:colorModel.rolledHues
+   };
+ }
+ function pairColor(colorModel,style,id){
+   const base=colorModel.dst.colors[style.mapping[id]];
+   const hue=style.hues?colorModel.dst.colors[style.hues[style.mapping[id]]]:base;
+   const L=style.light?toneAt(colorModel.toneCurve,colorModel.src.colors[id][0]):base[0];
+   return [L,hue[1],hue[2]];
+ }
+ function rollHues(colorModel){
+   const colors=colorModel.dst.colors;
+   const ranked=colors.map((_,id)=>id).sort((a,b)=>colors[a][0]-colors[b][0]);
+   const previous=colorModel.rolledHues||colors.map((_,id)=>id);
+   const roll=previous.slice();
+   // Shuffle chroma coordinates among similarly bright reference colors.
+   for(let start=0;start<ranked.length;start+=16){
+     const ids=ranked.slice(start,start+16);
+     const shuffled=ids.map(id=>previous[id]);
+     for(let i=shuffled.length-1;i>0;i--){
+       const j=Math.floor(Math.random()*i);
+       [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]];
+     }
+     ids.forEach((id,i)=>{roll[id]=shuffled[i]});
+   }
+   return roll;
+ }
  const buildModel=async(source,reference,job)=>{
    if(job!==null)setStatus('128 Farben: beide Originalbilder analysieren …');await frame();
    const from=samplePalette(source),to=samplePalette(reference);
@@ -15412,12 +15449,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      }
      if(r%6===0)await frame();
    }
-   return {src,dst,mapping,nearestIndex,size,toneCurve:smoothCurve,manualTargets:new Map(),groups:new Map()};
+   const lightMapping=job===null?mapping:matchOneToOne(src,dst,smoothCurve);
+   return {src,dst,mapping,lightMapping,rolledHues:null,nearestIndex,size,toneCurve:smoothCurve,manualTargets:new Map(),groups:new Map()};
  };
  function makeManualGroups(colorModel,count){
-   const {src,dst,mapping}=colorModel;
+   const {src}=colorModel;
+   const style=transferStyle(colorModel);
    const groups=src.colors.map((_,id)=>({
-     ids:[id],color:dst.colors[mapping[id]],weight:Math.max(1,src.weights[id])
+     ids:[id],color:pairColor(colorModel,style,id),weight:Math.max(1,src.weights[id])
    }));
    // Merge the closest shades in OKLab, weighted by their coverage.
    while(groups.length>count){
@@ -15513,7 +15552,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    drawPairs(model);
    showTransferPreview();
  });
- const transform=async(im,ref,strength,chroma,pastel,edges,job,scale=1,colorModel=model,pairOutput=null)=>{
+ const transform=async(im,ref,strength,chroma,pastel,edges,job,scale=1,colorModel=model,pairOutput=null,style=job===null?{light:false,mapping:colorModel.mapping,hues:null}:transferStyle(colorModel))=>{
    if(!colorModel)throw Error('Farbmodell fehlt');
    const d=im.data,w=im.width,h=im.height,out=new Uint8ClampedArray(d),f=clamp(strength/100),sat=clamp(chroma/100,0,1.5);
    const N=colorModel.size,indexLut=colorModel.nearestIndex,curve=colorModel.toneCurve,pastelWeight=clamp(pastel/100);
@@ -15528,6 +15567,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    const resultB=doEdges?new Float32Array(pixelCount):null;
    const customTargets=colorModel.manualTargets;
    const useCustomTargets=customTargets.size>0;
+   const targets=colorModel.src.colors.map((_,id)=>pairColor(colorModel,style,id));
    let differences=0,visited=0;
    // The eight enclosing color-LUT corners provide a shortlist of source
    // swatches. The final choice is made against the actual unrounded pixel
@@ -15551,13 +15591,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      const id=choosePair(d[i],d[i+1],d[i+2],x);
      if(pairOutput)pairOutput[i>>2]=id;
      if(f===0){visited++;continue}
-     const sourceC=colorModel.src.colors[id],targetC=colorModel.dst.colors[colorModel.mapping[id]];
+     const sourceC=colorModel.src.colors[id],targetC=targets[id];
      const dl=.79*(targetC[0]-sourceC[0]);
      const aa=targetC[1]-.15*sourceC[1];
      const bb=targetC[2]-.15*sourceC[2];
      // Preserve the photograph's original tonal micro-variations.
-     const q=x[0]*512,qi=Math.min(511,Math.floor(q)),qt=q-qi;
-     const referenceL=curve[qi]*(1-qt)+curve[qi+1]*qt;
+     const referenceL=toneAt(curve,x[0]);
      const pairedL=clamp(x[0]+dl);
      const middleMask=clamp((x[0]-.27)/.27)*clamp((.94-x[0])/.22);
      const referenceDelta=clamp(referenceL-x[0],-.11,.14);
@@ -15569,7 +15608,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
      const maxBright=.025+.105*middleMask+extraLight;
      const maxDark=.025+.075*middleMask;
      const deltaL=clamp(.76*pairDelta+pastelWeight*.24*middleMask*referenceDelta,-maxDark,maxBright);
-     let L=clamp(x[0]+f*(job===null ? .75*(referenceL-x[0])+.25*pairDelta : deltaL));
+     const lightDelta=style.light ? .90*(referenceL-x[0]):deltaL;
+     let L=clamp(x[0]+f*(job===null ? .75*(referenceL-x[0])+.25*pairDelta : lightDelta));
      let a=x[1]*(1-f)+f*sat*(aa+.15*x[1]);
      let b=x[2]*(1-f)+f*sat*(bb+.15*x[2]);
      const mixedChroma=Math.hypot(a,b);
@@ -15646,19 +15686,33 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    return new ImageData(out,w,h);
  };
  const setStatus=t=>get('transferStatus').textContent=t;
+ function refreshTransferStyle(roll){
+   if(!model||busy)return;
+   if(roll==='new')model.rolledHues=rollHues(model);
+   if(roll==='reset')model.rolledHues=null;
+   get('transferDiceReset').disabled=!model.rolledHues;
+   if(roll)get('transferOriginal').checked=false;
+   selectedGroup=null;
+   model.groups.clear();
+   drawPairs(model);
+   render();
+ }
+ get('transferLight').addEventListener('change',()=>refreshTransferStyle());
+ get('transferDice').addEventListener('click',()=>refreshTransferStyle('new'));
+ get('transferDiceReset').addEventListener('click',()=>refreshTransferStyle('reset'));
  async function render(){if(!original)return;if(!reference){ctx.putImageData(original,0,0);window.__atelierArtBridge.layerPreview?.(preview);setStatus('Bitte Referenzbild auswählen.');return}if(!model){setStatus('128 Farbpaare werden noch berechnet …');return;}const job=++revision;get('transferSave').disabled=true;get('transferApply').disabled=true;setStatus('Farbübertragung wird berechnet …');try{const pairs=new Uint8Array(original.width*original.height).fill(255);const result=await transform(original,reference,+get('transferStrength').value,+get('transferChroma').value,+get('transferPastel').value,+get('transferEdges').value,job,1,model,pairs);if(job!==revision)return;painted=result;previewPairs=pairs;showTransferPreview();setStatus('Automatik: 128 Farbpaare'+(model.manualTargets.size?' · '+model.manualTargets.size+' davon manuell angepasst':'')+' · Vorschau fertig · '+pixelDelta+' % der Pixel sichtbar verändert (Farbdifferenz-Schwelle).');}catch(e){if(job===revision)setStatus('Fehler: '+e.message)}finally{if(job===revision){get('transferSave').disabled=false;get('transferApply').disabled=false}}}
- function open(){try{const photo=window.__atelierArtBridge?.photo?.();if(!photo?.loaded||!photo.canvas?.width){alert('Bitte zuerst ein Foto öffnen.');return}const source=photo.canvas,k=Math.min(1,1200/Math.max(source.width,source.height));preview.width=Math.max(1,Math.round(source.width*k));preview.height=Math.max(1,Math.round(source.height*k));ctx.drawImage(source,0,0,preview.width,preview.height);original=ctx.getImageData(0,0,preview.width,preview.height);resetPreviewView();painted=null;model=null;selectedGroup=null;previewPairs=null;get('transferGroupCount').value='16';get('transferGroupMix').disabled=true;get('transferGroupClear').disabled=true;get('transferOriginal').checked=false;nativeReferenceInput.value='';get('transferSelectedFile').textContent='Noch kein Referenzbild ausgewählt';get('transferPairSwatches').innerHTML='';get('transferPairDetails').open=false;const thumb=get('transferReferenceThumb');if(thumb.dataset.objectUrl)URL.revokeObjectURL(thumb.dataset.objectUrl);delete thumb.dataset.objectUrl;thumb.removeAttribute('src');thumb.style.display='none';reference=null;wrap.hidden=false;get('transferContent').scrollTop=0;render()}catch(e){wrap.hidden=true;alert('Farbübertragung konnte nicht geöffnet werden: '+e.message)}}
+ function open(){try{const photo=window.__atelierArtBridge?.photo?.();if(!photo?.loaded||!photo.canvas?.width){alert('Bitte zuerst ein Foto öffnen.');return}const source=photo.canvas,k=Math.min(1,1200/Math.max(source.width,source.height));preview.width=Math.max(1,Math.round(source.width*k));preview.height=Math.max(1,Math.round(source.height*k));ctx.drawImage(source,0,0,preview.width,preview.height);original=ctx.getImageData(0,0,preview.width,preview.height);resetPreviewView();painted=null;model=null;get('transferDice').disabled=true;get('transferDiceReset').disabled=true;selectedGroup=null;previewPairs=null;get('transferGroupCount').value='16';get('transferGroupMix').disabled=true;get('transferGroupClear').disabled=true;get('transferOriginal').checked=false;nativeReferenceInput.value='';get('transferSelectedFile').textContent='Noch kein Referenzbild ausgewählt';get('transferPairSwatches').innerHTML='';get('transferPairDetails').open=false;const thumb=get('transferReferenceThumb');if(thumb.dataset.objectUrl)URL.revokeObjectURL(thumb.dataset.objectUrl);delete thumb.dataset.objectUrl;thumb.removeAttribute('src');thumb.style.display='none';reference=null;wrap.hidden=false;get('transferContent').scrollTop=0;render()}catch(e){wrap.hidden=true;alert('Farbübertragung konnte nicht geöffnet werden: '+e.message)}}
  button.addEventListener('click',open);get('transferClose').addEventListener('click',()=>{revision++;wrap.hidden=true});wrap.addEventListener('click',e=>{if(e.target===wrap){revision++;wrap.hidden=true}});
- async function handleReferenceSelection(){const f=nativeReferenceInput.files?.[0];if(!f){setStatus('Keine Datei übernommen. Bitte erneut auswählen.');return;}get('transferSelectedFile').textContent='Ausgewählt: '+f.name;const job=++revision;model=null;painted=null;selectedGroup=null;previewPairs=null;get('transferGroupMix').disabled=true;get('transferGroupClear').disabled=true;get('transferPairSwatches').replaceChildren();get('transferSave').disabled=true;get('transferApply').disabled=true;
+ async function handleReferenceSelection(){const f=nativeReferenceInput.files?.[0];if(!f){setStatus('Keine Datei übernommen. Bitte erneut auswählen.');return;}get('transferSelectedFile').textContent='Ausgewählt: '+f.name;const job=++revision;model=null;painted=null;get('transferDice').disabled=true;get('transferDiceReset').disabled=true;selectedGroup=null;previewPairs=null;get('transferGroupMix').disabled=true;get('transferGroupClear').disabled=true;get('transferPairSwatches').replaceChildren();get('transferSave').disabled=true;get('transferApply').disabled=true;
  const thumb=get('transferReferenceThumb');if(thumb.dataset.objectUrl)URL.revokeObjectURL(thumb.dataset.objectUrl);
  const localURL=URL.createObjectURL(f);thumb.dataset.objectUrl=localURL;thumb.src=localURL;thumb.style.display='block';
- try{setStatus('Referenzbild wird gelesen: '+f.name+' …');await frame();const img=await loadBitmap(f);if(job!==revision)return;reference=img;setStatus('Referenzbild geladen ('+img.width+' × '+img.height+'). Berechne Farbpaletten …');await frame();const next=await buildModel(original,reference,job);if(job===revision){model=next;drawPairs(model);render()}}catch(err){if(job===revision){setStatus('Referenzbild konnte nicht gelesen werden: '+err.message);get('transferSave').disabled=false;get('transferApply').disabled=false}} }
+ try{setStatus('Referenzbild wird gelesen: '+f.name+' …');await frame();const img=await loadBitmap(f);if(job!==revision)return;reference=img;setStatus('Referenzbild geladen ('+img.width+' × '+img.height+'). Berechne Farbpaletten …');await frame();const next=await buildModel(original,reference,job);if(job===revision){model=next;get('transferDice').disabled=false;drawPairs(model);render()}}catch(err){if(job===revision){setStatus('Referenzbild konnte nicht gelesen werden: '+err.message);get('transferSave').disabled=false;get('transferApply').disabled=false}} }
  nativeReferenceInput.addEventListener('change',handleReferenceSelection);
  // Native change event suffices; avoid duplicate expensive analysis on iPad.
  // If iOS fires only a trusted native change, the file is still processed.
  for(const [id,label] of [['transferStrength','transferStrengthLabel'],['transferChroma','transferChromaLabel'],['transferPastel','transferPastelLabel'],['transferEdges','transferEdgesLabel']])get(id).addEventListener('input',e=>{get(label).textContent=e.target.value+' %'+(id==='transferEdges'&&e.target.value==='0'?' (aus)':'');clearTimeout(get(id)._timer);get(id)._timer=setTimeout(render,100)});
  get('transferOriginal').addEventListener('change',showTransferPreview);
- async function fullCanvas(){const photo=window.__atelierArtBridge.photo(),source=photo.canvas;if(!reference||!model)throw Error('Bitte zuerst ein Referenzbild auswählen und die Farbpaare berechnen lassen.');if(!source?.width)throw Error('Foto fehlt.');const c=makeCanvas(source.width,source.height),out=c.getContext('2d',{willReadFrequently:true}),job=revision;const stripe=Math.max(1,Math.min(96,Math.floor(750000/source.width))),sourceContext=source.getContext('2d',{willReadFrequently:true});for(let y=0;y<source.height;y+=stripe){if(job!==revision)throw Error('abgebrochen');const h=Math.min(stripe,source.height-y),radius=(+get('transferEdges').value>0?Math.min(6,Math.round((1+2*(+get('transferEdges').value)/100)*source.width/Math.max(1,preview.width))):0),top=Math.min(radius,y),bottom=Math.min(radius,source.height-(y+h)),tile=sourceContext.getImageData(0,y-top,source.width,h+top+bottom),res=await transform(tile,reference,+get('transferStrength').value,+get('transferChroma').value,+get('transferPastel').value,+get('transferEdges').value,job,source.width/Math.max(1,preview.width));out.putImageData(res,0,y-top,0,top,source.width,h)}return c}
+ async function fullCanvas(){const photo=window.__atelierArtBridge.photo(),source=photo.canvas;if(!reference||!model)throw Error('Bitte zuerst ein Referenzbild auswählen und die Farbpaare berechnen lassen.');if(!source?.width)throw Error('Foto fehlt.');const c=makeCanvas(source.width,source.height),out=c.getContext('2d',{willReadFrequently:true}),job=revision,colorModel={...model,manualTargets:new Map(model.manualTargets)},style=transferStyle(colorModel);const options=['transferStrength','transferChroma','transferPastel','transferEdges'].map(id=>+get(id).value);const stripe=Math.max(1,Math.min(96,Math.floor(750000/source.width))),sourceContext=source.getContext('2d',{willReadFrequently:true});for(let y=0;y<source.height;y+=stripe){if(job!==revision)throw Error('abgebrochen');const h=Math.min(stripe,source.height-y),radius=(options[3]>0?Math.min(6,Math.round((1+2*(options[3])/100)*source.width/Math.max(1,preview.width))):0),top=Math.min(radius,y),bottom=Math.min(radius,source.height-(y+h)),tile=sourceContext.getImageData(0,y-top,source.width,h+top+bottom),res=await transform(tile,reference,...options,job,source.width/Math.max(1,preview.width),colorModel,null,style);out.putImageData(res,0,y-top,0,top,source.width,h)}return c}
  const blobFrom=c=>new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('PNG-Export fehlgeschlagen')),'image/png'));
  window.__atelierArtBridge.applyReferencePalette=async(target,reference)=>{
    const ctx=target.getContext('2d',{willReadFrequently:true});
@@ -15674,7 +15728,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
    if(!reference)return window.__atelierArtBridge.layerMainCanvas();
    return fullCanvas();
  };
- async function save(apply){if(busy||!reference)return;busy=true;get('transferSave').disabled=true;get('transferApply').disabled=true;setStatus('Gesamtbild wird in Originalauflösung berechnet …');try{const c=await fullCanvas(),blob=await blobFrom(c);if(apply){await new Promise((resolve,reject)=>window.__atelierArtBridge.load(blob,err=>err?reject(err):resolve()));revision++;wrap.hidden=true;}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AtelierAI_4.46_Farbuebertragung.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus('PNG wurde gespeichert.')}}catch(e){setStatus('Fehler: '+e.message)}finally{busy=false;get('transferSave').disabled=false;get('transferApply').disabled=false}}
+ async function save(apply){if(busy||!reference)return;busy=true;get('transferLight').disabled=true;get('transferDice').disabled=true;get('transferDiceReset').disabled=true;get('transferSave').disabled=true;get('transferApply').disabled=true;setStatus('Gesamtbild wird in Originalauflösung berechnet …');try{const c=await fullCanvas(),blob=await blobFrom(c);if(apply){await new Promise((resolve,reject)=>window.__atelierArtBridge.load(blob,err=>err?reject(err):resolve()));revision++;wrap.hidden=true;}else{const url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='AtelierAI_4.46_Farbuebertragung.png';a.click();setTimeout(()=>URL.revokeObjectURL(url),3000);setStatus('PNG wurde gespeichert.')}}catch(e){setStatus('Fehler: '+e.message)}finally{busy=false;get('transferLight').disabled=false;get('transferDice').disabled=!model;get('transferDiceReset').disabled=!model?.rolledHues;get('transferSave').disabled=false;get('transferApply').disabled=false}}
  get('transferSave').addEventListener('click',()=>save(false));get('transferApply').addEventListener('click',()=>save(true));
  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!wrap.hidden&&!document.getElementById('mixWheelDialog')?.open){revision++;wrap.hidden=true}});
 })();
@@ -15794,7 +15848,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.54</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.55</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20162,7 +20216,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.54':'Hintergrund ersetzen · AtelierAI 7.54');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.55':'Hintergrund ersetzen · AtelierAI 7.55');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -23959,7 +24013,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Zwischenfarben und Übergänge finden", "Farben & Mischen → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
       ["Lasuren für ein vorhandenes Gemälde planen", "Farben & Mischen → Lasuren fürs Gemälde planen", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
       ["Eigene Farben anmischen", "Farbwähler in den Modulen", "RGB Farbfeld Pinselfarbe Hintergrund Lichtfarbe Markierungsfarbe Farbmischkreis", ["Tippe auf das Farbfeld für die RGB-Auswahl. Tippe auf „Mischen“ daneben, um Farben aus deiner Malpalette zu dosieren. Mit „Mischfarbe übernehmen“ gelangt das Ergebnis in dasselbe Farbfeld."]],
-      ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Öffne „Farben manuell ändern“ und wähle 8, 16 oder 32 Farbgruppen. Tippe auf eine Gruppe, um ihre Flächen im Bild hervorzuheben. Mit „Mischen“ änderst du die Gruppe und kannst sie später auf die automatische Farbe zurücksetzen."]],
+      ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Mit „Lichtstimmung der Vorlage übernehmen“ passt du auch die Verteilung der Tonwerte an. „Farben würfeln“ erzeugt neue Varianten. Mit „Zur automatischen Farbe“ setzt du die gewürfelte Variante zurück. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Öffne „Farben manuell ändern“ und wähle 8, 16 oder 32 Farbgruppen. Tippe auf eine Gruppe, um ihre Flächen im Bild hervorzuheben. Mit „Mischen“ änderst du die Gruppe und kannst sie später auf die automatische Farbe zurücksetzen."]],
       ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Farbtausch", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Farbe antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso direkt bei „Auswahl im Bild“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
       ["Ähnliche Farben und die Auswahl mit Pinsel korrigieren", "Bild anpassen → Farben gezielt bearbeiten → Ähnliche Farben und Auswahl korrigieren", "Farbtoleranz Auswahlmaske Pinsel plus minus Farbton Jacke Lippen", ["Tippe zuerst eine Farbe an. Eine kleine Farbtoleranz erfasst vor allem diesen Ton. Eine größere Toleranz nimmt seine Nuancen dazu. Aktiviere die Markierung, um zu sehen, wo die Änderung wirkt. Mit Pinsel + nimmst du fehlende Stellen auf. Mit Pinsel − sparst du Stellen aus."]],
       ["Farbe oder Unschärfe entlang von Linien steuern", "Bild anpassen → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],

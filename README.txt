@@ -1,3 +1,12 @@
+AtelierAI iPad 7.55 – Lichtstimmung und Farbwürfel
+
+Unter Farbübertragung ist „Lichtstimmung der Vorlage übernehmen“ beim Start
+eingeschaltet. Die Helligkeitsverteilung orientiert sich an der Vorlage.
+„Farben würfeln“ erzeugt neue Varianten aus der Vorlagenpalette.
+„Zur automatischen Farbe“ setzt die Variante zurück. Manuell gemischte
+Farbgruppen bleiben beim Würfeln erhalten. PNG und Übernahme verwenden
+die gewählte Variante.
+
 AtelierAI iPad 7.54 – Farbgruppen für manuelle Farbübertragung
 
 Die automatische Farbübertragung arbeitet mit 128 Farbpaaren. Für manuelle
