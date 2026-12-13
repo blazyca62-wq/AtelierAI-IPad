@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.66"></script>
-  <script src="./atelier-geometry.js?v=7.66"></script>
-  <script src="./atelier-projection.js?v=7.66"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.66">
-  <title>AtelierAI iPad 7.66</title>
+  <script src="./atelier-color-eraser.js?v=7.67"></script>
+  <script src="./atelier-geometry.js?v=7.67"></script>
+  <script src="./atelier-projection.js?v=7.67"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.67">
+  <title>AtelierAI iPad 7.67</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +481,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.66"></script>
-<script src="./atelier-paper-paint.js?v=7.66" defer></script>
+<script defer src="./atelier-dice.js?v=7.67"></script>
+<script src="./atelier-paper-paint.js?v=7.67" defer></script>
 </head>
 <body>
 <script>
@@ -22040,18 +22040,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }else if(data.type==='atelier-layer-add-tone'){
       if(state.savingTone)return;
       state.savingTone=true;state.apply.disabled=true;
-      state.help.textContent='Sichtbare Tonwerte werden als eine Ebene gespeichert …';
+      const highlights=data.kind==='highlights';
+      state.help.textContent=highlights?'Licht-Ebene wird gespeichert …':'Sichtbare Tonwerte werden als eine Ebene gespeichert …';
       try{
         if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
         const image=await bridge.decodeImage(data.image);
         if(moduleWorkspace!==state)return;
         if(image.width!==(state.entry.clip?state.entry.image.width:pngFrame().width)||image.height!==(state.entry.clip?state.entry.image.height:pngFrame().height))throw Error('Bildgröße stimmt nicht überein.');
-        const entry={name:'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+        const entry={name:highlights?'Glanzlichter vom Original':'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
         if(state.entry.clip){entry.clip=normalizeClip(state.entry.clip);entry.position=normalizePosition(state.entry.position);entry.transform=normalizeTransform(state.entry.transform);}
-        setSingleToneLayer(entry);
+        if(highlights){
+          rememberPngScene();
+          const index=state.entry===pngBase?0:pngLayers.indexOf(state.entry)+1;
+          pngLayers.splice(index,0,entry);studyIndex=index;
+          paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
+        }else setSingleToneLayer(entry);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say('Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?'Glanzlichter als eigene Ebene übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){
@@ -22142,7 +22148,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
   }
   bridge.layerRetouchChanged=()=>{if(state)state.allowAlpha=true;};
   bridge.layerRestrict=input=>state?restrictLayer(input):input;
-  bridge.layerAddToneSnapshot=(snapshot,label)=>{
+  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
     if(!state||finishing)throw Error('Ebene noch nicht bereit.');
     // Unlike ordinary module replacement, the added tone layer must keep its NEW alpha.
     const w=state.source.width,h=state.source.height,out=make(w,h),ctx=out.getContext('2d');
@@ -22153,11 +22159,11 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
       if(!raw.data[i+3])raw.data[i]=raw.data[i+1]=raw.data[i+2]=0;
     }
     ctx.putImageData(raw,0,0);
-    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label});
+    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label,kind});
   };
   // Shared contract for every module: adding a result creates a new layer in the
   // parent project. It must never replace this workspace's background image.
-  bridge.addIsolationLayer=(snapshot,label)=>bridge.layerAddToneSnapshot(snapshot,label);
+  bridge.addIsolationLayer=(snapshot,label,kind)=>bridge.layerAddToneSnapshot(snapshot,label,kind);
   bridge.layerComposite=composite;
   bridge.layerPreview=target=>{
     if(!state||!target?.width)return;
@@ -23274,6 +23280,9 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 #photoAdjustDialog .photo-adjust-image > canvas { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }
 #photoAdjustDialog [data-fields] { overflow: auto; overscroll-behavior: contain; padding: 4px; }
 #photoAdjustDialog fieldset { border: 1px solid #c9d4cd; border-radius: 8px; margin: 0 0 10px; padding: 6px 10px; min-width: 0; }
+#photoAdjustDialog details { margin: 0 0 10px; padding: 8px; border: 1px solid #c9d4cd; border-radius: 8px; }
+#photoAdjustDialog summary { padding: 5px 0; cursor: pointer; font-weight: 650; }
+#photoAdjustDialog [data-light-hint] { display: block; margin: 6px 0; }
 #photoAdjustDialog legend { padding: 0 4px; font-weight: 650; }
 #photoAdjustDialog .photo-adjust-row { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 4px 0 12px; }
 #photoAdjustDialog output { font-variant-numeric: tabular-nums; }
@@ -23304,6 +23313,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.66"></script>
+<script src="./atelier-adjust.js?v=7.67"></script>
 </body>
 </html>

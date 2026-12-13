@@ -138,6 +138,181 @@
     fields.append(group);
   }
 
+  const bridge = window.__atelierArtBridge;
+  const lights = document.createElement('details');
+  lights.innerHTML = `<summary>Glanzlichter vom Original übernehmen</summary>
+    <div class="photo-adjust-actions">
+      <button type="button" class="secondary" data-original>Projektoriginal</button>
+      <button type="button" class="secondary" data-file>Originalfoto wählen</button>
+      <input type="file" accept="image/*" hidden>
+    </div>
+    <small data-light-hint>Öffne das passende Original mit demselben Bildausschnitt.</small>
+    <div data-light-options hidden>
+      <div class="photo-adjust-actions">
+        <button type="button" class="secondary" data-paint aria-pressed="false">Lichtbereiche markieren</button>
+        <button type="button" class="secondary" data-undo>Markierung zurück</button>
+      </div>
+      <label class="photo-adjust-row">Stärke <output>55 %</output><input data-light-strength type="range" min="0" max="100" value="55"></label>
+      <label class="photo-adjust-row">Pinselgröße <output>10 %</output><input data-light-size type="range" min="1" max="35" value="10"></label>
+      <button type="button" data-light-layer>Als Licht-Ebene übernehmen</button>
+    </div>`;
+  fields.firstElementChild.after(lights);
+  const lightEl = selector => lights.querySelector(selector);
+  const lightHint = lightEl('[data-light-hint]');
+  const lightOptions = lightEl('[data-light-options]');
+  const lightFile = lightEl('input[type=file]');
+  const lightStrength = lightEl('[data-light-strength]');
+  const lightSize = lightEl('[data-light-size]');
+  const paint = lightEl('[data-paint]');
+  const undo = lightEl('[data-undo]');
+  const saveLight = lightEl('[data-light-layer]');
+  const region = document.createElement('canvas');
+  const lightMap = document.createElement('canvas');
+  const overlay = document.createElement('canvas');
+  let referenceLight = null, strokes = [], stroke = null, painting = false, loadLightJob = 0;
+  let lightPresent = false;
+
+  function referenceMap(image) {
+    const { width, height } = preview;
+    lightMap.width = region.width = overlay.width = width;
+    lightMap.height = region.height = overlay.height = height;
+    const ctx = lightMap.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(image, 0, 0, width, height);
+    const raw = ctx.getImageData(0, 0, width, height).data;
+    const stride = width + 1;
+    const sum = new Float64Array(stride * (height + 1));
+    for (let y = 0, i = 0; y < height; y++) {
+      let row = 0;
+      for (let x = 0; x < width; x++, i += 4) {
+        row += luma(raw[i], raw[i + 1], raw[i + 2]);
+        sum[(y + 1) * stride + x + 1] = sum[y * stride + x + 1] + row;
+      }
+    }
+    function mean(x, y, radius) {
+      const left = Math.max(0, x - radius), right = Math.min(width, x + radius + 1);
+      const top = Math.max(0, y - radius), bottom = Math.min(height, y + radius + 1);
+      return (sum[bottom * stride + right] - sum[top * stride + right]
+        - sum[bottom * stride + left] + sum[top * stride + left]) / ((right - left) * (bottom - top));
+    }
+    const result = ctx.createImageData(width, height);
+    const broad = Math.max(4, Math.round(Math.min(width, height) * 0.036));
+    const fine = Math.max(2, Math.round(broad / 4));
+    for (let y = 0, i = 0; y < height; y++) {
+      for (let x = 0; x < width; x++, i += 4) {
+        const level = mean(x, y, 1);
+        const sheen = clip((level - mean(x, y, broad) - 4) / 37) * clip((level - 126) / 65);
+        const glint = clip((luma(raw[i], raw[i + 1], raw[i + 2]) - mean(x, y, fine) - 12) / 62)
+          * clip((Math.min(raw[i], raw[i + 1], raw[i + 2]) - 95) / 88);
+        result.data[i] = result.data[i + 1] = result.data[i + 2] = 255;
+        result.data[i + 3] = raw[i + 3] * Math.max(sheen, glint);
+      }
+    }
+    return result;
+  }
+
+  function loadReference(image) {
+    if (!image?.width) return;
+    if (Math.abs(Math.log((image.width / image.height) / (preview.width / preview.height))) > 0.025) {
+      lightHint.textContent = 'Der Bildausschnitt hat andere Proportionen. Bitte ein Original mit demselben Ausschnitt wählen.';
+      return;
+    }
+    referenceLight = referenceMap(image);
+    strokes = [];
+    stroke = null;
+    lightOptions.hidden = false;
+    lightHint.textContent = 'Streiche über die gewünschten Reflexe. Mit zwei Fingern kannst du zoomen und verschieben.';
+    setPainting(true);
+    update();
+  }
+
+  function setPainting(active) {
+    painting = active;
+    paint.setAttribute('aria-pressed', String(active));
+    viewport.style.cursor = active ? 'crosshair' : '';
+  }
+
+  lightEl('[data-original]').addEventListener('click', () => {
+    loadLightJob++;
+    loadReference(bridge.originalImage());
+  });
+  lightEl('[data-file]').addEventListener('click', () => lightFile.click());
+  lightFile.addEventListener('change', async () => {
+    const file = lightFile.files[0];
+    lightFile.value = '';
+    if (!file) return;
+    const job = ++loadLightJob;
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      if (job === loadLightJob && dialog.open) loadReference(image);
+    } catch {
+      if (job === loadLightJob && dialog.open) lightHint.textContent = 'Das Originalfoto konnte nicht geladen werden.';
+    } finally { URL.revokeObjectURL(url); }
+  });
+  paint.addEventListener('click', () => setPainting(!painting));
+  lights.addEventListener('toggle', () => { if (!lights.open) setPainting(false); });
+  undo.addEventListener('click', () => { strokes.pop(); update(); });
+
+  function lightPoint(event) {
+    const rect = preview.getBoundingClientRect();
+    const scale = Math.min(rect.width / preview.width, rect.height / preview.height);
+    return {
+      x: (event.clientX - (rect.left + rect.right) / 2) / scale + preview.width / 2,
+      y: (event.clientY - (rect.top + rect.bottom) / 2) / scale + preview.height / 2
+    };
+  }
+
+  function drawLight() {
+    lightPresent = false;
+    if (!referenceLight || !strokes.length || !Number(lightStrength.value)) return;
+    const { width, height } = region;
+    const ctx = region.getContext('2d', { willReadFrequently: true });
+    ctx.clearRect(0, 0, width, height);
+    for (const { points, radius } of strokes) {
+      function dab(x, y) {
+        const gradient = ctx.createRadialGradient(x, y, radius * 0.42, x, y, radius);
+        gradient.addColorStop(0, '#fff');
+        gradient.addColorStop(1, '#fff0');
+        ctx.fillStyle = gradient;
+        ctx.fillRect(x - radius, y - radius, radius * 2, radius * 2);
+      }
+      dab(points[0].x, points[0].y);
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        const steps = Math.max(1, Math.ceil(Math.hypot(b.x - a.x, b.y - a.y) / (radius * 0.42)));
+        for (let n = 1; n <= steps; n++) dab(a.x + (b.x - a.x) * n / steps, a.y + (b.y - a.y) * n / steps);
+      }
+    }
+    const map = ctx.getImageData(0, 0, width, height).data;
+    const out = overlay.getContext('2d');
+    const pixels = out.createImageData(width, height);
+    const amount = Number(lightStrength.value) * .0078;
+    for (let i = 3; i < map.length; i += 4) {
+      const alpha = Math.round(referenceLight.data[i] * (map[i] / 255) * (base.data[i] / 255) * amount);
+      if (!alpha) continue;
+      pixels.data[i - 3] = pixels.data[i - 2] = pixels.data[i - 1] = 255;
+      pixels.data[i] = alpha;
+      lightPresent = true;
+    }
+    out.putImageData(pixels, 0, 0);
+  }
+
+  function layerResult() {
+    const layer = document.createElement('canvas');
+    layer.width = source.width;
+    layer.height = source.height;
+    const ctx = layer.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(overlay, 0, 0, layer.width, layer.height);
+    ctx.globalCompositeOperation = 'destination-in';
+    ctx.drawImage(source, 0, 0);
+    ctx.globalCompositeOperation = 'source-over';
+    return layer;
+  }
+
   const handle = dialog.querySelector('[data-drag]');
   let drag = null;
 
@@ -209,9 +384,27 @@
     if (busy || pointers.size >= 2 || event.button !== 0) return;
     viewport.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
+    if (pointers.size === 1 && painting) {
+      stroke = { id: event.pointerId, points: [lightPoint(event)], radius: Math.min(preview.width, preview.height) * Number(lightSize.value) / 200 };
+    } else {
+      stroke = null;
+    }
   });
   viewport.addEventListener('pointermove', event => {
     if (!pointers.has(event.pointerId)) return;
+    if (stroke?.id === event.pointerId) {
+      const points = stroke.points;
+      const next = lightPoint(event);
+      const last = points[points.length - 1];
+      if (Math.hypot(next.x - last.x, next.y - last.y) >= 1) {
+        if (points.length === 1) strokes.push(stroke);
+        points.push(next);
+        comparing = false;
+        update();
+      }
+      pointers.set(event.pointerId, event);
+      return;
+    }
     const before = gesture();
     pointers.set(event.pointerId, event);
     const after = gesture();
@@ -222,7 +415,17 @@
     positionPhoto();
   });
   for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
-    viewport.addEventListener(type, event => pointers.delete(event.pointerId));
+    viewport.addEventListener(type, event => {
+      if (stroke?.id === event.pointerId) {
+        if (type === 'pointerup' && stroke.points.length === 1) {
+          strokes.push(stroke);
+          comparing = false;
+          update();
+        }
+        stroke = null;
+      }
+      pointers.delete(event.pointerId);
+    });
   }
   fit.addEventListener('click', fitPhoto);
   new ResizeObserver(() => { if (dialog.open) positionPhoto(); }).observe(viewport);
@@ -243,7 +446,14 @@
     frame = requestAnimationFrame(() => {
       frame = 0;
       if (!base || !dialog.open) return;
+      lightStrength.previousElementSibling.value = lightStrength.value + ' %';
+      lightSize.previousElementSibling.value = lightSize.value + ' %';
+      drawLight();
+      undo.disabled = busy || !strokes.length;
+      saveLight.disabled = busy || !lightPresent;
+      save.disabled = busy || (!lightPresent && !Object.values(values).some(Boolean));
       apply(base, preview, comparing ? {} : values);
+      if (lightPresent && !comparing) preview.getContext('2d').drawImage(overlay, 0, 0);
       window.__atelierArtBridge.layerPreview?.(preview);
     });
   }
@@ -255,12 +465,14 @@
   }
 
   function fullResult() {
+    drawLight();
     const result = canvasFrom(source);
     const values = settings();
     if (Object.values(values).some(Boolean)) {
       const raw = result.getContext('2d').getImageData(0, 0, result.width, result.height);
       apply(raw, result, values);
     }
+    if (lightPresent) result.getContext('2d').drawImage(layerResult(), 0, 0);
     return result;
   }
 
@@ -273,6 +485,7 @@
     preview.height = scaled.height;
     base = scaled.getContext('2d').getImageData(0, 0, scaled.width, scaled.height);
     status.textContent = '';
+    lightEl('[data-original]').disabled = !bridge.originalImage() || !!window.__atelierLayerWorkspace;
     reset();
     fields.scrollTop = 0;
     dialog.showModal();
@@ -281,7 +494,12 @@
 
   fields.addEventListener('input', () => { comparing = false; update(); });
   compare.addEventListener('click', () => { comparing = !comparing; update(); });
-  dialog.querySelector('[data-reset]').addEventListener('click', reset);
+  dialog.querySelector('[data-reset]').addEventListener('click', () => {
+    strokes = [];
+    lightStrength.value = 55;
+    lightSize.value = 10;
+    reset();
+  });
   dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
   dialog.querySelector('[data-auto]').addEventListener('click', () => {
     reset();
@@ -311,6 +529,17 @@
     frame = 0;
     pointers.clear();
     source = base = null;
+    loadLightJob++;
+    referenceLight = null;
+    strokes = [];
+    stroke = null;
+    lightOptions.hidden = true;
+    lights.open = false;
+    lightStrength.value = 55;
+    lightSize.value = 10;
+    lightHint.textContent = 'Öffne das passende Original mit demselben Bildausschnitt.';
+    setPainting(false);
+    for (const canvas of [region, lightMap, overlay]) canvas.width = canvas.height = 1;
     drag = null;
     for (const property of ['position', 'margin', 'inset', 'left', 'top']) dialog.style.removeProperty(property);
     preview.width = preview.height = 1;
@@ -322,11 +551,34 @@
     if (busy) throw Error('Bitte die Übernahme abwarten.');
     return fullResult();
   };
+  saveLight.addEventListener('click', async () => {
+    if (busy) return;
+    drawLight();
+    if (!lightPresent) return;
+    busy = true;
+    const controls = Array.from(dialog.querySelectorAll('button, input'));
+    const disabled = controls.map(control => control.disabled);
+    controls.forEach(control => { control.disabled = true; });
+    status.textContent = 'Licht-Ebene wird übernommen …';
+    try {
+      const layer = layerResult();
+      if (window.__atelierLayerWorkspace) bridge.layerAddToneSnapshot(layer, 'Glanzlichter vom Original', 'highlights');
+      else await bridge.addIsolationLayer(layer, 'Glanzlichter vom Original', 'highlights');
+      dialog.close();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      controls.forEach((control, index) => { control.disabled = disabled[index]; });
+      update();
+    }
+  });
   save.addEventListener('click', async () => {
     if (busy) return;
     busy = true;
-    const buttons = Array.from(dialog.querySelectorAll('button'));
-    for (const control of [...buttons, ...inputs.values()]) control.disabled = true;
+    const controls = Array.from(dialog.querySelectorAll('button, input'));
+    const disabled = controls.map(control => control.disabled);
+    controls.forEach(control => { control.disabled = true; });
     status.textContent = 'Bild wird übernommen …';
     try {
       await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
@@ -343,7 +595,7 @@
       status.textContent = error.message;
     } finally {
       busy = false;
-      for (const control of [...buttons, ...inputs.values()]) control.disabled = false;
+      controls.forEach((control, index) => { control.disabled = disabled[index]; });
       update();
     }
   });

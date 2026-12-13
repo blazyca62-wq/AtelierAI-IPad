@@ -1,4 +1,14 @@
-AtelierAI iPad 7.66 – Fotoregler
+AtelierAI iPad 7.67 – Glanzlichter vom Original
+
+Bild anpassen → Fotoregler → Glanzlichter vom Original übernehmen.
+Das Projektoriginal verwenden oder das passende Originalfoto mit demselben
+Bildausschnitt wählen. Auf der Vorschau mit einem Finger oder Apple Pencil
+über die Reflexe streichen. Mit zwei Fingern das Bild zoomen und verschieben.
+Stärke und Pinselgröße lassen sich jederzeit regeln. „Markierung zurück“
+entfernt den letzten Strich. „Als Licht-Ebene übernehmen“ speichert nur
+die transparenten Lichtakzente. „Übernehmen“ verbindet die Lichtakzente
+und die übrigen Fotoregler mit dem Bild.
+
 
 Bild anpassen → Fotoregler: 15 Einstellungen für Licht, Farbe und Details mit Live-Vorschau, Vorher-Vergleich, Automatik und Zurücksetzen. Das Fenster lässt sich am Titel verschieben.
 

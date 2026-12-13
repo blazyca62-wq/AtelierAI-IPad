@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.66"></script>
-  <script src="./atelier-geometry.js?v=7.66"></script>
-  <script src="./atelier-projection.js?v=7.66"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.66">
-  <title>AtelierAI iPad 7.66</title>
+  <script src="./atelier-color-eraser.js?v=7.67"></script>
+  <script src="./atelier-geometry.js?v=7.67"></script>
+  <script src="./atelier-projection.js?v=7.67"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.67">
+  <title>AtelierAI iPad 7.67</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.66"></script>
-<script src="./atelier-paper-paint.js?v=7.66" defer></script>
+<script defer src="./atelier-dice.js?v=7.67"></script>
+<script src="./atelier-paper-paint.js?v=7.67" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.66</div>
+    <div class="title">AtelierAI 7.67</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16020,7 +16020,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.66</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.67</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20456,7 +20456,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.66':'Hintergrund ersetzen · AtelierAI 7.66');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.67':'Hintergrund ersetzen · AtelierAI 7.67');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -23012,6 +23012,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const current=bridge.photo(),saved=bridge.background();
     if(saved&&!(saved.version===2&&saved.mode==='pngLayers'))throw Error('Bitte die vorhandene Freistellung zuerst als PNG-Ebenen übernehmen.');
     const base=current.canvas;
+    const highlights=kind==='highlights';
     if(image.width!==base.width||image.height!==base.height)throw Error('Bildgröße stimmt nicht überein.');
     await start();
     if(overlay.hidden)throw Error('Ebenen konnten nicht geöffnet werden.');
@@ -23021,14 +23022,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const data=await bridge.encodeCanvas(image);
       if(kind==='tone'){setSingleToneLayer(makeEntry('Tonwerte · '+label,image,data));}
       else{
-        if(!pngBase){const copy=canvas(base.width,base.height);copy.getContext('2d').drawImage(base,0,0);pngBase=makeEntry('Originalbild',copy,await bridge.encodeCanvas(copy));}
-        rememberPngScene();pngLayers.push(makeEntry('Farbe · '+label,image,data));studyIndex=pngLayers.length-1;
-        paintSequence.checked=false;soloLayer.checked=true;hiddenBaseFill.value='transparent';
+        if(highlights&&pngBase&&!pngBase.toneEmptyBase&&(pngFrame().width!==image.width||pngFrame().height!==image.height))throw Error('Bitte die Glanzlichter direkt über die Fotoregler der gewünschten Ebene übernehmen.');
+        if(!pngBase){const copy=canvas(base.width,base.height);copy.getContext('2d').drawImage(base,0,0);pngBase=makeEntry(highlights?'Bearbeitetes Bild':'Originalbild',copy,await bridge.encodeCanvas(copy));}
+        rememberPngScene();pngLayers.push(makeEntry(highlights?label:'Farbe · '+label,image,data));studyIndex=pngLayers.length-1;
+        paintSequence.checked=false;soloLayer.checked=!highlights;hiddenBaseFill.value='transparent';
         studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
       }
       setPngMode(true);showPngRows();renderPngStack();fit();
       bridge.setBackgroundState?.(await capturePngStack());
-      say(kind==='tone'?'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Schließen sichert den Aufbau und bringt dich zur Vorlage zurück.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
+      say(highlights?'Glanzlichter als eigene transparente Ebene übernommen.':kind==='tone'?'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Schließen sichert den Aufbau und bringt dich zur Vorlage zurück.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
     }finally{busy=false;ui();}
   };
   async function takeMotifToLayers(){
@@ -23271,18 +23273,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }else if(data.type==='atelier-layer-add-tone'){
       if(state.savingTone)return;
       state.savingTone=true;state.apply.disabled=true;
-      state.help.textContent='Sichtbare Tonwerte werden als eine Ebene gespeichert …';
+      const highlights=data.kind==='highlights';
+      state.help.textContent=highlights?'Licht-Ebene wird gespeichert …':'Sichtbare Tonwerte werden als eine Ebene gespeichert …';
       try{
         if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
         const image=await bridge.decodeImage(data.image);
         if(moduleWorkspace!==state)return;
         if(image.width!==(state.entry.clip?state.entry.image.width:pngFrame().width)||image.height!==(state.entry.clip?state.entry.image.height:pngFrame().height))throw Error('Bildgröße stimmt nicht überein.');
-        const entry={name:'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+        const entry={name:highlights?'Glanzlichter vom Original':'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
         if(state.entry.clip){entry.clip=normalizeClip(state.entry.clip);entry.position=normalizePosition(state.entry.position);entry.transform=normalizeTransform(state.entry.transform);}
-        setSingleToneLayer(entry);
+        if(highlights){
+          rememberPngScene();
+          const index=state.entry===pngBase?0:pngLayers.indexOf(state.entry)+1;
+          pngLayers.splice(index,0,entry);studyIndex=index;
+          paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
+        }else setSingleToneLayer(entry);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say('Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?'Glanzlichter als eigene Ebene übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){
@@ -23373,7 +23381,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
   }
   bridge.layerRetouchChanged=()=>{if(state)state.allowAlpha=true;};
   bridge.layerRestrict=input=>state?restrictLayer(input):input;
-  bridge.layerAddToneSnapshot=(snapshot,label)=>{
+  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
     if(!state||finishing)throw Error('Ebene noch nicht bereit.');
     // Unlike ordinary module replacement, the added tone layer must keep its NEW alpha.
     const w=state.source.width,h=state.source.height,out=make(w,h),ctx=out.getContext('2d');
@@ -23384,7 +23392,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
       if(!raw.data[i+3])raw.data[i]=raw.data[i+1]=raw.data[i+2]=0;
     }
     ctx.putImageData(raw,0,0);
-    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label});
+    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label,kind});
   };
   bridge.layerComposite=composite;
   bridge.layerPreview=target=>{
@@ -24501,6 +24509,9 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 #photoAdjustDialog .photo-adjust-image > canvas { position: absolute; inset: 0; pointer-events: none; width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }
 #photoAdjustDialog [data-fields] { overflow: auto; overscroll-behavior: contain; padding: 4px; }
 #photoAdjustDialog fieldset { border: 1px solid #c9d4cd; border-radius: 8px; margin: 0 0 10px; padding: 6px 10px; min-width: 0; }
+#photoAdjustDialog details { margin: 0 0 10px; padding: 8px; border: 1px solid #c9d4cd; border-radius: 8px; }
+#photoAdjustDialog summary { padding: 5px 0; cursor: pointer; font-weight: 650; }
+#photoAdjustDialog [data-light-hint] { display: block; margin: 6px 0; }
 #photoAdjustDialog legend { padding: 0 4px; font-weight: 650; }
 #photoAdjustDialog .photo-adjust-row { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 4px 0 12px; }
 #photoAdjustDialog output { font-variant-numeric: tabular-nums; }
@@ -24531,6 +24542,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.66"></script>
+<script src="./atelier-adjust.js?v=7.67"></script>
 </body>
 </html>
