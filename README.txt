@@ -1,3 +1,10 @@
+AtelierAI iPad 7.61 – Farbstimmungen der Malerstudien
+
+Unter Künstlerische Gestaltung → Malstile wirkt jede Malerstudie auf
+Schatten, Mitteltöne, Lichter und die vorhandenen Farbfamilien im Motiv.
+„Farbstimmung der Malvorlage“ regelt nur diese Farbgebung.
+Die übrigen Maleinstellungen bleiben beim Verstellen erhalten.
+
 AtelierAI iPad 7.60 – Malerstudien nach deinen Vorlagen
 
 Künstlerische Gestaltung → Malstile → Mehrschichtige Malerei starten.

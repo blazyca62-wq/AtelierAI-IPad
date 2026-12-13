@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.60"></script>
-  <script src="./atelier-geometry.js?v=7.60"></script>
-  <script src="./atelier-projection.js?v=7.60"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.60">
-  <title>AtelierAI iPad 7.60</title>
+  <script src="./atelier-color-eraser.js?v=7.61"></script>
+  <script src="./atelier-geometry.js?v=7.61"></script>
+  <script src="./atelier-projection.js?v=7.61"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.61">
+  <title>AtelierAI iPad 7.61</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +481,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.60"></script>
-<script src="./atelier-paper-paint.js?v=7.60" defer></script>
+<script defer src="./atelier-dice.js?v=7.61"></script>
+<script src="./atelier-paper-paint.js?v=7.61" defer></script>
 </head>
 <body>
 <script>
@@ -14135,6 +14135,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <button id="artPaperPreset" type="button" class="secondary">Trockene Malfarbe</button>
       <div id="artLayeredOptions" hidden>
         <label style="display:block">Malvorlage <select id="artPaintStyle"><option value="brush">Geschwungene Pinselzüge</option><option value="stipple">Getupfte Farbe</option><option value="open">Offene Malerei</option><option value="knife">Spachtelflächen</option><option value="mist">Pigmentwolken</option></select></label>
+        <label id="artPaintColorRow" hidden>Farbstimmung der Malvorlage <output id="artPaintColorAmountVal">100 %</output><input id="artPaintColorAmount" type="range" min="0" max="100" step="1" value="100" style="width:100%;min-height:36px"></label>
         <label id="artPaintVariantRow" style="display:block" hidden>Variante <select id="artPaintVariant"></select></label>
         <label style="display:block">Malgrund <select id="artPaintGround"><option value="white">Papierweiß</option><option value="ochre">Ocker</option><option value="sage">Graugrün</option><option value="linen">Leinenweiß</option><option value="ivory">Creme</option><option value="jade">Jadegrün</option><option value="gold">Goldocker</option><option value="rose">Altrosa</option></select></label>
         <label style="display:block">Malgrund sichtbar lassen <output id="artPaintOpenVal">0 %</output><input id="artPaintOpen" type="range" min="0" max="100" value="0" style="width:100%;min-height:36px"></label>
@@ -14146,8 +14147,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <label style="display:block">Pinselgröße <output id="artPaperStrokeVal">54 %</output><input id="artPaperStroke" type="range" min="0" max="100" value="54" style="width:100%;min-height:36px"></label>
       <label style="display:block">Papierkorn <output id="artPaperGrainVal">72 %</output><input id="artPaperGrain" type="range" min="0" max="100" value="72" style="width:100%;min-height:36px"></label>
       <label style="display:block"><input id="artPaperBorder" type="checkbox" checked> Vorhandenen Außenrand als Papier gestalten</label>`;
-    const paperFields={paperPaint:'artPaperPaint',paperStroke:'artPaperStroke',paperGrain:'artPaperGrain',paintOpen:'artPaintOpen',paintDissolve:'artPaintDissolve'};
-    const paperDefaults={paperPaint:0,paperStroke:54,paperGrain:72,paperBorder:true,paperSeed:1,paintOpen:0,paintDissolve:0};
+    const paperFields={paperPaint:'artPaperPaint',paperStroke:'artPaperStroke',paperGrain:'artPaperGrain',paintOpen:'artPaintOpen',paintDissolve:'artPaintDissolve',paintColorAmount:'artPaintColorAmount'};
+    const paperDefaults={paperPaint:0,paperStroke:54,paperGrain:72,paperBorder:true,paperSeed:1,paintOpen:0,paintDissolve:0,paintColorAmount:100};
     const paintingStyles={
       brush:{paintPhase:3,paperStroke:54,paperGrain:78},
       stipple:{paintPhase:3,paperStroke:36,paperGrain:57,paintTip:'stipple',paintMood:'vivid'},
@@ -14159,6 +14160,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     function setExampleVariants(style,index){
       const definition=window.AtelierPaperPaint?.exampleStyles[style];
       const field=by('artPaintVariant');
+      by('artPaintColorRow').hidden=!definition;
+      by('artPaintColorRow').style.display=definition?'block':'none';
       by('artPaintVariantRow').hidden=!definition;
       by('artPaintVariantRow').style.display=definition?'block':'none';
       if(!definition){field.replaceChildren();return;}

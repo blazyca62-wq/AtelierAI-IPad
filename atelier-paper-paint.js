@@ -132,6 +132,86 @@
     return out;
   }
 
+  // Order of the chromatic anchors: red, amber, yellow, green, cyan, blue,
+  // violet and rose. Tonal anchors steer neutral passages independently.
+  const colorStudies = {
+    manet:{
+      tones:[[25,23,29],[123,112,113],[247,235,219]],
+      hues:[[183,67,61],[192,124,89],[221,196,124],[91,112,77],[96,154,158],[49,69,117],[132,109,137],[170,110,128]],
+      weight:.55
+    },
+    gogh:{
+      tones:[[20,30,77],[95,125,133],[255,238,156]],
+      hues:[[237,57,38],[250,127,23],[255,226,30],[99,164,66],[26,163,168],[24,70,202],[97,63,160],[214,72,110]],
+      weight:.83
+    },
+    afternoon:{
+      tones:[[39,31,33],[156,126,104],[252,227,181]],
+      hues:[[184,68,50],[218,123,54],[238,198,92],[110,119,61],[83,147,143],[39,78,139],[137,100,128],[190,127,125]],
+      weight:.72
+    },
+    clean:{
+      tones:[[30,27,42],[123,113,139],[252,239,196]],
+      hues:[[213,65,58],[225,115,75],[241,213,84],[58,137,57],[68,164,150],[39,79,156],[148,89,167],[190,109,155]],
+      weight:.72
+    },
+    kandinsky:{
+      tones:[[27,22,44],[117,102,127],[252,235,214]],
+      hues:[[213,47,63],[228,110,52],[254,210,63],[47,128,64],[49,162,136],[43,63,147],[99,61,161],[198,82,133]],
+      weight:.79
+    },
+    parrish:{
+      tones:[[12,27,67],[150,123,105],[255,221,134]],
+      hues:[[207,77,39],[236,139,50],[255,215,101],[116,126,73],[67,141,179],[18,57,169],[91,76,166],[191,123,137]],
+      weight:.93
+    },
+    rose:{
+      tones:[[33,25,46],[161,113,113],[255,223,181]],
+      hues:[[212,61,53],[242,115,49],[241,197,88],[101,126,53],[64,140,151],[37,65,139],[140,88,135],[206,113,138]],
+      weight:.78
+    }
+  };
+
+  function styleColors(data,w,bounds,study,strength) {
+    if(!study||!strength)return data;
+    const out=new Uint8ClampedArray(data);
+    const angles=[0,32,58,120,176,224,274,325,360];
+    const smooth=n=>{const t=unit(n);return t*t*(3-2*t);};
+    for(let y=bounds.y0;y<=bounds.y1;y++)for(let x=bounds.x0;x<=bounds.x1;x++){
+      const p=(y*w+x)*4;
+      if(!data[p+3])continue;
+      const r=data[p],g=data[p+1],b=data[p+2], light=.2126*r+.7152*g+.0722*b;
+      const max=Math.max(r,g,b), min=Math.min(r,g,b), chroma=max-min;
+      let h=0;
+      if(chroma){
+        if(max===r)h=60*(g-b)/chroma;
+        else if(max===g)h=120+60*(b-r)/chroma;
+        else h=240+60*(r-g)/chroma;
+        if(h<0)h+=360;
+      }
+      let index=0;
+      while(index<7&&h>=angles[index+1])index++;
+      const fraction=smooth((h-angles[index])/(angles[index+1]-angles[index]));
+      const colored=smooth((chroma-8)/87);
+      const tonal=light/255;
+      const side=tonal<.5?0:1, t=smooth(tonal*2-side);
+      const a=study.hues[index],z=study.hues[(index+1)%8];
+      const hueLight=mix(.2126*a[0]+.7152*a[1]+.0722*a[2],.2126*z[0]+.7152*z[1]+.0722*z[2],fraction);
+      const lift=(light-hueLight)*.79;
+      const darkGain=.56+.44*smooth(tonal/.24);
+      const goldLight=study===colorStudies.parrish?smooth((tonal-.53)/.36)*.38:0;
+      const values=[r,g,b];
+      for(let c=0;c<3;c++){
+        const neutral=mix(study.tones[side][c],study.tones[side+1][c],t);
+        const hue=mix(a[c],z[c],fraction)+lift;
+        const tint=mix(neutral,hue,colored*darkGain*(1-goldLight));
+        out[p+c]=mix(values[c],tint,strength*study.weight);
+      }
+    }
+    return out;
+  }
+
+
   // Paint from a coarse ground, then add strokes only where the current
   // painting still differs from its source. Colors stay in image coordinates.
   const exampleStyles = {
@@ -214,6 +294,8 @@
     const scale=Math.max(.35,Math.min(w,h)/820);
     const brushScale=.64+unit(settings.paperStroke/100)*1.07;
     const bounds=paperBounds(data,w,h), {x0,x1,y0,y1}=bounds;
+    const original=data;
+    data=styleColors(data,w,bounds,colorStudies[settings.paintTint],unit((settings.paintColorAmount??100)/100));
     const outsidePaper=settings.paperBorder&&(x0>0||y0>0);
     const out=new Uint8ClampedArray(data);
     const ground=new Uint8ClampedArray(data.length);
@@ -225,16 +307,6 @@
     const openness=unit((settings.paintOpen||0)/100), dissolve=unit((settings.paintDissolve||0)/100);
     const tools=settings.paintTip||'brush';
     const bloom=unit((settings.paintBloom||0)/100);
-    const tint=settings.paintTint;
-    const palette={
-      manet:[.94,1.02,1.02,2,0,-1],
-      gogh:[1.32,1.29,1.32,7,-1,3],
-      afternoon:[1.02,.92,.79,11,3,-7],
-      clean:[1.07,1.27,1.13,0,2,-1],
-      kandinsky:[1.24,1.25,1.20,3,-1,3],
-      parrish:[1.12,.91,1.24,8,2,-6],
-      rose:[1.23,1.03,.96,12,0,-5]
-    }[tint];
     const dry=tools==='bristle'||tools==='fan';
     const paperColors={white:[251,249,244],ochre:[222,182,117],sage:[182,198,181],linen:[232,229,218],ivory:[243,235,210],jade:[136,169,149],gold:[229,189,111],rose:[179,137,133]};
     const paper=paperColors[settings.paintGround]||paperColors.white;
@@ -279,7 +351,7 @@
         if(!outsidePaper)continue;
         const deckle=Math.min(x,y,w-1-x,h-1-y)<(2+5*noise(x>>2,y>>2,seed))*scale;
         const fiber=(noise(x,y,seed+21)-.5)*12*texture-(deckle?25:0);
-        for(let c=0;c<3;c++)out[p+c]=mix(data[p+c],paper[c]+fiber,strength);
+        for(let c=0;c<3;c++)out[p+c]=mix(original[p+c],paper[c]+fiber,strength);
         ground.set(out.subarray(p,p+3),p);
         continue;
       }
@@ -340,11 +412,8 @@
         const j=Math.max(1,Math.round(size*.61));
         const hue=L(p);
         const relief=(rnd(5)-.45)*(pass===0?78:45)*texture*(tools==='flat'?.73:1);
-        const color=[0,1,2].map(c=>{
-          const tintGain=palette?(vivid?palette[c]*1.17:palette[c]):(vivid?1.34:1.04+texture*.14);
-          const bias=palette?palette[c+3]:0;
-          return hue+(data[p+c]-hue)*tintGain+relief+bias+(1-c)*warm*14;
-        });
+        const color=[0,1,2].map(c=>
+          hue+(data[p+c]-hue)*(vivid?1.34:1.04+texture*.14)+relief+(1-c)*warm*14);
         const tangent=contour(x,y,j,-1+rnd(6)*2)+(rnd(7)-.5)*.83;
         const initial=tools==='fan'?Math.atan2(y-(y0+y1)*.52,x-(x0+x1)*.5)+(rnd(7)-.5)*.64:tangent;
         const length=tools==='stipple'?1:(dry?6:3)+Math.floor(rnd(8)*3);
@@ -374,7 +443,7 @@
       if(!data[p+3])continue;
       const tooth=(noise(x,y,seed+91)-.5)*8*texture;
       if(!openness&&!dissolve&&!bloom){
-        for(let c=0;c<3;c++)out[p+c]=mix(data[p+c],ground[p+c]+tooth,strength);
+        for(let c=0;c<3;c++)out[p+c]=mix(original[p+c],ground[p+c]+tooth,strength);
         continue;
       }
       const border=Math.min(x-x0,x1-x,y-y0,y1-y);
@@ -409,7 +478,7 @@
           pigment=mix(pigment,wash,cloudAlpha*fade);
         }
         const bare=paper[c]+(fine-.5)*8*texture;
-        out[p+c]=mix(data[p+c],mix(pigment+tooth,bare,showGround),strength);
+        out[p+c]=mix(original[p+c],mix(pigment+tooth,bare,showGround),strength);
       }
     }
     return out;
