@@ -155,6 +155,7 @@
         <button type="button" class="secondary" data-paint aria-pressed="false">Mit Pinsel markieren</button>
         <button type="button" class="secondary" data-undo>Markierung zurück</button>
       </div>
+      <label class="photo-adjust-row">Fundstellen bis <output>1 %</output><input data-extent type="range" min="1" max="100" step="1" value="10"></label>
       <label class="photo-adjust-row">Stärke <output>55 %</output><input data-light-strength type="range" min="0" max="100" value="55"></label>
       <label class="photo-adjust-row">Pinselgröße <output>10 %</output><input data-light-size type="range" min="1" max="35" value="10"></label>
       <button type="button" data-light-layer>Als Ebene übernehmen</button>
@@ -177,6 +178,17 @@
   const guide = lightEl('[data-guide]');
   const bright = lightEl('[data-bright]');
   const dark = lightEl('[data-dark]');
+  const extent = lightEl('[data-extent]');
+  const limits = [10, 10];
+  function syncExtent() {
+    extent.value = limits[mode];
+    extent.previousElementSibling.value = (limits[mode] / 10).toLocaleString('de-DE') + ' %';
+  }
+  extent.addEventListener('input', () => {
+    limits[mode] = Number(extent.value);
+    syncExtent();
+    showGuide(true);
+  });
   const strengths = [55, 40];
   let mode = 0, guiding = false, layerName = '';
   const guideCanvas = document.createElement('canvas');
@@ -194,6 +206,7 @@
 
   function chooseMode(next) {
     mode = next;
+    syncExtent();
     lightStrength.value = strengths[mode];
     bright.setAttribute('aria-pressed', String(!mode));
     dark.setAttribute('aria-pressed', String(!!mode));
@@ -232,27 +245,42 @@
       return (sum[bottom * stride + right] - sum[top * stride + right]
         - sum[bottom * stride + left] + sum[top * stride + left]) / ((right - left) * (bottom - top));
     }
-    const result = ctx.createImageData(width, height);
-    const shadows = ctx.createImageData(width, height);
-    const wide = Math.max(8, Math.round(Math.min(width, height) * 0.10));
     const broad = Math.max(4, Math.round(Math.min(width, height) * 0.036));
-    const fine = Math.max(2, Math.round(broad / 4));
+    const maps = [0, 1].map(() => ({
+      scores: new Uint16Array(width * height),
+      histogram: new Uint32Array(4096),
+      count: 0
+    }));
     for (let y = 0, i = 0; y < height; y++) {
       for (let x = 0; x < width; x++, i += 4) {
-        const level = mean(x, y, 1);
-        const sheen = clip((level - mean(x, y, broad) - 4) / 37) * clip((level - 126) / 65);
-        const glint = clip((luma(raw[i], raw[i + 1], raw[i + 2]) - mean(x, y, fine) - 12) / 62)
-          * clip((Math.min(raw[i], raw[i + 1], raw[i + 2]) - 95) / 88);
-        result.data[i] = result.data[i + 1] = result.data[i + 2] = 255;
-        result.data[i + 3] = raw[i + 3] * Math.max(sheen, glint);
-        // Combine broad shade with narrower creases and soft contact shadows.
-        const shade = clip((mean(x, y, wide) - level - 3) / 65);
-        const crease = clip((mean(x, y, broad) - level - 2) / 43);
-        const depth = clip((189 - level) / 155);
-        shadows.data[i + 3] = raw[i + 3] * (0.32 * depth + 0.40 * shade + 0.28 * crease);
+        if (!raw[i + 3] || !base.data[i + 3]) continue;
+        const value = luma(raw[i], raw[i + 1], raw[i + 2]);
+        const level = 0.7 * value + 0.3 * mean(x, y, 1);
+        const delta = level - mean(x, y, broad);
+        // Prefer small local peaks over equally bright or dark flat areas.
+        for (let kind = 0; kind < 2; kind++) {
+          const map = maps[kind];
+          const tone = kind ? 255 - level : level;
+          const contrast = Math.max(0, kind ? -delta : delta);
+          const score = Math.round(12 * (tone + Math.min(42, contrast * 0.65)));
+          map.scores[i / 4] = score;
+          map.histogram[score]++;
+          map.count++;
+        }
       }
     }
-    return [result, shadows];
+    return { maps, raw };
+  }
+
+  function cutoff(map, limit) {
+    const budget = Math.ceil(map.count * limit / 1000);
+    let count = 0;
+    for (let score = map.histogram.length - 1; score > 0; score--) {
+      count += map.histogram[score];
+      // Exclude a tied band if it would flood the preview.
+      if (count > budget) return score;
+    }
+    return 0;
   }
 
   function loadReference(image) {
@@ -346,16 +374,20 @@
       const help = show ? out.createImageData(width, height) : null;
       const pixels = out.createImageData(width, height);
       const amount = strengths[kind] * .0078;
-      const ref = referenceLight[kind].data;
+      const ref = referenceLight.maps[kind];
+      const threshold = cutoff(ref, limits[kind]);
       let present = false;
-      for (let i = 3; i < ref.length; i += 4) {
+      for (let i = 3; i < referenceLight.raw.length; i += 4) {
         const mask = map ? map[i] / 255 : 0;
-        const level = ref[i] * base.data[i] / 255;
+        const excess = ref.scores[(i - 3) / 4] - threshold;
+        if (excess <= 0) continue;
+        const weight = 0.3 + 0.7 * clip(excess / 200);
+        const level = weight * referenceLight.raw[i] * base.data[i] / 255;
         if (help) {
           help.data[i - 3] = kind ? 0 : 255;
           help.data[i - 2] = kind ? 154 : 0;
           help.data[i - 1] = kind ? 255 : 138;
-          help.data[i] = Math.min(205, level * 1.65) * (1 - mask);
+          help.data[i] = Math.min(145, level * 0.85) * (1 - mask);
         }
         const alpha = Math.round(level * mask * amount);
         if (!alpha) continue;
@@ -572,6 +604,8 @@
   compare.addEventListener('click', () => { comparing = !comparing; update(); });
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
     strokes = [];
+    limits.fill(10);
+    syncExtent();
     strengths[0] = 55;
     strengths[1] = 40;
     lightStrength.value = strengths[mode];
@@ -615,6 +649,8 @@
     stroke = null;
     lightOptions.hidden = true;
     lights.open = false;
+    limits.fill(10);
+    syncExtent();
     strengths[0] = 55;
     strengths[1] = 40;
     lightStrength.value = strengths[mode];

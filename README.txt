@@ -1,3 +1,10 @@
+AtelierAI iPad 7.69 – Gezielte Licht- und Schattenakzente
+
+„Fundstellen bis“ begrenzt die Auswahl im Originalbild für Licht und Schatten
+getrennt auf 0,1 bis 10 % der sichtbaren Bildfläche. Startwert jeweils 1 %.
+Bei einheitlichen Flächen können weniger Stellen erscheinen. Mit dem Pinsel
+bestimmst du, welche davon übernommen werden. „Stärke“ regelt die Wirkung.
+
 AtelierAI iPad 7.68 – Glanzlichter und Schatten vom Original
 
 Bild anpassen → Fotoregler → Glanzlichter und Schatten vom Original übernehmen.
