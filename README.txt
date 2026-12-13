@@ -1,3 +1,11 @@
+AtelierAI iPad 7.62 – Feine Akzente
+
+In der mehrschichtigen Malerei erhält Malstufe 3 kurze, kontrastgeführte
+Akzente aus dem Ausgangsbild. Dadurch bleiben etwa Augen, Mund und Haar
+auch bei weichen Farbflächen deutlicher erkennbar. Maxfield Parrish Glow
+kühlt dabei Schatten in warmen Rot- und Orangetönen sanft ab.
+Die Stärke der Farbgebung folgt weiterhin „Farbstimmung der Malvorlage“.
+
 AtelierAI iPad 7.61 – Farbstimmungen der Malerstudien
 
 Unter Künstlerische Gestaltung → Malstile wirkt jede Malerstudie auf

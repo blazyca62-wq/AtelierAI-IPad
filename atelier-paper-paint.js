@@ -2,6 +2,8 @@
   'use strict';
   const unit = n => Math.max(0, Math.min(1, n));
   const mix = (a,b,t) => a+(b-a)*t;
+  const luminance = (data,p) => .2126*data[p]+.7152*data[p+1]+.0722*data[p+2];
+  const smooth = n => {const t=unit(n);return t*t*(3-2*t);};
   function noise(x,y,seed) {
     let n = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 144664877);
     n = Math.imul(n ^ (n >>> 13), 1274126177);
@@ -172,11 +174,12 @@
     }
   };
 
-  function styleColors(data,w,bounds,study,strength) {
+  function styleColors(data,w,bounds,study,strength,finish) {
     if(!study||!strength)return data;
     const out=new Uint8ClampedArray(data);
     const angles=[0,32,58,120,176,224,274,325,360];
-    const smooth=n=>{const t=unit(n);return t*t*(3-2*t);};
+    const coolShadows=finish&&study===colorStudies.parrish;
+    const shadowShift=[-36,7,36];
     for(let y=bounds.y0;y<=bounds.y1;y++)for(let x=bounds.x0;x<=bounds.x1;x++){
       const p=(y*w+x)*4;
       if(!data[p+3])continue;
@@ -200,11 +203,14 @@
       const lift=(light-hueLight)*.79;
       const darkGain=.56+.44*smooth(tonal/.24);
       const goldLight=study===colorStudies.parrish?smooth((tonal-.53)/.36)*.38:0;
+      // Cool the shadows of warm red and amber passages while retaining golden lights.
+      const warmPassage=smooth((h+8)/20)*(1-smooth((h-37)/15));
+      const shadow=coolShadows?warmPassage*smooth((chroma-14)/41)*smooth((tonal-.12)/.20)*(1-smooth((tonal-.43)/.28)):0;
       const values=[r,g,b];
       for(let c=0;c<3;c++){
         const neutral=mix(study.tones[side][c],study.tones[side+1][c],t);
         const hue=mix(a[c],z[c],fraction)+lift;
-        const tint=mix(neutral,hue,colored*darkGain*(1-goldLight));
+        const tint=mix(neutral,hue,colored*darkGain*(1-goldLight))+shadow*shadowShift[c];
         out[p+c]=mix(values[c],tint,strength*study.weight);
       }
     }
@@ -295,7 +301,8 @@
     const brushScale=.64+unit(settings.paperStroke/100)*1.07;
     const bounds=paperBounds(data,w,h), {x0,x1,y0,y1}=bounds;
     const original=data;
-    data=styleColors(data,w,bounds,colorStudies[settings.paintTint],unit((settings.paintColorAmount??100)/100));
+    const finish=phases===3;
+    data=styleColors(data,w,bounds,colorStudies[settings.paintTint],unit((settings.paintColorAmount??100)/100),finish);
     const outsidePaper=settings.paperBorder&&(x0>0||y0>0);
     const out=new Uint8ClampedArray(data);
     const ground=new Uint8ClampedArray(data.length);
@@ -438,12 +445,24 @@
         }
       }
     }
+    const detailRadius=Math.max(1,Math.round(2.4*scale));
     for(let y=Math.max(0,y0-spread);y<=Math.min(h-1,y1+spread);y++)for(let x=Math.max(0,x0-spread);x<=Math.min(w-1,x1+spread);x++){
       const p=(y*w+x)*4;
       if(!data[p+3])continue;
       const tooth=(noise(x,y,seed+91)-.5)*8*texture;
+      let accent=0, focus=0;
+      if(finish&&x>=x0&&x<=x1&&y>=y0&&y<=y1){
+        const left=at(x-detailRadius,y),right=at(x+detailRadius,y);
+        const up=at(x,y-detailRadius),down=at(x,y+detailRadius);
+        if(Math.min(original[left+3],original[right+3],original[up+3],original[down+3],original[p+3])>=224){
+          const local=(luminance(original,left)+luminance(original,right)+luminance(original,up)+luminance(original,down))*.25;
+          const detail=luminance(original,p)-local;
+          focus=smooth((Math.abs(detail)-4)/23);
+          accent=Math.max(-17,Math.min(23,detail*.62))*focus;
+        }
+      }
       if(!openness&&!dissolve&&!bloom){
-        for(let c=0;c<3;c++)out[p+c]=mix(original[p+c],ground[p+c]+tooth,strength);
+        for(let c=0;c<3;c++)out[p+c]=mix(original[p+c],ground[p+c]+tooth+accent,strength);
         continue;
       }
       const border=Math.min(x-x0,x1-x,y-y0,y1-y);
@@ -469,16 +488,16 @@
       const feather=interior&&edgeReach?unit(1-border/edgeReach)*unit((.77-grain)*1.6)*dissolve:0;
       const gaps=interior?unit((openness*1.17-(.52*cloth+.27*grain+.21*fine)-structure*.21)*5.7):0;
       const scatter=interior?dissolve*unit((grain-.43)*2.1)*(.18+.82*structure):0;
-      const showGround=1-(1-gaps)*(1-feather)*(1-scatter*.43);
+      const showGround=(1-(1-gaps)*(1-feather)*(1-scatter*.43))*(1-focus*.28);
       for(let c=0;c<3;c++){
-        let pigment=mix(ground[p+c],ground[q+c],dissolve*(.31+.62*grain));
+        let pigment=mix(ground[p+c],ground[q+c],dissolve*(.31+.62*grain)*(1-focus*.56));
         if(cloudSample){
           const wash=(ground[cloudSample[0]+c]+ground[cloudSample[1]+c]+ground[cloudSample[2]+c]+ground[cloudSample[3]+c])*.25;
           const fade=interior?1:unit(1+border/Math.max(1,spread));
-          pigment=mix(pigment,wash,cloudAlpha*fade);
+          pigment=mix(pigment,wash,cloudAlpha*fade*(1-focus*.55));
         }
         const bare=paper[c]+(fine-.5)*8*texture;
-        out[p+c]=mix(original[p+c],mix(pigment+tooth,bare,showGround),strength);
+        out[p+c]=mix(original[p+c],mix(pigment+tooth,bare,showGround)+accent,strength);
       }
     }
     return out;
