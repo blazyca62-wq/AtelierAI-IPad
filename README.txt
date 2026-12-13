@@ -1,3 +1,10 @@
+AtelierAI iPad 7.70 – Feinere Glanzlichter
+
+Glanzlichter berücksichtigen kleine Reflexe und Helligkeitsunterschiede
+in der Umgebung. „Fundstellen bis“ regelt die Suchmenge von 0,1 bis 25 %
+(Start 3 %). „Stärke“ bestimmt die Aufhellung der markierten Stellen.
+Schatten starten bei 1 % und reichen bis 10 %.
+
 AtelierAI iPad 7.69 – Gezielte Licht- und Schattenakzente
 
 „Fundstellen bis“ begrenzt die Auswahl im Originalbild für Licht und Schatten

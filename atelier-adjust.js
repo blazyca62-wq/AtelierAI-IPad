@@ -155,7 +155,7 @@
         <button type="button" class="secondary" data-paint aria-pressed="false">Mit Pinsel markieren</button>
         <button type="button" class="secondary" data-undo>Markierung zurück</button>
       </div>
-      <label class="photo-adjust-row">Fundstellen bis <output>1 %</output><input data-extent type="range" min="1" max="100" step="1" value="10"></label>
+      <label class="photo-adjust-row">Fundstellen bis <output>3 %</output><input data-extent type="range" min="1" max="250" step="1" value="30"></label>
       <label class="photo-adjust-row">Stärke <output>55 %</output><input data-light-strength type="range" min="0" max="100" value="55"></label>
       <label class="photo-adjust-row">Pinselgröße <output>10 %</output><input data-light-size type="range" min="1" max="35" value="10"></label>
       <button type="button" data-light-layer>Als Ebene übernehmen</button>
@@ -179,8 +179,9 @@
   const bright = lightEl('[data-bright]');
   const dark = lightEl('[data-dark]');
   const extent = lightEl('[data-extent]');
-  const limits = [10, 10];
+  const limits = [30, 10];
   function syncExtent() {
+    extent.max = mode ? 100 : 250;
     extent.value = limits[mode];
     extent.previousElementSibling.value = (limits[mode] / 10).toLocaleString('de-DE') + ' %';
   }
@@ -246,6 +247,7 @@
         - sum[bottom * stride + left] + sum[top * stride + left]) / ((right - left) * (bottom - top));
     }
     const broad = Math.max(4, Math.round(Math.min(width, height) * 0.036));
+    const fine = Math.max(2, Math.round(broad / 5));
     const maps = [0, 1].map(() => ({
       scores: new Uint16Array(width * height),
       histogram: new Uint32Array(4096),
@@ -257,12 +259,14 @@
         const value = luma(raw[i], raw[i + 1], raw[i + 2]);
         const level = 0.7 * value + 0.3 * mean(x, y, 1);
         const delta = level - mean(x, y, broad);
-        // Prefer small local peaks over equally bright or dark flat areas.
+        // A bright background should not crowd out small reflections on darker surfaces.
+        const sparkle = Math.max(0, value - mean(x, y, fine));
+        const reflection = 0.68 * level + Math.min(87, 2.4 * Math.max(0, delta))
+          + Math.min(75, 2.8 * sparkle);
+        const shadow = 255 - level + Math.min(42, Math.max(0, -delta) * 0.65);
         for (let kind = 0; kind < 2; kind++) {
           const map = maps[kind];
-          const tone = kind ? 255 - level : level;
-          const contrast = Math.max(0, kind ? -delta : delta);
-          const score = Math.round(12 * (tone + Math.min(42, contrast * 0.65)));
+          const score = Math.round(12 * (kind ? shadow : reflection));
           map.scores[i / 4] = score;
           map.histogram[score]++;
           map.count++;
@@ -373,7 +377,7 @@
       const map = selected.length ? selectionMask(selected) : null;
       const help = show ? out.createImageData(width, height) : null;
       const pixels = out.createImageData(width, height);
-      const amount = strengths[kind] * .0078;
+      const amount = strengths[kind] * (kind ? .0078 : .01);
       const ref = referenceLight.maps[kind];
       const threshold = cutoff(ref, limits[kind]);
       let present = false;
@@ -381,7 +385,7 @@
         const mask = map ? map[i] / 255 : 0;
         const excess = ref.scores[(i - 3) / 4] - threshold;
         if (excess <= 0) continue;
-        const weight = 0.3 + 0.7 * clip(excess / 200);
+        const weight = kind ? 0.3 + 0.7 * clip(excess / 200) : 0.4 + 0.6 * clip(excess / 260);
         const level = weight * referenceLight.raw[i] * base.data[i] / 255;
         if (help) {
           help.data[i - 3] = kind ? 0 : 255;
@@ -604,7 +608,8 @@
   compare.addEventListener('click', () => { comparing = !comparing; update(); });
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
     strokes = [];
-    limits.fill(10);
+    limits[0] = 30;
+    limits[1] = 10;
     syncExtent();
     strengths[0] = 55;
     strengths[1] = 40;
@@ -649,7 +654,8 @@
     stroke = null;
     lightOptions.hidden = true;
     lights.open = false;
-    limits.fill(10);
+    limits[0] = 30;
+    limits[1] = 10;
     syncExtent();
     strengths[0] = 55;
     strengths[1] = 40;
