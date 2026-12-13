@@ -1,3 +1,7 @@
+AtelierAI iPad 7.51 – Original der Großformen
+
+„Original der Großformen zeigen“ blendet die Großformen aus und zeigt die aktuelle Arbeitsvorlage mit allen zuvor übernommenen Bearbeitungen. Ein weiterer Tipp führt zurück zu den Großformen. Das zuerst geladene Foto lässt sich in der Hauptansicht über „Ausgangsfoto wiederherstellen“ laden.
+
 AtelierAI iPad 7.50 – Übrige Bildbereiche
 
 Bei „Betroffene Stellen markieren“ kannst du die übrigen Bildbereiche abdunkeln, im Original zeigen oder mit einer eigenen Farbe tönen. Die gewählte Ansicht wird als Malvorlage, als Ebene oder beim PNG-Speichern übernommen.

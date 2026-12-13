@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.50"></script>
-  <script src="./atelier-geometry.js?v=7.50"></script>
-  <script src="./atelier-projection.js?v=7.50"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.50">
-  <title>AtelierAI iPad 7.50</title>
+  <script src="./atelier-color-eraser.js?v=7.51"></script>
+  <script src="./atelier-geometry.js?v=7.51"></script>
+  <script src="./atelier-projection.js?v=7.51"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.51">
+  <title>AtelierAI iPad 7.51</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1323,7 +1323,7 @@
         <button id="visibleCropBtn" type="button" class="secondary" disabled>Sichtbaren Ausschnitt als Malvorlage übernehmen</button>
         <button id="gridCellCropBtn" type="button" class="secondary" disabled aria-pressed="false">Rasterkästchen als Malvorlage auswählen</button>
         <button id="fitBtn" class="secondary">Einpassen</button>
-        <button id="resetBtn" class="secondary">Zurücksetzen</button>
+        <button id="resetBtn" class="secondary">Ausgangsfoto wiederherstellen</button>
       </div>
     </details>
     <label id="mainPaletteLabel" for="mainPaletteSelect">Aktive Mischpalette
@@ -1495,9 +1495,9 @@
           <p class="tiny">Posterize teilt das Foto in 3–8 klar getrennte Helligkeitsstufen. Siena und Schwarz-Weiß erzeugen eine einfarbige Untermalung. Bei Originalfarben bleiben die Farbtöne möglichst erhalten. Ausschalten zeigt wieder die gewohnten Großformen. Die Darstellung kann als Malvorlage übernommen werden.</p>
         </div>
         <button id="formsApply" type="button" style="width:100%;margin-bottom:8px" disabled>Als Malvorlage übernehmen</button>
-        <p class="tiny">Hält die Großformen als neue Arbeitsvorlage für alle anderen Module fest. Das ursprüngliche Foto bleibt separat gespeichert und kann hier wiederhergestellt werden.</p>
+        <p class="tiny">Übernimmt die Großformen als Arbeitsvorlage für weitere Module.</p>
         <p id="formsApplyStatus" class="tiny" role="status" aria-live="polite"></p>
-        <button id="formsOriginal" class="secondary" style="width:100%;margin-bottom:8px;">Zurück zum Original</button>
+        <button id="formsOriginal" class="secondary" style="width:100%;margin-bottom:8px;">Original der Großformen zeigen</button>
         <details style="margin:10px 0"><summary>Zusätzlich: Augen zusammenkneifen</summary>
         <label style="display:block;margin:10px 0"><input id="formsSquint" type="checkbox"> Ruhige Großflächen einschalten</label>
         <div class="grid2" style="margin-bottom:10px">
@@ -9989,9 +9989,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   let formsApplyBusy=false;
   function syncFormsOriginal(){
     document.getElementById('formsApply').disabled=formsApplyBusy||!loaded||formLevel===0||formsOriginalPreview;
-    formsOriginal.textContent=workingFromTemplate?'Originalfoto wiederherstellen':formsOriginalPreview?'Zurück zu Großformen':'Zurück zum Original';
-    formsOriginal.setAttribute('aria-pressed',String(!workingFromTemplate&&formsOriginalPreview));
-    formsOriginal.disabled=!loaded||(!workingFromTemplate&&formLevel===0);
+    formsOriginal.textContent=formsOriginalPreview?'Zurück zu Großformen':'Original der Großformen zeigen';
+    formsOriginal.setAttribute('aria-pressed',String(formsOriginalPreview));
+    formsOriginal.disabled=!loaded||formLevel===0;
   }
   async function applyFormsTemplate(){
     if(formsApplyBusy||!loaded||!formLevel||formsOriginalPreview)return;
@@ -10078,11 +10078,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   for(const prefix of ['picker','surface'])document.getElementById(prefix+'ApplyTemplateBtn').addEventListener('click',()=>applyCurrentTemplate(true));
 
   function toggleFormsOriginal(){
-    if(!loaded)return;
-    // Nach der Übernahme ist die Arbeitsvorlage nicht mehr das echte Ursprungsfoto.
-    // In diesem Zustand muss der Knopf das getrennt aufbewahrte Foto zurückholen.
-    if(workingFromTemplate){restoreInitialPhoto();return;}
-    if(!formLevel)return;
+    if(!loaded||!formLevel)return;
     clearTimeout(formsSquintTimer);formsOriginalPreview=!formsOriginalPreview;
     syncFormsOriginal();rebuildForms();rebuildToneImage();
   }
@@ -22473,7 +22469,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
 (() => {
   const chapters = [
     ["Einstieg & Projekte", [
-      ["Vom Foto zur Malvorlage", "Foto öffnen", "Einstieg Start Original Arbeitsvorlage", ["Öffne dein Foto und wähle, was du untersuchen willst: Großformen für die Komposition, Tonwerte für Licht und Schatten, Farbaufbau für eine begrenzte Palette oder Vorzeichnung für übertragbare Linien.", "Mit „Als Malvorlage übernehmen“ wird die Vorschau zur Arbeitsgrundlage für weitere Module. Wo vorhanden, führt „Originalfoto wiederherstellen“ unter Großformen zurück zum Ausgangsfoto. Wenn du das Ergebnis nur als Datei brauchst, wähle „Bild exportieren“."]],
+      ["Vom Foto zur Malvorlage", "Foto öffnen", "Einstieg Start Original Arbeitsvorlage", ["Öffne dein Foto und wähle, was du untersuchen willst: Großformen für die Komposition, Tonwerte für Licht und Schatten, Farbaufbau für eine begrenzte Palette oder Vorzeichnung für übertragbare Linien.", "Mit „Als Malvorlage übernehmen“ wird die Vorschau zur Arbeitsgrundlage für weitere Module. „Original der Großformen zeigen“ blendet die Großformen aus und zeigt die aktuelle Arbeitsvorlage mit allen zuvor übernommenen Bearbeitungen. „Ausgangsfoto wiederherstellen“ im Hauptmenü setzt dagegen das zuerst geöffnete Foto wieder als Arbeitsvorlage. Wenn du das Ergebnis nur als Datei brauchst, wähle „Bild exportieren“."]],
       ["Projekte lokal und als Datei sichern", "Projekt", "Autosave automatisch weiterarbeiten Backup .atelierprojekt Dateien letzter Stand verloren iPad schließt", ["„Projekt speichern“ erstellt eine bearbeitbare .atelierprojekt-Datei. Öffne sie später über „Projekt öffnen“ und „Aus Dateien auswählen …“. Nutze die Datei auch, wenn du zwischen Safari, einer installierten Web-App oder Scriptable wechselst.", "Atelier setzt im selben Browserkontext das zuletzt aktive Projekt mit dem gespeicherten Bereich fort. „Projekt schließen“ und „Neues Projekt“ beenden diese Fortsetzung. Übernimm offene Werkzeugvorschauen vor dem Schließen oder Exportieren des Projekts."]],
       ["Bereiche, Varianten und Notizen", "Projekt → Bereiche · eigene Bildteile / Bild anpassen → Farben gezielt bearbeiten → Mein Malprojekt", "Bildteile Varianten A B C Farbstudie", ["Nutze Projektbereiche für getrennte Bildteile und Detailstudien. Bereiche lassen sich hinzufügen und umbenennen. Öffne den gewünschten Bereich, bevor du die Bearbeitung übernimmst.", "Unter „Mein Malprojekt · Varianten & Notizen“ kannst du verschiedene Farbideen in A, B und C vergleichen und Farbnotizen an Bildstellen ergänzen. Varianten sind für Vergleiche gedacht, Ebenen für den gemeinsamen Bildaufbau."]],
       ["Bild bewegen und zoomen", "Malvorlage → Bewegen & Zoom", "iPad Finger Pencil Pinch Pan einpassen", ["Ziehe in der Bewegungsansicht, um den Bildausschnitt zu verschieben. Mit zwei Fingern kannst du hinein- und herauszoomen. „Einpassen“ zeigt das ganze Bild. Ein aktives Zeichen-, Auswahl- oder Pipettenwerkzeug verwendet einen einzelnen Tipp oder Strich für seine eigene Aufgabe."]],
