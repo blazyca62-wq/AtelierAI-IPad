@@ -1,3 +1,13 @@
+AtelierAI iPad 7.57 – Malfarbe auf Papier
+
+Bild öffnen → Künstlerische Gestaltung → Malfarbe auf Papier.
+„Malfarbe auf Papier anwenden“ lädt die Voreinstellung. Regle Malwirkung,
+Pinselgröße und Papierkorn. Der Würfel verteilt die Pinselspuren neu.
+Breite einfarbige Gegenränder können zu Papier mit trockenen Farbausläufern
+werden. Ohne solche Ränder zeichnet Atelier die Farbe bis zum Bildrand.
+Pose, Bildausschnitt und Maße bleiben gleich. PNG und Übernahme sind
+im Hauptbild in Originalauflösung möglich.
+
 AtelierAI iPad 7.56 – Spielwürfel in den Bildwerkzeugen
 
 Der Würfel sitzt an den zugehörigen Einstellungen. Ein Wurf erzeugt
