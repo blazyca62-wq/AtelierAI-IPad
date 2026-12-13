@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.70"></script>
-  <script src="./atelier-geometry.js?v=7.70"></script>
-  <script src="./atelier-projection.js?v=7.70"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.70">
-  <title>AtelierAI iPad 7.70</title>
+  <script src="./atelier-color-eraser.js?v=7.71"></script>
+  <script src="./atelier-geometry.js?v=7.71"></script>
+  <script src="./atelier-projection.js?v=7.71"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.71">
+  <title>AtelierAI iPad 7.71</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +481,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.70"></script>
-<script src="./atelier-paper-paint.js?v=7.70" defer></script>
+<script defer src="./atelier-dice.js?v=7.71"></script>
+<script src="./atelier-paper-paint.js?v=7.71" defer></script>
 </head>
 <body>
 <script>
@@ -22148,7 +22148,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
   }
   bridge.layerRetouchChanged=()=>{if(state)state.allowAlpha=true;};
   bridge.layerRestrict=input=>state?restrictLayer(input):input;
-  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
+  function encodeToneSnapshot(snapshot){
     if(!state||finishing)throw Error('Ebene noch nicht bereit.');
     // Unlike ordinary module replacement, the added tone layer must keep its NEW alpha.
     const w=state.source.width,h=state.source.height,out=make(w,h),ctx=out.getContext('2d');
@@ -22159,7 +22159,16 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
       if(!raw.data[i+3])raw.data[i]=raw.data[i+1]=raw.data[i+2]=0;
     }
     ctx.putImageData(raw,0,0);
-    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label,kind});
+    return out.toDataURL('image/png');
+  }
+  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
+    send('atelier-layer-add-tone',{image:encodeToneSnapshot(snapshot),label,kind});
+  };
+  bridge.addLightLayers=layers=>{
+    send('atelier-layer-add-tone',{
+      kind:'highlights',
+      layers:layers.map(({image,label})=>({image:encodeToneSnapshot(image),label}))
+    });
   };
   // Shared contract for every module: adding a result creates a new layer in the
   // parent project. It must never replace this workspace's background image.
@@ -23313,6 +23322,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.70"></script>
+<script src="./atelier-adjust.js?v=7.71"></script>
 </body>
 </html>

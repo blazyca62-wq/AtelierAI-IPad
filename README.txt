@@ -1,3 +1,9 @@
+AtelierAI iPad 7.71 – Getrennte Glanzlicht- und Schattenebenen
+
+„Als getrennte Ebenen übernehmen“ speichert markierte Glanzlichter und
+Schatten auf eigenen transparenten Ebenen. Ist nur eine Tonwertart markiert,
+wird nur diese Ebene erstellt. Beide lassen sich separat ein- und ausblenden.
+
 AtelierAI iPad 7.70 – Feinere Glanzlichter
 
 Glanzlichter berücksichtigen kleine Reflexe und Helligkeitsunterschiede

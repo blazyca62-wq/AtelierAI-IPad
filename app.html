@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.70"></script>
-  <script src="./atelier-geometry.js?v=7.70"></script>
-  <script src="./atelier-projection.js?v=7.70"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.70">
-  <title>AtelierAI iPad 7.70</title>
+  <script src="./atelier-color-eraser.js?v=7.71"></script>
+  <script src="./atelier-geometry.js?v=7.71"></script>
+  <script src="./atelier-projection.js?v=7.71"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.71">
+  <title>AtelierAI iPad 7.71</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.70"></script>
-<script src="./atelier-paper-paint.js?v=7.70" defer></script>
+<script defer src="./atelier-dice.js?v=7.71"></script>
+<script src="./atelier-paper-paint.js?v=7.71" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.70</div>
+    <div class="title">AtelierAI 7.71</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16020,7 +16020,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.70</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.71</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20368,7 +20368,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         entry=replacementPngEntry(pngLayers[index],entry);rememberPngScene();pngLayers[index]=entry;studyIndex=index;
       }else{
         const index=insertionIndex(intent?.anchor??selectedStudyLayer(),intent?.where??'after');
-        rememberPngScene();pngLayers.splice(index,0,entry);studyIndex=index;
+        rememberPngScene();pngLayers.splice(index,0,...entries);studyIndex=index+entries.length-1;
       }
       let harmonyMessage='';
       if(!isBase&&$('bgAutoHarmony').checked){
@@ -20456,7 +20456,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.70':'Hintergrund ersetzen · AtelierAI 7.70');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.71':'Hintergrund ersetzen · AtelierAI 7.71');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -23007,32 +23007,38 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       familyStatus.textContent='Nicht erstellt: '+error.message;if(!overlay.hidden)say(familyStatus.textContent);
     }finally{busy=false;familyButton.disabled=false;ui();}
   });
-  bridge.addIsolationLayer=async(image,label,kind='color')=>{
+  async function addIsolationLayers(layers,kind){
     if(busy||moduleWorkspace)throw Error('Ebenen werden gerade bearbeitet.');
     const current=bridge.photo(),saved=bridge.background();
     if(saved&&!(saved.version===2&&saved.mode==='pngLayers'))throw Error('Bitte die vorhandene Freistellung zuerst als PNG-Ebenen übernehmen.');
     const base=current.canvas;
     const highlights=kind==='highlights';
-    if(image.width!==base.width||image.height!==base.height)throw Error('Bildgröße stimmt nicht überein.');
+    if(layers.some(({image})=>image.width!==base.width||image.height!==base.height))throw Error('Bildgröße stimmt nicht überein.');
     await start();
     if(overlay.hidden)throw Error('Ebenen konnten nicht geöffnet werden.');
     busy=true;ui();
     try{
       const makeEntry=(name,image,data)=>({name,image,data,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()});
-      const data=await bridge.encodeCanvas(image);
-      if(kind==='tone'){setSingleToneLayer(makeEntry('Tonwerte · '+label,image,data));}
+      const prefix=kind==='tone'?'Tonwerte · ':highlights?'':'Farbe · ';
+      const entries=[];
+      for(const {image,label} of layers){
+        entries.push(makeEntry(prefix+label,image,await bridge.encodeCanvas(image)));
+      }
+      if(kind==='tone'){setSingleToneLayer(entries[0]);}
       else{
-        if(highlights&&pngBase&&!pngBase.toneEmptyBase&&(pngFrame().width!==image.width||pngFrame().height!==image.height))throw Error('Bitte die Tonwerte direkt über die Fotoregler der gewünschten Ebene übernehmen.');
+        if(highlights&&pngBase&&!pngBase.toneEmptyBase&&(pngFrame().width!==base.width||pngFrame().height!==base.height))throw Error('Bitte die Tonwerte direkt über die Fotoregler der gewünschten Ebene übernehmen.');
         if(!pngBase){const copy=canvas(base.width,base.height);copy.getContext('2d').drawImage(base,0,0);pngBase=makeEntry(highlights?'Bearbeitetes Bild':'Originalbild',copy,await bridge.encodeCanvas(copy));}
-        rememberPngScene();pngLayers.push(makeEntry(highlights?label:'Farbe · '+label,image,data));studyIndex=pngLayers.length-1;
+        rememberPngScene();pngLayers.push(...entries);studyIndex=pngLayers.length-1;
         paintSequence.checked=false;soloLayer.checked=!highlights;hiddenBaseFill.value='transparent';
         studyCompare.checked=harmonyCompare.checked=false;focusControl.value='off';
       }
       setPngMode(true);showPngRows();renderPngStack();fit();
       bridge.setBackgroundState?.(await capturePngStack());
-      say(highlights?'Tonwerte als eigene transparente Ebene übernommen.':kind==='tone'?'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Schließen sichert den Aufbau und bringt dich zur Vorlage zurück.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
+      say(highlights?entries.map(entry=>entry.name).join(' und ')+' als '+(entries.length===1?'eigene Ebene':'getrennte Ebenen')+' übernommen.':kind==='tone'?'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Schließen sichert den Aufbau und bringt dich zur Vorlage zurück.':'Farbe als transparente Ebene übernommen und im Projekt vorgemerkt. Beim nächsten Mal kannst du die nächste Farbe dazunehmen. „Übernehmen & zum Projekt“ erstellt zusätzlich das zusammengesetzte Bild.');
     }finally{busy=false;ui();}
-  };
+  }
+  bridge.addIsolationLayer=(image,label,kind='color')=>addIsolationLayers([{image,label}],kind);
+  bridge.addLightLayers=layers=>addIsolationLayers(layers,'highlights');
   async function takeMotifToLayers(){
     if(busy||pngMode||!working()||selection==='alpha'||draft?.length||brushStroke)return;
     const inverted=$('bgInvertSelection').checked;
@@ -23276,21 +23282,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const highlights=data.kind==='highlights';
       state.help.textContent=highlights?'Tonwerte werden gespeichert …':'Sichtbare Tonwerte werden als eine Ebene gespeichert …';
       try{
-        if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
-        const image=await bridge.decodeImage(data.image);
+        const snapshots=highlights&&Array.isArray(data.layers)?data.layers:[data];
+        if(!snapshots.length||snapshots.length>2)throw Error('Ungültige Ebenenauswahl.');
+        const entries=await Promise.all(snapshots.map(async snapshot=>{
+          if(typeof snapshot.image!=='string'||!snapshot.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
+          const image=await bridge.decodeImage(snapshot.image);
+          if(image.width!==(state.entry.clip?state.entry.image.width:pngFrame().width)||image.height!==(state.entry.clip?state.entry.image.height:pngFrame().height))throw Error('Bildgröße stimmt nicht überein.');
+          const entry={name:highlights?String(snapshot.label||'Tonwerte vom Original').slice(0,100):'Tonwerte · '+String(snapshot.label||'Ansicht').slice(0,140),image,data:snapshot.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+          if(state.entry.clip){entry.clip=normalizeClip(state.entry.clip);entry.position=normalizePosition(state.entry.position);entry.transform=normalizeTransform(state.entry.transform);}
+          return entry;
+        }));
         if(moduleWorkspace!==state)return;
-        if(image.width!==(state.entry.clip?state.entry.image.width:pngFrame().width)||image.height!==(state.entry.clip?state.entry.image.height:pngFrame().height))throw Error('Bildgröße stimmt nicht überein.');
-        const entry={name:highlights?String(data.label||'Glanzlichter vom Original').slice(0,100):'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
-        if(state.entry.clip){entry.clip=normalizeClip(state.entry.clip);entry.position=normalizePosition(state.entry.position);entry.transform=normalizeTransform(state.entry.transform);}
         if(highlights){
           rememberPngScene();
           const index=state.entry===pngBase?0:pngLayers.indexOf(state.entry)+1;
-          pngLayers.splice(index,0,entry);studyIndex=index;
+          pngLayers.splice(index,0,...entries);studyIndex=index+entries.length-1;
           paintSequence.checked=soloLayer.checked=false;focusControl.value='off';
-        }else setSingleToneLayer(entry);
+        }else setSingleToneLayer(entries[0]);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?'Tonwerte als eigene Ebene übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?entries.map(entry=>entry.name).join(' und ')+' als '+(entries.length===1?'eigene Ebene':'getrennte Ebenen')+' übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){
@@ -23381,7 +23392,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
   }
   bridge.layerRetouchChanged=()=>{if(state)state.allowAlpha=true;};
   bridge.layerRestrict=input=>state?restrictLayer(input):input;
-  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
+  function encodeToneSnapshot(snapshot){
     if(!state||finishing)throw Error('Ebene noch nicht bereit.');
     // Unlike ordinary module replacement, the added tone layer must keep its NEW alpha.
     const w=state.source.width,h=state.source.height,out=make(w,h),ctx=out.getContext('2d');
@@ -23392,7 +23403,16 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
       if(!raw.data[i+3])raw.data[i]=raw.data[i+1]=raw.data[i+2]=0;
     }
     ctx.putImageData(raw,0,0);
-    send('atelier-layer-add-tone',{image:out.toDataURL('image/png'),label,kind});
+    return out.toDataURL('image/png');
+  }
+  bridge.layerAddToneSnapshot=(snapshot,label,kind)=>{
+    send('atelier-layer-add-tone',{image:encodeToneSnapshot(snapshot),label,kind});
+  };
+  bridge.addLightLayers=layers=>{
+    send('atelier-layer-add-tone',{
+      kind:'highlights',
+      layers:layers.map(({image,label})=>({image:encodeToneSnapshot(image),label}))
+    });
   };
   bridge.layerComposite=composite;
   bridge.layerPreview=target=>{
@@ -24542,6 +24562,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.70"></script>
+<script src="./atelier-adjust.js?v=7.71"></script>
 </body>
 </html>

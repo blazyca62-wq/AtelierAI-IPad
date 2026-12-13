@@ -158,7 +158,7 @@
       <label class="photo-adjust-row">Fundstellen bis <output>3 %</output><input data-extent type="range" min="1" max="250" step="1" value="30"></label>
       <label class="photo-adjust-row">Stärke <output>55 %</output><input data-light-strength type="range" min="0" max="100" value="55"></label>
       <label class="photo-adjust-row">Pinselgröße <output>10 %</output><input data-light-size type="range" min="1" max="35" value="10"></label>
-      <button type="button" data-light-layer>Als Ebene übernehmen</button>
+      <button type="button" data-light-layer>Als getrennte Ebenen übernehmen</button>
     </div>`;
   fields.prepend(lights);
   const lightEl = selector => lights.querySelector(selector);
@@ -191,7 +191,7 @@
     showGuide(true);
   });
   const strengths = [55, 40];
-  let mode = 0, guiding = false, layerName = '';
+  let mode = 0, guiding = false;
   const guideCanvas = document.createElement('canvas');
 
   function showGuide(active) {
@@ -363,13 +363,12 @@
     return ctx.getImageData(0, 0, width, height).data;
   }
 
-  function drawLight() {
+  function drawLight(layers) {
     lightPresent = false;
     if (!referenceLight) return;
     const { width, height } = region;
     const out = overlay.getContext('2d');
     out.clearRect(0, 0, width, height);
-    const names = [];
     for (const kind of [0, 1]) {
       const selected = strokes.filter(item => item.mode === kind);
       const show = guiding && mode === kind;
@@ -401,23 +400,24 @@
       }
       if (help) guideCanvas.getContext('2d').putImageData(help, 0, 0);
       if (present) {
-        names.push(kind ? 'Schatten' : 'Glanzlichter');
-        const temp = lightMap.getContext('2d');
-        temp.putImageData(pixels, 0, 0);
+        lightPresent = true;
+        lightMap.getContext('2d').putImageData(pixels, 0, 0);
         out.drawImage(lightMap, 0, 0);
+        if (layers) {
+          const label = kind ? 'Schatten vom Original' : 'Glanzlichter vom Original';
+          layers.push({ image: layerResult(lightMap), label });
+        }
       }
     }
-    lightPresent = names.length > 0;
-    layerName = names.join(' und ') + ' vom Original';
   }
 
-  function layerResult() {
+  function layerResult(effect = overlay) {
     const layer = document.createElement('canvas');
     layer.width = source.width;
     layer.height = source.height;
     const ctx = layer.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(overlay, 0, 0, layer.width, layer.height);
+    ctx.drawImage(effect, 0, 0, layer.width, layer.height);
     ctx.globalCompositeOperation = 'destination-in';
     ctx.drawImage(source, 0, 0);
     ctx.globalCompositeOperation = 'source-over';
@@ -677,17 +677,16 @@
   };
   saveLight.addEventListener('click', async () => {
     if (busy) return;
-    drawLight();
-    if (!lightPresent) return;
     busy = true;
     const controls = Array.from(dialog.querySelectorAll('button, input'));
     const disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
-    status.textContent = 'Ebene wird übernommen …';
+    status.textContent = 'Ebenen werden übernommen …';
     try {
-      const layer = layerResult();
-      if (window.__atelierLayerWorkspace) bridge.layerAddToneSnapshot(layer, layerName, 'highlights');
-      else await bridge.addIsolationLayer(layer, layerName, 'highlights');
+      const layers = [];
+      drawLight(layers);
+      if (!layers.length) return;
+      await bridge.addLightLayers(layers);
       dialog.close();
     } catch (error) {
       status.textContent = error.message;
