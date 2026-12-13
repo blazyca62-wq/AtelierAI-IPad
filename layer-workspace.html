@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.67"></script>
-  <script src="./atelier-geometry.js?v=7.67"></script>
-  <script src="./atelier-projection.js?v=7.67"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.67">
-  <title>AtelierAI iPad 7.67</title>
+  <script src="./atelier-color-eraser.js?v=7.68"></script>
+  <script src="./atelier-geometry.js?v=7.68"></script>
+  <script src="./atelier-projection.js?v=7.68"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.68">
+  <title>AtelierAI iPad 7.68</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +481,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.67"></script>
-<script src="./atelier-paper-paint.js?v=7.67" defer></script>
+<script defer src="./atelier-dice.js?v=7.68"></script>
+<script src="./atelier-paper-paint.js?v=7.68" defer></script>
 </head>
 <body>
 <script>
@@ -22041,13 +22041,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(state.savingTone)return;
       state.savingTone=true;state.apply.disabled=true;
       const highlights=data.kind==='highlights';
-      state.help.textContent=highlights?'Licht-Ebene wird gespeichert …':'Sichtbare Tonwerte werden als eine Ebene gespeichert …';
+      state.help.textContent=highlights?'Tonwerte werden gespeichert …':'Sichtbare Tonwerte werden als eine Ebene gespeichert …';
       try{
         if(typeof data.image!=='string'||!data.image.startsWith('data:image/png;base64,'))throw Error('Ungültiges Ebenenbild.');
         const image=await bridge.decodeImage(data.image);
         if(moduleWorkspace!==state)return;
         if(image.width!==(state.entry.clip?state.entry.image.width:pngFrame().width)||image.height!==(state.entry.clip?state.entry.image.height:pngFrame().height))throw Error('Bildgröße stimmt nicht überein.');
-        const entry={name:highlights?'Glanzlichter vom Original':'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
+        const entry={name:highlights?String(data.label||'Glanzlichter vom Original').slice(0,100):'Tonwerte · '+String(data.label||'Ansicht').slice(0,140),image,data:data.image,visible:true,study:normalizeStudy(),position:{x:0,y:0},transform:normalizeTransform(),harmony:normalizeHarmony()};
         if(state.entry.clip){entry.clip=normalizeClip(state.entry.clip);entry.position=normalizePosition(state.entry.position);entry.transform=normalizeTransform(state.entry.transform);}
         if(highlights){
           rememberPngScene();
@@ -22057,7 +22057,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }else setSingleToneLayer(entry);
         bridge.setBackgroundState(await capturePngStack());
         if(moduleWorkspace!==state)return;
-        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?'Glanzlichter als eigene Ebene übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
+        closeModuleWorkspace();showPngRows();renderPngStack();say(highlights?'Tonwerte als eigene Ebene übernommen.':'Sichtbare Tonwerte als zusätzliche Ebene übernommen. Der bisherige Aufbau bleibt erhalten.');
       }catch(error){if(moduleWorkspace===state){state.apply.disabled=false;state.help.textContent='Nicht übernommen: '+error.message;}}
       finally{state.savingTone=false;}
     }else if(data.type==='atelier-layer-result'){
@@ -23313,6 +23313,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.67"></script>
+<script src="./atelier-adjust.js?v=7.68"></script>
 </body>
 </html>

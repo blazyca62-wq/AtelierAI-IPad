@@ -140,7 +140,7 @@
 
   const bridge = window.__atelierArtBridge;
   const lights = document.createElement('details');
-  lights.innerHTML = `<summary>Glanzlichter vom Original übernehmen</summary>
+  lights.innerHTML = `<summary>Glanzlichter und Schatten vom Original übernehmen</summary>
     <div class="photo-adjust-actions">
       <button type="button" class="secondary" data-original>Projektoriginal</button>
       <button type="button" class="secondary" data-file>Originalfoto wählen</button>
@@ -149,14 +149,17 @@
     <small data-light-hint>Öffne das passende Original mit demselben Bildausschnitt.</small>
     <div data-light-options hidden>
       <div class="photo-adjust-actions">
-        <button type="button" class="secondary" data-paint aria-pressed="false">Lichtbereiche markieren</button>
+        <button type="button" class="secondary" data-bright aria-pressed="true">Glanzlichter</button>
+        <button type="button" class="secondary" data-dark aria-pressed="false">Schatten</button>
+        <button type="button" class="secondary" data-guide aria-pressed="false">Fundstellen zeigen</button>
+        <button type="button" class="secondary" data-paint aria-pressed="false">Mit Pinsel markieren</button>
         <button type="button" class="secondary" data-undo>Markierung zurück</button>
       </div>
       <label class="photo-adjust-row">Stärke <output>55 %</output><input data-light-strength type="range" min="0" max="100" value="55"></label>
       <label class="photo-adjust-row">Pinselgröße <output>10 %</output><input data-light-size type="range" min="1" max="35" value="10"></label>
-      <button type="button" data-light-layer>Als Licht-Ebene übernehmen</button>
+      <button type="button" data-light-layer>Als Ebene übernehmen</button>
     </div>`;
-  fields.firstElementChild.after(lights);
+  fields.prepend(lights);
   const lightEl = selector => lights.querySelector(selector);
   const lightHint = lightEl('[data-light-hint]');
   const lightOptions = lightEl('[data-light-options]');
@@ -171,6 +174,40 @@
   const overlay = document.createElement('canvas');
   let referenceLight = null, strokes = [], stroke = null, painting = false, loadLightJob = 0;
   let lightPresent = false;
+  const guide = lightEl('[data-guide]');
+  const bright = lightEl('[data-bright]');
+  const dark = lightEl('[data-dark]');
+  const strengths = [55, 40];
+  let mode = 0, guiding = false, layerName = '';
+  const guideCanvas = document.createElement('canvas');
+
+  function showGuide(active) {
+    guiding = active;
+    guide.setAttribute('aria-pressed', String(active));
+    guide.textContent = active ? 'Ergebnis zeigen' : 'Fundstellen zeigen';
+    lightHint.textContent = active
+      ? (mode ? 'Blau zeigt die Schatten.' : 'Pink zeigt die Glanzlichter.') + ' Streiche über die gewünschten Stellen. Die Hilfsfarbe verschwindet dort.'
+      : 'Mit einem Finger markieren, mit zwei Fingern zoomen und verschieben.';
+    comparing = false;
+    update();
+  }
+
+  function chooseMode(next) {
+    mode = next;
+    lightStrength.value = strengths[mode];
+    bright.setAttribute('aria-pressed', String(!mode));
+    dark.setAttribute('aria-pressed', String(!!mode));
+    setPainting(true);
+    showGuide(true);
+  }
+
+  bright.addEventListener('click', () => chooseMode(0));
+  dark.addEventListener('click', () => chooseMode(1));
+  guide.addEventListener('click', () => showGuide(!guiding));
+  lightStrength.addEventListener('input', () => {
+    strengths[mode] = Number(lightStrength.value);
+    if (guiding) showGuide(false);
+  });
 
   function referenceMap(image) {
     const { width, height } = preview;
@@ -196,6 +233,8 @@
         - sum[bottom * stride + left] + sum[top * stride + left]) / ((right - left) * (bottom - top));
     }
     const result = ctx.createImageData(width, height);
+    const shadows = ctx.createImageData(width, height);
+    const wide = Math.max(8, Math.round(Math.min(width, height) * 0.10));
     const broad = Math.max(4, Math.round(Math.min(width, height) * 0.036));
     const fine = Math.max(2, Math.round(broad / 4));
     for (let y = 0, i = 0; y < height; y++) {
@@ -206,9 +245,14 @@
           * clip((Math.min(raw[i], raw[i + 1], raw[i + 2]) - 95) / 88);
         result.data[i] = result.data[i + 1] = result.data[i + 2] = 255;
         result.data[i + 3] = raw[i + 3] * Math.max(sheen, glint);
+        // Combine broad shade with narrower creases and soft contact shadows.
+        const shade = clip((mean(x, y, wide) - level - 3) / 65);
+        const crease = clip((mean(x, y, broad) - level - 2) / 43);
+        const depth = clip((189 - level) / 155);
+        shadows.data[i + 3] = raw[i + 3] * (0.32 * depth + 0.40 * shade + 0.28 * crease);
       }
     }
-    return result;
+    return [result, shadows];
   }
 
   function loadReference(image) {
@@ -221,9 +265,9 @@
     strokes = [];
     stroke = null;
     lightOptions.hidden = false;
-    lightHint.textContent = 'Streiche über die gewünschten Reflexe. Mit zwei Fingern kannst du zoomen und verschieben.';
-    setPainting(true);
-    update();
+    guideCanvas.width = preview.width;
+    guideCanvas.height = preview.height;
+    chooseMode(mode);
   }
 
   function setPainting(active) {
@@ -253,7 +297,7 @@
     } finally { URL.revokeObjectURL(url); }
   });
   paint.addEventListener('click', () => setPainting(!painting));
-  lights.addEventListener('toggle', () => { if (!lights.open) setPainting(false); });
+  lights.addEventListener('toggle', () => { if (!lights.open) { setPainting(false); if (guiding) showGuide(false); } });
   undo.addEventListener('click', () => { strokes.pop(); update(); });
 
   function lightPoint(event) {
@@ -265,13 +309,11 @@
     };
   }
 
-  function drawLight() {
-    lightPresent = false;
-    if (!referenceLight || !strokes.length || !Number(lightStrength.value)) return;
+  function selectionMask(selected) {
     const { width, height } = region;
     const ctx = region.getContext('2d', { willReadFrequently: true });
     ctx.clearRect(0, 0, width, height);
-    for (const { points, radius } of strokes) {
+    for (const { points, radius } of selected) {
       function dab(x, y) {
         const gradient = ctx.createRadialGradient(x, y, radius * 0.42, x, y, radius);
         gradient.addColorStop(0, '#fff');
@@ -286,18 +328,51 @@
         for (let n = 1; n <= steps; n++) dab(a.x + (b.x - a.x) * n / steps, a.y + (b.y - a.y) * n / steps);
       }
     }
-    const map = ctx.getImageData(0, 0, width, height).data;
+    return ctx.getImageData(0, 0, width, height).data;
+  }
+
+  function drawLight() {
+    lightPresent = false;
+    if (!referenceLight) return;
+    const { width, height } = region;
     const out = overlay.getContext('2d');
-    const pixels = out.createImageData(width, height);
-    const amount = Number(lightStrength.value) * .0078;
-    for (let i = 3; i < map.length; i += 4) {
-      const alpha = Math.round(referenceLight.data[i] * (map[i] / 255) * (base.data[i] / 255) * amount);
-      if (!alpha) continue;
-      pixels.data[i - 3] = pixels.data[i - 2] = pixels.data[i - 1] = 255;
-      pixels.data[i] = alpha;
-      lightPresent = true;
+    out.clearRect(0, 0, width, height);
+    const names = [];
+    for (const kind of [0, 1]) {
+      const selected = strokes.filter(item => item.mode === kind);
+      const show = guiding && mode === kind;
+      if (!selected.length && !show) continue;
+      const map = selected.length ? selectionMask(selected) : null;
+      const help = show ? out.createImageData(width, height) : null;
+      const pixels = out.createImageData(width, height);
+      const amount = strengths[kind] * .0078;
+      const ref = referenceLight[kind].data;
+      let present = false;
+      for (let i = 3; i < ref.length; i += 4) {
+        const mask = map ? map[i] / 255 : 0;
+        const level = ref[i] * base.data[i] / 255;
+        if (help) {
+          help.data[i - 3] = kind ? 0 : 255;
+          help.data[i - 2] = kind ? 154 : 0;
+          help.data[i - 1] = kind ? 255 : 138;
+          help.data[i] = Math.min(205, level * 1.65) * (1 - mask);
+        }
+        const alpha = Math.round(level * mask * amount);
+        if (!alpha) continue;
+        if (!kind) pixels.data[i - 3] = pixels.data[i - 2] = pixels.data[i - 1] = 255;
+        pixels.data[i] = alpha;
+        present = true;
+      }
+      if (help) guideCanvas.getContext('2d').putImageData(help, 0, 0);
+      if (present) {
+        names.push(kind ? 'Schatten' : 'Glanzlichter');
+        const temp = lightMap.getContext('2d');
+        temp.putImageData(pixels, 0, 0);
+        out.drawImage(lightMap, 0, 0);
+      }
     }
-    out.putImageData(pixels, 0, 0);
+    lightPresent = names.length > 0;
+    layerName = names.join(' und ') + ' vom Original';
   }
 
   function layerResult() {
@@ -385,7 +460,7 @@
     viewport.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, event);
     if (pointers.size === 1 && painting) {
-      stroke = { id: event.pointerId, points: [lightPoint(event)], radius: Math.min(preview.width, preview.height) * Number(lightSize.value) / 200 };
+      stroke = { mode, id: event.pointerId, points: [lightPoint(event)], radius: Math.min(preview.width, preview.height) * Number(lightSize.value) / 200 };
     } else {
       stroke = null;
     }
@@ -455,6 +530,7 @@
       apply(base, preview, comparing ? {} : values);
       if (lightPresent && !comparing) preview.getContext('2d').drawImage(overlay, 0, 0);
       window.__atelierArtBridge.layerPreview?.(preview);
+      if (guiding && !comparing && referenceLight) preview.getContext('2d').drawImage(guideCanvas, 0, 0);
     });
   }
 
@@ -496,7 +572,9 @@
   compare.addEventListener('click', () => { comparing = !comparing; update(); });
   dialog.querySelector('[data-reset]').addEventListener('click', () => {
     strokes = [];
-    lightStrength.value = 55;
+    strengths[0] = 55;
+    strengths[1] = 40;
+    lightStrength.value = strengths[mode];
     lightSize.value = 10;
     reset();
   });
@@ -531,15 +609,19 @@
     source = base = null;
     loadLightJob++;
     referenceLight = null;
+    mode = 0;
+    guiding = false;
     strokes = [];
     stroke = null;
     lightOptions.hidden = true;
     lights.open = false;
-    lightStrength.value = 55;
+    strengths[0] = 55;
+    strengths[1] = 40;
+    lightStrength.value = strengths[mode];
     lightSize.value = 10;
     lightHint.textContent = 'Öffne das passende Original mit demselben Bildausschnitt.';
     setPainting(false);
-    for (const canvas of [region, lightMap, overlay]) canvas.width = canvas.height = 1;
+    for (const canvas of [region, lightMap, overlay, guideCanvas]) canvas.width = canvas.height = 1;
     drag = null;
     for (const property of ['position', 'margin', 'inset', 'left', 'top']) dialog.style.removeProperty(property);
     preview.width = preview.height = 1;
@@ -559,11 +641,11 @@
     const controls = Array.from(dialog.querySelectorAll('button, input'));
     const disabled = controls.map(control => control.disabled);
     controls.forEach(control => { control.disabled = true; });
-    status.textContent = 'Licht-Ebene wird übernommen …';
+    status.textContent = 'Ebene wird übernommen …';
     try {
       const layer = layerResult();
-      if (window.__atelierLayerWorkspace) bridge.layerAddToneSnapshot(layer, 'Glanzlichter vom Original', 'highlights');
-      else await bridge.addIsolationLayer(layer, 'Glanzlichter vom Original', 'highlights');
+      if (window.__atelierLayerWorkspace) bridge.layerAddToneSnapshot(layer, layerName, 'highlights');
+      else await bridge.addIsolationLayer(layer, layerName, 'highlights');
       dialog.close();
     } catch (error) {
       status.textContent = error.message;

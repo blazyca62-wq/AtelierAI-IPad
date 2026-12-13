@@ -1,3 +1,15 @@
+AtelierAI iPad 7.68 – Glanzlichter und Schatten vom Original
+
+Bild anpassen → Fotoregler → Glanzlichter und Schatten vom Original übernehmen.
+Für die Übertragung müssen beide Bilder denselben Ausschnitt zeigen.
+Das Projektoriginal verwenden oder ein passendes Originalfoto auswählen.
+Glanzlichter erscheinen pink, Schatten blau. Mit dem Pinsel über die
+gewünschten Stellen streichen. „Ergebnis zeigen“ blendet die Hilfsfarbe aus.
+Die Stärke lässt sich für Licht und Schatten getrennt einstellen.
+„Als Ebene übernehmen“ legt alle markierten Tonwerte gemeinsam auf eine
+transparente Ebene. „Übernehmen“ verbindet sie mit den Fotoreglern im Bild.
+Die Hilfsfarben erscheinen nur in der Vorschau.
+
 AtelierAI iPad 7.67 – Glanzlichter vom Original
 
 Bild anpassen → Fotoregler → Glanzlichter vom Original übernehmen.
