@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.46"></script>
-  <script src="./atelier-geometry.js?v=7.46"></script>
-  <script src="./atelier-projection.js?v=7.46"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.46">
-  <title>AtelierAI iPad 7.46</title>
+  <script src="./atelier-color-eraser.js?v=7.47"></script>
+  <script src="./atelier-geometry.js?v=7.47"></script>
+  <script src="./atelier-projection.js?v=7.47"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.47">
+  <title>AtelierAI iPad 7.47</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1317,7 +1317,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.46</div>
+    <div class="title">AtelierAI 7.47</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -12906,11 +12906,15 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <button id="ceMoreTask" type="button" class="secondary" aria-controls="ceMorePanel" aria-pressed="false">Weitere</button>
     </div>
     <section id="ceColorPanel" class="ce-task" aria-labelledby="ceSwapTask">
-      <p class="atelier-tool-hint">Wähle die neue Farbe und starte die Vorschau. Die Änderung wirkt auf deine Auswahl oben.</p>
+      <p class="atelier-tool-hint">Tippe die Ausgangsfarbe im Bild an, wähle die Zielfarbe und starte die Vorschau.</p>
+      <div class="ce-source">
+        <span id="ceSourceSwatch" aria-hidden="true" hidden></span>
+        <span id="ceSourceColor" role="status">Ausgangsfarbe · Noch keine Farbe gewählt</span>
+      </div>
       <div class="ce-target"><label>Zielfarbe <input id="ceTarget" type="color" value="#b49a45"></label> <button id="ceTargetPick" class="secondary" aria-pressed="false">Zielfarbe aus dem Bild aufnehmen</button></div>
       <button id="cePreviewSwap" type="button" disabled>Farbtausch in der Vorschau zeigen</button>
       <details id="ceHarmonyPanel"><summary>Farbtausch einstellen</summary>
-        <label>Farbauftrag <select id="ceColorMode" aria-describedby="ceColorModeHelp"><option value="mix">Als Lasur mischen</option><option value="replace" selected>Farbton ersetzen</option></select></label><p class="atelier-tool-hint" id="ceColorModeHelp">Ersetzen wechselt den Farbton. Als Lasur mischen lässt mehr von der alten Farbe durchscheinen. Licht und Schatten bleiben erkennbar.</p>
+        <label>Farbauftrag <select id="ceColorMode" aria-describedby="ceColorModeHelp"><option value="mix">Als Lasur mischen</option><option value="replace" selected>Farbton ersetzen</option></select></label><p class="atelier-tool-hint" id="ceColorModeHelp">Ersetzen wechselt den Farbton und passt bei aufgenommenem Schwarz die Helligkeit an, damit die Zielfarbe sichtbar wird. Als Lasur mischen lässt mehr von der alten Farbe durchscheinen.</p>
         <label>Stärke <output id="ceBlendVal">0 %</output><input id="ceBlend" type="range" min="0" max="100" step="1" value="0"></label>
         <label>Zielfarbe aus der Malpalette <select id="ceArtisanPick"><option value="">Farbe auswählen …</option></select></label>
         <label><input id="ceHarmonyEnabled" type="checkbox" checked> Farbtausch anzeigen</label>
@@ -13029,6 +13033,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       #ceControls .ce-buttons>button,.ce-target>button{flex:1;min-width:0}
       .ce-target label{display:flex;align-items:center;gap:6px;font-size:14px}
       .ce-target input[type=color]{width:46px}
+      .ce-source{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:14px}
+      #ceSourceSwatch{width:24px;height:24px;flex:none;border:1px solid #888;border-radius:4px}
       #ceSample{padding:5px 7px;margin:4px 0}
       #ceControls button{min-height:44px}
       #ceControls button:disabled{opacity:.55}
@@ -13239,6 +13245,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const spatial=masks.some(Boolean)||brushes.some(Boolean);
       const projections=ops.map(o=>gradientProjections(o.gradient,data.width,fullHeight)),hasGradient=projections.some(Boolean);
       const spots=ops.map(o=>spotGeometry(o.spot,data.width,fullHeight)),hasSpot=spots.some(Boolean);
+      const darkReplacements=ops.map(o=>{
+        if(o.colorMode!=='replace'||o.protectTone||o.family!=='pick'||!o.sample)return null;
+        const lightness=lab(...o.sample)[0];
+        // Near-black source tones need room in lightness to show the target hue.
+        const lift=clamp(1-lightness/.22);
+        return lift?{lift,delta:o.target[0]-lightness}:null;
+      });
       for(let i=0;i<d.length;i+=4){
         const pixel=i/4,px=pixel%data.width,py=Math.floor(pixel/data.width);
         const amounts=spatial?ops.map((o,j)=>[spatialAlpha(masks[j],px,py),brushes[j]?.[pixel*2]||0,brushes[j]?.[pixel*2+1]||0]):null;
@@ -13256,16 +13269,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             const harmonyFactor=o.gradient?.harmony ? (o.gradient.harmonyA??0)+((o.gradient.harmonyB??1)-(o.gradient.harmonyA??0))*(steps?steps[j]/2048:0) : 1;
             const colorStrength=Math.max(0,Math.min(1,o.blend*w*harmonyFactor));
             if(colorStrength>0){
-              // OKLab L is 0..1 (not 0..100). Keep each pixel's
-              // lightness: the fabric's folds and shadows remain intact.
-              // Gamut mapping in rgb() limits chroma where necessary.
-              const sourceChroma=Math.hypot(a,b);
-              const targetChroma=Math.hypot(o.target[1],o.target[2]);
-              // Near-black regions cannot show vivid pigments; scale chroma
-              // smoothly with original lightness, never flatten the lightness.
-              const shadowFactor=Math.min(1,Math.max(0,L)/0.42);
-              const ta=o.target[1]*shadowFactor;
-              const tb=o.target[2]*shadowFactor;
+              const darkSource=darkReplacements[j];
+              const shadowFactor=clamp(L/.42);
+              const chromaFactor=shadowFactor+(1-shadowFactor)*(darkSource?.lift??0);
+              const ta=o.target[1]*chromaFactor;
+              const tb=o.target[2]*chromaFactor;
+              if(darkSource)L=clamp(L+darkSource.delta*darkSource.lift*colorStrength);
               if(o.colorMode==='replace'){
                 // Full replacement at 100%: no original chroma remains.
                 a=a*(1-colorStrength)+ta*colorStrength;
@@ -13293,6 +13302,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     function resetSliders(){el('HarmonyEnabled').checked=true;el('SpotOutside').checked=false;el('SpotStrength').value=100;spot=null;spotDraft=null;spotArmed=false;for(const n of ['SpotLight','SpotWarm','SpotSat'])el(n).value=0;gradient=null;gradientDraft=null;gradientArmed=false;el('GradientHarmony').checked=false;el('GradHarmonyA').value=0;el('GradHarmonyB').value=100;for(const n of gradientControls)el(n).value=0;for(const n of ['Light','Blend','Warm','Saturation','Original'])el(n).value=0;el('Mask').checked=false;}
     function reviewActive(){return ['ReviewSquint','ReviewGray','ReviewMirror'].some(n=>el(n).checked);}
     function syncReviewControls(){
+      const swatch=el('SourceSwatch');
+      const family=el('Family');
+      const picked=family.value==='pick'?sample:null;
+      const hex=picked?'#'+picked.map(channel=>channel.toString(16).padStart(2,'0')).join('').toUpperCase():'';
+      swatch.hidden=!picked;
+      swatch.style.backgroundColor=hex;
+      const sourceLabel='Ausgangsfarbe · '+(hex||(family.value==='pick'?'Noch keine Farbe gewählt':family.selectedOptions[0].textContent));
+      if(el('SourceColor').textContent!==sourceLabel)el('SourceColor').textContent=sourceLabel;
       const names=[el('ReviewSquint').checked?'Zusammenkneifen':'',el('ReviewGray').checked?'S/W':'',el('ReviewMirror').checked?'Gespiegelt':''].filter(Boolean);
       el('ReviewPanel').querySelector('summary').textContent='Bildwirkung prüfen · '+(names.join(' + ')||'aus');
       el('ReviewBadge').textContent='Prüfansicht · '+names.join(' + ');el('ReviewBadge').hidden=!names.length;
@@ -15573,7 +15590,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.46</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.47</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19941,7 +19958,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.46':'Hintergrund ersetzen · AtelierAI 7.46');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.47':'Hintergrund ersetzen · AtelierAI 7.47');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;

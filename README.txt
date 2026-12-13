@@ -1,4 +1,6 @@
-AtelierAI iPad 7.46 – Kurze Erklärungen direkt am Werkzeug
+AtelierAI iPad 7.47 – Farbtausch mit Ausgangsfarbe
+
+Beim Farbtausch steht die aufgenommene Ausgangsfarbe als Farbfeld mit Farbcode direkt über der Zielfarbe. „Farbton ersetzen“ macht beim Ersetzen von Schwarz die Zielfarbe sichtbar. „Tonwerte schützen“ erhält die ursprüngliche Helligkeit.
 
 Die wichtigen Module beginnen mit einem Satz dazu, wofür sie gedacht sind.
 In „Farben gezielt bearbeiten“ stehen Farbtoleranz, Auswahlvorschau und
