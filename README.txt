@@ -1,3 +1,11 @@
+AtelierAI iPad 7.54 – Farbgruppen für manuelle Farbübertragung
+
+Die automatische Farbübertragung arbeitet mit 128 Farbpaaren. Für manuelle
+Änderungen gibt es 8, 16 oder 32 Gruppen ähnlicher Zielfarben. Tippe auf eine
+Gruppe, um ihre Flächen in der Vorschau zu sehen, und dann auf „Mischen“.
+Die Markierung ist eine Vorschauhilfe. Export und Übernahme enthalten das
+Bild mit den gewählten Farben.
+
 AtelierAI iPad 7.53 – Farben in den Modulen anmischen
 
 Das Farbfeld öffnet wie gewohnt die RGB-Auswahl. Mit „Mischen“ daneben
