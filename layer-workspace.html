@@ -15,9 +15,9 @@
   <script src="./atelier-photo-effects.js"></script>
   <script src="./atelier-color-eraser.js"></script>
   <script src="./atelier-geometry.js"></script>
-  <script src="./atelier-projection.js?v=7.44"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.44">
-  <title>AtelierAI iPad 7.44</title>
+  <script src="./atelier-projection.js?v=7.45"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.45">
+  <title>AtelierAI iPad 7.45</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -12386,17 +12386,32 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <button id="ceControlsToggle" type="button" class="secondary" aria-controls="ceControls" aria-expanded="true">Werkzeuge einklappen</button>
       <button id="ceClose" class="secondary">Zurück</button></div></div>
     <div class="ce-body"><div class="ce-stage"><canvas id="ceCanvas"></canvas><canvas id="ceReviewCanvas" hidden aria-hidden="true"></canvas><span id="ceReviewBadge" hidden>Prüfansicht</span><svg id="ceLassoOutline" aria-hidden="true"></svg><div id="ceCircle" hidden aria-hidden="true"></div></div><div class="ce-controls" id="ceControls">
-    <details id="ceColorPanel" open><summary>Eine Farbe austauschen</summary>
-      <button id="cePick" class="secondary" aria-pressed="false">Alte Farbe im Bild antippen</button>
-      <p id="ceSample" class="tiny" role="status">Noch keine alte Farbe gewählt.</p>
-      <details id="ceSelectionPanel"><summary>Auswahl eingrenzen · Lasso und Toleranz</summary>
-        <div class="ce-buttons"><button id="ceLasso" class="secondary" aria-pressed="false">Lasso zeichnen</button><button id="ceLassoClear" class="secondary" disabled>Lasso entfernen</button></div>
+    <section class="ce-selection" aria-label="Auswahl im Bild">
+      <strong>Auswahl im Bild</strong>
+      <div class="ce-buttons">
+        <button id="cePick" class="secondary" aria-pressed="false">Farbe antippen</button>
+        <button id="ceSelectAll" type="button" class="secondary" aria-pressed="false">Alle Farben</button>
+        <button id="ceLasso" class="secondary" aria-pressed="false">Lasso</button>
+      </div>
+      <div class="ce-scope">
         <p id="ceRegionStatus" class="tiny" role="status"></p>
+        <button id="ceLassoClear" class="secondary" disabled>Lasso entfernen</button>
+      </div>
+      <p id="ceSample" class="tiny" role="status">Für eine einzelne Farbe tippe „Farbe antippen“ und dann auf das Bild.</p>
+      <details id="ceSelectionPanel"><summary>Farbtoleranz und weitere Auswahloptionen</summary>
         <label>Farbauswahl<select id="ceFamily"><option value="all">Alle Farben im Lasso oder Bild</option><option value="green">Grün / Oliv</option><option value="yellow">Gelb</option><option value="ochre">Ocker</option><option value="orange">Orange</option><option value="red">Rot / Rosa</option><option value="brown">Braun / Siena / Umbra</option><option value="turquoise">Türkis</option><option value="blue">Blau</option><option value="violet">Violett</option><option value="neutral">Weiß / Grau / Schwarz</option><option value="pick" selected>Angetippte Farbe (Pipette)</option></select></label>
         <label>Farbtoleranz <output id="ceRangeVal"></output><input id="ceRange" type="range" min="5" max="100" value="30"></label>
         <label><input id="ceMask" type="checkbox"> Betroffene Stellen markieren</label>
         <label>Pipettengröße <output id="ceDiameterVal">32 px</output><input id="ceDiameter" type="range" min="8" max="80" step="2" value="32"></label>
       </details>
+
+    </section>
+    <div class="ce-buttons ce-tasks" role="group" aria-label="Aufgabe">
+      <button id="ceSwapTask" type="button" class="secondary" aria-controls="ceColorPanel" aria-pressed="true">Farbtausch</button>
+      <button id="ceToneTask" type="button" class="secondary" aria-controls="ceTonePanel" aria-pressed="false">Helligkeit &amp; Sättigung</button>
+      <button id="ceMoreTask" type="button" class="secondary" aria-controls="ceMorePanel" aria-pressed="false">Weitere</button>
+    </div>
+    <section id="ceColorPanel" class="ce-task" aria-labelledby="ceSwapTask">
       <div class="ce-target"><label>Zielfarbe <input id="ceTarget" type="color" value="#b49a45"></label> <button id="ceTargetPick" class="secondary" aria-pressed="false">Zielfarbe aus dem Bild aufnehmen</button></div>
       <button id="cePreviewSwap" type="button" disabled>Farbtausch in der Vorschau zeigen</button>
       <details id="ceHarmonyPanel"><summary>Farbtausch einstellen</summary>
@@ -12406,16 +12421,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         <label><input id="ceHarmonyEnabled" type="checkbox" checked> Farbtausch anzeigen</label>
         <div class="ce-buttons"><button id="ceHarmonySoft" class="secondary">Sanft · 15 %</button><button id="ceHarmonyClear" class="secondary">Stärke auf 0 %</button></div>
       </details>
-    </details>
-    <details id="ceTonePanel"><summary>Helligkeit, Wärme und Sättigung</summary>
-      <p class="tiny">Wirkt auf die aktuelle Farbauswahl. Unter „Auswahl eingrenzen“ kannst du auch alle Farben im Lasso oder Bild wählen.</p>
+    </section>
+    <section id="ceTonePanel" class="ce-task" aria-labelledby="ceToneTask" hidden>
       <label>Heller / dunkler <output id="ceLightVal"></output><input id="ceLight" type="range" min="-40" max="40" step="0.5" value="0"></label>
       <label>Kühler / wärmer <output id="ceWarmVal"></output><input id="ceWarm" type="range" min="-30" max="30" step="0.5" value="0"></label>
       <label>Sättigung <output id="ceSaturationVal">0 %</output><input id="ceSaturation" type="range" min="-100" max="100" step="1" value="0"></label>
-    </details>
-    <button id="ceApply">Als Malvorlage übernehmen</button>
-    <div class="ce-buttons"><button id="ceKeep">Änderung merken</button><button id="ceUndo" class="secondary">Rückgängig</button></div>
-    <p id="ceStatus" class="tiny" role="status" aria-live="polite"></p>
+    </section>
+    <section id="ceMorePanel" class="ce-task" aria-labelledby="ceMoreTask" hidden>
     <details id="ceAdvancedPanel"><summary>Weitere Werkzeuge · Verlauf, Pinsel und Schutz</summary>
     
     <details id="ceProtectPanel"><summary>Licht und Tonwerte schützen · aus</summary>
@@ -12489,7 +12501,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <button id="ceSave">Bearbeitetes Foto speichern</button>
       <a id="ceDownload" hidden download="AtelierAI_Farbvorlage.png">PNG herunterladen</a>
     </details>
-    <button id="ceCancelOutput" class="secondary" hidden>Berechnung abbrechen</button>
+    </section>
+    <div class="ce-actions">
+    <div class="ce-buttons"><button id="ceKeep">Änderung merken</button><button id="ceUndo" class="secondary">Rückgängig</button></div>
+    <button id="ceApply">Als Malvorlage übernehmen</button>
+    <p id="ceStatus" class="tiny" role="status" aria-live="polite"></p>
+      <button id="ceCancelOutput" class="secondary" hidden>Berechnung abbrechen</button>
+    </div>
     </div></div>`;
     document.body.append(panel);
     const css=document.createElement('style');css.textContent=`#colorEditor[hidden]{display:none}#colorEditor{position:fixed;inset:0;z-index:10000;background:#f2f1ed;padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}.ce-head{display:flex;justify-content:space-between;align-items:center}.ce-body{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:14px;min-height:0;flex:1}.ce-stage{touch-action:none;isolation:isolate;position:relative;min-width:0;display:flex;align-items:center;justify-content:center;background:#777;min-height:0;overflow:hidden;border-radius:12px}#ceReviewCanvas[hidden],#ceReviewBadge[hidden]{display:none}#ceReviewBadge{position:absolute;top:8px;left:8px;z-index:2;padding:5px 9px;border-radius:6px;background:#172822d9;color:white;font-size:12px;pointer-events:none}#ceCanvas,#ceReviewCanvas{position:absolute;inset:auto;left:0;top:0;width:auto;height:auto;max-width:none;max-height:none;transform-origin:0 0;touch-action:none;pointer-events:none}#ceLassoOutline{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}#ceCircle{position:absolute;z-index:1;border:2px solid white;border-radius:50%;box-shadow:0 0 0 1px black,inset 0 0 0 1px #0006;transform:translate(-50%,-50%);pointer-events:none}#ceCircle[hidden]{display:none}.ce-controls button[aria-pressed=true]{outline:2px solid #59776b}.ce-controls{position:relative;min-height:0;overflow:auto;background:white;padding:14px;border-radius:12px}.ce-controls details{margin:12px 0;padding:10px;border:1px solid #c4ccc7;border-radius:8px}.ce-controls summary{cursor:pointer;font-weight:bold}.ce-controls>label,.ce-controls details>label{display:block;margin:12px 0}.ce-controls input[type=range]{width:100%;min-height:36px}.ce-controls select{width:100%;min-height:44px}.ce-controls button{width:100%;margin:4px 0;font-size:14px}.ce-controls output{float:right;font-variant-numeric:tabular-nums}.ce-controls input[type=color]{width:70px;height:44px;vertical-align:middle}.ce-controls input[type=checkbox]{width:20px;height:20px}#ceProjectPanel button[aria-pressed=true]{background:#345c4a;color:white;outline:2px solid #84a893}#ceProjectName{font:inherit;min-height:40px;padding:6px}#ceSample{padding:8px;border-radius:6px;border:1px solid #aaa}.ce-controls details details{margin:10px 0 0}.ce-controls details details summary{font-weight:600}@media(max-width:650px){.ce-body{grid-template-columns:1fr;grid-template-rows:minmax(180px,1fr) minmax(180px,42%)}.ce-head strong{font-size:15px}}`;document.head.append(css);
@@ -12501,7 +12519,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       #ceControls{position:absolute;z-index:3;inset:8px 8px 8px auto;width:min(330px,calc(100% - 16px));
         box-shadow:0 6px 24px #0003;overscroll-behavior:contain}
       #ceControls[hidden]{display:none}
-      #ceControls>details:first-child{margin-top:0}
+      #ceControls .ce-task[hidden],#ceLassoClear:disabled{display:none}
+      #ceControls .ce-selection{padding-bottom:4px}
+      #ceControls .ce-tasks{margin:8px 0;padding:4px 0;border-block:1px solid #d8d6d0}
+      #ceControls .ce-tasks button{font-size:13px;padding:5px}
+      #ceControls .ce-tasks button[aria-pressed=true]{background:#303530;color:white;outline:none}
+      #ceControls .ce-scope{display:flex;align-items:center;justify-content:space-between;gap:6px}
+      #ceControls .ce-scope p{margin:3px 0}
+      #ceControls .ce-scope button{width:auto;padding:5px 8px;font-size:12px}
+      #ceControls .ce-task>label{display:block;margin:10px 0}
+      #ceControls #ceSample{padding:4px 6px}
+      #ceControls .ce-actions{border-top:1px solid #d8d6d0;padding-top:4px}
+      #ceControls .ce-selection details{margin:8px 0 0;padding-top:3px;padding-bottom:3px}
       #ceControls details summary{min-height:36px;padding:7px 0}
       #ceControls .ce-buttons,.ce-target{display:flex;align-items:center;gap:6px}
       #ceControls .ce-buttons>button,.ce-target>button{flex:1;min-width:0}
@@ -12522,6 +12551,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       el('ControlsToggle').textContent=show?'Werkzeuge einklappen':'Werkzeuge anzeigen';
     }
     el('ControlsToggle').onclick=()=>showColorControls(el('Controls').hidden);
+    const colorTasks=[['SwapTask','ColorPanel'],['ToneTask','TonePanel'],['MoreTask','MorePanel']];
+    function showColorTask(activePanel){
+      if(picking&&pickTarget&&activePanel!=='ColorPanel'){
+        clearGesture();picking=false;pickPoint=null;
+        el('TargetPick').setAttribute('aria-pressed','false');
+        positionCircle();
+      }
+      if(activePanel!=='MorePanel'&&(brushMode||gradientArmed||spotArmed||noteArmed)){
+        clearGesture();brushMode=null;gradientArmed=false;spotArmed=false;noteArmed=false;
+        syncBrush();syncGradient();syncSpot();syncProject();
+      }
+      for(const [button,pane] of colorTasks){
+        el(pane).hidden=pane!==activePanel;
+        el(button).setAttribute('aria-pressed',String(pane===activePanel));
+      }
+    }
+    for(const [button,pane] of colorTasks)el(button).onclick=()=>showColorTask(pane);
     // Use the chosen paint palette; do not silently fall back to Artisan when painting in acrylic.
     const artisanSelect=el('ArtisanPick');
     function refreshEditorPaintPalette(){
@@ -12761,6 +12807,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       el('ReviewBlur').disabled=busy||!el('ReviewSquint').checked;
       el('ReviewNormal').disabled=busy||!names.length;
       el('PreviewSwap').disabled=busy||!!names.length||(el('Family').value==='pick'&&!sample);
+      el('SelectAll').disabled=busy||!!names.length;
+      el('SelectAll').setAttribute('aria-pressed',String(el('Family').value==='all'));
       for(const n of ['Lasso','Pick','TargetPick','BrushAdd','BrushRemove','GradientDraw','SpotPlace','FocusPreset'])el(n).disabled=busy||!!names.length;
     }
     function drawReview(){
@@ -12810,8 +12858,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const next=captureEditorSource();
       if(!sameEditorSource(next)){
         resetProject();resetReview();revision++;brushStrokes=[];brushMode=null;brushDraft=null;el('ProtectTone').checked=false;el('ProtectHighlights').checked=false;base=next;lastSource=img;resetSnapshot=null;layers=[];sample=null;lastCleanPreview=null;region=null;lassoDraft=null;lassoArmed=false;picking=false;pickPoint=null;
-        resetSliders();el('Family').value='pick';el('Range').value=12;el('ColorMode').value='replace';el('Sample').textContent='Wähle die Farbe, die du im Bild ersetzen möchtest.';el('Sample').style.borderColor='';
+        resetSliders();el('Family').value='pick';el('Range').value=12;el('ColorMode').value='replace';el('Sample').textContent='Tippe auf „Farbe antippen“ oder wähle „Alle Farben“.';el('Sample').style.borderColor='';
         el('Pick').setAttribute('aria-pressed','false');el('TargetPick').setAttribute('aria-pressed','false');
+        showColorTask('ColorPanel');
         const f=Math.min(1,900/Math.max(base.width,base.height));cv.width=Math.max(1,Math.round(base.width*f));cv.height=Math.max(1,Math.round(base.height*f));
         ctx.drawImage(base,0,0,cv.width,cv.height);preview=ctx.getImageData(0,0,cv.width,cv.height);
       }
@@ -12820,7 +12869,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     };
     el('Close').onclick=()=>{panel.hidden=true;revision++;clearGesture();button.focus();};
     for(const n of ['Range','Light','Blend','Warm','Saturation','Target','Original','Mask','ProtectTone','ProtectHighlights'])el(n).addEventListener('input',render);
-    el('Family').onchange=()=>{picking=false;pickPoint=null;positionCircle();el('Pick').setAttribute('aria-pressed','false');el('TargetPick').setAttribute('aria-pressed','false');if(el('Family').value==='pick')armPicker(false);else el('Sample').textContent='Auswahl: '+el('Family').selectedOptions[0].textContent;render();};
+    el('SelectAll').onclick=()=>{
+      if(el('Family').value==='all')return;
+      clearGesture();lassoArmed=false;
+      el('Family').value='all';
+      el('Family').onchange();
+      syncRegion();
+    };
+    el('Family').onchange=()=>{picking=false;pickPoint=null;positionCircle();el('Pick').setAttribute('aria-pressed','false');el('TargetPick').setAttribute('aria-pressed','false');if(el('Family').value==='pick')armPicker(false);else{el('Sample').style.borderColor='';el('Sample').textContent=el('Family').value==='all'?'Alle Farben im gewählten Bereich.':'Farbauswahl: '+el('Family').selectedOptions[0].textContent;}render();};
     // 2.49: local viewport; only this stage captures image gestures.
     const stage=panel.querySelector('.ce-stage'),circle=el('Circle');
     let view={zoom:1,x:0,y:0,k:1},points=new Map(),gesture=null,pickTarget=false,pickPoint=null;
@@ -13005,7 +13061,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const draft=lassoDraft;lassoDraft=null;
       if(draft&&draft.length>=3){
         const xs=draft.map(p=>p.x),ys=draft.map(p=>p.y),w=(Math.max(...xs)-Math.min(...xs))*cv.width*view.k,h=(Math.max(...ys)-Math.min(...ys))*cv.height*view.k;
-        if(w>=5&&h>=5){region=draft.map(p=>({...p}));lassoArmed=false;sample=null;el('Family').value='pick';el('Range').value=12;el('Diameter').value=8;syncRegion();armPicker(false);el('Sample').textContent='Lasso bereit. Tippe die alte Farbe innerhalb der Umrandung an.';render();return;}
+        if(w>=5&&h>=5){
+          region=draft.map(p=>({...p}));lassoArmed=false;syncRegion();
+          if(el('Family').value==='pick'&&!sample){
+            el('Diameter').value=8;
+            armPicker(false);
+          }else{
+            render();
+          }
+          return;
+        }
       }
       syncRegion();el('RegionStatus').textContent='Auswahl zu klein – bitte einen Bereich umzeichnen.';
     }
@@ -13150,14 +13215,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     el('HarmonyEnabled').onchange=render;
     el('HarmonySoft').onclick=()=>{el('Blend').value=15;render();};
     el('HarmonyClear').onclick=()=>{el('Blend').value=0;render();};
-    el('ColorPanel').addEventListener('toggle',()=>{
-      if(el('ColorPanel').open)return;
-      if(picking||lassoArmed)clearGesture();
-      picking=false;pickPoint=null;lassoArmed=false;
-      el('Pick').setAttribute('aria-pressed','false');
-      el('TargetPick').setAttribute('aria-pressed','false');
-      positionCircle();syncRegion();
-    });
     el('AdvancedPanel').addEventListener('toggle',()=>{
       if(el('AdvancedPanel').open)return;
       if(brushMode||gradientArmed||spotArmed)clearGesture();
@@ -13208,7 +13265,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     // A new edit in the original view starts a fresh edit without locking controls.
     function resumeEditing(e){
       if(!resetSnapshot||busy)return;
-      if(e.target.closest?.('#ceProjectPanel')||e.target.closest?.('#ceReviewPanel')||['ceReset','ceClose','ceFit','ceSave','ceApply','ceControlsToggle'].includes(e.target.id))return;
+      if(e.target.closest?.('.ce-tasks,#ceProjectPanel,#ceReviewPanel,summary')||['ceReset','ceClose','ceFit','ceSave','ceApply','ceControlsToggle'].includes(e.target.id))return;
       resetSnapshot=null;syncResetToggle();
     }
     panel.addEventListener('input',resumeEditing,true);
@@ -13387,7 +13444,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         await new Promise((resolve,reject)=>loadPhoto(blob,false,e=>e?reject(e):resolve()));
         editorReturnSource=null;base=source;lastSource=img;variants=copyProject(p.variants);variantIndex=p.active;el('ProjectName').value=p.name;el('NotesVisible').checked=p.notesVisible!==false;
         const f=Math.min(1,900/Math.max(base.width,base.height));cv.width=Math.max(1,Math.round(base.width*f));cv.height=Math.max(1,Math.round(base.height*f));ctx.drawImage(base,0,0,cv.width,cv.height);preview=ctx.getImageData(0,0,cv.width,cv.height);
-        panel.hidden=false;el('ProjectPanel').open=true;busy=false;restoreVariant(variants[variantIndex]);fitEditor();
+        panel.hidden=false;showColorControls(true);showColorTask('MorePanel');el('MoreActions').open=true;el('ProjectPanel').open=true;busy=false;restoreVariant(variants[variantIndex]);fitEditor();
         el('ProjectStatus').textContent='Projekt geöffnet · '+p.name;
       }catch(e){alert('Projekt konnte nicht geöffnet werden: '+e.message);}
       finally{busy=false;syncResetToggle();}
@@ -22293,7 +22350,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Zwischenfarben und Übergänge finden", "Farben & Mischen → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
       ["Lasuren für ein vorhandenes Gemälde planen", "Farben & Mischen → Lasuren fürs Gemälde planen", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
       ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Dieses Modul verwendet die Farbwirkung der Referenz bei erhaltener Bildform."]],
-      ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Eine Farbe austauschen", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Alte Farbe im Bild antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso unter „Auswahl eingrenzen“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
+      ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Farbtausch", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Farbe antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso direkt bei „Auswahl im Bild“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
       ["Farbe oder Unschärfe entlang von Linien steuern", "Bild anpassen → Farben gezielt bearbeiten → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],
       ["Farbe radieren oder kleine Störstellen auffüllen", "Farbe radieren / Ebenen → Gewählte Ebene", "Retusche Farbtoleranz Pinsel Farbschleier", ["Nimm die unerwünschte Farbe im Bild auf und streiche über die betroffene Stelle. Bei niedriger Toleranz wirken nur sehr ähnliche Farben. Mit 100 % erfasst die Spur alle sichtbaren Farben. „Ganze Pinselspur“ eignet sich für mehrfarbige Störstellen. Atelier füllt bearbeitete Stellen mit Farbe aus der Umgebung. Für transparente Löcher nutze den Freistell-Radierer."]],
       ["Komplementärfarbe bestimmen und mischen", "Farben & Mischen → Mischrezept finden / Farbmischkreis → Komplementärfarbe", "Gegenfarbe Farbkreis RYB", ["Öffne „Komplementärfarbe“ an einer verfügbaren Farbprobe, um den Gegenfarbton im malerischen Farbkreis zu sehen. Wenn ein Rezept angeboten wird, öffne es über das Farbfeld. Die Anzeige dient als Ausgangspunkt für Farbkontraste oder zum Neutralisieren einer Mischung."]],

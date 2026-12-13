@@ -1,3 +1,20 @@
+AtelierAI iPad 7.45 – Farben gezielt bearbeiten: neue Seitenstruktur
+
+Bild anpassen → Farben gezielt bearbeiten
+
+Oben am Werkzeugfenster: Auswahl im Bild. „Farbe antippen“ beschränkt die
+Wirkung auf ähnliche Farben. „Alle Farben“ erfasst den ganzen Bereich.
+„Lasso“ begrenzt beide Optionen auf einen gezeichneten Ausschnitt.
+
+Darunter die Aufgabe wählen:
+• Farbtausch: Zielfarbe wählen und Farbtausch in der Vorschau zeigen.
+• Helligkeit & Sättigung: Helligkeit, Wärme und Sättigung einstellen.
+• Weitere: Verlauf, Pinselkorrekturen, Schutz, Varianten und Export.
+
+Die aktuelle Farbauswahl und Vorschau bleiben beim Wechsel der Aufgabe
+erhalten. Unten lässt sich eine Änderung merken, rückgängig machen oder
+das Ergebnis als Malvorlage übernehmen. Die Werkzeugleiste ist einklappbar.
+
 AtelierAI iPad 7.44 – Eine Farbe gezielt austauschen
 
 Bild anpassen → Farben gezielt bearbeiten
