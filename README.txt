@@ -1,3 +1,7 @@
+AtelierAI iPad 7.64 – Fotoregler
+
+Bild anpassen → Fotoregler: 15 Einstellungen für Licht, Farbe und Details mit Live-Vorschau, Vorher-Vergleich, Automatik und Zurücksetzen.
+
 AtelierAI iPad 7.63 – Porträt und Tonwerte
 
 Bei Maxfield Parrish Glow erhält „3 · Feine Akzente“ mehr von den

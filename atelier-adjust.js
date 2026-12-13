@@ -1,0 +1,257 @@
+(() => {
+  const groups = [
+    ['Licht', [
+      ['exposure', 'Belichtung', 'Verstärkt oder vermindert das gesamte Bildlicht.'],
+      ['brilliance', 'Brillanz', 'Öffnet dunkle Partien und mildert sehr helle Stellen.'],
+      ['highlights', 'Glanzlichter', 'Verändert die hellsten Bildpartien.'],
+      ['shadows', 'Schatten', 'Hellt dunkle Partien auf oder vertieft sie.'],
+      ['contrast', 'Kontrast', 'Verstärkt oder mildert den Abstand zwischen Hell und Dunkel.'],
+      ['brightness', 'Helligkeit', 'Verschiebt vor allem die mittleren Tonwerte.'],
+      ['blackPoint', 'Schwarzpunkt', 'Vertieft die dunkelsten Töne oder hebt Schwarz leicht an.']
+    ]],
+    ['Farbe', [
+      ['saturation', 'Sättigung', 'Regelt die Stärke aller Farben.'],
+      ['vibrance', 'Dynamik', 'Wirkt vor allem auf zurückhaltende Farben.'],
+      ['warmth', 'Wärme', 'Verschiebt die Farben zwischen kühlem Blau und warmem Gelb.'],
+      ['tint', 'Farbstich', 'Verschiebt die Farben zwischen Grün und Magenta.']
+    ]],
+    ['Details und Rand', [
+      ['sharpness', 'Schärfe', 'Betont feine Kanten.', 0],
+      ['definition', 'Auflösung · Klarheit', 'Betont lokale Kontraste und Strukturen.', 0],
+      ['noise', 'Rauschreduzierung', 'Glättet kleine Abweichungen und schont stärkere Kanten.', 0],
+      ['vignette', 'Vignette', 'Dunkelt die Ränder ab oder hellt sie auf.']
+    ]]
+  ];
+  const controls = groups.flatMap(([, fields]) => fields);
+  const clip = n => Math.max(0, Math.min(1, n));
+  const luma = (r, g, b) => 0.2126 * r + 0.7152 * g + 0.0722 * b;
+
+  function canvasFrom(source, maxEdge = Infinity) {
+    const scale = Math.min(1, maxEdge / Math.max(source.width, source.height));
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(1, Math.round(source.width * scale));
+    canvas.height = Math.max(1, Math.round(source.height * scale));
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
+    return canvas;
+  }
+
+  function detailAt(data, i, dx, dy, center, edgeThreshold) {
+    const sum = (offset) => {
+      const index = i + offset;
+      const weight = data[index + 3] / 255;
+      const delta = luma(data[index], data[index + 1], data[index + 2]) - center;
+      return delta * weight * (edgeThreshold ? Math.max(0, 1 - Math.abs(delta) / edgeThreshold) : 1);
+    };
+    return (sum(-dx) + sum(dx) + sum(-dy) + sum(dy)) / 5;
+  }
+
+  function apply(base, output, settings) {
+    const { width, height, data } = base;
+    const ctx = output.getContext('2d', { willReadFrequently: true });
+    if (!Object.values(settings).some(Boolean)) {
+      ctx.putImageData(base, 0, 0);
+      return;
+    }
+    const p = Object.fromEntries(Object.entries(settings).map(([key, value]) => [key, value / 100]));
+    const out = ctx.createImageData(width, height);
+    out.data.set(data);
+    const tonal = new Float32Array(256);
+    const exposure = 2 ** (p.exposure * 0.88);
+    const contrast = 1 + p.contrast * 0.6;
+    for (let i = 0; i < tonal.length; i++) {
+      const y = i / 255;
+      const mid = 4 * y * (1 - y);
+      const dark = (1 - y) ** 3;
+      const bright = y ** 3;
+      tonal[i] = 255 * clip(
+        ((y * exposure - 0.5) * contrast + 0.5) + p.brightness * 0.27 * mid
+        + p.shadows * 0.34 * dark * Math.min(1, 8 * y) + p.highlights * 0.32 * bright
+        + p.brilliance * (0.25 * dark * Math.min(1, 8 * y) - 0.14 * bright + 0.055 * mid)
+        - p.blackPoint * 0.21 * (1 - y) ** 4
+      ) - i;
+    }
+    const details = p.sharpness || p.definition || p.noise;
+    const radius = Math.max(2, Math.round(Math.max(width, height) * 0.004));
+    const warmR = p.warmth * 23 + p.tint * 10;
+    const warmG = p.warmth * 3 - p.tint * 18;
+    const warmB = -p.warmth * 29 + p.tint * 10;
+    for (let y = 0, i = 0; y < height; y++) {
+      const vertical = (2 * (y + 0.5) / height - 1) ** 2;
+      for (let x = 0; x < width; x++, i += 4) {
+        if (!data[i + 3]) continue;
+        const r = data[i], g = data[i + 1], b = data[i + 2];
+        const light = luma(r, g, b);
+        const chroma = (Math.max(r, g, b) - Math.min(r, g, b)) / 255;
+        const saturation = Math.max(0, (1 + p.saturation) * (1 + 0.9 * p.vibrance * (1 - chroma) ** 2));
+        let shift = tonal[Math.round(light)];
+        if (details) {
+          const dx = x > 0 && x < width - 1 ? 4 : 0;
+          const dy = y > 0 && y < height - 1 ? 4 * width : 0;
+          if (p.sharpness) shift -= p.sharpness * 1.15 * detailAt(data, i, dx, dy, light, 0);
+          if (p.noise) shift += p.noise * 0.85 * detailAt(data, i, dx, dy, light, 36);
+          if (p.definition) {
+            const wideX = 4 * Math.min(radius, x, width - x - 1);
+            const wideY = 4 * width * Math.min(radius, y, height - y - 1);
+            shift -= p.definition * 0.85 * detailAt(data, i, wideX, wideY, light, 0);
+          }
+        }
+        const edge = p.vignette ? 0.64 * p.vignette * clip((Math.sqrt(((2 * (x + 0.5) / width - 1) ** 2 + vertical) / 2) - 0.3) / 0.7) ** 2 : 0;
+        const gain = 1 - Math.abs(edge);
+        const offset = shift * gain + 255 * Math.max(0, -edge);
+        const whiteBalance = 0.35 + 0.65 * (1 - Math.abs(light / 127.5 - 1));
+        const center = light * gain + offset;
+        const color = saturation * gain;
+        out.data[i] = center + (r - light) * color + warmR * whiteBalance;
+        out.data[i + 1] = center + (g - light) * color + warmG * whiteBalance;
+        out.data[i + 2] = center + (b - light) * color + warmB * whiteBalance;
+      }
+    }
+    ctx.putImageData(out, 0, 0);
+  }
+
+  const launch = document.getElementById('photoAdjustOpen');
+  const dialog = document.getElementById('photoAdjustDialog');
+  const preview = dialog.querySelector('canvas');
+  const status = dialog.querySelector('[role=status]');
+  const compare = dialog.querySelector('[data-compare]');
+  const save = dialog.querySelector('[data-apply]');
+  const fields = dialog.querySelector('[data-fields]');
+  const inputs = new Map();
+  let source, base, frame = 0, comparing = false, busy = false;
+
+  for (const [title, rows] of groups) {
+    const group = document.createElement('fieldset');
+    group.innerHTML = '<legend></legend>';
+    group.firstElementChild.textContent = title;
+    for (const [id, label, tip, min = -100] of rows) {
+      const row = document.createElement('div');
+      row.className = 'photo-adjust-row';
+      row.innerHTML = `<label for="photo-adj-${id}">${label}</label>
+        <output for="photo-adj-${id}">0</output>
+        <input id="photo-adj-${id}" type="range" min="${min}" max="100" step="1" value="0" aria-describedby="photo-tip-${id}">
+        <small id="photo-tip-${id}">${tip}</small>`;
+      inputs.set(id, row.querySelector('input'));
+      group.append(row);
+    }
+    fields.append(group);
+  }
+
+  function settings() {
+    return Object.fromEntries(Array.from(inputs, ([id, input]) => [id, Number(input.value)]));
+  }
+
+  function update() {
+    const values = settings();
+    for (const input of inputs.values()) {
+      const value = Number(input.value);
+      input.previousElementSibling.value = value > 0 ? '+' + value : String(value);
+    }
+    save.disabled = busy || !Object.values(values).some(Boolean);
+    compare.setAttribute('aria-pressed', String(comparing));
+    if (frame) cancelAnimationFrame(frame);
+    frame = requestAnimationFrame(() => {
+      frame = 0;
+      if (!base || !dialog.open) return;
+      apply(base, preview, comparing ? {} : values);
+      window.__atelierArtBridge.layerPreview?.(preview);
+    });
+  }
+
+  function reset() {
+    for (const input of inputs.values()) input.value = 0;
+    comparing = false;
+    update();
+  }
+
+  function fullResult() {
+    const result = canvasFrom(source);
+    const values = settings();
+    if (Object.values(values).some(Boolean)) {
+      const raw = result.getContext('2d').getImageData(0, 0, result.width, result.height);
+      apply(raw, result, values);
+    }
+    return result;
+  }
+
+  launch.addEventListener('click', () => {
+    const photo = window.__atelierArtBridge.photo();
+    if (!photo.loaded) { alert('Bitte zuerst ein Foto öffnen.'); return; }
+    source = photo.canvas;
+    const scaled = canvasFrom(source, 1000);
+    preview.width = scaled.width;
+    preview.height = scaled.height;
+    base = scaled.getContext('2d').getImageData(0, 0, scaled.width, scaled.height);
+    status.textContent = '';
+    reset();
+    fields.scrollTop = 0;
+    dialog.showModal();
+  });
+
+  fields.addEventListener('input', () => { comparing = false; update(); });
+  compare.addEventListener('click', () => { comparing = !comparing; update(); });
+  dialog.querySelector('[data-reset]').addEventListener('click', reset);
+  dialog.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+  dialog.querySelector('[data-auto]').addEventListener('click', () => {
+    reset();
+    let sum = 0, count = 0, dark = 0, light = 0;
+    const pixels = base.data;
+    for (let i = 0; i < pixels.length; i += 16) {
+      const a = pixels[i + 3] / 255;
+      const y = luma(pixels[i], pixels[i + 1], pixels[i + 2]);
+      sum += y * a;
+      count += a;
+      dark += (y < 55 ? a : 0);
+      light += (y > 215 ? a : 0);
+    }
+    if (!count) return;
+    inputs.get('brightness').value = Math.round(Math.max(-18, Math.min(22, (122 - sum / count) * 0.28)));
+    inputs.get('shadows').value = Math.round(42 * dark / count);
+    inputs.get('highlights').value = -Math.round(35 * light / count);
+    inputs.get('brilliance').value = 12;
+    inputs.get('vibrance').value = 8;
+    update();
+  });
+
+  dialog.addEventListener('cancel', event => { if (busy) event.preventDefault(); });
+  dialog.addEventListener('keydown', event => { if (event.key === 'Escape') event.stopPropagation(); });
+  dialog.addEventListener('close', () => {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    source = base = null;
+    preview.width = preview.height = 1;
+  });
+  document.addEventListener('atelier-reset-photo', () => { if (dialog.open && !busy) dialog.close(); });
+
+  window.__atelierArtBridge.layerAdjustOutput = () => {
+    if (!dialog.open) return null;
+    if (busy) throw Error('Bitte die Übernahme abwarten.');
+    return fullResult();
+  };
+  save.addEventListener('click', async () => {
+    if (busy) return;
+    busy = true;
+    const buttons = Array.from(dialog.querySelectorAll('button'));
+    for (const control of [...buttons, ...inputs.values()]) control.disabled = true;
+    status.textContent = 'Bild wird übernommen …';
+    try {
+      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      comparing = false;
+      const result = fullResult();
+      const blob = await new Promise((resolve, reject) => result.toBlob(
+        value => value ? resolve(value) : reject(Error("Bild konnte nicht gespeichert werden.")), "image/png"
+      ));
+      await new Promise((resolve, reject) => {
+        window.__atelierArtBridge.load(blob, error => error ? reject(error) : resolve());
+      });
+      dialog.close();
+    } catch (error) {
+      status.textContent = error.message;
+    } finally {
+      busy = false;
+      for (const control of [...buttons, ...inputs.values()]) control.disabled = false;
+      update();
+    }
+  });
+})();

@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.63"></script>
-  <script src="./atelier-geometry.js?v=7.63"></script>
-  <script src="./atelier-projection.js?v=7.63"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.63">
-  <title>AtelierAI iPad 7.63</title>
+  <script src="./atelier-color-eraser.js?v=7.64"></script>
+  <script src="./atelier-geometry.js?v=7.64"></script>
+  <script src="./atelier-projection.js?v=7.64"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.64">
+  <title>AtelierAI iPad 7.64</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +481,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.63"></script>
-<script src="./atelier-paper-paint.js?v=7.63" defer></script>
+<script defer src="./atelier-dice.js?v=7.64"></script>
+<script src="./atelier-paper-paint.js?v=7.64" defer></script>
 </head>
 <body>
 <script>
@@ -11622,7 +11622,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         ['glazePanel','Lasuren fürs Gemälde planen']
       ], actions:['mainPaletteLabel']},
       {name:'Bild anpassen', actions:[
-        'gradientEditOpen','colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
+        'photoAdjustOpen','gradientEditOpen','colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
       ]},
       {name:'Export & Hilfe', actions:[
         'mainExportBtn','savePngBtn','saveJpegBtn','saveCurrentViewBtn',
@@ -15579,7 +15579,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <div id="bgLayerStudy" hidden><div class="bg-ui-card"><div class="bg-ui-title">2 · Gewählte Ebene</div><strong id="bgLayerStudyTitle">Malansicht</strong><button id="bgColorEraserOpen" class="secondary" type="button">Farbe radieren</button><button id="bgGeometryOpen" class="secondary" type="button">Geometrie</button><button id="bgIntegrateMotif" class="secondary" type="button" hidden>Motiv ins Gemälde einarbeiten</button><button id="bgNextProjectionRegion" class="secondary" type="button">Weiteren Bereich belegen</button><label class="bg-ui-opacity">Deckkraft <input id="bgCreativeOpacity" type="range" min="0" max="100" value="100"><output id="bgCreativeOpacityVal">100 %</output></label><button id="bgLayerMove" class="secondary" type="button" aria-pressed="false">Ebene verschieben, skalieren &amp; drehen: AUS</button><label id="bgLayerLockRow" hidden><input id="bgLayerLockAngle" type="checkbox" checked> Winkel halten</label></div><details class="bg-ui-group" id="bgSoftBrushPanel"><summary>Weich radieren &amp; malen</summary><p class="atelier-tool-hint">Entferne Teile der gewählten Ebene oder male sie mit weichem Rand zurück.</p><div class="bg-ui-inner"><div class="bg-choice"><button id="bgSoftErase" type="button" class="secondary" aria-pressed="false">Weich radieren</button><button id="bgSoftRestore" type="button" class="secondary" aria-pressed="false">Zurückmalen</button></div><div class="bg-choice"><button id="bgSoftPaint" type="button" class="secondary" aria-pressed="false">Mit Farbe malen</button><button id="bgSoftOff" type="button" aria-pressed="true">Pinsel aus</button></div><label>Pinselgröße <input id="bgSoftSize" type="range" min="2" max="600" value="100"><output id="bgSoftSizeVal">100 px</output></label><label>Stärke <input id="bgSoftStrength" type="range" min="1" max="100" value="40"><output id="bgSoftStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgSoftEdge" type="range" min="0" max="100" value="75"><output id="bgSoftEdgeVal">75 %</output></label><label>Pinselfarbe <input id="bgSoftColor" type="color" value="#456c9a"></label><button id="bgSoftReset" type="button" class="secondary">Radierung &amp; Farbstriche zurücksetzen</button><p>Wirkt direkt auf die gewählte Ebene. Ein Finger oder Pencil malt; zwei Finger zoomen die Ansicht. Mehrere Striche verstärken die Wirkung. Zurückmalen stellt weich gelöschte Bildstellen wieder her. „Aufbau-Schritt zurück“ nimmt den letzten Strich zurück. Bei Doppelbelichtungen bleibt die Motivkontur die äußere Grenze.</p></div></details><details class="bg-ui-group" id="bgUiModules"><summary>In anderen Modulen bearbeiten</summary><p class="atelier-tool-hint">Öffne etwa Tonwerte oder Farbanalyse für die Ebene, die gerade ausgewählt ist.</p><div class="bg-ui-inner"><label>Modul <select id="bgLayerModule">
               <option value="formsPanel">Großformen</option><option value="tonesPanel">Tonwerte</option>
               <option value="build32Panel">Farbaufbau · 8 bis 64</option><option value="colorEditOpen">Farben verändern</option>
-              <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option>
+              <option value="artOpenBtn">Künstlerische Gestaltung</option><option value="colorTransferOpen">Farbübertragung</option><option value="photoAdjustOpen">Fotoregler</option>
               <option value="glazePanel">Lasuren</option><option value="sampleColorPanel">Farbanalyse</option>
               <option value="paintMixPanel">Farbmischung</option>
             </select></label>
@@ -22178,7 +22178,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
         const blob=await new Promise((resolve,reject)=>c.toBlob(b=>b?resolve(b):reject(Error('Ebene konnte nicht geöffnet werden.')),'image/png'));
         await new Promise((resolve,reject)=>(bridge.layerLoadInitial??bridge.load)(blob,e=>e?reject(e):resolve()));
         // The original tools and module navigation operate on this isolated layer.
-        if(['colorEditOpen','artOpenBtn','colorTransferOpen'].includes(data.module))document.getElementById(data.module)?.click();
+        if(['photoAdjustOpen','colorEditOpen','artOpenBtn','colorTransferOpen'].includes(data.module))document.getElementById(data.module)?.click();
         else window.activateToolPage?.(data.module||'formsPanel');
         const common=document.getElementById('applyAllModulesBtn');if(common){common.textContent='Zwischenstand für weitere Module';common.title='Bearbeitung auf dieser Ebene weiterverwenden';}
         send('atelier-layer-loaded');
@@ -22188,7 +22188,7 @@ html.layer-workspace #studioMenu,html.layer-workspace #studioProjects,html.layer
       finishing=true;
       try{
         let result=null;
-        for(const name of ['layerTransferOutput','layerEditorOutput','layerArtOutput']){
+        for(const name of ['layerAdjustOutput','layerTransferOutput','layerEditorOutput','layerArtOutput']){
           result=await bridge[name]?.();if(result)break;
         }
         if(!result)result=bridge.layerMainCanvas();
@@ -23025,6 +23025,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Zwischenfarben und Übergänge finden", "Farben & Mischen → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
       ["Lasuren für ein vorhandenes Gemälde planen", "Farben & Mischen → Lasuren fürs Gemälde planen", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
       ["Eigene Farben anmischen", "Farbwähler in den Modulen", "RGB Farbfeld Pinselfarbe Hintergrund Lichtfarbe Markierungsfarbe Farbmischkreis", ["Tippe auf das Farbfeld für die RGB-Auswahl. Tippe auf „Mischen“ daneben, um Farben aus deiner Malpalette zu dosieren. Mit „Mischfarbe übernehmen“ gelangt das Ergebnis in dasselbe Farbfeld."]],
+      ["Foto mit Licht-, Farb- und Detailreglern anpassen", "Bild anpassen → Fotoregler", "Kontrast Belichtung Sättigung Wärme Glanzlichter Schatten Schwarzpunkt Vignette", ["Ziehe die Regler, um die Wirkung im Bild zu sehen. „Vorher zeigen“ vergleicht mit dem aktuellen Bildstand vor dem Öffnen der Fotoregler. „Automatisch verbessern“ stellt Startwerte ein, die du weiter ändern kannst. „Übernehmen“ macht das Ergebnis zur Arbeitsvorlage."]],
       ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Mit „Lichtstimmung der Vorlage übernehmen“ passt du auch die Verteilung der Tonwerte an. „Farben würfeln“ erzeugt neue Varianten. Mit „Zur automatischen Farbe“ setzt du die gewürfelte Variante zurück. Regle Stärke, Sättigung und Pastellwirkung. Mit dem Würfel kannst du die Vorlagenfarben neu verteilen oder nur eine ausgewählte Farbgruppe würfeln. „Vorheriger Wurf“ holt das letzte Ergebnis zurück. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Öffne „Farben manuell ändern“ und wähle 8, 16 oder 32 Farbgruppen. Tippe auf eine Gruppe, um ihre Flächen im Bild hervorzuheben. Mit „Mischen“ änderst du die Gruppe und kannst sie später auf die automatische Farbe zurücksetzen."]],
       ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Farbtausch", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Farbe antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso direkt bei „Auswahl im Bild“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
       ["Ähnliche Farben und die Auswahl mit Pinsel korrigieren", "Bild anpassen → Farben gezielt bearbeiten → Ähnliche Farben und Auswahl korrigieren", "Farbtoleranz Auswahlmaske Pinsel plus minus Farbton Jacke Lippen", ["Tippe zuerst eine Farbe an. Eine kleine Farbtoleranz erfasst vor allem diesen Ton. Eine größere Toleranz nimmt seine Nuancen dazu. Aktiviere die Markierung, um zu sehen, wo die Änderung wirkt. Mit Pinsel + nimmst du fehlende Stellen auf. Mit Pinsel − sparst du Stellen aus."]],
@@ -23247,5 +23248,59 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
   });
 })();
 </script>
+<style>
+#photoAdjustDialog {
+  width: min(1120px, calc(100vw - 24px));
+  height: min(840px, calc(100dvh - 24px));
+  max-width: none;
+  max-height: none;
+  box-sizing: border-box;
+  padding: 12px;
+  border: 1px solid #b9c9bf;
+  border-radius: 12px;
+  background: #f5f4ef;
+  color: #242927;
+}
+#photoAdjustDialog[open] { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px; }
+#photoAdjustDialog::backdrop { background: #17231fc7; }
+#photoAdjustDialog .photo-adjust-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#photoAdjustDialog h2 { margin: 0 auto 0 0; font-size: 1.1rem; }
+#photoAdjustDialog button { min-height: 44px; margin: 0; }
+#photoAdjustDialog [aria-pressed=true] { outline: 2px solid #356951; outline-offset: -2px; }
+#photoAdjustDialog .photo-adjust-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(240px, 30%); gap: 12px; min-height: 0; }
+#photoAdjustDialog .photo-adjust-image { display: grid; place-items: center; min-height: 0; min-width: 0; background: #3c4440; border-radius: 8px; overflow: hidden; }
+#photoAdjustDialog canvas { width: 100%; height: 100%; object-fit: contain; min-width: 0; min-height: 0; display: block; }
+#photoAdjustDialog [data-fields] { overflow: auto; overscroll-behavior: contain; padding: 4px; }
+#photoAdjustDialog fieldset { border: 1px solid #c9d4cd; border-radius: 8px; margin: 0 0 10px; padding: 6px 10px; min-width: 0; }
+#photoAdjustDialog legend { padding: 0 4px; font-weight: 650; }
+#photoAdjustDialog .photo-adjust-row { display: grid; grid-template-columns: 1fr auto; align-items: center; margin: 4px 0 12px; }
+#photoAdjustDialog output { font-variant-numeric: tabular-nums; }
+#photoAdjustDialog input, #photoAdjustDialog small { grid-column: 1 / -1; }
+#photoAdjustDialog input[type=range] { width: 100%; min-height: 34px; margin: 0; accent-color: #356951; }
+#photoAdjustDialog small { color: #48534c; line-height: 1.25; }
+#photoAdjustDialog [role=status]:empty { display: none; }
+@media (max-width: 680px) and (orientation: portrait) {
+  #photoAdjustDialog .photo-adjust-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
+}
+</style>
+<button id="photoAdjustOpen" type="button" class="secondary">Fotoregler</button>
+<dialog id="photoAdjustDialog" aria-labelledby="photoAdjustTitle">
+  <div class="photo-adjust-actions">
+    <h2 id="photoAdjustTitle">Fotoregler</h2>
+    <button class="secondary" type="button" data-compare aria-pressed="false">Vorher zeigen</button>
+    <button class="secondary" type="button" data-close>Schließen</button>
+  </div>
+  <div class="photo-adjust-layout">
+    <div class="photo-adjust-image"><canvas aria-label="Bildvorschau"></canvas></div>
+    <div data-fields></div>
+  </div>
+  <div class="photo-adjust-actions">
+    <button class="secondary" type="button" data-auto>Automatisch verbessern</button>
+    <button class="secondary" type="button" data-reset>Zurücksetzen</button>
+    <button type="button" data-apply>Übernehmen</button>
+    <span role="status"></span>
+  </div>
+</dialog>
+<script src="./atelier-adjust.js?v=7.64"></script>
 </body>
 </html>
