@@ -1,6 +1,6 @@
-AtelierAI iPad 7.64 – Fotoregler
+AtelierAI iPad 7.66 – Fotoregler
 
-Bild anpassen → Fotoregler: 15 Einstellungen für Licht, Farbe und Details mit Live-Vorschau, Vorher-Vergleich, Automatik und Zurücksetzen.
+Bild anpassen → Fotoregler: 15 Einstellungen für Licht, Farbe und Details mit Live-Vorschau, Vorher-Vergleich, Automatik und Zurücksetzen. Das Fenster lässt sich am Titel verschieben.
 
 AtelierAI iPad 7.63 – Porträt und Tonwerte
 

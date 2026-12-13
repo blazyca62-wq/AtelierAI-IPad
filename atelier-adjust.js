@@ -138,6 +138,95 @@
     fields.append(group);
   }
 
+  const handle = dialog.querySelector('[data-drag]');
+  let drag = null;
+
+  function moveDialog(left, top) {
+    const { width, height } = dialog.getBoundingClientRect();
+    const availableWidth = document.documentElement.clientWidth;
+    const availableHeight = document.documentElement.clientHeight;
+    Object.assign(dialog.style, {
+      position: 'fixed',
+      margin: '0',
+      inset: 'auto',
+      left: Math.max(0, Math.min(availableWidth - width, left)) + 'px',
+      top: Math.max(0, Math.min(availableHeight - height, top)) + 'px'
+    });
+  }
+
+  handle.addEventListener('pointerdown', event => {
+    if (busy || drag || event.button !== 0) return;
+    const { left, top } = dialog.getBoundingClientRect();
+    handle.setPointerCapture(event.pointerId);
+    drag = { id: event.pointerId, x: event.clientX - left, y: event.clientY - top };
+  });
+  handle.addEventListener('pointermove', event => {
+    if (drag?.id === event.pointerId) moveDialog(event.clientX - drag.x, event.clientY - drag.y);
+  });
+  handle.addEventListener('lostpointercapture', event => {
+    if (drag?.id === event.pointerId) drag = null;
+  });
+  window.addEventListener('resize', () => {
+    if (!dialog.open || !dialog.style.left) return;
+    const { left, top } = dialog.getBoundingClientRect();
+    moveDialog(left, top);
+  });
+
+  const viewport = preview.parentElement;
+  const fit = dialog.querySelector('[data-fit]');
+  const pointers = new Map();
+  let zoom = 1, offsetX = 0, offsetY = 0;
+
+  function positionPhoto() {
+    const width = viewport.clientWidth, height = viewport.clientHeight;
+    const scale = Math.min(width / preview.width, height / preview.height) * zoom;
+    const limitX = Math.max(0, (preview.width * scale - width) / 2);
+    const limitY = Math.max(0, (preview.height * scale - height) / 2);
+    offsetX = Math.max(-limitX, Math.min(limitX, offsetX));
+    offsetY = Math.max(-limitY, Math.min(limitY, offsetY));
+    preview.style.transform = `translate(${offsetX}px,${offsetY}px) scale(${zoom})`;
+    fit.disabled = zoom === 1 || busy;
+  }
+
+  function fitPhoto() {
+    pointers.clear();
+    zoom = 1;
+    offsetX = offsetY = 0;
+    positionPhoto();
+  }
+
+  function gesture() {
+    const [a, b = a] = pointers.values();
+    const rect = viewport.getBoundingClientRect();
+    return {
+      x: (a.clientX + b.clientX - rect.left - rect.right) / 2,
+      y: (a.clientY + b.clientY - rect.top - rect.bottom) / 2,
+      span: Math.max(1, Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY))
+    };
+  }
+
+  viewport.addEventListener('pointerdown', event => {
+    if (busy || pointers.size >= 2 || event.button !== 0) return;
+    viewport.setPointerCapture(event.pointerId);
+    pointers.set(event.pointerId, event);
+  });
+  viewport.addEventListener('pointermove', event => {
+    if (!pointers.has(event.pointerId)) return;
+    const before = gesture();
+    pointers.set(event.pointerId, event);
+    const after = gesture();
+    const next = Math.max(1, Math.min(8, zoom * after.span / before.span));
+    offsetX = after.x + (offsetX - before.x) * next / zoom;
+    offsetY = after.y + (offsetY - before.y) * next / zoom;
+    zoom = next;
+    positionPhoto();
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+    viewport.addEventListener(type, event => pointers.delete(event.pointerId));
+  }
+  fit.addEventListener('click', fitPhoto);
+  new ResizeObserver(() => { if (dialog.open) positionPhoto(); }).observe(viewport);
+
   function settings() {
     return Object.fromEntries(Array.from(inputs, ([id, input]) => [id, Number(input.value)]));
   }
@@ -187,6 +276,7 @@
     reset();
     fields.scrollTop = 0;
     dialog.showModal();
+    fitPhoto();
   });
 
   fields.addEventListener('input', () => { comparing = false; update(); });
@@ -219,7 +309,10 @@
   dialog.addEventListener('close', () => {
     cancelAnimationFrame(frame);
     frame = 0;
+    pointers.clear();
     source = base = null;
+    drag = null;
+    for (const property of ['position', 'margin', 'inset', 'left', 'top']) dialog.style.removeProperty(property);
     preview.width = preview.height = 1;
   });
   document.addEventListener('atelier-reset-photo', () => { if (dialog.open && !busy) dialog.close(); });
