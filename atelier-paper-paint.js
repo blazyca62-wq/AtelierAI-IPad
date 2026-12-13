@@ -132,5 +132,182 @@
     return out;
   }
 
-  globalThis.AtelierPaperPaint={paint,paperBounds};
+  // Paint from a coarse ground, then add strokes only where the current
+  // painting still differs from its source. Colors stay in image coordinates.
+  function layeredPaint(data,w,h,settings) {
+    const strength=unit(settings.paperPaint/100);
+    if(!strength)return data;
+    const texture=unit(settings.paperGrain/100), seed=settings.paperSeed||1;
+    const phases=Math.max(1,Math.min(3,Number(settings.paintPhase)||3));
+    const scale=Math.max(.35,Math.min(w,h)/820);
+    const brushScale=.64+unit(settings.paperStroke/100)*1.07;
+    const bounds=paperBounds(data,w,h), {x0,x1,y0,y1}=bounds;
+    const outsidePaper=settings.paperBorder&&(x0>0||y0>0);
+    const out=new Uint8ClampedArray(data);
+    const ground=new Uint8ClampedArray(data.length);
+    const warm=settings.paintMood==='warm'?1:settings.paintMood==='cool'?-1:0;
+    const vivid=settings.paintMood==='vivid';
+    const min=(x,a,b)=>Math.max(a,Math.min(b,x));
+    const at=(x,y)=>(min(y,y0,y1)*w+min(x,x0,x1))*4;
+    const L=i=>.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
+    const openness=unit((settings.paintOpen||0)/100), dissolve=unit((settings.paintDissolve||0)/100);
+    const tools=settings.paintTip||'brush';
+    const paperColors={white:[251,249,244],ochre:[222,182,117],sage:[182,198,181]};
+    const paper=paperColors[settings.paintGround]||paperColors.white;
+    const spread=outsidePaper?Math.max(3,Math.round((12+33*texture+160*dissolve)*scale)):0;
+
+    function field(x,y,cell,key){
+      const gx=x/cell,gy=y/cell,ix=Math.floor(gx),iy=Math.floor(gy);
+      const u=gx-ix,v=gy-iy,fx=u*u*(3-2*u),fy=v*v*(3-2*v);
+      return mix(mix(noise(ix,iy,key),noise(ix+1,iy,key),fx),
+        mix(noise(ix,iy+1,key),noise(ix+1,iy+1,key),fx),fy);
+    }
+    function difference(i) {
+      return (Math.abs(data[i]-ground[i])+Math.abs(data[i+1]-ground[i+1])+Math.abs(data[i+2]-ground[i+2]))/3;
+    }
+    function contour(x,y,r,previous) {
+      const dx=L(at(x+r,y))-L(at(x-r,y)),dy=L(at(x,y+r))-L(at(x,y-r));
+      if(Math.hypot(dx,dy)<13)return previous;
+      const tangent=Math.atan2(dy,dx)+Math.PI/2;
+      return tangent+Math.round((previous-tangent)/Math.PI)*Math.PI;
+    }
+
+    // A rough wash joins broad passages of color before any fine mark is laid.
+    const spacing=Math.max(3,Math.round(30*scale*brushScale));
+    const cols=Math.ceil((x1-x0+1)/spacing)+1,rows=Math.ceil((y1-y0+1)/spacing)+1;
+    const swatches=new Float32Array(cols*rows*3);
+    for(let gy=0;gy<rows;gy++)for(let gx=0;gx<cols;gx++){
+      const n=(gy*cols+gx)*3, x=x0+gx*spacing,y=y0+gy*spacing;
+      let count=0;
+      for(let oy=-1;oy<=1;oy++)for(let ox=-1;ox<=1;ox++){
+        const p=at(x+Math.round(ox*spacing*.38),y+Math.round(oy*spacing*.38));
+        const alpha=data[p+3]/255;
+        for(let c=0;c<3;c++)swatches[n+c]+=data[p+c]*alpha;
+        count+=alpha;
+      }
+      for(let c=0;c<3;c++)swatches[n+c]/=Math.max(1,count);
+    }
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const p=(y*w+x)*4;
+      if(!data[p+3])continue;
+      const edge=Math.max(x0-x,x-x1,y0-y,y-y1,0);
+      if(edge){
+        if(!outsidePaper)continue;
+        const deckle=Math.min(x,y,w-1-x,h-1-y)<(2+5*noise(x>>2,y>>2,seed))*scale;
+        const fiber=(noise(x,y,seed+21)-.5)*12*texture-(deckle?25:0);
+        for(let c=0;c<3;c++)out[p+c]=mix(data[p+c],paper[c]+fiber,strength);
+        ground.set(out.subarray(p,p+3),p);
+        continue;
+      }
+      const gx=(x-x0)/spacing,gy=(y-y0)/spacing,ix=Math.floor(gx),iy=Math.floor(gy);
+      const n=(iy*cols+ix)*3;
+      for(let c=0;c<3;c++){
+        const a=mix(swatches[n+c],swatches[n+3+c],gx-ix);
+        const b=mix(swatches[n+cols*3+c],swatches[n+cols*3+3+c],gx-ix);
+        ground[p+c]=mix(a,b,gy-iy)+(1-c)*warm*5;
+      }
+    }
+
+    function dab(x,y,angle,radius,aspect,color,coverage,key) {
+      const short=Math.max(.66,radius*aspect),cos=Math.cos(angle),sin=Math.sin(angle);
+      const extent=Math.ceil(radius+short);
+      for(let yy=Math.max(0,Math.floor(y)-extent);yy<=Math.min(h-1,Math.ceil(y)+extent);yy++){
+        for(let xx=Math.max(0,Math.floor(x)-extent);xx<=Math.min(w-1,Math.ceil(x)+extent);xx++){
+          const dx=xx-x,dy=yy-y;
+          const along=(cos*dx+sin*dy)/radius,across=(-sin*dx+cos*dy)/short;
+          const distance=tools==='knife'
+            ? Math.max(Math.abs(along),Math.abs(across+.18*along))**2
+            : along*along+across*across;
+          if(distance>1.3)continue;
+          const p=(yy*w+xx)*4;
+          if(!data[p+3])continue;
+          const outside=Math.max(x0-xx,xx-x1,y0-yy,yy-y1,0);
+          if(outside&&(spread===0||outside>=spread))continue;
+          const tooth=noise(Math.floor(xx/Math.max(1,scale)),Math.floor(yy/Math.max(1,scale)),key);
+          const edge=unit((1.12-distance+(tooth-.5)*.51*texture)*3);
+          const bristle=mix(1,tooth<.22?.28:.65+tooth*.35,texture);
+          const fade=outside?Math.pow(1-outside/spread,1.4)*.68:1;
+          const alpha=edge*coverage*bristle*fade;
+          for(let c=0;c<3;c++)ground[p+c]=mix(ground[p+c],color[c],alpha);
+        }
+      }
+    }
+
+    const passes=[[18,1,0],[9,.60,13],[4,.56,18]];
+    for(let pass=0;pass<phases;pass++){
+      const [radius,density,threshold]=passes[pass];
+      const size=Math.max(1.05,radius*scale*brushScale);
+      const step=Math.max(2,Math.round(size*density));
+      for(let gy=y0;gy<=y1+step;gy+=step)for(let gx=x0;gx<=x1+step;gx+=step){
+        const id=seed+129*pass;
+        const rnd=k=>noise(gx,gy,id+k);
+        const x=min(Math.round(gx+(rnd(1)-.5)*step*1.6),x0,x1);
+        const y=min(Math.round(gy+(rnd(2)-.5)*step*1.6),y0,y1);
+        const p=at(x,y);
+        if(data[p+3]<16)continue;
+        const error=difference(p);
+        if(pass&&error<threshold*(.7+rnd(3)*.65))continue;
+        const j=Math.max(1,Math.round(size*.61));
+        const hue=L(p);
+        const relief=(rnd(5)-.45)*(pass===0?78:45)*texture;
+        const color=[0,1,2].map(c=>hue+(data[p+c]-hue)*(vivid?1.34:1.04+texture*.14)+relief+(1-c)*warm*14);
+        const initial=contour(x,y,j,-1+rnd(6)*2)+(rnd(7)-.5)*.83;
+        const length=tools==='stipple'?1:3+Math.floor(rnd(8)*3);
+        const brush=size*(.72+rnd(9)*.54)*(tools==='stipple'?.87:1);
+        const coverage=.43+rnd(10)*.29;
+        let px=x,py=y,angle=initial;
+        for(let k=0;k<length;k++){
+          dab(px,py,angle,brush*(1-k/(length*2)),(tools==='stipple'?.76:.32)+rnd(11)*.19,color,coverage,id+k);
+          const turn=contour(Math.round(px),Math.round(py),j,angle);
+          angle=mix(angle,turn,.44)+(rnd(12)-.5)*.13;
+          px+=Math.cos(angle)*brush*.69;
+          py+=Math.sin(angle)*brush*.69;
+          if(px<x0-spread||px>x1+spread||py<y0-spread||py>y1+spread)break;
+          if(k>0&&Math.abs(L(at(Math.round(px),Math.round(py)))-hue)>58)break;
+        }
+        // Paint released by a dry brush remains close to its path.
+        if(texture>.25&&rnd(13)>.77){
+          for(let k=0;k<4;k++){
+            const cx=px+(rnd(26+k)-.5)*brush*4.4,cy=py+(rnd(30+k)-.5)*brush*3.1;
+            dab(cx,cy,angle,Math.max(.7,brush*(.08+rnd(36+k)*.15)),.74,color,.62*texture,id+50+k);
+          }
+        }
+      }
+    }
+    for(let y=Math.max(0,y0-spread);y<=Math.min(h-1,y1+spread);y++)for(let x=Math.max(0,x0-spread);x<=Math.min(w-1,x1+spread);x++){
+      const p=(y*w+x)*4;
+      if(!data[p+3])continue;
+      const tooth=(noise(x,y,seed+91)-.5)*8*texture;
+      if(!openness&&!dissolve){
+        for(let c=0;c<3;c++)out[p+c]=mix(data[p+c],ground[p+c]+tooth,strength);
+        continue;
+      }
+      const border=Math.min(x-x0,x1-x,y-y0,y1-y);
+      const cloth=field(x,y,29*scale,seed+297);
+      const grain=field(x,y,7*scale,seed+936);
+      const fine=noise(x,y,seed+127);
+      const dx=L(at(x+3,y))-L(at(x-3,y));
+      const dy=L(at(x,y+3))-L(at(x,y-3));
+      const structure=unit(Math.hypot(dx,dy)/70);
+      const direction=field(x,y,91*scale,seed+221)*Math.PI*2;
+      const travel=dissolve*dissolve*scale*(2+94*cloth)*(0.47+.53*grain);
+      const xx=Math.round(x+Math.cos(direction)*travel);
+      const yy=Math.round(y+Math.sin(direction)*travel);
+      const interior=border>=0;
+      const q=interior?at(xx,yy):p;
+      const edgeReach=dissolve*scale*(12+132*cloth);
+      const feather=interior&&edgeReach?unit(1-border/edgeReach)*unit((.77-grain)*1.6)*dissolve:0;
+      const gaps=interior?unit((openness*1.17-(.52*cloth+.27*grain+.21*fine)-structure*.21)*5.7):0;
+      const scatter=interior?dissolve*unit((grain-.43)*2.1)*(.18+.82*structure):0;
+      const showGround=1-(1-gaps)*(1-feather)*(1-scatter*.43);
+      for(let c=0;c<3;c++){
+        const pigment=mix(ground[p+c],ground[q+c],dissolve*(.31+.62*grain));
+        const bare=paper[c]+(fine-.5)*8*texture;
+        out[p+c]=mix(data[p+c],mix(pigment+tooth,bare,showGround),strength);
+      }
+    }
+    return out;
+  }
+
+  globalThis.AtelierPaperPaint={paint,paperBounds,layeredPaint};
 })();

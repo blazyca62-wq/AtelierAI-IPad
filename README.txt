@@ -1,3 +1,28 @@
+AtelierAI iPad 7.59 – Malvorlagen und offener Malgrund
+
+Künstlerische Gestaltung → Malfarbe auf Papier → Mehrschichtige Malerei starten.
+Wähle geschwungene Pinselzüge, getupfte Farbe, offene Malerei, Spachtelflächen
+oder Pigmentwolken. „Malgrund sichtbar lassen“ öffnet Lücken in der Malerei,
+„Konturen auflösen“ verteilt Farbe über die Kanten. Papierweiß, Ocker und
+Graugrün sind unabhängig wählbar. Der Würfel variiert die Verteilung mit
+denselben Einstellungen.
+
+AtelierAI iPad 7.58 – Mehrschichtige Malerei
+
+Künstlerische Gestaltung → Malfarbe auf Papier → Mehrschichtige Malerei starten.
+Wähle die Malstufe, die Farbstimmung und die gewünschte Struktur. Der Würfel
+erzeugt eine neue Verteilung der Pinselzüge mit denselben Einstellungen.
+Das Motiv wird zuerst mit breiten Farbflächen aufgebaut. Weitere Pinselzüge
+folgen den Tonwertkanten und sammeln sich vor allem dort, wo gegenüber der
+Vorlage noch Details fehlen. Trockene Malfarbe bleibt separat verfügbar.
+
+Zum Hintergrund: Die öffentliche Beschreibung von Oilist (3DTOPO, App Store)
+nennt Bildanalyse, simulierte Farbpartikel und überlagerte Malvorgänge.
+Atelier implementiert einen eigenständigen bildgeführten Malprozess:
+https://apps.apple.com/de/app/oilist/id985497767
+Öffentliche technische Grundlage: Aaron Hertzmann, SIGGRAPH 1998.
+https://mrl.cs.nyu.edu/publications/painterly98/
+
 AtelierAI iPad 7.57 – Malfarbe auf Papier
 
 Bild öffnen → Künstlerische Gestaltung → Malfarbe auf Papier.
