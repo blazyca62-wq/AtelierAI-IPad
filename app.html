@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.49"></script>
-  <script src="./atelier-geometry.js?v=7.49"></script>
-  <script src="./atelier-projection.js?v=7.49"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.49">
-  <title>AtelierAI iPad 7.49</title>
+  <script src="./atelier-color-eraser.js?v=7.50"></script>
+  <script src="./atelier-geometry.js?v=7.50"></script>
+  <script src="./atelier-projection.js?v=7.50"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.50">
+  <title>AtelierAI iPad 7.50</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1317,7 +1317,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.49</div>
+    <div class="title">AtelierAI 7.50</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -12901,7 +12901,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         <label>Farbauswahl<select id="ceFamily"><option value="all">Alle Farben im Lasso oder Bild</option><option value="green">Grün / Oliv</option><option value="yellow">Gelb</option><option value="ochre">Ocker</option><option value="orange">Orange</option><option value="red">Rot / Rosa</option><option value="brown">Braun / Siena / Umbra</option><option value="turquoise">Türkis</option><option value="blue">Blau</option><option value="violet">Violett</option><option value="neutral">Weiß / Grau / Schwarz</option><option value="pick" selected>Angetippte Farbe (Pipette)</option></select></label>
         <label>Ähnliche Farbtöne (Farbtoleranz) <output id="ceRangeVal"></output><input id="ceRange" aria-describedby="ceRangeHelp" type="range" min="5" max="100" value="30"></label><p class="atelier-tool-hint" id="ceRangeHelp">Klein erfasst vor allem den angetippten Ton. Größer nimmt ähnliche Töne dazu, etwa hellere und dunklere Stellen einer Jacke.</p>
         <label><input id="ceMask" aria-describedby="ceMaskHelp" type="checkbox"> Betroffene Stellen markieren</label><p class="atelier-tool-hint" id="ceMaskHelp">Ist die Markierung eingeschaltet, bleibt sie beim Übernehmen und Speichern sichtbar.</p>
-        <label for="ceMaskColor">Markierungsfarbe <input id="ceMaskColor" type="color" value="#ff1ebe"></label>
+        <div id="ceMarkOptions" hidden>
+          <label for="ceMaskColor">Markierungsfarbe <input id="ceMaskColor" type="color" value="#ff1ebe"></label>
+          <label>Übrige Bildbereiche
+            <select id="ceMaskRest">
+              <option value="dark">Abdunkeln</option>
+              <option value="original">Original zeigen</option>
+              <option value="tint">Einfärben</option>
+            </select>
+          </label>
+          <div id="ceMaskRestColorRow" hidden>
+            <label for="ceMaskRestColor">Farbe für den Rest <input id="ceMaskRestColor" type="color" value="#315b85"></label>
+          </div>
+        </div>
         <label>Pipettengröße <output id="ceDiameterVal">32 px</output><input id="ceDiameter" aria-describedby="ceDiameterHelp" type="range" min="8" max="80" step="2" value="32"></label><p class="atelier-tool-hint" id="ceDiameterHelp">Ein größerer Kreis mittelt mehr Farbe, wenn du die Zielfarbe aus dem Bild aufnimmst.</p>
     <details id="ceBrushPanel"><summary>Fehlende Stellen hinzufügen oder ausnehmen</summary>
     <p class="atelier-tool-hint" id="ceBrushHelp">Der Pinsel ändert die Auswahl. Mit + übermalst du Stellen, die noch mitbearbeitet werden sollen. Mit − sparst du eine Stelle aus, etwa die rote Lippe, wenn du nur eine rote Jacke umfärbst.</p>
@@ -13319,7 +13331,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         }
       }
     }
-    function markAffected(out,source,operation,color,fullHeight=out.height,offsetY=0){
+    function markAffected(out,source,operation,marking,fullHeight=out.height,offsetY=0){
+      const {color,rest,restColor}=marking;
       const {width,height}=out;
       const area=spatialMask(operation.region,width,height,fullHeight,offsetY);
       const brush=brushMask(operation.strokes,width,height,fullHeight,offsetY);
@@ -13330,16 +13343,28 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           spatialAlpha(area,pixel%width,Math.floor(pixel/width)),
           brush?.[pixel*2]||0,brush?.[pixel*2+1]||0);
         for(let channel=0;channel<3;channel++){
-          out.data[i+channel]=out.data[i+channel]*.3+color[channel]*weight*.7;
+          const index=i+channel;
+          const dark=out.data[index]*.3;
+          let background=dark;
+          if(rest==='original')background=rgb[channel];
+          else if(rest==='tint')background=rgb[channel]*.3+restColor[channel]*.7;
+          out.data[index]=dark+color[channel]*weight*.7+(background-dark)*(1-weight);
         }
       }
     }
-    function markingColor(){
-      return el('MaskColor').value.slice(1).match(/../g).map(channel=>parseInt(channel,16));
+    function markingSettings(){
+      if(!el('Mask').checked)return null;
+      const readColor=id=>el(id).value.slice(1).match(/../g).map(channel=>parseInt(channel,16));
+      return {color:readColor('MaskColor'),rest:el('MaskRest').value,restColor:readColor('MaskRestColor')};
+    }
+    function syncMarkingControls(){
+      el('MarkOptions').hidden=!el('Mask').checked;
+      el('MaskRestColorRow').hidden=el('MaskRest').value!=='tint';
     }
     async function render(){
       if(!preview||busy)return;
       labels();
+      syncMarkingControls();
       const token=++revision;
       el('Status').textContent='Vorschau wird aktualisiert …';
       const operation=current();
@@ -13348,7 +13373,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!out||token!==revision)return;
       mixOriginal(out,preview,+el('Original').value/100);
       lastCleanPreview=new ImageData(new Uint8ClampedArray(out.data),out.width,out.height);
-      if(el('Mask').checked)markAffected(out,preview,operation,markingColor());
+      const marking=markingSettings();
+      if(marking)markAffected(out,preview,operation,marking);
       ctx.putImageData(out,0,0);
       window.__atelierArtBridge.layerPreview?.(cv);
       drawReview();
@@ -13436,7 +13462,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     button.onclick=()=>openEditor('ColorPanel',button);
     gradientButton.onclick=()=>openEditor('GradientPanel',gradientButton);
     el('Close').onclick=()=>{panel.hidden=true;revision++;clearGesture();returnLauncher.focus();};
-    for(const n of ['Range','Light','Blend','Warm','Saturation','Target','Original','Mask','MaskColor','ProtectTone','ProtectHighlights'])el(n).addEventListener('input',render);
+    for(const n of ['Range','Light','Blend','Warm','Saturation','Target','Original','Mask','MaskColor','MaskRest','MaskRestColor','ProtectTone','ProtectHighlights'])el(n).addEventListener('input',render);
     el('SelectAll').onclick=()=>{
       if(el('Family').value==='all')return;
       clearGesture();lassoArmed=false;
@@ -13808,7 +13834,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     el('Undo').onclick=()=>{if(active(current()))resetSliders();else layers.pop();render();};
     // Reversible full reset for comparing the untouched photo with every saved edit.
     let resetSnapshot=null;
-    const resetControlNames=['Family','Range','Light','Blend','ColorMode','HarmonyEnabled','Warm','Saturation','Target','Original','Mask','MaskColor','Diameter','ProtectTone','ProtectHighlights','BrushSize','GradientVisible','GradientHarmony','GradHarmonyA','GradHarmonyB',...gradientControls,'SpotVisible','SpotOutside',...spotControls];
+    const resetControlNames=['Family','Range','Light','Blend','ColorMode','HarmonyEnabled','Warm','Saturation','Target','Original','Mask','MaskColor','MaskRest','MaskRestColor','Diameter','ProtectTone','ProtectHighlights','BrushSize','GradientVisible','GradientHarmony','GradHarmonyA','GradHarmonyB',...gradientControls,'SpotVisible','SpotOutside',...spotControls];
     function syncResetToggle(){
       el('Reset').textContent=resetSnapshot?'Bearbeitung wieder anzeigen':'Alles zurücksetzen';
       el('Reset').setAttribute('aria-pressed',String(!!resetSnapshot));
@@ -13968,13 +13994,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!p||p.format!=='AtelierAI-Malprojekt'||p.version!==1||typeof p.name!=='string'||p.name.length>80||!Number.isInteger(p.active)||p.active<0||p.active>2||!Array.isArray(p.variants)||p.variants.length!==3||!p.variants[p.active]||typeof p.source!=='string'||!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(p.source))fail();
       for(const v of p.variants){if(v===null)continue;
         if(!v||!Array.isArray(v.layers)||v.layers.length>2000||!v.layers.every(layer)||!polygon(v.region)||!strokes(v.brushStrokes)||!rgb(v.sample)||!(v.spot===null||point(v.spot))||!(v.gradient===null||(point(v.gradient?.a)&&point(v.gradient?.b)&&(v.gradient.lines===undefined||(Array.isArray(v.gradient.lines)&&v.gradient.lines.length<=11&&v.gradient.lines.every(l=>l&&point(l.a)&&point(l.b))))))||typeof v.sampleText!=='string'||v.sampleText.length>1000||typeof v.sampleBorder!=='string'||v.sampleBorder.length>100||!v.controls||!Array.isArray(v.notes)||v.notes.length>1000)fail();
-        for(const n of ['GradBlurA','GradBlurB'])if(v.controls[n]===undefined)v.controls[n]='0';if(v.controls.MaskColor===undefined)v.controls.MaskColor='#ff1ebe';if(v.controls.ColorMode===undefined)v.controls.ColorMode='mix';if(v.controls.GradientHarmony===undefined)v.controls.GradientHarmony=false;if(v.controls.GradHarmonyA===undefined)v.controls.GradHarmonyA='0';if(v.controls.GradHarmonyB===undefined)v.controls.GradHarmonyB='100';
+        for(const n of ['GradBlurA','GradBlurB'])if(v.controls[n]===undefined)v.controls[n]='0';if(v.controls.MaskColor===undefined)v.controls.MaskColor='#ff1ebe';
+        if(v.controls.MaskRest===undefined)v.controls.MaskRest='dark';
+        if(v.controls.MaskRestColor===undefined)v.controls.MaskRestColor='#315b85';if(v.controls.ColorMode===undefined)v.controls.ColorMode='mix';if(v.controls.GradientHarmony===undefined)v.controls.GradientHarmony=false;if(v.controls.GradHarmonyA===undefined)v.controls.GradHarmonyA='0';if(v.controls.GradHarmonyB===undefined)v.controls.GradHarmonyB='100';
         for(const n of resetControlNames){const e=el(n),value=v.controls[n];
           if(e.type==='checkbox'){if(typeof value!=='boolean')fail();}
           else if(typeof value!=='string')fail();
           else if(e.type==='range'){if(value.trim()===''||!Number.isFinite(Number(value))||+value<+e.min||+value>+e.max)fail();}
           else if(n==='Family'){if(!families.includes(value))fail();}
-          else if(['Target','MaskColor'].includes(n)&&!/^#[a-f0-9]{6}$/i.test(value))fail();else if(n==='ColorMode'&&!['mix','replace'].includes(value))fail();
+          else if(n==='MaskRest'&&!['dark','original','tint'].includes(value))fail();
+          else if(['Target','MaskColor','MaskRestColor'].includes(n)&&!/^#[a-f0-9]{6}$/i.test(value))fail();else if(n==='ColorMode'&&!['mix','replace'].includes(value))fail();
         }
         if(!v.notes.every(n=>point(n)&&/^#[a-f0-9]{6}$/i.test(n.color)&&typeof n.text==='string'&&n.text.length<=2000))fail();
       }
@@ -14039,7 +14068,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         el('Status').textContent='Foto wird erstellt · 0 %';
         await new Promise(r=>setTimeout(r,0));
         const source=base,o=current(),ops=[...layers,...(active(o)?[o]:[])];
-        const markColor=el('Mask').checked?markingColor():null;
+        const marking=markingSettings();
         const originalFraction=+el('Original').value/100;
         out=document.createElement('canvas');out.width=source.width;out.height=source.height;
         const target=out.getContext('2d'),input=source.getContext('2d');
@@ -14053,9 +14082,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
           const sourcePixels=input.getImageData(0,top,source.width,bottom-top);
           const result=await process(sourcePixels,ops,null,token,source.height,top);
           if(!result||token!==revision)throw Error('Abgebrochen');
-          if(markColor){
+          if(marking){
             mixOriginal(result,sourcePixels,originalFraction);
-            markAffected(result,sourcePixels,o,markColor,source.height,top);
+            markAffected(result,sourcePixels,o,marking,source.height,top);
           }
           target.putImageData(result,0,top,0,y-top,source.width,h);
           el('Status').textContent='Foto wird erstellt · '+Math.round((y+h)/source.height*100)+' %';
@@ -15657,7 +15686,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.49</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.50</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20025,7 +20054,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.49':'Hintergrund ersetzen · AtelierAI 7.49');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.50':'Hintergrund ersetzen · AtelierAI 7.50');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;

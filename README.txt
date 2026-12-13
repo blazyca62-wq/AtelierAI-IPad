@@ -1,3 +1,7 @@
+AtelierAI iPad 7.50 – Übrige Bildbereiche
+
+Bei „Betroffene Stellen markieren“ kannst du die übrigen Bildbereiche abdunkeln, im Original zeigen oder mit einer eigenen Farbe tönen. Die gewählte Ansicht wird als Malvorlage, als Ebene oder beim PNG-Speichern übernommen.
+
 AtelierAI iPad 7.49 – Markierung übernehmen
 
 Mit „Markierungsfarbe“ stellst du die Farbe ein. Solange „Betroffene Stellen markieren“ aktiv ist, erscheint der Effekt auch in der übernommenen Ebene, der Malvorlage und dem gespeicherten PNG.
