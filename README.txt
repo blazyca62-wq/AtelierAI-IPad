@@ -1,3 +1,7 @@
+AtelierAI iPad 7.48 – Linienverlauf direkt öffnen
+
+Unter „Werkzeuge → Bild anpassen → Linienverlauf“ öffnest du das Werkzeug direkt. Mit „Alle Farben“ wirkt es auf das ganze Bild. Ein Lasso begrenzt den Bereich.
+
 AtelierAI iPad 7.47 – Farbtausch mit Ausgangsfarbe
 
 Beim Farbtausch steht die aufgenommene Ausgangsfarbe als Farbfeld mit Farbcode direkt über der Zielfarbe. „Farbton ersetzen“ macht beim Ersetzen von Schwarz die Zielfarbe sichtbar. „Tonwerte schützen“ erhält die ursprüngliche Helligkeit.

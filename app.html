@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.47"></script>
-  <script src="./atelier-geometry.js?v=7.47"></script>
-  <script src="./atelier-projection.js?v=7.47"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.47">
-  <title>AtelierAI iPad 7.47</title>
+  <script src="./atelier-color-eraser.js?v=7.48"></script>
+  <script src="./atelier-geometry.js?v=7.48"></script>
+  <script src="./atelier-projection.js?v=7.48"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.48">
+  <title>AtelierAI iPad 7.48</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -1317,7 +1317,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.47</div>
+    <div class="title">AtelierAI 7.48</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -12073,7 +12073,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         ['glazePanel','Lasuren fürs Gemälde planen']
       ], actions:['mainPaletteLabel']},
       {name:'Bild anpassen', actions:[
-        'colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
+        'gradientEditOpen','colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
       ]},
       {name:'Export & Hilfe', actions:[
         'mainExportBtn','savePngBtn','saveJpegBtn','saveCurrentViewBtn',
@@ -12868,12 +12868,22 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   // 2.47: selective, non-destructive colour editor. All masks refer to input photo.
   (()=>{
     const button=document.createElement('button');button.textContent='Farben gezielt bearbeiten';button.id='colorEditOpen';
-    document.getElementById('pendingToolActions').append(button);
+    const gradientButton=document.createElement('button');
+    gradientButton.id='gradientEditOpen';
+    gradientButton.type='button';
+    gradientButton.textContent='Linienverlauf';
+    document.getElementById('pendingToolActions').append(button,gradientButton);
     const panel=document.createElement('div');panel.id='colorEditor';panel.hidden=true;
     panel.innerHTML=`<div class="ce-head"><strong>Farben gezielt bearbeiten</strong><div class="ce-head-actions">
       <button id="ceControlsToggle" type="button" class="secondary" aria-controls="ceControls" aria-expanded="true">Werkzeuge einklappen</button>
       <button id="ceClose" class="secondary">Zurück</button></div></div>
     <div class="ce-body"><div class="ce-stage"><canvas id="ceCanvas"></canvas><canvas id="ceReviewCanvas" hidden aria-hidden="true"></canvas><span id="ceReviewBadge" hidden>Prüfansicht</span><svg id="ceLassoOutline" aria-hidden="true"></svg><div id="ceCircle" hidden aria-hidden="true"></div></div><div class="ce-controls" id="ceControls">
+    <div class="ce-buttons ce-tasks" role="group" aria-label="Aufgabe">
+      <button id="ceSwapTask" type="button" class="secondary" aria-controls="ceColorPanel" aria-pressed="true">Farbtausch</button>
+      <button id="ceToneTask" type="button" class="secondary" aria-controls="ceTonePanel" aria-pressed="false">Helligkeit &amp; Sättigung</button>
+      <button id="ceGradientTask" type="button" class="secondary" aria-controls="ceGradientPanel" aria-pressed="false">Linienverlauf</button>
+      <button id="ceMoreTask" type="button" class="secondary" aria-controls="ceMorePanel" aria-pressed="false">Weitere</button>
+    </div>
     <section class="ce-selection" aria-label="Auswahl im Bild">
       <strong>Auswahl im Bild</strong>
       <div class="ce-buttons">
@@ -12900,11 +12910,6 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     </details>
       </details>
     </section>
-    <div class="ce-buttons ce-tasks" role="group" aria-label="Aufgabe">
-      <button id="ceSwapTask" type="button" class="secondary" aria-controls="ceColorPanel" aria-pressed="true">Farbtausch</button>
-      <button id="ceToneTask" type="button" class="secondary" aria-controls="ceTonePanel" aria-pressed="false">Helligkeit &amp; Sättigung</button>
-      <button id="ceMoreTask" type="button" class="secondary" aria-controls="ceMorePanel" aria-pressed="false">Weitere</button>
-    </div>
     <section id="ceColorPanel" class="ce-task" aria-labelledby="ceSwapTask">
       <p class="atelier-tool-hint">Tippe die Ausgangsfarbe im Bild an, wähle die Zielfarbe und starte die Vorschau.</p>
       <div class="ce-source">
@@ -12926,8 +12931,29 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       <label>Kühler / wärmer <output id="ceWarmVal"></output><input id="ceWarm" aria-describedby="ceWarmHelp" type="range" min="-30" max="30" step="0.5" value="0"></label><p class="atelier-tool-hint" id="ceWarmHelp">Schiebe die gewählten Farben Richtung Blau für kühlere oder Richtung Gelb für wärmere Töne.</p>
       <label>Sättigung <output id="ceSaturationVal">0 %</output><input id="ceSaturation" aria-describedby="ceSaturationHelp" type="range" min="-100" max="100" step="1" value="0"></label><p class="atelier-tool-hint" id="ceSaturationHelp">Links werden Farben gedämpfter, rechts kräftiger. So kannst du etwa einen aufdringlichen Hintergrund beruhigen.</p>
     </section>
+<section id="ceGradientPanel" class="ce-task" aria-labelledby="ceGradientTask" hidden>
+    <strong id="ceGradientSummary">Linienverlauf · ganzes Bild</strong>
+    <p class="atelier-tool-hint">Lass eine Änderung in eine Richtung zunehmen, etwa von einem hellen Horizont zu einem dunkleren Himmel. Zeichne dazu von Anfang A zu Ende B.</p>
+    <button id="ceGradientDraw" class="secondary" aria-pressed="false">Verlaufslinie zeichnen</button><button id="ceGradientAdd" class="secondary" disabled>Weitere Linie hinzufügen</button><button id="ceGradientUndo" class="secondary" disabled>Letzte Linie entfernen</button><p class="tiny">Mehrere unabhängige Linien bilden zusammen ein weiches Farbfeld. Die Farbwirkung konzentriert sich in Richtung der B-Enden. Jede Linie kann danach einzeln verschoben werden.</p><p id="ceGradientStatus" class="tiny" role="status">Mit einem Finger von A nach B ziehen.</p>
+    <label><input id="ceGradientHarmony" type="checkbox"> Farbharmonie im Linienverlauf steuern (Mischen / Ersetzen)</label>
+    <p class="tiny">Zielfarbe und Stärke stellst du unter „Farbtausch“ ein. A und B bestimmen, wie stark die Zielfarbe an den beiden Enden wirkt.</p>
+    <strong>Anfang A</strong>
+    <label>Farbharmonie A <output id="ceGradHarmonyAVal">0 %</output><input id="ceGradHarmonyA" type="range" min="0" max="100" step="1" value="0"></label>
+    <label>Heller / dunkler <output id="ceGradLightAVal">0</output><input id="ceGradLightA" type="range" min="-40" max="40" step="0.5" value="0"></label>
+    <label>Kühler / wärmer <output id="ceGradWarmAVal">0</output><input id="ceGradWarmA" type="range" min="-30" max="30" step="0.5" value="0"></label>
+    <label>Sättigung <output id="ceGradSatAVal">0 %</output><input id="ceGradSatA" type="range" min="-100" max="100" step="1" value="0"></label>
+    <label>Unschärfe <output id="ceGradBlurAVal">0 %</output><input id="ceGradBlurA" type="range" min="0" max="100" step="1" value="0"></label>
+    <strong>Ende B</strong>
+    <label>Farbharmonie B <output id="ceGradHarmonyBVal">100 %</output><input id="ceGradHarmonyB" type="range" min="0" max="100" step="1" value="100"></label>
+    <label>Heller / dunkler <output id="ceGradLightBVal">0</output><input id="ceGradLightB" type="range" min="-40" max="40" step="0.5" value="0"></label>
+    <label>Kühler / wärmer <output id="ceGradWarmBVal">0</output><input id="ceGradWarmB" type="range" min="-30" max="30" step="0.5" value="0"></label>
+    <label>Sättigung <output id="ceGradSatBVal">0 %</output><input id="ceGradSatB" type="range" min="-100" max="100" step="1" value="0"></label>
+    <label>Unschärfe <output id="ceGradBlurBVal">0 %</output><input id="ceGradBlurB" type="range" min="0" max="100" step="1" value="0"></label>
+    <button id="ceGradientReverse" class="secondary">Richtung umkehren</button><button id="ceGradientClear" class="secondary">Verlauf entfernen</button>
+    <label><input id="ceGradientVisible" type="checkbox" checked> Verlaufslinien anzeigen / ausblenden (alle Linien)</label>
+    <p class="tiny">Unschärfe: 0 % = scharf, 100 % = stark weichgezeichnet. A = 0 und B = 50 ergibt zunehmende Unschärfe. Der Tonwertschutz gilt für Farbregler, nicht für die Unschärfe. 0 bedeutet unverändert. Der Verlauf ergänzt die normalen Farbregler. Mit „Alle Farben“ erfasst du das ganze Bild. Ein Lasso begrenzt die Wirkung auf den gezeichneten Bereich. Vor A und hinter B bleibt der jeweilige Endwert konstant. Bei aktivierter Farbharmonie steuern A/B die Wirkung der ausgewählten Zielfarbe von 0–100 % der eingestellten Stärke. „Änderung merken“ speichert den Verlauf.</p></section>
     <section id="ceMorePanel" class="ce-task" aria-labelledby="ceMoreTask" hidden>
-    <details id="ceAdvancedPanel"><summary>Verlauf, Lichtfleck und Schutz</summary>
+    <details id="ceAdvancedPanel"><summary>Lichtfleck und Schutz</summary>
     
     <details id="ceProtectPanel"><summary>Licht und Tonwerte schützen · aus</summary>
     <label><input id="ceProtectTone" type="checkbox"> Tonwerte schützen</label><p class="tiny">Helligkeit bleibt erhalten; der Heller-/Dunkler-Regler pausiert.</p>
@@ -12950,26 +12976,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     
     <label>Original einblenden <output id="ceOriginalVal"></output><input id="ceOriginal" type="range" min="0" max="100" value="0"></label>
     <p class="tiny">Gemerkte Änderungen behalten ihren eigenen Bereich. Noch nicht gemerkte Regler gelten nur für die aktuelle Auswahl.</p>
-<details id="ceGradientPanel"><summary>Linienverlauf · ganzes Bild</summary>
-    <p class="atelier-tool-hint">Lass eine Änderung in eine Richtung zunehmen, etwa von einem hellen Horizont zu einem dunkleren Himmel. Zeichne dazu von Anfang A zu Ende B.</p>
-    <button id="ceGradientDraw" class="secondary" aria-pressed="false">Verlaufslinie zeichnen</button><button id="ceGradientAdd" class="secondary" disabled>Weitere Linie hinzufügen</button><button id="ceGradientUndo" class="secondary" disabled>Letzte Linie entfernen</button><p class="tiny">Mehrere unabhängige Linien bilden zusammen ein weiches Farbfeld. Die Farbwirkung konzentriert sich in Richtung der B-Enden. Jede Linie kann danach einzeln verschoben werden.</p><p id="ceGradientStatus" class="tiny" role="status">Mit einem Finger von A nach B ziehen.</p>
-    <label><input id="ceGradientHarmony" type="checkbox"> Farbharmonie im Linienverlauf steuern (Mischen / Ersetzen)</label>
-    <p class="tiny">Der Verlauf verwendet die Zielfarbe und die gewählte Art des Farbtauschs. Ohne Lasso wirkt der Linienverlauf im ganzen Bild. Mit Lasso wirkt er nur innerhalb der Auswahl. A und B bestimmen, wie viel der eingestellten Stärke am jeweiligen Ende wirkt. Funktioniert mit allen Farben. Die übrigen Verlaufseinstellungen bleiben unabhängig.</p>
-    <strong>Anfang A</strong>
-    <label>Farbharmonie A <output id="ceGradHarmonyAVal">0 %</output><input id="ceGradHarmonyA" type="range" min="0" max="100" step="1" value="0"></label>
-    <label>Heller / dunkler <output id="ceGradLightAVal">0</output><input id="ceGradLightA" type="range" min="-40" max="40" step="0.5" value="0"></label>
-    <label>Kühler / wärmer <output id="ceGradWarmAVal">0</output><input id="ceGradWarmA" type="range" min="-30" max="30" step="0.5" value="0"></label>
-    <label>Sättigung <output id="ceGradSatAVal">0 %</output><input id="ceGradSatA" type="range" min="-100" max="100" step="1" value="0"></label>
-    <label>Unschärfe <output id="ceGradBlurAVal">0 %</output><input id="ceGradBlurA" type="range" min="0" max="100" step="1" value="0"></label>
-    <strong>Ende B</strong>
-    <label>Farbharmonie B <output id="ceGradHarmonyBVal">100 %</output><input id="ceGradHarmonyB" type="range" min="0" max="100" step="1" value="100"></label>
-    <label>Heller / dunkler <output id="ceGradLightBVal">0</output><input id="ceGradLightB" type="range" min="-40" max="40" step="0.5" value="0"></label>
-    <label>Kühler / wärmer <output id="ceGradWarmBVal">0</output><input id="ceGradWarmB" type="range" min="-30" max="30" step="0.5" value="0"></label>
-    <label>Sättigung <output id="ceGradSatBVal">0 %</output><input id="ceGradSatB" type="range" min="-100" max="100" step="1" value="0"></label>
-    <label>Unschärfe <output id="ceGradBlurBVal">0 %</output><input id="ceGradBlurB" type="range" min="0" max="100" step="1" value="0"></label>
-    <button id="ceGradientReverse" class="secondary">Richtung umkehren</button><button id="ceGradientClear" class="secondary">Verlauf entfernen</button>
-    <label><input id="ceGradientVisible" type="checkbox" checked> Verlaufslinien anzeigen / ausblenden (alle Linien)</label>
-    <p class="tiny">Unschärfe: 0 % = scharf, 100 % = stark weichgezeichnet. A = 0 und B = 50 ergibt zunehmende Unschärfe. Der Tonwertschutz gilt für Farbregler, nicht für die Unschärfe. 0 bedeutet unverändert. Der Verlauf ergänzt die normalen Farbregler. Ohne Lasso wirkt er auf das ganze Bild, mit Lasso nur innerhalb der Auswahl. Vor A und hinter B bleibt der jeweilige Endwert konstant. Bei aktivierter Farbharmonie steuern A/B die Wirkung der ausgewählten Zielfarbe von 0–100 % der eingestellten Stärke. „Änderung merken“ speichert den Verlauf.</p></details>    </details>
+    </details>
 
     <details id="ceMoreActions"><summary>Projekt, Vergleich und Export</summary>
       <button id="ceFit" class="secondary">Bild einpassen · <span id="ceZoomVal">100 %</span></button>
@@ -13018,7 +13025,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       #ceControls[hidden]{display:none}
       #ceControls .ce-task[hidden],#ceLassoClear:disabled{display:none}
       #ceControls .ce-selection{padding-bottom:4px}
-      #ceControls .ce-tasks{margin:8px 0;padding:4px 0;border-block:1px solid #d8d6d0}
+      #ceControls .ce-tasks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));margin:8px 0;padding:4px 0;border-block:1px solid #d8d6d0}
       #ceControls .ce-tasks button{font-size:13px;padding:5px}
       #ceControls .ce-tasks button[aria-pressed=true]{background:#303530;color:white;outline:none}
       #ceControls .ce-scope{display:flex;align-items:center;justify-content:space-between;gap:6px}
@@ -13050,17 +13057,21 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       el('ControlsToggle').textContent=show?'Werkzeuge einklappen':'Werkzeuge anzeigen';
     }
     el('ControlsToggle').onclick=()=>showColorControls(el('Controls').hidden);
-    const colorTasks=[['SwapTask','ColorPanel'],['ToneTask','TonePanel'],['MoreTask','MorePanel']];
+    const colorTasks=[['SwapTask','ColorPanel'],['ToneTask','TonePanel'],['GradientTask','GradientPanel'],['MoreTask','MorePanel']];
     function showColorTask(activePanel){
       if(picking&&pickTarget&&activePanel!=='ColorPanel'){
         clearGesture();picking=false;pickPoint=null;
         el('TargetPick').setAttribute('aria-pressed','false');
         positionCircle();
       }
-      if(activePanel!=='MorePanel'&&(gradientArmed||spotArmed||noteArmed)){
-        clearGesture();gradientArmed=false;spotArmed=false;noteArmed=false;
+      if((activePanel!=='GradientPanel'&&gradientArmed)||(activePanel!=='MorePanel'&&(spotArmed||noteArmed))){
+        clearGesture();
+        if(activePanel!=='GradientPanel')gradientArmed=false;
+        if(activePanel!=='MorePanel'){spotArmed=false;noteArmed=false;}
         syncGradient();syncSpot();syncProject();
       }
+      if(activePanel==='GradientPanel'&&el('Family').value==='pick'&&!sample)el('SelectAll').click();
+      el('Controls').scrollTop=0;
       for(const [button,pane] of colorTasks){
         el(pane).hidden=pane!==activePanel;
         el(button).setAttribute('aria-pressed',String(pane===activePanel));
@@ -13361,7 +13372,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       return true;
     }
-    button.onclick=()=>{
+    function openEditor(activePanel,launcher){
       if(!loaded){alert('Bitte zuerst ein Foto öffnen.');return;}
       if(sketchActive&&!sketchOriginalPreview&&(sketchBusy||!sketchCanvas||sketchReadyKey!==sketchKey(sketchSettings()))){alert('Bitte warten, bis die Vorzeichnung fertig ist.');return;}
       if(isolationBusy){alert('Bitte warten, bis die Bildansicht fertig ist.');return;}
@@ -13370,14 +13381,17 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         resetProject();resetReview();revision++;brushStrokes=[];brushMode=null;brushDraft=null;el('ProtectTone').checked=false;el('ProtectHighlights').checked=false;base=next;lastSource=img;resetSnapshot=null;layers=[];sample=null;lastCleanPreview=null;region=null;lassoDraft=null;lassoArmed=false;picking=false;pickPoint=null;
         resetSliders();el('Family').value='pick';el('Range').value=12;el('ColorMode').value='replace';el('Sample').textContent='Tippe auf „Farbe antippen“ oder wähle „Alle Farben“.';el('Sample').style.borderColor='';
         el('Pick').setAttribute('aria-pressed','false');el('TargetPick').setAttribute('aria-pressed','false');
-        showColorTask('ColorPanel');
         const f=Math.min(1,900/Math.max(base.width,base.height));cv.width=Math.max(1,Math.round(base.width*f));cv.height=Math.max(1,Math.round(base.height*f));
         ctx.drawImage(base,0,0,cv.width,cv.height);preview=ctx.getImageData(0,0,cv.width,cv.height);
       }
-      if(!sample&&el('Family').value==='all'&&!region){el('Family').value='pick';el('Range').value=12;}
-      refreshEditorPaintPalette();showColorControls(true);panel.hidden=false;fitEditor();syncRegion();render();
-    };
-    el('Close').onclick=()=>{panel.hidden=true;revision++;clearGesture();button.focus();};
+      refreshEditorPaintPalette();showColorControls(true);panel.hidden=false;
+      returnLauncher=launcher;
+      showColorTask(activePanel);fitEditor();syncRegion();render();
+    }
+    let returnLauncher=button;
+    button.onclick=()=>openEditor('ColorPanel',button);
+    gradientButton.onclick=()=>openEditor('GradientPanel',gradientButton);
+    el('Close').onclick=()=>{panel.hidden=true;revision++;clearGesture();returnLauncher.focus();};
     for(const n of ['Range','Light','Blend','Warm','Saturation','Target','Original','Mask','ProtectTone','ProtectHighlights'])el(n).addEventListener('input',render);
     el('SelectAll').onclick=()=>{
       if(el('Family').value==='all')return;
@@ -13457,10 +13471,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const values=end=>({light:+el('GradLight'+end).value/100,warm:+el('GradWarm'+end).value/500,saturation:+el('GradSat'+end).value/100,blur:+el('GradBlur'+end).value/100});
       return {a:{...gradient.a},b:{...gradient.b},lines:(gradient.lines||[]).map(l=>({a:{...l.a},b:{...l.b}})),from:values('A'),to:values('B'),harmony:el('GradientHarmony').checked,harmonyA:+el('GradHarmonyA').value/100,harmonyB:+el('GradHarmonyB').value/100};
     }
+    function gradientScope(){
+      const area=region?'im Lasso':'im ganzen Bild';
+      return el('Family').value==='all'?(region?'nur Lasso':'ganzes Bild'):'Farbauswahl '+area;
+    }
     function syncGradientSummary(){
-      const scope=region?'nur Lasso':'ganzes Bild';
+      const scope=gradientScope();
       const state=gradient?((gradient.lines?.length||0)+1)+' Linien · ':'';
-      el('GradientPanel').querySelector('summary').textContent='Linienverlauf · '+state+scope;
+      el('GradientSummary').textContent='Linienverlauf · '+state+scope;
     }
     function syncGradient(){
       for(const end of ['A','B']){el('GradHarmony'+end+'Val').textContent=el('GradHarmony'+end).value+' %';el('GradHarmony'+end).disabled=busy||!gradient||!el('GradientHarmony').checked;}
@@ -13470,7 +13488,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       el('GradientDraw').setAttribute('aria-pressed',String(gradientArmed));
       el('GradientDraw').textContent=gradientArmed?'Linie zeichnen: aktiv · beenden':gradient?'Verlaufslinie neu zeichnen':'Verlaufslinie zeichnen';
       el('GradientReverse').disabled=busy||!gradient;el('GradientClear').disabled=busy||!gradient;el('GradientAdd').disabled=busy||!gradient;el('GradientUndo').disabled=busy||!gradient||!(gradient.lines?.length);
-      const scopeText=region?'Wirkbereich: nur innerhalb der Lasso-Auswahl.':'Wirkbereich: ganzes Bild.';
+      const scopeText='Wirkbereich: '+gradientScope()+'.';
       el('GradientStatus').textContent=gradientArmed?'Mit einem Finger von Anfang A zu Ende B ziehen. Zwei Finger zoomen. '+scopeText:gradient?'A / B ziehen: Endpunkte ändern · Linie ziehen: Verlauf verschieben. Werte bleiben erhalten. '+scopeText:'Noch keine Linie · zuerst „Verlaufslinie zeichnen“ antippen. '+scopeText;
       syncGradientSummary();
       drawRegion();
@@ -13731,16 +13749,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     });
     el('AdvancedPanel').addEventListener('toggle',()=>{
       if(el('AdvancedPanel').open)return;
-      if(gradientArmed||spotArmed)clearGesture();
-      gradientArmed=false;spotArmed=false;
-      syncGradient();syncSpot();
+      if(spotArmed)clearGesture();
+      spotArmed=false;syncSpot();
     });
     // Folding a tool stops its drawing mode; saved/current visual effects stay active.
-    for(const id of ['HarmonyPanel','BrushPanel','GradientPanel','SpotPanel'])el(id).addEventListener('toggle',()=>{
+    for(const id of ['HarmonyPanel','BrushPanel','SpotPanel'])el(id).addEventListener('toggle',()=>{
       if(el(id).open)return;
       clearGesture();
       if(id==='BrushPanel'){brushMode=null;syncBrush();}
-      if(id==='GradientPanel'){gradientArmed=false;syncGradient();}
       if(id==='SpotPanel'){spotArmed=false;syncSpot();}
       if(id==='HarmonyPanel'&&picking&&pickTarget){picking=false;pickPoint=null;positionCircle();el('TargetPick').setAttribute('aria-pressed','false');}
     });
@@ -15590,7 +15606,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.47</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.48</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19958,7 +19974,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.47':'Hintergrund ersetzen · AtelierAI 7.47');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.48':'Hintergrund ersetzen · AtelierAI 7.48');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -23636,7 +23652,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Regle Stärke, Sättigung und Pastellwirkung. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Dieses Modul verwendet die Farbwirkung der Referenz bei erhaltener Bildform."]],
       ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Farbtausch", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Farbe antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso direkt bei „Auswahl im Bild“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
       ["Ähnliche Farben und die Auswahl mit Pinsel korrigieren", "Bild anpassen → Farben gezielt bearbeiten → Ähnliche Farben und Auswahl korrigieren", "Farbtoleranz Auswahlmaske Pinsel plus minus Farbton Jacke Lippen", ["Tippe zuerst eine Farbe an. Eine kleine Farbtoleranz erfasst vor allem diesen Ton. Eine größere Toleranz nimmt seine Nuancen dazu. Aktiviere die Markierung, um zu sehen, wo die Änderung wirkt. Mit Pinsel + nimmst du fehlende Stellen auf. Mit Pinsel − sparst du Stellen aus."]],
-      ["Farbe oder Unschärfe entlang von Linien steuern", "Bild anpassen → Farben gezielt bearbeiten → Weitere → Verlauf, Lichtfleck und Schutz → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],
+      ["Farbe oder Unschärfe entlang von Linien steuern", "Bild anpassen → Linienverlauf", "A B Richtung Lichtfleck Pinselkorrektur", ["Zeichne eine Linie von A nach B und stelle die Wirkung an beiden Enden ein. Weitere Linien können die Änderung in dieselbe Richtung lenken. Aktiviere die Steuerung für die gewünschte Wirkung, etwa Farbharmonie oder Unschärfe. Blende die Linien für eine ruhige Vorschau aus. Unter „Erweitert“ kannst du die Auswahl mit Pinsel oder Lichtfleck gezielt korrigieren."]],
       ["Farbe radieren oder kleine Störstellen auffüllen", "Farbe radieren / Ebenen → Gewählte Ebene", "Retusche Farbtoleranz Pinsel Farbschleier", ["Nimm die unerwünschte Farbe im Bild auf und streiche über die betroffene Stelle. Bei niedriger Toleranz wirken nur sehr ähnliche Farben. Mit 100 % erfasst die Spur alle sichtbaren Farben. „Ganze Pinselspur“ eignet sich für mehrfarbige Störstellen. Atelier füllt bearbeitete Stellen mit Farbe aus der Umgebung. Für transparente Löcher nutze den Freistell-Radierer."]],
       ["Komplementärfarbe bestimmen und mischen", "Farben & Mischen → Mischrezept finden / Farbmischkreis → Komplementärfarbe", "Gegenfarbe Farbkreis RYB", ["Öffne „Komplementärfarbe“ an einer verfügbaren Farbprobe, um den Gegenfarbton im malerischen Farbkreis zu sehen. Wenn ein Rezept angeboten wird, öffne es über das Farbfeld. Die Anzeige dient als Ausgangspunkt für Farbkontraste oder zum Neutralisieren einer Mischung."]],
       ["Automatische Farbebenen anlegen", "Farben & Mischen → Mischrezept finden → Automatische Farbebenen", "transparente PNG Farbe separat restliche Farben Ebenen", ["Farbebenen trennen die erkannten Bildfarben für eine spätere Bearbeitung. Wähle die Farbauswahl und prüfe in der Vorschau, ob feine Farbgrenzen vollständig erfasst werden. Beim Ausschalten einer Ebene bleiben andere Farben im Stapel sichtbar, sofern ihre Sichtbarkeit eingeschaltet ist."]]
