@@ -134,6 +134,78 @@
 
   // Paint from a coarse ground, then add strokes only where the current
   // painting still differs from its source. Colors stay in image coordinates.
+  const exampleStyles = {
+    manet: {
+      name:'Manet Vibe', settings:{paperStroke:72,paperGrain:67,paintTint:'manet',paintTip:'flat',paintGround:'linen'},
+      variants:[
+        ['Trocken verwischt',{paperGrain:92,paintOpen:24,paintDissolve:49,paintTip:'bristle',paintBloom:16}],
+        ['Deckend und klar',{paperGrain:38,paintOpen:0,paintDissolve:0}]
+      ]
+    },
+    gogh:{
+      name:'Van Gogh Passion',settings:{paperStroke:48,paperGrain:78,paintTint:'gogh',paintGround:'jade',paintTip:'impasto'},
+      variants:[
+        ['Trockene Borste',{paperStroke:70,paintGround:'white',paintOpen:67,paintDissolve:24,paintTip:'bristle'}],
+        ['Leuchtende Tupfer',{paperStroke:36,paintTip:'stipple',paintOpen:16,paintDissolve:61,paintBloom:29}],
+        ['Kräftig und bewegt',{paintDissolve:34,paintBloom:12}],
+        ['Deckende Farbakzente',{paperGrain:58,paintDissolve:5}]
+      ]
+    },
+    afternoon:{
+      name:'Cézanne Afternoon',settings:{paperStroke:68,paperGrain:69,paintTint:'afternoon',paintTip:'flat',paintGround:'linen'},
+      variants:[
+        ['Offene Farbfelder',{paintOpen:61,paintTip:'bristle',paintDissolve:29,paintBloom:24}],
+        ['Körnig und weich',{paperStroke:38,paintTip:'stipple',paintDissolve:64,paintBloom:22}],
+        ['Farbflächen und helle Lücken',{paintOpen:44,paintDissolve:9}],
+        ['Breit und deckend',{paperGrain:34,paintDissolve:0}]
+      ]
+    },
+    clean:{
+      name:'Cleanly Cézanne',settings:{paperStroke:56,paperGrain:68,paintTint:'clean',paintTip:'flat',paintGround:'ivory'},
+      variants:[
+        ['Lange trockene Züge',{paperStroke:74,paintTip:'bristle',paintOpen:68,paintDissolve:30}],
+        ['Fließende Farbflächen',{paintTip:'bristle',paintDissolve:73,paintBloom:34}],
+        ['Konturen und Pigmentspuren',{paintDissolve:38,paintBloom:14}],
+        ['Klare Farbflächen',{paperGrain:38,paintDissolve:3}]
+      ]
+    },
+    kandinsky:{
+      name:'Kandinsky Classic',settings:{paperStroke:72,paperGrain:82,paintTint:'kandinsky',paintGround:'linen',paintTip:'flat'},
+      variants:[
+        ['Farbwolken auf offenem Grund',{paintGround:'white',paintOpen:69,paintDissolve:29,paintBloom:78}],
+        ['Fast aufgelöst',{paintTip:'stipple',paintDissolve:94,paintBloom:58}],
+        ['Figur im Pigmentnebel',{paintDissolve:71,paintBloom:49}],
+        ['Deckende Kontraste',{paperGrain:48,paintDissolve:4}]
+      ]
+    },
+    parrish:{
+      name:'Maxfield Parrish Glow',settings:{paperStroke:62,paperGrain:70,paintTint:'parrish',paintGround:'gold',paintTip:'flat'},
+      variants:[
+        ['Weiche Farbflecken',{paintGround:'white',paintOpen:51,paintDissolve:44,paintBloom:82}],
+        ['Körniger Farbnebel',{paintGround:'linen',paintTip:'stipple',paintDissolve:89,paintBloom:61}],
+        ['Goldocker und Pigment',{paintDissolve:63,paintBloom:37}],
+        ['Goldener Schleier',{paintDissolve:56,paintBloom:42}],
+        ['Goldgrund und klare Figur',{paintDissolve:20,paintBloom:12}],
+        ['Ruhig und deckend',{paperGrain:32,paintDissolve:0}]
+      ]
+    },
+    munch:{
+      name:'Munch Rose',settings:{paperStroke:66,paperGrain:76,paintTint:'rose',paintGround:'rose',paintTip:'flat'},
+      variants:[
+        ['Offene Borstenzeichnung',{paintGround:'white',paintOpen:70,paintTip:'bristle',paintDissolve:24,paintBloom:25}],
+        ['Warme Farbwolken',{paintGround:'linen',paintDissolve:66,paintBloom:69}],
+        ['Ausstrahlende Pinselzüge',{paintTip:'fan',paintDissolve:57,paintBloom:28}],
+        ['Deckend auf Altrosa',{paperGrain:47,paintDissolve:7}]
+      ]
+    }
+  };
+
+  function exampleSettings(id,index){
+    const definition=exampleStyles[id];
+    if(!definition)return null;
+    return {paintPhase:3,...definition.settings,...(definition.variants[index]||definition.variants[0])[1]};
+  }
+
   function layeredPaint(data,w,h,settings) {
     const strength=unit(settings.paperPaint/100);
     if(!strength)return data;
@@ -152,7 +224,19 @@
     const L=i=>.2126*data[i]+.7152*data[i+1]+.0722*data[i+2];
     const openness=unit((settings.paintOpen||0)/100), dissolve=unit((settings.paintDissolve||0)/100);
     const tools=settings.paintTip||'brush';
-    const paperColors={white:[251,249,244],ochre:[222,182,117],sage:[182,198,181]};
+    const bloom=unit((settings.paintBloom||0)/100);
+    const tint=settings.paintTint;
+    const palette={
+      manet:[.94,1.02,1.02,2,0,-1],
+      gogh:[1.32,1.29,1.32,7,-1,3],
+      afternoon:[1.02,.92,.79,11,3,-7],
+      clean:[1.07,1.27,1.13,0,2,-1],
+      kandinsky:[1.24,1.25,1.20,3,-1,3],
+      parrish:[1.12,.91,1.24,8,2,-6],
+      rose:[1.23,1.03,.96,12,0,-5]
+    }[tint];
+    const dry=tools==='bristle'||tools==='fan';
+    const paperColors={white:[251,249,244],ochre:[222,182,117],sage:[182,198,181],linen:[232,229,218],ivory:[243,235,210],jade:[136,169,149],gold:[229,189,111],rose:[179,137,133]};
     const paper=paperColors[settings.paintGround]||paperColors.white;
     const spread=outsidePaper?Math.max(3,Math.round((12+33*texture+160*dissolve)*scale)):0;
 
@@ -211,11 +295,12 @@
     function dab(x,y,angle,radius,aspect,color,coverage,key) {
       const short=Math.max(.66,radius*aspect),cos=Math.cos(angle),sin=Math.sin(angle);
       const extent=Math.ceil(radius+short);
+      const bristlePitch=Math.max(.65,scale*.79);
       for(let yy=Math.max(0,Math.floor(y)-extent);yy<=Math.min(h-1,Math.ceil(y)+extent);yy++){
         for(let xx=Math.max(0,Math.floor(x)-extent);xx<=Math.min(w-1,Math.ceil(x)+extent);xx++){
           const dx=xx-x,dy=yy-y;
           const along=(cos*dx+sin*dy)/radius,across=(-sin*dx+cos*dy)/short;
-          const distance=tools==='knife'
+          const distance=tools==='knife'||tools==='flat'
             ? Math.max(Math.abs(along),Math.abs(across+.18*along))**2
             : along*along+across*across;
           if(distance>1.3)continue;
@@ -225,7 +310,12 @@
           if(outside&&(spread===0||outside>=spread))continue;
           const tooth=noise(Math.floor(xx/Math.max(1,scale)),Math.floor(yy/Math.max(1,scale)),key);
           const edge=unit((1.12-distance+(tooth-.5)*.51*texture)*3);
-          const bristle=mix(1,tooth<.22?.28:.65+tooth*.35,texture);
+          let bristle=mix(1,tooth<.22?.28:.65+tooth*.35,texture);
+          if(dry){
+            const ridge=noise(Math.floor(across*short/bristlePitch),key,seed+313);
+            const taper=unit(1.08-along*.42);
+            bristle*=mix(1,ridge>.30?taper*(.52+.48*ridge):.08,texture);
+          }
           const fade=outside?Math.pow(1-outside/spread,1.4)*.68:1;
           const alpha=edge*coverage*bristle*fade;
           for(let c=0;c<3;c++)ground[p+c]=mix(ground[p+c],color[c],alpha);
@@ -249,21 +339,26 @@
         if(pass&&error<threshold*(.7+rnd(3)*.65))continue;
         const j=Math.max(1,Math.round(size*.61));
         const hue=L(p);
-        const relief=(rnd(5)-.45)*(pass===0?78:45)*texture;
-        const color=[0,1,2].map(c=>hue+(data[p+c]-hue)*(vivid?1.34:1.04+texture*.14)+relief+(1-c)*warm*14);
-        const initial=contour(x,y,j,-1+rnd(6)*2)+(rnd(7)-.5)*.83;
-        const length=tools==='stipple'?1:3+Math.floor(rnd(8)*3);
+        const relief=(rnd(5)-.45)*(pass===0?78:45)*texture*(tools==='flat'?.73:1);
+        const color=[0,1,2].map(c=>{
+          const tintGain=palette?(vivid?palette[c]*1.17:palette[c]):(vivid?1.34:1.04+texture*.14);
+          const bias=palette?palette[c+3]:0;
+          return hue+(data[p+c]-hue)*tintGain+relief+bias+(1-c)*warm*14;
+        });
+        const tangent=contour(x,y,j,-1+rnd(6)*2)+(rnd(7)-.5)*.83;
+        const initial=tools==='fan'?Math.atan2(y-(y0+y1)*.52,x-(x0+x1)*.5)+(rnd(7)-.5)*.64:tangent;
+        const length=tools==='stipple'?1:(dry?6:3)+Math.floor(rnd(8)*3);
         const brush=size*(.72+rnd(9)*.54)*(tools==='stipple'?.87:1);
         const coverage=.43+rnd(10)*.29;
         let px=x,py=y,angle=initial;
         for(let k=0;k<length;k++){
-          dab(px,py,angle,brush*(1-k/(length*2)),(tools==='stipple'?.76:.32)+rnd(11)*.19,color,coverage,id+k);
+          dab(px,py,angle,brush*(1-k/(length*2)),(tools==='stipple'?.76:tools==='flat'?.52:dry?.19:.32)+rnd(11)*.19,color,coverage,id+k);
           const turn=contour(Math.round(px),Math.round(py),j,angle);
-          angle=mix(angle,turn,.44)+(rnd(12)-.5)*.13;
+          angle=mix(angle,turn,dry?.18:.44)+(rnd(12)-.5)*.13;
           px+=Math.cos(angle)*brush*.69;
           py+=Math.sin(angle)*brush*.69;
           if(px<x0-spread||px>x1+spread||py<y0-spread||py>y1+spread)break;
-          if(k>0&&Math.abs(L(at(Math.round(px),Math.round(py)))-hue)>58)break;
+          if(k>0&&Math.abs(L(at(Math.round(px),Math.round(py)))-hue)>(dry?101:58))break;
         }
         // Paint released by a dry brush remains close to its path.
         if(texture>.25&&rnd(13)>.77){
@@ -278,7 +373,7 @@
       const p=(y*w+x)*4;
       if(!data[p+3])continue;
       const tooth=(noise(x,y,seed+91)-.5)*8*texture;
-      if(!openness&&!dissolve){
+      if(!openness&&!dissolve&&!bloom){
         for(let c=0;c<3;c++)out[p+c]=mix(data[p+c],ground[p+c]+tooth,strength);
         continue;
       }
@@ -295,13 +390,24 @@
       const yy=Math.round(y+Math.sin(direction)*travel);
       const interior=border>=0;
       const q=interior?at(xx,yy):p;
+      const cloud=bloom?field(x,y,112*scale,seed+73):0;
+      const cloudAlpha=bloom*unit((cloud-.27)*1.5)*(.61+grain*.39);
+      const cloudRadius=Math.round((19+cloud*48)*scale);
+      const cloudSample=bloom?[
+        at(x-cloudRadius,y),at(x+cloudRadius,y),at(x,y-cloudRadius),at(x,y+cloudRadius)
+      ]:null;
       const edgeReach=dissolve*scale*(12+132*cloth);
       const feather=interior&&edgeReach?unit(1-border/edgeReach)*unit((.77-grain)*1.6)*dissolve:0;
       const gaps=interior?unit((openness*1.17-(.52*cloth+.27*grain+.21*fine)-structure*.21)*5.7):0;
       const scatter=interior?dissolve*unit((grain-.43)*2.1)*(.18+.82*structure):0;
       const showGround=1-(1-gaps)*(1-feather)*(1-scatter*.43);
       for(let c=0;c<3;c++){
-        const pigment=mix(ground[p+c],ground[q+c],dissolve*(.31+.62*grain));
+        let pigment=mix(ground[p+c],ground[q+c],dissolve*(.31+.62*grain));
+        if(cloudSample){
+          const wash=(ground[cloudSample[0]+c]+ground[cloudSample[1]+c]+ground[cloudSample[2]+c]+ground[cloudSample[3]+c])*.25;
+          const fade=interior?1:unit(1+border/Math.max(1,spread));
+          pigment=mix(pigment,wash,cloudAlpha*fade);
+        }
         const bare=paper[c]+(fine-.5)*8*texture;
         out[p+c]=mix(data[p+c],mix(pigment+tooth,bare,showGround),strength);
       }
@@ -309,5 +415,5 @@
     return out;
   }
 
-  globalThis.AtelierPaperPaint={paint,paperBounds,layeredPaint};
+  globalThis.AtelierPaperPaint={paint,paperBounds,layeredPaint,exampleStyles,exampleSettings};
 })();

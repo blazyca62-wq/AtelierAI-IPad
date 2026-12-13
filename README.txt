@@ -1,3 +1,13 @@
+AtelierAI iPad 7.60 – Malerstudien nach deinen Vorlagen
+
+Künstlerische Gestaltung → Malstile → Mehrschichtige Malerei starten.
+Unter Malvorlage stehen sieben zusätzliche Malerstudien. Zu jeder kannst du
+eine Variante auswählen und danach Regler, Malgrund und Würfel nutzen.
+
+Manet Vibe (2), Van Gogh Passion (4), Cézanne Afternoon (4),
+Cleanly Cézanne (4), Kandinsky Classic (4), Maxfield Parrish Glow (6)
+und Munch Rose (4).
+
 AtelierAI iPad 7.59 – Malvorlagen und offener Malgrund
 
 Künstlerische Gestaltung → Malfarbe auf Papier → Mehrschichtige Malerei starten.

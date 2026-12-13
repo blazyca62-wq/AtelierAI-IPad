@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.59"></script>
-  <script src="./atelier-geometry.js?v=7.59"></script>
-  <script src="./atelier-projection.js?v=7.59"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.59">
-  <title>AtelierAI iPad 7.59</title>
+  <script src="./atelier-color-eraser.js?v=7.60"></script>
+  <script src="./atelier-geometry.js?v=7.60"></script>
+  <script src="./atelier-projection.js?v=7.60"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.60">
+  <title>AtelierAI iPad 7.60</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.59"></script>
-<script src="./atelier-paper-paint.js?v=7.59" defer></script>
+<script defer src="./atelier-dice.js?v=7.60"></script>
+<script src="./atelier-paper-paint.js?v=7.60" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.59</div>
+    <div class="title">AtelierAI 7.60</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -14589,13 +14589,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const paperPanel=document.createElement('details');
     paperPanel.id='artPaperPanel';
     paperPanel.style.cssText='padding:10px;margin:6px 0 12px;border:1px solid #aeb9af;border-radius:9px';
-    paperPanel.innerHTML=`<summary style="font-weight:700">Malfarbe auf Papier</summary>
+    paperPanel.innerHTML=`<summary style="font-weight:700">Malstile</summary>
       <p style="font-size:13px">Bricht glatte Farbkanten mit trockenen Pinselspuren. Vorhandene breite Bildränder lassen sich in Papier verwandeln.</p>
       <button id="artLayeredPreset" type="button">Mehrschichtige Malerei starten</button>
       <button id="artPaperPreset" type="button" class="secondary">Trockene Malfarbe</button>
       <div id="artLayeredOptions" hidden>
         <label style="display:block">Malvorlage <select id="artPaintStyle"><option value="brush">Geschwungene Pinselzüge</option><option value="stipple">Getupfte Farbe</option><option value="open">Offene Malerei</option><option value="knife">Spachtelflächen</option><option value="mist">Pigmentwolken</option></select></label>
-        <label style="display:block">Malgrund <select id="artPaintGround"><option value="white">Papierweiß</option><option value="ochre">Ocker</option><option value="sage">Graugrün</option></select></label>
+        <label id="artPaintVariantRow" style="display:block" hidden>Variante <select id="artPaintVariant"></select></label>
+        <label style="display:block">Malgrund <select id="artPaintGround"><option value="white">Papierweiß</option><option value="ochre">Ocker</option><option value="sage">Graugrün</option><option value="linen">Leinenweiß</option><option value="ivory">Creme</option><option value="jade">Jadegrün</option><option value="gold">Goldocker</option><option value="rose">Altrosa</option></select></label>
         <label style="display:block">Malgrund sichtbar lassen <output id="artPaintOpenVal">0 %</output><input id="artPaintOpen" type="range" min="0" max="100" value="0" style="width:100%;min-height:36px"></label>
         <label style="display:block">Konturen auflösen <output id="artPaintDissolveVal">0 %</output><input id="artPaintDissolve" type="range" min="0" max="100" value="0" style="width:100%;min-height:36px"></label>
         <label style="display:block">Malstufe <select id="artPaintPhase"><option value="1">1 · Untermalung</option><option value="2">2 · Mittlere Pinselzüge</option><option value="3" selected>3 · Feine Akzente</option></select></label>
@@ -14614,7 +14615,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       knife:{paintPhase:2,paperStroke:74,paperGrain:43,paintTip:'knife',paintGround:'ochre',paintOpen:29},
       mist:{paintPhase:3,paperStroke:50,paperGrain:92,paintGround:'sage',paintOpen:38,paintDissolve:87}
     };
-    let paintTip='brush';
+    let paintTip='brush',paintTint='',paintBloom=0;
+    function setExampleVariants(style,index){
+      const definition=window.AtelierPaperPaint?.exampleStyles[style];
+      const field=by('artPaintVariant');
+      by('artPaintVariantRow').hidden=!definition;
+      by('artPaintVariantRow').style.display=definition?'block':'none';
+      if(!definition){field.replaceChildren();return;}
+      if(field.dataset.style!==style||!field.options.length){
+        field.replaceChildren(...definition.variants.map(([label],i)=>new Option(label,String(i))));
+        field.dataset.style=style;
+      }
+      field.value=String(index||0);
+    }
     let paperSeed=1,paperMode="dry";
     function setPaperValues(values){
       for(const [key,id] of Object.entries(paperFields)){
@@ -14630,13 +14643,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       by('artPaintStyle').value=values.paintStyle||'brush';
       by('artPaintGround').value=values.paintGround||'white';
       paintTip=values.paintTip||'brush';
+      paintTint=values.paintTint||'';
+      paintBloom=values.paintBloom||0;
+      setExampleVariants(values.paintStyle||'brush',values.paintVariant);
       by('artLayeredOptions').hidden=paperMode!=='layered';
       by('artLayeredPreset').setAttribute('aria-pressed',String(paperMode==='layered'));
       by('artPaperPreset').setAttribute('aria-pressed',String(paperMode==='dry'&&Number(by('artPaperPaint').value)>0));
     }
     function readPaperValues(){
       return {...Object.fromEntries(Object.entries(paperFields).map(([key,id])=>[key,+by(id).value])),
-        paperBorder:by('artPaperBorder').checked,paperSeed,paperMode,paintPhase:+by('artPaintPhase').value,paintMood:by('artPaintMood').value,paintStyle:by('artPaintStyle').value,paintGround:by('artPaintGround').value,paintTip};
+        paperBorder:by('artPaperBorder').checked,paperSeed,paperMode,paintPhase:+by('artPaintPhase').value,paintMood:by('artPaintMood').value,paintStyle:by('artPaintStyle').value,paintGround:by('artPaintGround').value,paintVariant:+by('artPaintVariant').value,paintTip,paintTint,paintBloom};
     }
     sliders.prepend(paperPanel);
     document.addEventListener('DOMContentLoaded',()=>{
@@ -14648,12 +14664,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         setPaperValues({...paperDefaults,paperPaint:100,paperGrain:78,paperMode:'layered',paintPhase:3});
         update();
       });
-      by('artPaintStyle').addEventListener('change',()=>{
-        const paintStyle=by('artPaintStyle').value;
-        const {paperBorder,paperSeed}=readPaperValues();
-        setPaperValues({...paperDefaults,...paintingStyles[paintStyle],paperBorder,paperSeed,paperMode:'layered',paperPaint:100,paintStyle});
+      const examples=document.createElement('optgroup');
+      examples.label='Malerstudien nach deinen Vorlagen';
+      for(const [id,preset] of Object.entries(window.AtelierPaperPaint.exampleStyles)){
+        examples.append(new Option(preset.name,id));
+      }
+      by('artPaintStyle').append(examples);
+      function chooseStyle(paintVariant){
+        const {paintStyle,paperBorder,paperSeed}=readPaperValues();
+        const style=window.AtelierPaperPaint.exampleSettings(paintStyle,paintVariant)||paintingStyles[paintStyle];
+        setPaperValues({...paperDefaults,...style,paperBorder,paperSeed,paperMode:'layered',paperPaint:100,paintStyle,paintVariant});
         update();
-      });
+      }
+      by('artPaintStyle').addEventListener('change',()=>chooseStyle(0));
+      by('artPaintVariant').addEventListener('change',()=>chooseStyle(+by('artPaintVariant').value));
       for(const field of ['artPaintPhase','artPaintMood','artPaintGround'])by(field).addEventListener('change',update);
       by('artPaperPreset').addEventListener('click',()=>{
         setPaperValues({...paperDefaults,paperPaint:100});
@@ -15993,7 +16017,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.59</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.60</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20429,7 +20453,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.59':'Hintergrund ersetzen · AtelierAI 7.59');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.60':'Hintergrund ersetzen · AtelierAI 7.60');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -24263,7 +24287,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Einzelne Farben in Pigment zerfließen lassen", "Kreativstudio → Fragmentieren → Farbe fragmentieren", "Pigment Staub Körnung Ölpinsel Farbähnlichkeit", ["Tippe die Motivfarbe an und regle Farbähnlichkeit und Stärke. Wähle feine Linien, Fetzen, Verwischen oder Staub. Zeichne mehrere Linien oder wische eine gemeinsame Richtung. „Übernehmen & nächste Farbe“ eignet sich für mehrere Farben nacheinander. „Pigment-Look automatisch“ bietet eine bildweite Fassung nach Bildfarben."]],
       ["Kontur auflösen und Motiv mit Umgebung verbinden", "Kreativstudio → Konturen auflösen / Farbe im Motiv auflösen", "Innenlöcher Außenkante Startpunkt Farbkanten", ["Wähle Außenkonturen, Innenlöcher oder zusätzlich markante Farbkanten. Stelle Breite und Stärke ein. Ein Startpunkt begrenzt die Wirkung lokal. „Mit Hintergrund verschmelzen“ erzeugt weichere Transparenz an Fragmenträndern. Bei „Farbe im Motiv auflösen“ bestimmst du mit der Pipette, welche Motivfarbe durchscheinend werden soll."]],
       ["Regen, Schnee, Nebel und nasse Scheibe", "Kreativstudio → Regen, Schnee, Nebel & Fensterscheibe", "Starkregen Schneesturm Flocken Beschlag Tropfen Pause", ["Wähle den Effekt und stelle Dichte, Größe, Tempo und Richtung ein. Starkregen und Schneesturm haben eigene Voreinstellungen. Auf der nassen Scheibe lässt sich Beschlag getrennt von den verlaufenden Tropfen einstellen. Pausiere die Bewegung für einen bestimmten Moment. „Als Ebene übernehmen“ speichert diesen Stand. Für eine vorhandene Wetterebene kannst du die passende Aktualisierung verwenden."]],
-      ["Gesamtbildvarianten und künstlerische Gestaltung", "Kreativstudio → Varianten / Künstlerische Gestaltung", "Kompositionsvarianten Stilisieren Retusche", ["Unter „Künstlerische Gestaltung → Malfarbe auf Papier“ kannst du trockene Farbe oder mehrschichtige Malerei wählen. Bei der mehrschichtigen Malerei bestimmst du die Malstufe von der Untermalung bis zu feinen Akzenten. Der Würfel ändert die Pinselspuren. Vergleiche Fassungen des sichtbaren Bildaufbaus mit „Kompositionsvarianten“. „Künstlerische Gestaltung“ in der Hauptansicht bietet Rezepte für Licht, Farbe und Kontrast sowie Pinsel zum Malen, Weichzeichnen und Radieren. Im Hintergrundeditor lassen sich Motiv und Hintergrund getrennt gestalten."]]
+      ["Gesamtbildvarianten und künstlerische Gestaltung", "Kreativstudio → Varianten / Künstlerische Gestaltung", "Kompositionsvarianten Stilisieren Retusche", ["Unter „Künstlerische Gestaltung → Malstile“ kannst du trockene Farbe oder mehrschichtige Malerei wählen. Bei der mehrschichtigen Malerei bestimmst du die Malstufe von der Untermalung bis zu feinen Akzenten. Der Würfel ändert die Pinselspuren. Vergleiche Fassungen des sichtbaren Bildaufbaus mit „Kompositionsvarianten“. „Künstlerische Gestaltung“ in der Hauptansicht bietet Rezepte für Licht, Farbe und Kontrast sowie Pinsel zum Malen, Weichzeichnen und Radieren. Im Hintergrundeditor lassen sich Motiv und Hintergrund getrennt gestalten."]]
     ]],
     ["Draw Things & Fehlerbehebung", [
       ["KI-Studio mit Draw Things verbinden", "Ebenen → KI-Studio · Erzeugen & Bearbeiten", "Scriptable Server 127.0.0.1 7860 IP API Verbindung KI startet nicht Bildbearbeitung startet nicht", ["Starte Draw Things und dessen HTTP-API-Server. Öffne Atelier mit deinem passenden Atelier-Script in Scriptable und lass Draw Things laufen. Für beide Apps auf demselben iPad verwendet die übliche lokale Einrichtung 127.0.0.1 und Port 7860, sofern dein Script so eingerichtet ist. „Draw Things auslesen“ prüft in „KI-Modell & Qualität“, ob Atelier die Modellinformation abrufen kann.", "Wenn der Startknopf deaktiviert bleibt, prüfe die Verbindungsanzeige und öffne Atelier erneut aus Scriptable. Die Offline-Bildwerkzeuge und diese Hilfe funktionieren auch ohne KI-Verbindung."]],
