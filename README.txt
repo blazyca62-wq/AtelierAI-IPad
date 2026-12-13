@@ -1,3 +1,14 @@
+AtelierAI iPad 7.44 – Eine Farbe gezielt austauschen
+
+Bild anpassen → Farben gezielt bearbeiten
+1. „Alte Farbe im Bild antippen“ wählen und die Farbe im Bild antippen.
+2. Zielfarbe im Farbfeld wählen oder mit der Pipette aus dem Bild aufnehmen.
+3. „Farbtausch in der Vorschau zeigen“ antippen.
+4. Ergebnis als Malvorlage übernehmen oder die Änderung für eine weitere Farbe merken.
+
+Für eine örtliche Begrenzung zuerst ein Lasso unter „Auswahl eingrenzen“ zeichnen.
+Weitere Regler, Verlauf, Schutz, Varianten und Export öffnen sich bei Bedarf.
+
 AtelierAI iPad 7.43 – Große Bildfläche und klarere Werkzeugwege
 
 Start: ZIP vollständig entpacken und START.html öffnen. Für eine gehostete
