@@ -1,3 +1,10 @@
+AtelierAI iPad 7.63 – Porträt und Tonwerte
+
+Bei Maxfield Parrish Glow erhält „3 · Feine Akzente“ mehr von den
+ursprünglichen Hell-Dunkel-Übergängen an Augen, Nase und Mund.
+Warme Mitteltöne übernehmen mehr von den Farbnuancen der Vorlage,
+während helle Bereiche ihren goldenen Charakter behalten.
+
 AtelierAI iPad 7.62 – Feine Akzente
 
 In der mehrschichtigen Malerei erhält Malstufe 3 kurze, kontrastgeführte
