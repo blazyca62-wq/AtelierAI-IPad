@@ -20,6 +20,8 @@
     #mixWheelDialog .mw-head,#mixWheelDialog .mw-toolbar,#mixWheelDialog .mw-result{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
     #mixWheelDialog .mw-head{position:static;background:var(--panel);margin:0;padding:0;font-size:20px;min-height:44px;flex:none}
     #mixWheelDialog #mwLivePreview{display:none}
+    #mwTargetBar:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    #mwTargetBefore{width:24px;height:24px;border:1px solid var(--line);border-radius:4px}
     #mwLivePreview[hidden]{display:none}
     #mixWheelDialog button,#mixWheelDialog select{min-height:44px;touch-action:manipulation}
     #mixWheelDialog .mw-toolbar{flex:none;gap:8px}
@@ -77,7 +79,12 @@
   sheet.querySelector('.mw-controls').insertBefore($('mwImportInfo'),sheet.querySelector('.mw-controls > p'));
   $('mwImportInfo').after($('mwOriginalPreview'));
   const palette=$('mwPalette'),circle=$('mwCircle'),preview=$('mwPreview');
-  const states=new Map(),imports=new Map();let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
+  const targetBar=document.createElement('div');
+  targetBar.hidden=true;
+  targetBar.innerHTML='<span id="mwTargetBefore" role="img" aria-label="Bisherige Zielfarbe"></span><button type="button" class="secondary" id="mwTargetReset">Automatische Zielfarbe</button><button type="button" id="mwTargetApply">Als Zielfarbe übernehmen</button>';
+  targetBar.id='mwTargetBar';
+  sheet.querySelector('.mw-head').append(targetBar);
+  let states=new Map(),imports=new Map(),targetSession=null;let key=null,colors=[],selected=new Map(),lastRGB=null,frame=0,previousFocus=null,firstOpen=true,paintSize=76;
   const buttons=new Map(),rows=new Map();
   const fmt=n=>Number(n).toLocaleString('de-DE',{maximumFractionDigits:4});
   const dose=.01;
@@ -249,6 +256,8 @@
   }
   function scheduleMix(){if(!frame)frame=requestAnimationFrame(()=>{frame=0;renderMix();});}
   function renderMix(){
+    lastRGB=null;
+    $('mwTargetApply').disabled=true;
     const active=[...selected.values()].filter(x=>x.parts>0),total=active.reduce((sum,x)=>sum+x.parts,0);
     if(!total){lastRGB=null;preview.style.background='#808080';$('mwLivePreview').hidden=true;$('mwEmpty').hidden=false;$('mwEmpty').textContent=selected.size?'Mengen stehen auf 0':'Farben antippen';$('mwHex').textContent='';$('mwRecipe').textContent=selected.size?'Mindestens einer Farbe eine Menge größer als 0 geben.':'Noch keine Farben ausgewählt.';preview.setAttribute('aria-label','Noch keine Mischung');return;}
     try{
@@ -262,6 +271,7 @@
         if(context.brightnessMode==='advisor')lastRGB=api.previewBrightness(lastRGB,context.brightness);
         else if(context.brightnessMode==='linear'){const t=Math.max(-1,Math.min(1,context.brightness/100));lastRGB=lastRGB.map(v=>Math.round(t>=0?v+(255-v)*t:v*(1+t)));}
       }else lastRGB=(api.mixWheelRgb||api.mixRgb)(active.map(x=>x.color.rgb),active.map(x=>x.parts),key);
+      $('mwTargetApply').disabled=false;
       preview.style.background=hex(lastRGB);preview.setAttribute('aria-label','Mischfarbe '+hex(lastRGB));$('mwEmpty').hidden=true;$('mwHex').textContent=hex(lastRGB);
       $('mwLivePreview').hidden=false;$('mwLivePreview').style.background=hex(lastRGB);$('mwLivePreview').setAttribute('aria-label','Aktuelle Mischfarbe '+hex(lastRGB));
       $('mwRecipe').textContent=active.map(x=>fmt(x.parts)+' Teil'+(x.parts===1?'':'e')+' '+nameOf(x.color)).join(' + ');
@@ -275,7 +285,52 @@
     else if(firstOpen){palette.value=api.currentKey();firstOpen=false;}
     if(!sheet.open)sheet.showModal();refreshPalette();$('mwClose').focus({preventScroll:true});
   }
-  $('mwClose').onclick=()=>sheet.close();sheet.addEventListener('close',()=>{if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});});
+  function openTarget(options){
+    const recipe=options.recipe;
+    targetSession={...options,states,imports,paletteKey:palette.value,firstOpen};
+    states=new Map();
+    imports=new Map();
+    if(recipe)states.set(recipe.key,new Map(recipe.parts.map(([id,item])=>[id,{...item}])));
+    targetBar.hidden=false;
+    $('mwTitle').textContent=options.title||'Zielfarbe mischen';
+    $('mwTargetApply').textContent=options.applyLabel||'Als Zielfarbe übernehmen';
+    $('mwTargetBefore').style.background=hex(options.rgb);
+    $('mwTargetReset').hidden=!options.onReset;
+    open(recipe?.key||window.AtelierPaletteAPI.currentKey());
+    previousFocus=options.focus;
+  }
+  function finishTarget(){
+    if(!targetSession)return;
+    ({states,imports}=targetSession);
+    palette.value=targetSession.paletteKey;
+    firstOpen=targetSession.firstOpen;
+    targetSession=null;
+    targetBar.hidden=true;
+    $('mwTitle').textContent='Farbmischkreis';
+  }
+  $('mwTargetApply').onclick=()=>{
+    if(!targetSession)return;
+    renderMix();
+    if(!lastRGB||$('mwTargetApply').disabled)return;
+    const callback=targetSession.onApply;
+    const choice={rgb:lastRGB.slice(),recipe:{key,parts:[...selected]}};
+    sheet.close();
+    finishTarget();
+    callback(choice);
+  };
+  $('mwTargetReset').onclick=()=>{
+    const callback=targetSession?.onReset;
+    sheet.close();
+    finishTarget();
+    callback?.();
+  };
+  // Keep Escape within the mixer while the originating module is open.
+  sheet.addEventListener('keydown',e=>{if(e.key==='Escape')e.stopPropagation();});
+  $('mwClose').onclick=()=>sheet.close();
+  sheet.addEventListener('close',()=>{
+    finishTarget();
+    if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true});
+  });
   palette.addEventListener('change',refreshPalette);$('mwClear').onclick=()=>{selected.clear();imports.delete(key);refreshPalette();};
   let resizeFrame=0;window.addEventListener('resize',()=>{if(sheet.open&&!resizeFrame)resizeFrame=requestAnimationFrame(()=>{resizeFrame=0;buildWheel();});});
   $('mixWheelLaunch').addEventListener('click',open);
@@ -285,5 +340,5 @@
     for(const c of copy.components)if(!Array.isArray(c.rgb)||c.rgb.length!==3||!c.rgb.every(Number.isFinite)||!Number.isFinite(c.parts)||c.parts<=0)throw Error('Ein Rezeptanteil fehlt.');
     copy.pending=true;imports.set(copy.key,copy);states.set(copy.key,new Map());open(copy.key);
   }
-  window.AtelierMixWheel={open,importRecipe};
+  window.AtelierMixWheel={open,importRecipe,openTarget};
 })();

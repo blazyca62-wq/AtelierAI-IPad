@@ -1,3 +1,20 @@
+AtelierAI iPad 7.53 – Farben in den Modulen anmischen
+
+Das Farbfeld öffnet wie gewohnt die RGB-Auswahl. Mit „Mischen“ daneben
+öffnet sich der Farbmischkreis. Farben auswählen, dosieren und mit
+„Mischfarbe übernehmen“ in das Farbfeld übernehmen. Die Zielfelder in
+der Farbübertragung öffnen den Farbmischkreis weiterhin direkt.
+
+AtelierAI iPad 7.52 – Zielfarben selbst mischen
+
+In der Farbübertragung ein Referenzbild laden und die Farbpaare aufklappen.
+Das rechte Farbfeld öffnet den Farbmischkreis. Farben auswählen, dosieren und
+„Als Zielfarbe übernehmen“ tippen. Erneutes Antippen öffnet die eigene Mischung
+oder stellt mit „Automatische Zielfarbe“ den Vorschlag wieder her. Die Stärke
+wirkt auch auf eigene Zielfarben. Vorlagensättigung und Pastellregler wirken auf
+die automatischen Farben. Eigene Farbpaare gelten für das aktuelle Referenzbild
+bis zum Schließen des Moduls. PNG und Bildübernahme enthalten die Änderungen.
+
 AtelierAI iPad 7.51 – Original der Großformen
 
 „Original der Großformen zeigen“ blendet die Großformen aus und zeigt die aktuelle Arbeitsvorlage mit allen zuvor übernommenen Bearbeitungen. Ein weiterer Tipp führt zurück zu den Großformen. Das zuerst geladene Foto lässt sich in der Hauptansicht über „Ausgangsfoto wiederherstellen“ laden.
