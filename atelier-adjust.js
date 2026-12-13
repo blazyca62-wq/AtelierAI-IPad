@@ -225,7 +225,7 @@
       <p role="status"></p>
     </header>
     <div class="proportion-images">
-      <div>Vorlage<canvas aria-label="Vorlage für drei Passpunkte"></canvas></div>
+      <div><span data-target-label>Vorlage</span><canvas aria-label="Vorlage für drei Passpunkte"></canvas></div>
       <div><span data-image-label>Oilist</span><canvas aria-label="Oilist-Bild für drei Passpunkte und Vorschau"></canvas></div>
     </div>`;
   document.body.append(alignment);
@@ -241,6 +241,7 @@
   const alignmentUndo = alignEl('[data-undo-align]');
   const points = [[], []];
   const taps = [];
+  let aligningLight = false;
   let alignmentSource, oilist, automaticAlignment, showingAlignment = false, alignmentBusy = false, alignmentJob = 0;
 
   // Compare coarse contours in normalized coordinates so different pixel sizes are comparable.
@@ -328,13 +329,13 @@
     return { matrix: [sx, 0, 0, sy, (1 - sx) / 2 + dx / size, (1 - sy) / 2 + dy / size], reliable: true, corrected: true };
   }
 
-  function alignmentSummary() {
-    const aspectRatio = oilist.width * alignmentSource.height / (oilist.height * alignmentSource.width);
+  function alignmentSummary(target, image, match) {
+    const aspectRatio = image.width * target.height / (image.height * target.width);
     const proportions = Math.abs(Math.log(aspectRatio)) > 0.006
       ? 'Anderes Seitenverhältnis erkannt und an die Vorlage angepasst.'
       : 'Seitenverhältnis stimmt überein.';
-    const motif = automaticAlignment.corrected ? 'Motivgröße und Position automatisch abgeglichen.'
-      : automaticAlignment.reliable ? 'Die Motivkonturen liegen bereits weitgehend übereinander.'
+    const motif = match.corrected ? 'Motivgröße und Position automatisch abgeglichen.'
+      : match.reliable ? 'Die Motivkonturen liegen bereits weitgehend übereinander.'
       : 'Motivkonturen sind für die Automatik zu unterschiedlich. Bei Bedarf drei Punkte setzen.';
     return proportions + ' ' + motif;
   }
@@ -352,14 +353,14 @@
     ];
   }
 
-  function drawAlignment(canvas, matrix) {
+  function drawAlignment(canvas, image, matrix) {
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.save();
     const [a, b, c, d, x, y] = matrix;
     const { width, height } = canvas;
     ctx.setTransform(a * width, b * height, c * width, d * height, x * width, y * height);
-    ctx.drawImage(oilist, 0, 0, 1, 1);
+    ctx.drawImage(image, 0, 0, 1, 1);
     ctx.restore();
   }
 
@@ -373,7 +374,13 @@
     alignmentSize.disabled = !canApply || alignmentBusy;
     alignEl('[data-size-label] output').value = alignmentSize.value + ' %';
     alignmentPreview.textContent = showingAlignment ? 'Punkte bearbeiten' : 'Vorschau';
-    alignEl('[data-image-label]').textContent = showingAlignment ? 'Ausgerichtetes Oilist-Bild' : 'Oilist';
+    const imageName = aligningLight ? 'Originalfoto' : 'Oilist-Bild';
+    alignEl('[data-target-label]').textContent = aligningLight ? 'Bearbeitetes Bild' : 'Vorlage';
+    alignEl('[data-pick]').hidden = aligningLight;
+    alignmentSave.textContent = aligningLight ? 'Für Glanzlichter und Schatten verwenden' : 'Als Ebene übernehmen';
+    alignmentCanvases[0].setAttribute('aria-label', aligningLight ? 'Bearbeitetes Bild für drei Passpunkte' : 'Vorlage für drei Passpunkte');
+    alignmentCanvases[1].setAttribute('aria-label', imageName + ' für drei Passpunkte und Vorschau');
+    alignEl('[data-image-label]').textContent = showingAlignment ? imageName + ' · ausgerichtet' : imageName;
     const reference = alignmentSource;
     const images = [reference, showingAlignment ? reference : oilist];
     alignmentCanvases.forEach((canvas, index) => {
@@ -385,7 +392,7 @@
       canvas.height = Math.max(1, Math.round(current.height * scale));
       const ctx = canvas.getContext('2d');
       if (index && showingAlignment) {
-        drawAlignment(canvas, matrix);
+        drawAlignment(canvas, oilist, matrix);
         ctx.globalAlpha = Number(alignmentOpacity.value) / 100;
         ctx.drawImage(reference, 0, 0, canvas.width, canvas.height);
         ctx.globalAlpha = 1;
@@ -409,9 +416,9 @@
       });
     });
     alignmentStatus.textContent = !oilist ? 'Wähle das Oilist-Bild aus.'
-      : canApply ? (taps.length ? 'Drei Punktpaare gesetzt.' : showingAlignment ? alignmentSummary() : 'Tippe in beiden Bildern dieselben drei Punkte in gleicher Reihenfolge an.')
+      : canApply ? (taps.length ? 'Drei Punktpaare gesetzt.' : showingAlignment ? alignmentSummary(alignmentSource, oilist, automaticAlignment) : 'Tippe in beiden Bildern dieselben drei Punkte in gleicher Reihenfolge an.')
       : taps.length === 6 ? 'Wähle drei weiter auseinanderliegende Punkte in derselben Reihenfolge.'
-      : `Punkte gesetzt · Vorlage ${points[0].length}/3 · Oilist ${points[1].length}/3`;
+      : `Punkte gesetzt · Vorlage ${points[0].length}/3 · ${imageName} ${points[1].length}/3`;
   }
 
   for (const [index, canvas] of alignmentCanvases.entries()) {
@@ -473,6 +480,7 @@
   alignment.addEventListener('close', () => {
     alignmentJob++;
     alignmentSource = oilist = automaticAlignment = null;
+    aligningLight = false;
     showingAlignment = false;
     points.forEach(list => { list.length = 0; });
     taps.length = 0;
@@ -487,10 +495,16 @@
     alignmentJob++;
     alignmentStatus.textContent = 'Ebene wird übernommen …';
     try {
+      if (aligningLight) {
+        useLightReference(oilist, matrix);
+        lightMatchStatus.textContent = 'Originalfoto manuell ausgerichtet.';
+        alignment.close();
+        return;
+      }
       const result = document.createElement('canvas');
       result.width = alignmentSource.width;
       result.height = alignmentSource.height;
-      drawAlignment(result, matrix);
+      drawAlignment(result, oilist, matrix);
       await bridge.addAlignedLayer(result);
       alignment.close();
       dialog.close();
@@ -512,8 +526,10 @@
       <button type="button" class="secondary" data-file>Originalfoto wählen</button>
       <input type="file" accept="image/*" hidden>
     </div>
-    <small data-light-hint>Öffne das passende Original mit demselben Bildausschnitt.</small>
+    <small data-light-match role="status"></small>
+    <small data-light-hint>Wähle das Originalfoto als Quelle für Licht und Schatten.</small>
     <div data-light-options hidden>
+      <button type="button" class="secondary" data-align-light>Originalausrichtung prüfen</button>
       <div class="photo-adjust-actions">
         <button type="button" class="secondary" data-bright aria-pressed="true">Glanzlichter</button>
         <button type="button" class="secondary" data-dark aria-pressed="false">Schatten</button>
@@ -529,6 +545,8 @@
   fields.prepend(lights);
   const lightEl = selector => lights.querySelector(selector);
   const lightHint = lightEl('[data-light-hint]');
+  const lightMatchStatus = lightEl('[data-light-match]');
+  let lightOriginal, lightMatch;
   const lightOptions = lightEl('[data-light-options]');
   const lightFile = lightEl('input[type=file]');
   const lightStrength = lightEl('[data-light-strength]');
@@ -589,13 +607,12 @@
     if (guiding) showGuide(false);
   });
 
-  function referenceMap(image) {
+  function referenceMap(image, matrix) {
     const { width, height } = preview;
     lightMap.width = region.width = overlay.width = width;
     lightMap.height = region.height = overlay.height = height;
     const ctx = lightMap.getContext('2d', { willReadFrequently: true });
-    ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(image, 0, 0, width, height);
+    drawAlignment(lightMap, image, matrix);
     const raw = ctx.getImageData(0, 0, width, height).data;
     const stride = width + 1;
     const sum = new Float64Array(stride * (height + 1));
@@ -655,11 +672,18 @@
 
   function loadReference(image) {
     if (!image?.width) return;
-    if (Math.abs(Math.log((image.width / image.height) / (preview.width / preview.height))) > 0.025) {
-      lightHint.textContent = 'Der Bildausschnitt hat andere Proportionen. Bitte ein Original mit demselben Ausschnitt wählen.';
-      return;
+    const match = findAlignment(alignmentContours(source), alignmentContours(image));
+    useLightReference(image, match.matrix);
+    lightOriginal = image;
+    lightMatch = match;
+    lightMatchStatus.textContent = alignmentSummary(source, image, match);
+  }
+
+  function useLightReference(image, matrix) {
+    referenceLight = referenceMap(image, matrix);
+    if (aligningLight) {
+      lightMatch = { matrix, corrected: true, reliable: true };
     }
-    referenceLight = referenceMap(image);
     strokes = [];
     stroke = null;
     lightOptions.hidden = false;
@@ -674,6 +698,17 @@
     viewport.style.cursor = active ? 'crosshair' : '';
   }
 
+  lightEl('[data-align-light]').addEventListener('click', () => {
+    if (!lightOriginal || busy) return;
+    aligningLight = true;
+    alignmentSource = source;
+    oilist = lightOriginal;
+    automaticAlignment = lightMatch;
+    alignmentSize.value = 100;
+    showingAlignment = true;
+    renderAlignment();
+    alignment.showModal();
+  });
   lightEl('[data-original]').addEventListener('click', () => {
     loadLightJob++;
     loadReference(bridge.originalImage());
@@ -1013,7 +1048,8 @@
     pointers.clear();
     source = base = null;
     loadLightJob++;
-    referenceLight = null;
+    referenceLight = lightOriginal = lightMatch = null;
+    lightMatchStatus.textContent = '';
     mode = 0;
     guiding = false;
     strokes = [];
@@ -1027,7 +1063,7 @@
     strengths[1] = 40;
     lightStrength.value = strengths[mode];
     lightSize.value = 10;
-    lightHint.textContent = 'Öffne das passende Original mit demselben Bildausschnitt.';
+    lightHint.textContent = 'Wähle das Originalfoto als Quelle für Licht und Schatten.';
     setPainting(false);
     for (const canvas of [region, lightMap, overlay, guideCanvas]) canvas.width = canvas.height = 1;
     drag = null;

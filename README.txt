@@ -1,3 +1,13 @@
+AtelierAI iPad 7.74 – Original für Glanzlichter ausrichten
+
+Das bearbeitete Bild öffnen. Unter Bild anpassen → Fotoregler →
+Glanzlichter und Schatten vom Original übernehmen das Originalfoto wählen.
+Atelier richtet das Foto intern am bearbeiteten Bild aus und sucht auf dem
+ausgerichteten Original nach Glanzlichtern und Schatten. Unter
+„Originalausrichtung prüfen“ lässt sich die Überlagerung kontrollieren
+und bei Bedarf über drei Passpunkte oder die Motivgröße korrigieren.
+Anschließend gewünschte Fundstellen markieren und als Ebenen übernehmen.
+
 AtelierAI iPad 7.73 – Automatischer Proportionsabgleich
 
 Original öffnen, dann Bild anpassen → Fotoregler → Proportionen angleichen.
