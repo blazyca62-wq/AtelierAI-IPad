@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.74"></script>
-  <script src="./atelier-geometry.js?v=7.74"></script>
-  <script src="./atelier-projection.js?v=7.74"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.74">
-  <title>AtelierAI iPad 7.74</title>
+  <script src="./atelier-color-eraser.js?v=7.75"></script>
+  <script src="./atelier-geometry.js?v=7.75"></script>
+  <script src="./atelier-projection.js?v=7.75"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.75">
+  <title>AtelierAI iPad 7.75</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.74"></script>
-<script src="./atelier-paper-paint.js?v=7.74" defer></script>
+<script defer src="./atelier-dice.js?v=7.75"></script>
+<script src="./atelier-paper-paint.js?v=7.75" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.74</div>
+    <div class="title">AtelierAI 7.75</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -12071,7 +12071,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         ['glazePanel','Lasuren fürs Gemälde planen']
       ], actions:['mainPaletteLabel']},
       {name:'Bild anpassen', actions:[
-        'photoAdjustOpen','gradientEditOpen','colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
+        'photoAdjustOpen','matchSizeOpen','gradientEditOpen','colorEditOpen','colorTransferOpen','artOpenBtn','colorEraserOpen','geometryOpen','bgReplaceOpen'
       ]},
       {name:'Export & Hilfe', actions:[
         'mainExportBtn','savePngBtn','saveJpegBtn','saveCurrentViewBtn',
@@ -12584,16 +12584,89 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   fileInput.addEventListener('change',e=>{
     const file=e.target.files&&e.target.files[0];if(!file)return;
-    studioRun(async()=>{
+    importMainPhoto(file);
+  });
+  function importMainPhoto(file,carryLayers=true){
+    return studioRun(async()=>{
       if(loaded)await studioPersist();
       // A new source photo must not discard the composition being assembled.
       const composition=studioProject?.areas[studioProject.active]?.background;
       await new Promise((resolve,reject)=>loadPhoto(file,false,error=>error?reject(error):resolve()));
       studioProject=null;studioManaged=true;studioEnsure();
-      if(composition?.version===2&&composition.mode==='pngLayers')studioProject.areas[studioProject.active].background=composition;
+      if(carryLayers&&composition?.version===2&&composition.mode==='pngLayers')studioProject.areas[studioProject.active].background=composition;
       studioProject.name=file.name.replace(/\.[^.]+$/,'').slice(0,80)||'Mein Bild';studioRender();await studioPersist();studioRender();
     });
-  });
+  }
+
+  function setupReferenceSize(){
+    const get=id=>document.getElementById(id);
+    const dialog=get('sizeDialog'), preview=get('sizePreview'), info=get('sizeInfo');
+    const picker=get('sizeFile'), apply=get('sizeApply'), save=get('sizeSave');
+    let revision=0, result=null;
+    function reset(){
+      revision++;
+      if(result)URL.revokeObjectURL(save.href);
+      result=null;
+      save.removeAttribute('href');
+      save.hidden=true;
+      apply.disabled=true;
+      preview.width=preview.height=1;
+    }
+    get('matchSizeOpen').onclick=()=>{
+      if(!loaded)return alert('Bitte zuerst das Bild öffnen, das du anpassen möchtest.');
+      reset();
+      info.textContent='Aktuell '+sourceCanvas.width+' × '+sourceCanvas.height+' px';
+      dialog.showModal();
+    };
+    get('sizeClose').onclick=()=>dialog.close();
+    dialog.addEventListener('close',reset);
+    get('sizePick').onclick=()=>picker.click();
+    picker.onchange=async()=>{
+      const file=picker.files[0];
+      picker.value='';
+      if(!file)return;
+      reset();
+      const request=revision;
+      info.textContent='Maße werden gelesen …';
+      const url=URL.createObjectURL(file);
+      try{
+        const reference=new Image();
+        reference.src=url;
+        await reference.decode();
+        if(request!==revision)return;
+        const w=reference.naturalWidth,h=reference.naturalHeight;
+        if(!w||!h||w*h>16777216)throw Error('Bitte eine Referenz mit maximal 16 Megapixeln wählen.');
+        const source=window.__atelierArtBridge.layerMainCanvas();
+        preview.width=w;
+        preview.height=h;
+        const ctx=preview.getContext('2d');
+        ctx.imageSmoothingQuality='high';
+        ctx.drawImage(source,0,0,w,h);
+        const blob=await new Promise(resolve=>preview.toBlob(resolve,'image/png'));
+        if(request!==revision)return;
+        if(!blob)throw Error('PNG konnte nicht erstellt werden. Bitte eine kleinere Referenz wählen.');
+        result=new File([blob],'Atelier_'+w+'x'+h+'.png',{type:'image/png'});
+        save.href=URL.createObjectURL(result);
+        save.download=result.name;
+        save.hidden=false;
+        apply.disabled=false;
+        info.textContent=source.width+' × '+source.height+' → '+w+' × '+h+' px';
+        if(Math.max(w,h)>3072)info.textContent+=' · PNG in voller Größe. Im Atelier wird die lange Seite auf 3072 px begrenzt.';
+      }catch(error){
+        if(request===revision){
+          reset();
+          info.textContent=error.name==='EncodingError'?'Bild nicht lesbar. Bitte eine andere Datei wählen.':error.message;
+        }
+      }finally{URL.revokeObjectURL(url);}
+    };
+    apply.onclick=()=>{
+      if(!result)return;
+      if(studioBusy){info.textContent='Bitte kurz warten und erneut übernehmen.';return;}
+      importMainPhoto(result,false);
+      dialog.close();
+    };
+  }
+  document.addEventListener('DOMContentLoaded',setupReferenceSize,{once:true});
 
   fitBtn.addEventListener('click',fitImage);
   function resetPhotoFilters(){
@@ -16020,7 +16093,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.74</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.75</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20456,7 +20529,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.74':'Hintergrund ersetzen · AtelierAI 7.74');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.75':'Hintergrund ersetzen · AtelierAI 7.75');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -24288,6 +24361,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Zwischenfarben und Übergänge finden", "Farben & Mischen → Farbreise", "Farbweg Grundfarbe Zielfarbe Verlauf mischen", ["Tippe nacheinander Grundfarbe und Zielfarbe im Bild an. Mit dem Regler prüfst du Zwischenfarben. Die Mischvorschläge verwenden die aktive Tubenpalette. Für eine Farbänderung im Bild entlang einer gezeichneten Linie verwende den Linienverlauf."]],
       ["Lasuren für ein vorhandenes Gemälde planen", "Farben & Mischen → Lasuren fürs Gemälde planen", "Öl Aquarell Acryl Lasurenvergleich Messpunkte Probeauftrag", ["Lade das Originalfoto als Ziel und ein Foto deines Gemäldes als aktuellen Stand. Richte das Gemälde aus und prüfe die Zuordnung an markanten Stellen. Tippe im Gemälde auf einen oder mehrere Messpunkte und stelle Messradius und maximale Lasurstärke ein. Berechne die Lasur für den aktiven Punkt oder für alle Punkte.", "Atelier vergleicht Folgen aus bis zu drei Lasuren. Prüfe Transparenz und Stärke durch einen Probeauftrag auf deinem Malgrund. Für eine digitale Lasur über einer Ebene verwende „Farbige Lasuren“ im Kreativstudio."]],
       ["Eigene Farben anmischen", "Farbwähler in den Modulen", "RGB Farbfeld Pinselfarbe Hintergrund Lichtfarbe Markierungsfarbe Farbmischkreis", ["Tippe auf das Farbfeld für die RGB-Auswahl. Tippe auf „Mischen“ daneben, um Farben aus deiner Malpalette zu dosieren. Mit „Mischfarbe übernehmen“ gelangt das Ergebnis in dasselbe Farbfeld."]],
+      ["Bildmaße vom Referenzbild übernehmen", "Bild anpassen → Bildmaße vom Referenzbild übernehmen", "Breite Höhe stauchen strecken Format Proportionen", ["Öffne zuerst das zu ändernde Bild. Wähle dann eine Vorlage für Breite und Höhe. Speichere die Vorschau als PNG oder öffne sie als neues Bild."]],
       ["Foto mit Licht-, Farb- und Detailreglern anpassen", "Bild anpassen → Fotoregler", "Kontrast Belichtung Sättigung Wärme Glanzlichter Schatten Schwarzpunkt Vignette", ["Ziehe die Regler, um die Wirkung im Bild zu sehen. Zoome mit zwei Fingern und verschiebe den Ausschnitt mit einem Finger. „Einpassen“ zeigt wieder das ganze Bild. „Vorher zeigen“ vergleicht mit dem aktuellen Bildstand vor dem Öffnen der Fotoregler. „Automatisch verbessern“ stellt Startwerte ein, die du weiter ändern kannst. „Übernehmen“ macht das Ergebnis zur Arbeitsvorlage."]],
       ["Referenzfarben auf ein Bild übertragen", "Bild anpassen → Farbübertragung", "128 Farben Palette Referenzfoto Pastell", ["Öffne das Ausgangsfoto und wähle in „Farbübertragung“ das Referenzbild. Atelier ordnet 128 Farbpaare zu. Mit „Lichtstimmung der Vorlage übernehmen“ passt du auch die Verteilung der Tonwerte an. „Farben würfeln“ erzeugt neue Varianten. Mit „Zur automatischen Farbe“ setzt du die gewürfelte Variante zurück. Regle Stärke, Sättigung und Pastellwirkung. Mit dem Würfel kannst du die Vorlagenfarben neu verteilen oder nur eine ausgewählte Farbgruppe würfeln. „Vorheriger Wurf“ holt das letzte Ergebnis zurück. „Nur Farbgrenzen glätten“ mildert bei Bedarf harte Übergänge. Öffne „Farben manuell ändern“ und wähle 8, 16 oder 32 Farbgruppen. Tippe auf eine Gruppe, um ihre Flächen im Bild hervorzuheben. Mit „Mischen“ änderst du die Gruppe und kannst sie später auf die automatische Farbe zurücksetzen."]],
       ["Eine Farbe gezielt austauschen", "Bild anpassen → Farben gezielt bearbeiten → Farbtausch", "Lasso Pipette Leitfarbe Zielfarbe ersetzen umfärben mischen Farbton Sättigung", ["Tippe auf „Farbe antippen“ und wähle sie im Bild. Wähle die Zielfarbe im Farbfeld oder nimm sie aus dem Bild auf. Tippe auf „Farbtausch in der Vorschau zeigen“. Für einen einzelnen Bereich zeichnest du zuerst ein Lasso direkt bei „Auswahl im Bild“. „Farbtausch einstellen“ bietet Stärke und Lasur. Unter „Helligkeit, Wärme und Sättigung“ kannst du die aktuelle Farbauswahl weiter bearbeiten."]],
@@ -24550,6 +24624,20 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
   #photoAdjustDialog .photo-adjust-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); }
 }
 </style>
+<button type="button" class="secondary" id="matchSizeOpen">Bildmaße vom Referenzbild übernehmen</button>
+<dialog id="sizeDialog" style="width:min(92vw,520px);box-sizing:border-box;max-height:90dvh;overflow:auto;border:0;border-radius:16px;padding:18px;background:#fff;color:#18352e">
+  <strong>Bildmaße vom Referenzbild übernehmen</strong>
+  <p>Wähle das Bild mit den gewünschten Maßen. Atelier streckt oder staucht dein geöffnetes Bild ohne Beschnitt.</p>
+  <button id="sizePick" type="button">Referenzbild wählen</button>
+  <input id="sizeFile" type="file" accept="image/*" hidden>
+  <p id="sizeInfo" role="status"></p>
+  <canvas id="sizePreview" style="position:static;pointer-events:none;object-fit:contain;display:block;max-width:100%;max-height:40dvh;margin:0 auto 12px;width:auto;height:auto"></canvas>
+  <div style="display:flex;flex-wrap:wrap;gap:8px">
+    <button id="sizeApply" type="button">Als neues Bild öffnen</button>
+    <a id="sizeSave" style="padding:10px;color:#205b46;text-decoration:underline" download>PNG speichern</a>
+    <button id="sizeClose" type="button" class="secondary">Schließen</button>
+  </div>
+</dialog>
 <button id="photoAdjustOpen" type="button" class="secondary">Fotoregler</button>
 <dialog id="photoAdjustDialog" aria-labelledby="photoAdjustTitle">
   <div class="photo-adjust-actions">
@@ -24569,6 +24657,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.74"></script>
+<script src="./atelier-adjust.js?v=7.75"></script>
 </body>
 </html>
