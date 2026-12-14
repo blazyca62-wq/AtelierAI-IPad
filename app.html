@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.75"></script>
-  <script src="./atelier-geometry.js?v=7.75"></script>
-  <script src="./atelier-projection.js?v=7.75"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.75">
-  <title>AtelierAI iPad 7.75</title>
+  <script src="./atelier-color-eraser.js?v=7.76"></script>
+  <script src="./atelier-geometry.js?v=7.76"></script>
+  <script src="./atelier-projection.js?v=7.76"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.76">
+  <title>AtelierAI iPad 7.76</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.75"></script>
-<script src="./atelier-paper-paint.js?v=7.75" defer></script>
+<script defer src="./atelier-dice.js?v=7.76"></script>
+<script src="./atelier-paper-paint.js?v=7.76" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.75</div>
+    <div class="title">AtelierAI 7.76</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -12605,12 +12605,68 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let revision=0, result=null;
     function reset(){
       revision++;
-      if(result)URL.revokeObjectURL(save.href);
+      if(save.hasAttribute('href'))URL.revokeObjectURL(save.href);
       result=null;
       save.removeAttribute('href');
       save.hidden=true;
       apply.disabled=true;
       preview.width=preview.height=1;
+    }
+
+    // Write one PNG stream in strips so even a 48 MP export fits the iPad canvas limit.
+    function pngChunk(type,data){
+      const bytes=new Uint8Array(data.length+12);
+      const view=new DataView(bytes.buffer);
+      view.setUint32(0,data.length);
+      bytes.set(new TextEncoder().encode(type),4);
+      bytes.set(data,8);
+      let crc=0xffffffff;
+      for(let i=4;i<bytes.length-4;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];
+      view.setUint32(bytes.length-4,~crc);
+      return bytes;
+    }
+    const crcTable=Uint32Array.from({length:256},(_,value)=>{
+      for(let bit=0;bit<8;bit++)value=(value>>>1)^((value&1)?0xedb88320:0);
+      return value;
+    });
+    async function fullSizePng(source,w,h,request){
+      const header=new Uint8Array(13);
+      const fields=new DataView(header.buffer);
+      fields.setUint32(0,w);
+      fields.setUint32(4,h);
+      header.set([8,6],8);
+      const parts=[new Uint8Array([137,80,78,71,13,10,26,10]),pngChunk('IHDR',header)];
+      const strip=document.createElement('canvas');
+      strip.width=w;
+      strip.height=Math.min(h,Math.max(1,Math.floor(524288/w)));
+      const ctx=strip.getContext('2d',{willReadFrequently:true});
+      ctx.imageSmoothingQuality='high';
+      let y=0;
+      const rows=new ReadableStream({
+        pull(controller){
+          if(request!==revision){controller.close();return;}
+          const count=Math.min(strip.height,h-y);
+          ctx.clearRect(0,0,w,count);
+          ctx.drawImage(source,0,-y,w,h);
+          const pixels=ctx.getImageData(0,0,w,count).data;
+          const stride=w*4;
+          // Each scanline starts with a zero (PNG filter None).
+          const block=new Uint8Array((stride+1)*count);
+          for(let row=0;row<count;row++){
+            block.set(pixels.subarray(row*stride,(row+1)*stride),row*(stride+1)+1);
+          }
+          controller.enqueue(block);
+          y+=count;
+          if(y===h)controller.close();
+        }
+      });
+      try{
+        await rows.pipeThrough(new CompressionStream('deflate')).pipeTo(new WritableStream({
+          write(data){parts.push(pngChunk('IDAT',data));}
+        }));
+        parts.push(pngChunk('IEND',new Uint8Array()));
+        return new Blob(parts,{type:'image/png'});
+      }finally{strip.width=strip.height=1;}
     }
     get('matchSizeOpen').onclick=()=>{
       if(!loaded)return alert('Bitte zuerst das Bild öffnen, das du anpassen möchtest.');
@@ -12631,27 +12687,45 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const url=URL.createObjectURL(file);
       try{
         const reference=new Image();
-        reference.src=url;
-        await reference.decode();
+        await new Promise((resolve,reject)=>{
+          reference.onload=resolve;
+          reference.onerror=()=>reject(Error('Referenzbild konnte nicht gelesen werden.'));
+          reference.src=url;
+        });
         if(request!==revision)return;
         const w=reference.naturalWidth,h=reference.naturalHeight;
-        if(!w||!h||w*h>16777216)throw Error('Bitte eine Referenz mit maximal 16 Megapixeln wählen.');
+        reference.removeAttribute('src');
+        if(!w||!h)throw Error('Bildmaße konnten nicht gelesen werden.');
         const source=window.__atelierArtBridge.layerMainCanvas();
-        preview.width=w;
-        preview.height=h;
+        const scale=Math.min(1,3072/Math.max(w,h));
+        preview.width=Math.max(1,Math.round(w*scale));
+        preview.height=Math.max(1,Math.round(h*scale));
         const ctx=preview.getContext('2d');
         ctx.imageSmoothingQuality='high';
-        ctx.drawImage(source,0,0,w,h);
+        ctx.drawImage(source,0,0,preview.width,preview.height);
         const blob=await new Promise(resolve=>preview.toBlob(resolve,'image/png'));
         if(request!==revision)return;
-        if(!blob)throw Error('PNG konnte nicht erstellt werden. Bitte eine kleinere Referenz wählen.');
-        result=new File([blob],'Atelier_'+w+'x'+h+'.png',{type:'image/png'});
-        save.href=URL.createObjectURL(result);
-        save.download=result.name;
-        save.hidden=false;
+        if(!blob)throw Error('Vorschau konnte nicht erstellt werden.');
+        result=new File([blob],'Atelier_'+preview.width+'x'+preview.height+'.png',{type:'image/png'});
         apply.disabled=false;
-        info.textContent=source.width+' × '+source.height+' → '+w+' × '+h+' px';
-        if(Math.max(w,h)>3072)info.textContent+=' · PNG in voller Größe. Im Atelier wird die lange Seite auf 3072 px begrenzt.';
+        const sizes='Atelier: '+preview.width+' × '+preview.height+' px · Referenz: '+w+' × '+h+' px';
+        let exported=blob;
+        if(scale<1){
+          info.textContent=sizes+' · PNG in voller Größe wird erstellt …';
+          try{
+            exported=await fullSizePng(source,w,h,request);
+          }catch(error){
+            if(request!==revision)return;
+            exported=blob;
+          }
+        }
+        if(request!==revision)return;
+        const fallback=scale<1&&exported===blob;
+        save.href=URL.createObjectURL(exported);
+        save.download=fallback?result.name:'Atelier_'+w+'x'+h+'.png';
+        save.textContent=fallback?'Vorschau speichern':'PNG speichern';
+        save.hidden=false;
+        info.textContent=sizes+(fallback?' · Volle PNG-Größe auf diesem Gerät nicht verfügbar.':' · PNG in Referenzgröße bereit.');
       }catch(error){
         if(request===revision){
           reset();
@@ -16093,7 +16167,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.75</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.76</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -20529,7 +20603,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.75':'Hintergrund ersetzen · AtelierAI 7.75');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.76':'Hintergrund ersetzen · AtelierAI 7.76');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -24657,6 +24731,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.75"></script>
+<script src="./atelier-adjust.js?v=7.76"></script>
 </body>
 </html>
