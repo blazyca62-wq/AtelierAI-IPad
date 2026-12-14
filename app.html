@@ -13,11 +13,11 @@
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.76"></script>
-  <script src="./atelier-geometry.js?v=7.76"></script>
-  <script src="./atelier-projection.js?v=7.76"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.76">
-  <title>AtelierAI iPad 7.76</title>
+  <script src="./atelier-color-eraser.js?v=7.77"></script>
+  <script src="./atelier-geometry.js?v=7.77"></script>
+  <script src="./atelier-projection.js?v=7.77"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.77">
+  <title>AtelierAI iPad 7.77</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,8 +490,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.76"></script>
-<script src="./atelier-paper-paint.js?v=7.76" defer></script>
+<script defer src="./atelier-dice.js?v=7.77"></script>
+<script src="./atelier-paper-paint.js?v=7.77" defer></script>
 </head>
 <body>
 <script>
@@ -1319,7 +1319,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.76</div>
+    <div class="title">AtelierAI 7.77</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16167,7 +16167,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.76</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.77</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16187,7 +16187,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <label class="bg-layer-visibility"><input id="bgBaseVisible" type="checkbox" aria-label="Ebenensichtbarkeit: Hintergrund" checked></label>
             <button id="bgLayerBaseSelect" class="secondary bg-layer-name" type="button" data-study-index="-1" aria-pressed="true" aria-describedby="bgLayerFileName">Hintergrund</button>
           </div>
-          <p id="bgLayerFileName" hidden></p><ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol></div><div class="bg-ui-quick"><div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Bis zur Ebene</button><button id="bgShowAll" class="secondary" type="button">Alle anzeigen</button></div></div><details class="bg-ui-group"><summary>Ansicht &amp; Auswahl</summary><p class="atelier-tool-hint">Blende Ebenen zum Vergleichen aus oder sieh dir eine Ebene einzeln an.</p><div class="bg-ui-inner"><button id="bgTrimTransparentFrame" type="button" class="secondary">Transparente Ränder zuschneiden</button><label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
+          <p id="bgLayerFileName" hidden></p><ol id="bgLayerList" aria-label="PNG-Ebenen von hinten nach vorne"></ol></div><div class="bg-ui-quick"><div class="bg-choice"><button id="bgHideFront" class="secondary" type="button">Bis zur Ebene</button><button id="bgShowAll" class="secondary" type="button">Alle anzeigen</button></div></div><details class="bg-ui-group"><summary>Transparenz der Ebene übertragen</summary><div class="bg-ui-inner">
+          <p class="atelier-tool-hint">Wähle die freigestellte PNG-Ebene und öffne das dazu passende bearbeitete Bild. Atelier passt es an die Maße der PNG-Ebene an und überträgt ihre Transparenz.</p>
+          <div class="bg-choice"><button id="bgOilistOpen" class="secondary" type="button" disabled>Bearbeitetes Bild öffnen</button><button id="bgLayerSaveSelected" class="secondary" type="button" disabled>Gewählte Ebene als PNG</button></div>
+          <input id="bgOilistFile" type="file" accept="image/*" hidden>
+        </div></details><details class="bg-ui-group"><summary>Ansicht &amp; Auswahl</summary><p class="atelier-tool-hint">Blende Ebenen zum Vergleichen aus oder sieh dir eine Ebene einzeln an.</p><div class="bg-ui-inner"><button id="bgTrimTransparentFrame" type="button" class="secondary">Transparente Ränder zuschneiden</button><label id="bgPaintSequenceRow" hidden>Malreihenfolge <input id="bgPaintSequence" type="checkbox"></label>
           <p id="bgPaintSequenceHelp" hidden>Tippe eine Ebene an. Sichtbare Ebenen bis dorthin werden angezeigt.</p>
           <label id="bgSoloLayerRow" hidden>Nur diese Ebene <input id="bgSoloLayer" type="checkbox"></label>
           <p id="bgSoloLayerHelp" hidden>Tippe auf den Namen einer Ebene, um sie einzeln zu sehen. Deine Häkchen bleiben gespeichert.</p><label id="bgHiddenBaseFillRow" hidden>Untergrund ohne Bild <select id="bgHiddenBaseFill">
@@ -20603,7 +20607,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.76':'Hintergrund ersetzen · AtelierAI 7.76');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.77':'Hintergrund ersetzen · AtelierAI 7.77');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -20623,6 +20627,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgDesign').hidden=$('bgDesignBackdrop').hidden=pngMode;
     $('bgSave').textContent=!pngMode&&kind.value==='transparent'?'Motiv als transparentes PNG speichern':'PNG speichern';
     $('bgLayerAdd').disabled=$('bgLayerFit').disabled=busy||!pngBase;
+    const alphaLayer=selectedStudyLayer();
+    $('bgOilistOpen').disabled=$('bgLayerSaveSelected').disabled=busy||!pngMode||!alphaLayer||!!alphaLayer.toneEmptyBase;
     if(pngMode){
       $('bgApply').disabled=$('bgSave').disabled=busy||!pngBase;
       return;
@@ -21922,6 +21928,72 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgLayerAdd').addEventListener('click',()=>{
     pendingLayerImport={kind:'add',anchor:selectedStudyLayer(),where:$('bgLayerInsertWhere').value};layerInput.click();
   });
+  function checkOilistMask(ctx,w,h){
+    let visible=false,transparent=false;
+    const rows=Math.max(1,Math.floor(260000/w));
+    for(let y=0;y<h;y+=rows){
+      const pixels=ctx.getImageData(0,y,w,Math.min(rows,h-y)).data;
+      for(let i=3;i<pixels.length;i+=4){
+        visible ||= pixels[i]>0;
+        transparent ||= pixels[i]<255;
+        if(visible&&transparent)return;
+      }
+    }
+    throw Error(visible?'Bitte die freigestellte PNG-Ebene mit transparentem Hintergrund auswählen.':'Die gewählte Ebene ist vollständig transparent.');
+  }
+
+  $('bgOilistOpen').addEventListener('click',()=>$('bgOilistFile').click());
+  $('bgOilistFile').addEventListener('change',async event=>{
+    const input=event.currentTarget,file=input.files?.[0],source=selectedStudyLayer();
+    input.value='';
+    if(!file||!pngMode||!source||source.toneEmptyBase||busy||moduleWorkspace)return;
+    const index=studyIndex,{width,height}=source.image;
+    const url=URL.createObjectURL(file);
+    busy=true;ui();say('Transparenz wird auf das bearbeitete Bild übertragen …');
+    try{
+      const oilist=await bridge.decodeImage(url);
+      if(!pngMode||(index<0?pngBase:pngLayers[index])!==source)return;
+      const mask=canvas(width,height),maskContext=mask.getContext('2d',{willReadFrequently:true});
+      drawStudyLayer(maskContext,source,0,0,width,height);
+      checkOilistMask(maskContext,width,height);
+      const image=canvas(width,height),ctx=image.getContext('2d');
+      ctx.imageSmoothingQuality='high';
+      ctx.drawImage(oilist,0,0,width,height);
+      ctx.globalCompositeOperation='destination-in';
+      ctx.imageSmoothingEnabled=false;
+      ctx.drawImage(mask,0,0);
+      ctx.globalCompositeOperation='source-over';
+      ctx.imageSmoothingEnabled=true;
+      mask.width=mask.height=1;
+      const transform=normalizeTransform(source.transform);
+      transform.scale*=pngFit(source,index)/pngFit(source,0);
+      const entry={name:file.name.replace(/\.[^.]+$/,'')+' · freigestellt',image,visible:true,study:normalizeStudy(),
+        position:normalizePosition(source.position),transform,harmony:normalizeHarmony()};
+      rememberPngScene();source.visible=false;
+      pngLayers.splice(index+1,0,entry);studyIndex=index+1;
+      paintSequence.checked=soloLayer.checked=false;studyCompare.checked=harmonyCompare.checked=false;
+      showPngRows();renderPngStack();
+      say('Bearbeitetes Bild als eigene transparente Ebene eingefügt. Die Vorlagenebene ist ausgeblendet.');
+    }catch(error){say('Transparenz konnte nicht übertragen werden. '+error.message);}
+    finally{URL.revokeObjectURL(url);busy=false;ui();}
+  });
+
+  $('bgLayerSaveSelected').addEventListener('click',async ()=>{
+    const entry=selectedStudyLayer();
+    if(!pngMode||!entry||entry.toneEmptyBase||busy||moduleWorkspace)return;
+    busy=true;ui();
+    try{
+      const {width,height}=entry.image;
+      const image=canvas(width,height);
+      drawStudyLayer(image.getContext('2d'),entry,0,0,width,height);
+      const url=URL.createObjectURL(await blobOf(image)),link=document.createElement('a');
+      link.href=url;link.download=entry.name.replace(/\.[^.]+$/,'')+'.png';link.click();
+      setTimeout(()=>URL.revokeObjectURL(url),4000);
+      say('Gewählte Ebene als PNG in ihren eigenen Bildmaßen gespeichert.');
+    }catch(error){say('PNG konnte nicht gespeichert werden. '+error.message);}
+    finally{busy=false;ui();}
+  });
+
   $('bgLayerReplace').addEventListener('click',()=>{
     if(studyIndex<0||busy)return;pendingLayerImport={kind:'replace',anchor:selectedStudyLayer()};layerInput.click();
   });
@@ -24731,6 +24803,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.76"></script>
+<script src="./atelier-adjust.js?v=7.77"></script>
 </body>
 </html>
