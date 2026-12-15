@@ -1,3 +1,10 @@
+AtelierAI iPad 7.85 – Sichtbare Glasdicke
+
+„Glasdicke“ steuert die Breite der Bruchflächen. Sie haben eine helle und
+eine schattige Seite, feine Reflexe und eine leichte Verschiebung des Bildes
+im Glas. Bei 0 % bleiben feine Risse. „Bruchkanten“ steuert die Sichtbarkeit
+des Kanteneffekts, „Scherben spreizen“ die Größe der offenen Lücken.
+
 AtelierAI iPad 7.84 – Sichtbarkeit der Bruchkanten
 
 Der Regler „Bruchkanten“ blendet Risse und Reflexe stufenlos ein.

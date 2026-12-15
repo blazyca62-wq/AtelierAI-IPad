@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.84"></script>
+  <script src="./atelier-art-effects.js?v=7.85"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.84"></script>
-  <script src="./atelier-geometry.js?v=7.84"></script>
-  <script src="./atelier-projection.js?v=7.84"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.84">
-  <title>AtelierAI iPad 7.84</title>
+  <script src="./atelier-color-eraser.js?v=7.85"></script>
+  <script src="./atelier-geometry.js?v=7.85"></script>
+  <script src="./atelier-projection.js?v=7.85"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.85">
+  <title>AtelierAI iPad 7.85</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.84"></script>
-<script src="./atelier-paper-paint.js?v=7.84" defer></script>
+<script defer src="./atelier-dice.js?v=7.85"></script>
+<script src="./atelier-paper-paint.js?v=7.85" defer></script>
 </head>
 <body>
 <script>
@@ -15530,10 +15530,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgVariantStudio .studio-purpose{font-size:12px;color:#52675f;border-left:3px solid #86a597;padding-left:7px}
 #bgVariantStudio [hidden]{display:none!important}
 #bgVariantStudio .bg-effect-panel-title{display:none}
-#bgSide #bgArtStrengthRow.glass-strength{display:grid;grid-template-columns:minmax(0,1fr) 5ch;align-items:center;gap:0 6px}
-#bgArtStrengthRow.glass-strength span{grid-column:1/-1}
-#bgArtStrengthRow.glass-strength input{width:100%;min-width:0;margin:0;height:44px;touch-action:pan-y}
-#bgArtStrengthRow.glass-strength output{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+#bgSide .glass-strength{display:grid;grid-template-columns:minmax(0,1fr) 5ch;align-items:center;gap:0 6px}
+#bgSide .glass-strength span{grid-column:1/-1}
+#bgSide .glass-strength input{width:100%;min-width:0;margin:0;height:44px;touch-action:pan-y}
+#bgSide .glass-strength output{white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
 #bgStudioSearch{width:100%;min-height:40px;box-sizing:border-box}
 #bgEditorBox{width:100%;height:100%}
 #bgEditorHead{flex-wrap:wrap;padding:6px 9px;gap:5px}
@@ -15641,6 +15641,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgArtStrengthRow"><span id="bgArtStrengthLabel">Stärke</span> <input id="bgArtStrength" type="range" min="0" max="100" value="75"> <output id="bgArtStrengthValue">75 %</output></label>
 <label id="bgArtDetailRow"><span id="bgArtDetailLabel">Rissdichte</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
 <div id="bgGlassControls" hidden>
+  <label id="bgGlassThicknessRow" class="glass-strength"><span>Glasdicke</span> <input id="bgGlassThickness" type="range" min="0" max="100" value="48"><output id="bgGlassThicknessValue">48 %</output></label>
   <label>Scherben spreizen <input id="bgGlassSpread" type="range" min="0" max="100" value="0"><output id="bgGlassSpreadValue">0 %</output></label>
   <div class="bg-choice">
     <button id="bgGlassMove" class="secondary" type="button" aria-pressed="false">Scherben verschieben</button>
@@ -18978,7 +18979,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const artStrength=$('bgArtStrength'),artDetail=$('bgArtDetail');
   const artPresets={
     glass:{strength:88,detail:43,label:'Rissdichte',point:{x:.5,y:.48},
-      hint:'„Bruchkanten“ regelt, wie deutlich Risse und Reflexe sichtbar sind. „Scherben spreizen“ öffnet die Lücken. Mit „Scherben verschieben“ ziehst du einzelne Stücke im Bild.'},
+      hint:'„Glasdicke“ macht die beleuchteten und schattigen Bruchflächen breiter. „Bruchkanten“ regelt ihre Sichtbarkeit. Mit „Scherben spreizen“ öffnest du die Lücken.'},
     vector:{strength:100,detail:35,label:'Konturstärke',
       hint:'Macht aus dem Bild ruhige Farbflächen mit klaren Konturen. Die Ebene lässt sich als Malvorlage verwenden.'},
     water:{strength:90,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
@@ -18993,7 +18994,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       hint:'Zerlegt das Bild in farbige Dreiecksflächen. Mit mehr Feinheit bleiben kleinere Details erkennbar.'}
   };
   let artDraft=null,artBase=null,artPoint=null,artMarks=[],artArmed=false,artComparing=false;
-  const glassSpread=$('bgGlassSpread'), glassMove=$('bgGlassMove');
+  const glassSpread=$('bgGlassSpread'), glassThickness=$('bgGlassThickness'), glassMove=$('bgGlassMove');
   let glassMoving=false, glassMoves={}, glassOrder=[], glassSelected=null, glassHitSource=null;
 
   function resetGlassMoves(){
@@ -19030,7 +19031,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {kind,strength:Number(artStrength.value)/100,detail:Number(artDetail.value)/100,
       point:artPoint||preset.point,local:!!artPoint,marks:artMarks,
       angle:Number($('bgArtAngle').value),colors:Number($('bgArtColors').value),
-      spread:Number(glassSpread.value)/100,moves:glassMoves,order:glassOrder};
+      spread:Number(glassSpread.value)/100,thickness:Number(glassThickness.value)/100,moves:glassMoves,order:glassOrder};
   }
   function artTarget(){
     if(artKind.value!=='fire'&&artScope.value==='layer')return selectedStudyLayer();
@@ -19098,6 +19099,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgArtColorsRow').hidden=kind!=='vector';
     $('bgGlassControls').hidden=kind!=='glass';
     $('bgGlassSpreadValue').textContent=glassSpread.value+' %';
+    $('bgGlassThicknessValue').textContent=glassThickness.value+' %';
     glassMove.setAttribute('aria-pressed',String(glassMoving));
     glassMove.classList.toggle('active',glassMoving);
     glassMove.textContent=glassMoving?'Scherben verschieben beenden':'Scherben verschieben';
@@ -19122,7 +19124,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function resetArtKind(){
     const preset=artPresets[artKind.value];
-    resetGlassMoves();glassMoving=false;glassSpread.value=0;
+    resetGlassMoves();glassMoving=false;glassSpread.value=0;glassThickness.value=48;
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
@@ -19158,7 +19160,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     refreshArt();
   }
   artKind.onchange=resetArtKind;
-  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread']){
+  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread','bgGlassThickness']){
     $(id).oninput=()=>{
       if(artKind.value==='glass'&&id==='bgArtDetail')resetGlassMoves();
       artComparing=false;refreshArt();
@@ -23740,6 +23742,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.84"></script>
+<script src="./atelier-adjust.js?v=7.85"></script>
 </body>
 </html>
