@@ -1,3 +1,11 @@
+AtelierAI iPad 7.90 – Wischrichtung und Tempo für Feuer, Rauch und Sand
+
+Beim Feuer den Flammenpinsel einschalten. Bei Rauch und Sand „Im Bild
+wischen“ wählen und an der Stelle beginnen, die sich auflösen soll.
+Der Strich gibt die Richtung vor. Je schneller du wischst, desto stärker
+wirkt der Effekt. Der Stärkeregler gibt weiterhin die Grundstärke vor.
+Antippen verwendet die normale Flammenrichtung oder die eingestellte Richtung.
+
 AtelierAI iPad 7.89 – Zufällige Rissmuster und Einschlagstelle
 
 Eine neue Einschlagstelle, eine bestätigte Änderung der Rissdichte oder

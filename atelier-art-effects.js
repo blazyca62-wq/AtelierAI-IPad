@@ -706,17 +706,29 @@ window.AtelierArtEffects = (() => {
     for(const p of marks){
       const x=p.x*fw,y=p.y*fh;
       if(emitters.some(b=>Math.hypot(x-b.x,y-b.y)<height*.16))continue;
-      emitters.push({x,y,h:height*mix(.65,1.36,rng()),phase:rng()*17,lean:mix(-.32,.42,rng())});
+      const angle=(p.swipe?.angle??-90)*Math.PI/180;
+      const speed=p.swipe?.speed;
+      const power=speed===undefined?1:mix(.43,1.62,speed);
+      emitters.push({x,y,h:height*mix(.65,1.36,rng())*power,phase:rng()*17,
+        lean:mix(-.32,.42,rng()),dx:Math.cos(angle),dy:Math.sin(angle),power});
     }
     const heat=new Float32Array(fw*fh);
     for(const p of emitters){
-      const radius=p.h*.64;
-      for(let y=Math.max(0,Math.floor(p.y-p.h*1.37));y<Math.min(fh,p.y+p.h*.07);y++){
-        const rise=(p.y-y)/p.h,t=clamp(rise);
-        const center=p.x+p.h*(p.lean*t+(noise(t*6.5,p.phase)-.5)*.49*t);
-        const width=p.h*mix(.31,.031,t**.73);
-        for(let x=Math.max(0,Math.floor(center-radius));x<Math.min(fw,center+radius);x++){
-          const side=(x-center)/p.h,absolute=Math.abs(x-center);
+      const endX=p.x+p.dx*p.h*1.35,endY=p.y+p.dy*p.h*1.35;
+      const radius=p.h*.62,sideX=-p.dy,sideY=p.dx;
+      const minX=Math.max(0,Math.floor(Math.min(p.x,endX)-radius));
+      const maxX=Math.min(fw,Math.ceil(Math.max(p.x,endX)+radius));
+      const minY=Math.max(0,Math.floor(Math.min(p.y,endY)-radius));
+      const maxY=Math.min(fh,Math.ceil(Math.max(p.y,endY)+radius));
+      for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){
+          const px=x-p.x,py=y-p.y;
+          const rise=(px*p.dx+py*p.dy)/p.h;
+          if(rise<-.07||rise>1.37)continue;
+          const t=clamp(rise);
+          const center=p.h*(p.lean*t+(noise(t*6.5,p.phase)-.5)*.49*t);
+          const offset=px*sideX+py*sideY-center;
+          const width=p.h*mix(.31,.031,t**.73);
+          const side=offset/p.h,absolute=Math.abs(offset);
           if(absolute>width+p.h*.23)continue;
           const curl=turbulence(side*16+p.phase,rise*14-side*7);
           const fold=noise(side*27+curl*4,rise*7+p.phase);
@@ -724,8 +736,7 @@ window.AtelierArtEffects = (() => {
           const ignition=smooth((rise+.053)/.095);
           const diminish=1-smooth((rise-.32)/mix(.56,1.03,curl));
           const density=clamp((envelope*mix(.43,1.45,curl)*ignition*diminish+(fold-.52)*.64-.10)*1.22);
-          heat[y*fw+x]=Math.max(heat[y*fw+x],density);
-        }
+          heat[y*fw+x]=Math.max(heat[y*fw+x],density*clamp(p.power,.32,1));
       }
     }
     const d=pixels.data;
@@ -740,14 +751,28 @@ window.AtelierArtEffects = (() => {
     fc.putImageData(pixels,0,0);
     for(const p of emitters){
       const x=p.x/k,y=p.y/k,r=p.h/k;
-      glow(ctx,x,y,r*.54,[[0,rgb(255,87,18,s.strength*.19)],[1,rgb(255,77,12,0)]]);
+      glow(ctx,x,y,r*.54,[[0,rgb(255,87,18,s.strength*.19*clamp(p.power,.35,1.3))],[1,rgb(255,77,12,0)]]);
     }
     ctx.drawImage(flames,0,0,w,h);
     for(const p of emitters)for(let i=0;i<8;i++){
-      const t=rng(),x=(p.x+p.h*((rng()-.5)*.82+p.lean*t))/k,y=(p.y-p.h*mix(.24,1.38,t))/k;
+      const t=rng(),across=p.h*((rng()-.5)*.82+p.lean*t),along=p.h*mix(.24,1.38,t);
+      const x=(p.x+p.dx*along-p.dy*across)/k,y=(p.y+p.dy*along+p.dx*across)/k;
       const r=Math.max(.48,p.h/k*mix(.002,.011,rng()));
-      glow(ctx,x,y,r*2.2,[[0,rgb(255,219,119,s.strength*mix(.27,.75,rng()))],[1,rgb(255,98,21,0)]]);
+      glow(ctx,x,y,r*2.2,[[0,rgb(255,219,119,s.strength*mix(.27,.75,rng())*clamp(p.power,.35,1.3))],[1,rgb(255,98,21,0)]]);
     }
+  }
+
+  function measureSwipe(samples){
+    if(samples.length<2)return null;
+    const start=samples[0],end=samples[samples.length-1];
+    let length=0;
+    for(let i=1;i<samples.length;i++){
+      length+=Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y);
+    }
+    const dx=end.x-start.x,dy=end.y-start.y;
+    if(Math.hypot(dx,dy)<12)return null;
+    const pixelsPerSecond=1000*length/Math.max(32,end.time-start.time);
+    return {angle:Math.atan2(dy,dx)*180/Math.PI,speed:clamp((pixelsPerSecond-85)/920)};
   }
 
   function draw(source, settings) {
@@ -758,8 +783,12 @@ window.AtelierArtEffects = (() => {
     else if (kind==='glass') glass(ctx,source,settings);
     else if (!strength) ctx.drawImage(source,0,0);
     else if (kind==='water') water(ctx,source,settings);
-    else if (kind==='sand') sand(ctx,source,settings,rng);
-    else if (kind==='smoke') smoke(ctx,source,settings,rng);
+    else if (kind==='sand'||kind==='smoke'){
+      const swipe=settings.swipe;
+      const motion=swipe?{...settings,angle:swipe.angle,
+        strength:clamp(settings.strength*mix(.32,1.22,swipe.speed))}:settings;
+      (kind==='sand'?sand:smoke)(ctx,source,motion,rng);
+    }
     else {
       if (kind==='vector') vector(ctx,source,settings);
       else lowPoly(ctx,source,settings,rng);
@@ -776,5 +805,5 @@ window.AtelierArtEffects = (() => {
     return result;
   }
 
-  return {draw,glassHit};
+  return {draw,glassHit,measureSwipe};
 })();
