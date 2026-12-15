@@ -179,16 +179,53 @@ window.AtelierArtEffects = (() => {
     return null;
   }
 
+  let glassEdgeCache=null;
+
   function glass(ctx,source,s) {
     const {width:w,height:h}=source, unit=Math.min(w,h);
     const shards=glassShards(w,h,s);
     const displaced=shards.some(shard=>shard.x||shard.y);
-    const facets=canvas(w,h),fc=facets.getContext('2d');
     const scale=Math.max(.44,unit/700);
-    const strength=s.strength;
     const origin={x:s.point.x*w,y:s.point.y*h};
     if(!displaced)ctx.drawImage(source,0,0);
 
+    for(const shard of shards){
+      const {x,y,left,top,width,height,points}=shard;
+      if(displaced){
+        ctx.save();
+        ctx.translate(x,y);
+        polygon(ctx,points);
+        ctx.clip();
+        ctx.drawImage(source,left,top,width,height,left,top,width,height);
+        ctx.restore();
+      }
+    }
+    ctx.save();
+    ctx.globalCompositeOperation='source-atop';
+    if(s.strength>0){
+      const key=JSON.stringify([w,h,s.point,s.detail,s.spread,s.moves,s.order]);
+      if(glassEdgeCache?.key!==key){
+        const facets=canvas(w,h);
+        drawGlassEdges(facets.getContext('2d'),shards,origin,unit,scale,displaced);
+        glassEdgeCache={key,facets};
+      }
+      ctx.globalAlpha=s.strength;
+      ctx.drawImage(glassEdgeCache.facets,0,0);
+    }
+    const selected=shards.find(shard=>shard.id===s.selected);
+    if(selected){
+      ctx.globalAlpha=1;
+      ctx.translate(selected.x,selected.y);
+      polygon(ctx,selected.points);
+      ctx.clip();
+      ctx.lineWidth=scale*3;
+      ctx.strokeStyle='#ffcb5c';
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  function drawGlassEdges(fc,shards,origin,unit,scale,displaced){
     function line(a,b,offset,width,color){
       const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
       if(!length)return;
@@ -203,14 +240,6 @@ window.AtelierArtEffects = (() => {
 
     for(const shard of shards){
       const {x,y,left,top,width,height,points,edges,branches}=shard;
-      if(displaced){
-        ctx.save();
-        ctx.translate(x,y);
-        polygon(ctx,points);
-        ctx.clip();
-        ctx.drawImage(source,left,top,width,height,left,top,width,height);
-        ctx.restore();
-      }
       const rng=randomFrom(shard.id.split('-').reduce((n,v)=>n*61+Number(v),31));
       fc.save();
       fc.translate(x,y);
@@ -228,7 +257,7 @@ window.AtelierArtEffects = (() => {
         const light=.5+.5*Math.cos(angle-.78);
         // Polygon winding puts the glass face to the left of each directed edge.
         const thickness=scale*mix(.59,1.36,near)*mix(.72,1.28,rng())*(1+.50*edgeGap);
-        const contrast=strength*mix(.61,.95,near);
+        const contrast=mix(.61,.95,near);
         line(a,b,thickness*.51,thickness*1.65,rgb(20,27,34,contrast*mix(.16,.76,1-light)));
         line(a,b,thickness*.12,thickness*.79,rgb(231,245,251,contrast*mix(.14,.72,light)));
         const flashes=Math.min(8,Math.ceil(length/(unit*.042)));
@@ -237,19 +266,19 @@ window.AtelierArtEffects = (() => {
           const start=(j+rng()*.76)/flashes;
           const end=Math.min(1,start+mix(.06,.43,rng())/flashes);
           section(a,b,start,end,thickness*mix(.18,.95,rng()),thickness*mix(.4,1.03,rng()),
-            rgb(242,251,255,strength*mix(.29,.92,rng())*mix(.34,1,light)));
+            rgb(242,251,255,mix(.29,.92,rng())*mix(.34,1,light)));
         }
         if(near>.63){
           for(let j=0;j<Math.min(6,length/(3*scale));j++){
             const t=rng(), at={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)};
             const angleIn=angle+mix(.47,1.48,rng()), size=thickness*mix(.45,3.0,rng());
             const tip={x:at.x+Math.cos(angleIn)*size,y:at.y+Math.sin(angleIn)*size};
-            line(at,tip,0,scale*.44,rgb(235,248,255,strength*mix(.24,.72,rng())));
+            line(at,tip,0,scale*.44,rgb(235,248,255,mix(.24,.72,rng())));
           }
         }
       }
       for(const [a,b,c] of branches){
-        const opacity=strength*mix(.16,.57,rng());
+        const opacity=mix(.16,.57,rng());
         line(a,b,scale*.28,scale*mix(.45,.87,rng()),rgb(15,21,29,opacity*.66));
         line(a,b,-scale*.22,scale*mix(.40,.75,rng()),rgb(229,246,255,opacity));
         const t=mix(.55,1,rng());
@@ -265,22 +294,13 @@ window.AtelierArtEffects = (() => {
           const a={x:ax,y:ay}, b={x:ax+Math.cos(angle)*size,y:ay+Math.sin(angle)*size};
           const c={x:ax+Math.cos(angle+1.6)*size*.38,y:ay+Math.sin(angle+1.6)*size*.38};
           polygon(fc,[a,b,c]);
-          fc.fillStyle=rng()<.63?rgb(239,249,255,strength*mix(.18,.86,rng())):
-            rgb(18,25,33,strength*mix(.20,.69,rng()));
+          fc.fillStyle=rng()<.63?rgb(239,249,255,mix(.18,.86,rng())):
+            rgb(18,25,33,mix(.20,.69,rng()));
           fc.fill();
         }
       }
-      if(shard.id===s.selected){
-        polygon(fc,points);
-        fc.lineWidth=scale*3;
-        fc.strokeStyle='#ffcb5c';
-        fc.stroke();
-      }
       fc.restore();
     }
-    ctx.globalCompositeOperation='source-atop';
-    ctx.drawImage(facets,0,0);
-    ctx.globalCompositeOperation='source-over';
   }
 
   function distance(a,b) {
@@ -623,8 +643,8 @@ window.AtelierArtEffects = (() => {
     const rng = randomFrom(39311229);
     const {kind,strength} = settings;
     if (kind==='fire') fire(ctx,settings,rng);
-    else if (!strength) ctx.drawImage(source,0,0);
     else if (kind==='glass') glass(ctx,source,settings);
+    else if (!strength) ctx.drawImage(source,0,0);
     else if (kind==='water') water(ctx,source,settings);
     else if (kind==='sand') sand(ctx,source,settings,rng);
     else if (kind==='smoke') smoke(ctx,source,settings,rng);

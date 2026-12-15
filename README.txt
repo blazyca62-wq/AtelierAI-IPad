@@ -1,3 +1,9 @@
+AtelierAI iPad 7.84 – Sichtbarkeit der Bruchkanten
+
+Der Regler „Bruchkanten“ blendet Risse und Reflexe stufenlos ein.
+Bei 0 % bleiben bereits verschobene Scherben und ihre Lücken sichtbar.
+Die Größe der Lücken steuerst du weiterhin mit „Scherben spreizen“.
+
 AtelierAI iPad 7.83 – Natürlicher Glasbruch
 
 Kreativstudio → Feuer, Wetter & Glas → Glasbruch.
