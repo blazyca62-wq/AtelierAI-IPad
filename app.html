@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.86"></script>
+  <script src="./atelier-art-effects.js?v=7.87"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.86"></script>
-  <script src="./atelier-geometry.js?v=7.86"></script>
-  <script src="./atelier-projection.js?v=7.86"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.86">
-  <title>AtelierAI iPad 7.86</title>
+  <script src="./atelier-color-eraser.js?v=7.87"></script>
+  <script src="./atelier-geometry.js?v=7.87"></script>
+  <script src="./atelier-projection.js?v=7.87"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.87">
+  <title>AtelierAI iPad 7.87</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.86"></script>
-<script src="./atelier-paper-paint.js?v=7.86" defer></script>
+<script defer src="./atelier-dice.js?v=7.87"></script>
+<script src="./atelier-paper-paint.js?v=7.87" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.86</div>
+    <div class="title">AtelierAI 7.87</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16173,7 +16173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.86</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.87</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16320,6 +16320,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgArtDetailRow"><span id="bgArtDetailLabel">Rissdichte</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
 <div id="bgGlassControls" hidden>
   <label id="bgGlassThicknessRow" class="glass-strength"><span>Glasdicke</span> <input id="bgGlassThickness" type="range" min="0" max="100" value="48"><output id="bgGlassThicknessValue">48 %</output></label>
+  <label class="glass-strength"><span>Kantenlicht</span> <input id="bgGlassLight" type="range" min="0" max="100" value="72"><output id="bgGlassLightValue">72 %</output></label>
+  <label class="glass-strength"><span>Kantenschatten</span> <input id="bgGlassShadow" type="range" min="0" max="100" value="72"><output id="bgGlassShadowValue">72 %</output></label>
   <label>Scherben spreizen <input id="bgGlassSpread" type="range" min="0" max="100" value="0"><output id="bgGlassSpreadValue">0 %</output></label>
   <div class="bg-choice">
     <button id="bgGlassMove" class="secondary" type="button" aria-pressed="false">Scherben verschieben</button>
@@ -19700,7 +19702,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const artStrength=$('bgArtStrength'),artDetail=$('bgArtDetail');
   const artPresets={
     glass:{strength:88,detail:43,label:'Rissdichte',point:{x:.5,y:.48},
-      hint:'Spreize die Scherben leicht, um ihre Seitenflächen zu sehen. „Glasdicke“ regelt deren Tiefe. „Bruchkanten“ regelt die Sichtbarkeit von Rissen und Reflexen.'},
+      hint:'Spreize die Scherben leicht, um ihre Seitenflächen zu sehen. „Kantenlicht“ und „Kantenschatten“ regeln dort die Reflexe und dunklen Facetten getrennt.'},
     vector:{strength:100,detail:35,label:'Konturstärke',
       hint:'Macht aus dem Bild ruhige Farbflächen mit klaren Konturen. Die Ebene lässt sich als Malvorlage verwenden.'},
     water:{strength:90,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
@@ -19716,6 +19718,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   let artDraft=null,artBase=null,artPoint=null,artMarks=[],artArmed=false,artComparing=false;
   const glassSpread=$('bgGlassSpread'), glassThickness=$('bgGlassThickness'), glassMove=$('bgGlassMove');
+  const glassLight=$('bgGlassLight'),glassShadow=$('bgGlassShadow');
   let glassMoving=false, glassMoves={}, glassOrder=[], glassSelected=null, glassHitSource=null;
 
   function resetGlassMoves(){
@@ -19752,7 +19755,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {kind,strength:Number(artStrength.value)/100,detail:Number(artDetail.value)/100,
       point:artPoint||preset.point,local:!!artPoint,marks:artMarks,
       angle:Number($('bgArtAngle').value),colors:Number($('bgArtColors').value),
-      spread:Number(glassSpread.value)/100,thickness:Number(glassThickness.value)/100,moves:glassMoves,order:glassOrder};
+      spread:Number(glassSpread.value)/100,thickness:Number(glassThickness.value)/100,
+      edgeLight:Number(glassLight.value)/100,edgeShadow:Number(glassShadow.value)/100,moves:glassMoves,order:glassOrder};
   }
   function artTarget(){
     if(artKind.value!=='fire'&&artScope.value==='layer')return selectedStudyLayer();
@@ -19821,6 +19825,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgGlassControls').hidden=kind!=='glass';
     $('bgGlassSpreadValue').textContent=glassSpread.value+' %';
     $('bgGlassThicknessValue').textContent=glassThickness.value+' %';
+    $('bgGlassLightValue').textContent=glassLight.value+' %';
+    $('bgGlassShadowValue').textContent=glassShadow.value+' %';
     glassMove.setAttribute('aria-pressed',String(glassMoving));
     glassMove.classList.toggle('active',glassMoving);
     glassMove.textContent=glassMoving?'Scherben verschieben beenden':'Scherben verschieben';
@@ -19846,6 +19852,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function resetArtKind(){
     const preset=artPresets[artKind.value];
     resetGlassMoves();glassMoving=false;glassSpread.value=0;glassThickness.value=48;
+    glassLight.value=glassShadow.value=72;
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
@@ -19881,7 +19888,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     refreshArt();
   }
   artKind.onchange=resetArtKind;
-  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread','bgGlassThickness']){
+  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread','bgGlassThickness','bgGlassLight','bgGlassShadow']){
     $(id).oninput=()=>{
       if(artKind.value==='glass'&&id==='bgArtDetail')resetGlassMoves();
       artComparing=false;refreshArt();
@@ -20948,7 +20955,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.86':'Hintergrund ersetzen · AtelierAI 7.86');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.87':'Hintergrund ersetzen · AtelierAI 7.87');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25147,6 +25154,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.86"></script>
+<script src="./atelier-adjust.js?v=7.87"></script>
 </body>
 </html>

@@ -224,10 +224,20 @@ window.AtelierArtEffects = (() => {
     }
     ctx.restore();
     const depth=clamp(s.thickness??.48);
-    if(displaced&&depth>0&&s.strength>0)drawGlassWalls(ctx,shards,w,h,depth,s.strength,origin);
+    if(displaced&&depth>0&&s.strength>0)drawGlassWalls(ctx,shards,w,h,depth,s,origin);
   }
 
-  function drawGlassWalls(ctx,shards,w,h,depth,strength,origin) {
+  function drawGlassWalls(ctx,shards,w,h,depth,settings,origin) {
+    const highlights=clamp(settings.edgeLight??.72), shadows=clamp(settings.edgeShadow??.72);
+    const glassColor=[78,130,134];
+    function tone(white,black,light,alpha){
+      return rgb(...glassColor.map((base,i)=>
+        base+(white[i]-base)*light*highlights+(black[i]-base)*(1-light)*shadows),alpha);
+    }
+    function detailColor(white,amount){
+      return white?rgb(250,255,255,clamp(amount*highlights*1.35)):
+        rgb(2,13,19,clamp(amount*shadows*1.42));
+    }
     const unit=Math.min(w,h), scale=Math.max(.44,unit/700);
     // The projected back edge shares the front edge's vertices in the glass plane.
     const dx=scale*depth*8, dy=scale*depth*15;
@@ -250,10 +260,10 @@ window.AtelierArtEffects = (() => {
         const mid={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5};
         const face=[a,b,{x:b.x+dx,y:b.y+dy},{x:a.x+dx,y:a.y+dy}];
         const shade=wc.createLinearGradient(mid.x,mid.y,mid.x+nx*width,mid.y+ny*width);
-        shade.addColorStop(0,rgb(mix(12,203,light),mix(30,239,light),mix(35,235,light),.95));
-        shade.addColorStop(.21,rgb(mix(4,63,light),mix(16,123,light),mix(23,125,light),.90));
-        shade.addColorStop(.68,rgb(mix(7,95,light),mix(32,171,light),mix(38,168,light),.58));
-        shade.addColorStop(1,rgb(mix(5,35,light),mix(20,86,light),mix(24,93,light),.85));
+        shade.addColorStop(0,tone([255,255,253],[5,18,23],Math.pow(light,.67),.97));
+        shade.addColorStop(.21,tone([146,208,210],[1,8,14],light,.92));
+        shade.addColorStop(.68,tone([216,247,244],[9,27,34],light,.68));
+        shade.addColorStop(1,tone([120,191,197],[2,11,18],light,.92));
         polygon(wc,face);
         wc.fillStyle=shade;wc.fill();
         wc.save();wc.clip();
@@ -269,8 +279,7 @@ window.AtelierArtEffects = (() => {
           wc.quadraticCurveTo(x+ex*span*.8+dx*.53,y+ey*span*.8+dy*.53,
             x+ex*span+dx*bottom,y+ey*span+dy*bottom);
           wc.lineWidth=scale*mix(.30,1.22,rng());
-          wc.strokeStyle=rng()<mix(.25,.78,light)?
-            rgb(224,251,249,mix(.24,.91,rng())):rgb(8,28,35,mix(.22,.76,rng()));
+          wc.strokeStyle=detailColor(rng()<mix(.25,.78,light),mix(.29,.92,rng()));
           wc.stroke();
 
           if(rng()<mix(.30,.73,near)){
@@ -283,8 +292,7 @@ window.AtelierArtEffects = (() => {
               {x:x+ex*reach+dx*depthAtTip,y:y+ey*reach+dy*depthAtTip},
               {x:x+ex*reach*.39+dx*bottom,y:y+ey*reach*.39+dy*bottom}
             ]);
-            wc.fillStyle=rng()<mix(.28,.78,light)?
-              rgb(211,250,247,mix(.16,.69,rng())):rgb(8,29,33,mix(.16,.60,rng()));
+            wc.fillStyle=detailColor(rng()<mix(.28,.78,light),mix(.22,.81,rng()));
             wc.fill();
           }
           if(light>.45&&rng()<.34){
@@ -293,7 +301,7 @@ window.AtelierArtEffects = (() => {
             wc.moveTo(x+dx*start,y+dy*start);
             wc.lineTo(a.x+ex*end+dx*start,a.y+ey*end+dy*start);
             wc.lineWidth=scale*mix(.34,1.2,rng());
-            wc.strokeStyle=rgb(238,255,253,mix(.46,.96,rng()));
+            wc.strokeStyle=detailColor(true,mix(.52,1,rng()));
             wc.stroke();
           }
         }
@@ -308,7 +316,7 @@ window.AtelierArtEffects = (() => {
     wc.drawImage(projectedAlpha,0,0);
     ctx.save();
     ctx.globalCompositeOperation='destination-over';
-    ctx.globalAlpha=strength;
+    ctx.globalAlpha=settings.strength;
     ctx.drawImage(wall,0,0);
     ctx.restore();
   }

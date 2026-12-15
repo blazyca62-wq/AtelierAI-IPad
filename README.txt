@@ -1,3 +1,10 @@
+AtelierAI iPad 7.87 – Licht und Schatten an den Bruchflächen
+
+Unter Glasbruch regelt „Kantenlicht“ die Reflexe und „Kantenschatten“
+die dunklen Facetten separat. Beide Regler beginnen bei 72 % und wirken auf
+die freiliegenden Bruchflächen, sobald die Scherben gespreizt oder verschoben
+sind. „Bruchkanten“ steuert weiterhin die gesamte Sichtbarkeit des Effekts.
+
 AtelierAI iPad 7.86 – Freiliegende Glasbruchflächen
 
 Die Glasdicke wird an freiliegenden Bruchflächen sichtbar. Bei bündigen
