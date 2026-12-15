@@ -1,3 +1,12 @@
+AtelierAI iPad 7.83 – Natürlicher Glasbruch
+
+Kreativstudio → Feuer, Wetter & Glas → Glasbruch.
+Feine, unregelmäßige Risse gehen von einer kleinen Einschlagstelle aus.
+Kurze Querrisse und auslaufende Verzweigungen treffen auf unterschiedlich
+große Scherben. Die Bruchkanten haben feine Schatten und punktuelle Reflexe.
+Die Scherben beginnen bündig. Mit „Scherben spreizen“ lassen sie sich
+gemeinsam öffnen, mit „Scherben verschieben“ einzeln im Bild ziehen.
+
 AtelierAI iPad 7.82 – Bewegliche Glasscherben
 
 Kreativstudio → Feuer, Wetter & Glas → Glasbruch.

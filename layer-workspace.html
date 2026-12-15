@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.82"></script>
+  <script src="./atelier-art-effects.js?v=7.83"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.82"></script>
-  <script src="./atelier-geometry.js?v=7.82"></script>
-  <script src="./atelier-projection.js?v=7.82"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.82">
-  <title>AtelierAI iPad 7.82</title>
+  <script src="./atelier-color-eraser.js?v=7.83"></script>
+  <script src="./atelier-geometry.js?v=7.83"></script>
+  <script src="./atelier-projection.js?v=7.83"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.83">
+  <title>AtelierAI iPad 7.83</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.82"></script>
-<script src="./atelier-paper-paint.js?v=7.82" defer></script>
+<script defer src="./atelier-dice.js?v=7.83"></script>
+<script src="./atelier-paper-paint.js?v=7.83" defer></script>
 </head>
 <body>
 <script>
@@ -15637,7 +15637,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label>Stärke <input id="bgArtStrength" type="range" min="0" max="100" value="75"> <output id="bgArtStrengthValue">75 %</output></label>
 <label id="bgArtDetailRow"><span id="bgArtDetailLabel">Rissdichte</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
 <div id="bgGlassControls" hidden>
-  <label>Scherben spreizen <input id="bgGlassSpread" type="range" min="0" max="100" value="12"><output id="bgGlassSpreadValue">12 %</output></label>
+  <label>Scherben spreizen <input id="bgGlassSpread" type="range" min="0" max="100" value="0"><output id="bgGlassSpreadValue">0 %</output></label>
   <div class="bg-choice">
     <button id="bgGlassMove" class="secondary" type="button" aria-pressed="false">Scherben verschieben</button>
     <button id="bgGlassReset" class="secondary" type="button">Verschiebung zurücksetzen</button>
@@ -19117,7 +19117,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function resetArtKind(){
     const preset=artPresets[artKind.value];
-    resetGlassMoves();glassMoving=false;glassSpread.value=12;
+    resetGlassMoves();glassMoving=false;glassSpread.value=0;
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
@@ -23731,6 +23731,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.82"></script>
+<script src="./atelier-adjust.js?v=7.83"></script>
 </body>
 </html>

@@ -78,45 +78,87 @@ window.AtelierArtEffects = (() => {
   function glassShards(w,h,s) {
     const rng=randomFrom(39311229), unit=Math.min(w,h);
     const origin={x:s.point.x*w,y:s.point.y*h};
-    const count=Math.round(mix(7,15,s.detail));
-    const turn=rng()*TAU;
-    const rays=Array.from({length:count},(_,i)=>turn+(i+mix(-.35,.35,rng()))*TAU/count);
-    const radii=[.045,.16,.39];
-    if(s.detail>.65)radii.splice(2,0,.26);
-    const rings=radii.map(radius=>rays.map(angle=>{
-      const distance=unit*radius*mix(.83,1.17,rng());
-      return {x:origin.x+Math.cos(angle)*distance,y:origin.y+Math.sin(angle)*distance};
-    }));
-    rings.push(rays.map(angle=>{
-      const distance=Math.hypot(w,h)*2;
-      return {x:origin.x+Math.cos(angle)*distance,y:origin.y+Math.sin(angle)*distance};
-    }));
-
+    const count=Math.round(mix(7,12,s.detail));
+    const turn=rng()*TAU, step=TAU/count;
+    const spread=unit*.24*Math.pow(s.spread||0,1.65);
+    const lengths=[0,.012,.024,.039,.061,.092,.139,.207,.31,.46,.66,.92,1.3,1.75]
+      .map(n=>n*unit);
+    lengths.push(Math.max(2.4*unit,Math.hypot(w,h)*2.5));
+    const rays=Array.from({length:count},(_,i)=>{
+      const heading=turn+(i+mix(-.30,.30,rng()))*step;
+      let bend=0;
+      return lengths.map((radius,j)=>{
+        bend=clamp(bend*.55+mix(-.12,.12,rng()),-.15,.15);
+        const angle=heading+bend*step;
+        const distance=j===lengths.length-1?radius:radius*mix(.89,1.11,rng());
+        return {x:origin.x+Math.cos(angle)*distance,y:origin.y+Math.sin(angle)*distance};
+      });
+    });
+    const final=lengths.length-1;
     const shards=[];
-    function add(id, edges, angle) {
+    const between=(a,b,t)=>({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
+    function pointOn(ray,t){
+      const index=Math.floor(t);
+      return index===final?ray[index]:between(ray[index],ray[index+1],t-index);
+    }
+    function raySection(ray,from,to){
+      return [pointOn(ray,from),...ray.slice(Math.floor(from)+1,Math.ceil(to)),pointOn(ray,to)];
+    }
+    function crossCrack(a,b,outer){
+      if(outer)return [a,b];
+      const dx=b.x-a.x,dy=b.y-a.y;
+      return [a,...[.28,.53,.77].map(t=>{
+        const at=t+mix(-.085,.085,rng()), jog=mix(-.11,.07,rng());
+        return {x:a.x+dx*at-dy*jog,y:a.y+dy*at+dx*jog};
+      }),b];
+    }
+    function add(id, edges, branches) {
       const points=clipShard(edges,w,h);
-      const depth=rng(), scatter=mix(.55,1.35,rng());
+      const scatter=mix(.50,1.34,rng());
       if(points.length<3)return;
-      const center=points.reduce((sum,p)=>({x:sum.x+p.x/points.length,y:sum.y+p.y/points.length}),{x:0,y:0});
-      const heading=Math.atan2(center.y-origin.y,center.x-origin.x);
-      const size=unit*.24*(s.spread||0)*scatter;
-      const move=s.moves?.[id];
-      const x=Math.cos(heading)*size+(move?.x||0)*w;
-      const y=Math.sin(heading)*size+(move?.y||0)*h;
       const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
       const left=Math.min(...xs),top=Math.min(...ys);
       const width=Math.max(...xs)-left,height=Math.max(...ys)-top;
-      if(width>0&&height>0)shards.push({id,points,edges,angle,depth,x,y,left,top,width,height});
+      if(width<=0||height<=0)return;
+      const center=points.reduce((sum,p)=>({x:sum.x+p.x/points.length,y:sum.y+p.y/points.length}),{x:0,y:0});
+      const heading=Math.atan2(center.y-origin.y,center.x-origin.x);
+      const move=s.moves?.[id];
+      const x=Math.cos(heading)*spread*scatter+(move?.x||0)*w;
+      const y=Math.sin(heading)*spread*scatter+(move?.y||0)*h;
+      shards.push({id,points,edges,branches,x,y,left,top,width,height});
     }
     for(let i=0;i<count;i++){
-      const next=(i+1)%count;
-      add('0-'+i,[origin,rings[0][i],rings[0][next]],rays[i]);
-      for(let j=1;j<rings.length;j++){
-        const a=rings[j-1][i],b=rings[j][i],c=rings[j][next],d=rings[j-1][next];
-        const id=j+'-'+i;
-        if(j<rings.length-1&&rng()<mix(.25,.68,s.detail)){
-          add(id+'a',[a,b,d],rays[i]);add(id+'b',[b,c,d],rays[i]);
-        }else add(id,[a,b,c,d],rays[i]);
+      const left=rays[i],right=rays[(i+1)%count];
+      // Cross-cracks form within each sector and meet the adjoining rays at different heights.
+      const cuts=[0,mix(1.2,3.8,rng())];
+      if(rng()<mix(.65,.97,s.detail))cuts.push(mix(4.0,6.4,rng()));
+      if(rng()<mix(.23,.89,s.detail))cuts.push(mix(6.6,8.35,rng()));
+      if(rng()<mix(.08,.47,s.detail))cuts.push(mix(8.65,10.3,rng()));
+      const links=cuts.map((t,j)=>{
+        const offset=j?Math.min(.62,(t-cuts[j-1])*.28,((cuts[j+1]||final)-t)*.28):0;
+        const a=t+mix(-offset,offset,rng()), b=t+mix(-offset,offset,rng());
+        return {a,b,path:j?crossCrack(pointOn(left,a),pointOn(right,b),false):[origin]};
+      });
+      links.push({a:final,b:final,path:crossCrack(left[final],right[final],true)});
+      for(let j=1;j<links.length;j++){
+        const inner=links[j-1],outer=links[j];
+        const leftEdge=raySection(left,inner.a,outer.a);
+        const rightEdge=raySection(right,inner.b,outer.b).reverse();
+        const edges=[...leftEdge,...outer.path.slice(1,-1),...rightEdge,...inner.path.slice(1,-1).reverse()];
+        const branches=[];
+        const n=Math.round(mix(1,4,s.detail)*mix(.4,1.1,rng()));
+        for(let k=0;k<n;k++){
+          const flip=rng()<.5,t=mix(.12,.77,rng()),end=Math.min(.91,t+mix(.06,.24,rng()));
+          const a=pointOn(flip?right:left,mix(flip?inner.b:inner.a,flip?outer.b:outer.a,t));
+          const edge=pointOn(flip?right:left,mix(flip?inner.b:inner.a,flip?outer.b:outer.a,end));
+          const across=pointOn(flip?left:right,mix(flip?inner.a:inner.b,flip?outer.a:outer.b,end));
+          const target=between(edge,across,mix(.12,.57,rng()));
+          const length=Math.hypot(target.x-a.x,target.y-a.y);
+          const tip=between(a,target,Math.min(1,unit*.14/Math.max(1,length)));
+          const elbow=between(between(a,tip,.44),edge,.16);
+          branches.push([a,elbow,tip]);
+        }
+        add(i+'-'+j,edges,branches);
       }
     }
     const order=s.order||[];
@@ -138,15 +180,29 @@ window.AtelierArtEffects = (() => {
   }
 
   function glass(ctx,source,s) {
-    const {width:w,height:h}=source;
+    const {width:w,height:h}=source, unit=Math.min(w,h);
     const shards=glassShards(w,h,s);
     const displaced=shards.some(shard=>shard.x||shard.y);
     const facets=canvas(w,h),fc=facets.getContext('2d');
-    const scale=Math.max(.65,Math.min(w,h)/650);
+    const scale=Math.max(.44,unit/700);
     const strength=s.strength;
+    const origin={x:s.point.x*w,y:s.point.y*h};
     if(!displaced)ctx.drawImage(source,0,0);
+
+    function line(a,b,offset,width,color){
+      const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+      if(!length)return;
+      const x=-dy/length*offset,y=dx/length*offset;
+      fc.beginPath();fc.moveTo(a.x+x,a.y+y);fc.lineTo(b.x+x,b.y+y);
+      fc.lineWidth=width;fc.strokeStyle=color;fc.stroke();
+    }
+    function section(a,b,start,end,offset,width,color){
+      line({x:mix(a.x,b.x,start),y:mix(a.y,b.y,start)},
+        {x:mix(a.x,b.x,end),y:mix(a.y,b.y,end)},offset,width,color);
+    }
+
     for(const shard of shards){
-      const {x,y,left,top,width,height,points,edges,depth,angle}=shard;
+      const {x,y,left,top,width,height,points,edges,branches}=shard;
       if(displaced){
         ctx.save();
         ctx.translate(x,y);
@@ -155,28 +211,68 @@ window.AtelierArtEffects = (() => {
         ctx.drawImage(source,left,top,width,height,left,top,width,height);
         ctx.restore();
       }
-
+      const rng=randomFrom(shard.id.split('-').reduce((n,v)=>n*61+Number(v),31));
       fc.save();
       fc.translate(x,y);
       polygon(fc,points);
       fc.clip();
       if(displaced)fc.clearRect(left,top,width,height);
-      fc.fillStyle=depth>.48?rgb(211,240,255,strength*.16*depth):rgb(16,23,39,strength*.16*(1-depth));
-      fc.fillRect(left,top,width,height);
+      const edgeGap=displaced?Math.min(1,Math.hypot(x,y)/(unit*.027)):0;
       for(let i=0;i<edges.length;i++){
         const a=edges[i], b=edges[(i+1)%edges.length];
-        const light=.5+.5*Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-angle+.9);
-        fc.beginPath();fc.moveTo(a.x,a.y);fc.lineTo(b.x,b.y);
-        fc.lineWidth=scale*mix(2,8,strength);
-        fc.strokeStyle=rgb(17,24,39,strength*.88);
-        fc.stroke();
-        fc.lineWidth=scale*mix(1,4.6,strength);
-        fc.strokeStyle=rgb(233,249,255,strength*mix(.42,1,light));
-        fc.stroke();
+        const length=Math.hypot(b.x-a.x,b.y-a.y);
+        if(!length)continue;
+        const distance=Math.hypot((a.x+b.x)/2-origin.x,(a.y+b.y)/2-origin.y)/unit;
+        const near=1-smooth(distance/.19);
+        const angle=Math.atan2(b.y-a.y,b.x-a.x);
+        const light=.5+.5*Math.cos(angle-.78);
+        // Polygon winding puts the glass face to the left of each directed edge.
+        const thickness=scale*mix(.59,1.36,near)*mix(.72,1.28,rng())*(1+.50*edgeGap);
+        const contrast=strength*mix(.61,.95,near);
+        line(a,b,thickness*.51,thickness*1.65,rgb(20,27,34,contrast*mix(.16,.76,1-light)));
+        line(a,b,thickness*.12,thickness*.79,rgb(231,245,251,contrast*mix(.14,.72,light)));
+        const flashes=Math.min(8,Math.ceil(length/(unit*.042)));
+        for(let j=0;j<flashes;j++){
+          if(rng()>mix(.34,.81,near))continue;
+          const start=(j+rng()*.76)/flashes;
+          const end=Math.min(1,start+mix(.06,.43,rng())/flashes);
+          section(a,b,start,end,thickness*mix(.18,.95,rng()),thickness*mix(.4,1.03,rng()),
+            rgb(242,251,255,strength*mix(.29,.92,rng())*mix(.34,1,light)));
+        }
+        if(near>.63){
+          for(let j=0;j<Math.min(6,length/(3*scale));j++){
+            const t=rng(), at={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)};
+            const angleIn=angle+mix(.47,1.48,rng()), size=thickness*mix(.45,3.0,rng());
+            const tip={x:at.x+Math.cos(angleIn)*size,y:at.y+Math.sin(angleIn)*size};
+            line(at,tip,0,scale*.44,rgb(235,248,255,strength*mix(.24,.72,rng())));
+          }
+        }
+      }
+      for(const [a,b,c] of branches){
+        const opacity=strength*mix(.16,.57,rng());
+        line(a,b,scale*.28,scale*mix(.45,.87,rng()),rgb(15,21,29,opacity*.66));
+        line(a,b,-scale*.22,scale*mix(.40,.75,rng()),rgb(229,246,255,opacity));
+        const t=mix(.55,1,rng());
+        section(b,c,0,t,0,scale*.46,rgb(230,246,255,opacity*.61));
+      }
+      // A broken impact scar is a small cloud of chips and slivers.
+      if(shard.id.endsWith('-1')){
+        const edgesCount=32;
+        for(let i=0;i<edgesCount;i++){
+          const angle=rng()*TAU, radius=unit*.032*Math.pow(rng(),1.8);
+          const ax=origin.x+Math.cos(angle)*radius, ay=origin.y+Math.sin(angle)*radius;
+          const size=unit*.006*mix(.06,.78,rng())*(1-radius/(unit*.041));
+          const a={x:ax,y:ay}, b={x:ax+Math.cos(angle)*size,y:ay+Math.sin(angle)*size};
+          const c={x:ax+Math.cos(angle+1.6)*size*.38,y:ay+Math.sin(angle+1.6)*size*.38};
+          polygon(fc,[a,b,c]);
+          fc.fillStyle=rng()<.63?rgb(239,249,255,strength*mix(.18,.86,rng())):
+            rgb(18,25,33,strength*mix(.20,.69,rng()));
+          fc.fill();
+        }
       }
       if(shard.id===s.selected){
         polygon(fc,points);
-        fc.lineWidth=scale*5;
+        fc.lineWidth=scale*3;
         fc.strokeStyle='#ffcb5c';
         fc.stroke();
       }
