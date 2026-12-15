@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.90"></script>
+  <script src="./atelier-art-effects.js?v=7.91"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.90"></script>
-  <script src="./atelier-geometry.js?v=7.90"></script>
-  <script src="./atelier-projection.js?v=7.90"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.90">
-  <title>AtelierAI iPad 7.90</title>
+  <script src="./atelier-color-eraser.js?v=7.91"></script>
+  <script src="./atelier-geometry.js?v=7.91"></script>
+  <script src="./atelier-projection.js?v=7.91"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.91">
+  <title>AtelierAI iPad 7.91</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.90"></script>
-<script src="./atelier-paper-paint.js?v=7.90" defer></script>
+<script defer src="./atelier-dice.js?v=7.91"></script>
+<script src="./atelier-paper-paint.js?v=7.91" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.90</div>
+    <div class="title">AtelierAI 7.91</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16173,7 +16173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.90</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.91</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19796,6 +19796,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       for(let i=0;i<end;i++)if(pngLayers[i].visible)drawCreativePlaced(bc,pngLayers[i],i,w,h);
       settings={...settings,backdrop};
     }
+    if(settings.kind==='sand'){
+      const frame=pngFrame(),edge=layerImageEdge(),sx=w/frame.width,sy=h/frame.height;
+      settings={...settings,particleBounds:{x:edge.x*sx,y:edge.y*sy,
+        right:(edge.x+edge.w)*sx,bottom:(edge.y+edge.h)*sy}};
+    }
     if(settings.kind==='glass'&&'selected' in settings)glassHitSource=source;
     const out=window.AtelierArtEffects.draw(source,settings);
     clipToLayerImageEdge(out.getContext('2d'),w,h);
@@ -21005,7 +21010,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.90':'Hintergrund ersetzen · AtelierAI 7.90');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.91':'Hintergrund ersetzen · AtelierAI 7.91');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25204,6 +25209,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.90"></script>
+<script src="./atelier-adjust.js?v=7.91"></script>
 </body>
 </html>

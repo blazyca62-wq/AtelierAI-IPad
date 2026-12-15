@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.90"></script>
+  <script src="./atelier-art-effects.js?v=7.91"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.90"></script>
-  <script src="./atelier-geometry.js?v=7.90"></script>
-  <script src="./atelier-projection.js?v=7.90"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.90">
-  <title>AtelierAI iPad 7.90</title>
+  <script src="./atelier-color-eraser.js?v=7.91"></script>
+  <script src="./atelier-geometry.js?v=7.91"></script>
+  <script src="./atelier-projection.js?v=7.91"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.91">
+  <title>AtelierAI iPad 7.91</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.90"></script>
-<script src="./atelier-paper-paint.js?v=7.90" defer></script>
+<script defer src="./atelier-dice.js?v=7.91"></script>
+<script src="./atelier-paper-paint.js?v=7.91" defer></script>
 </head>
 <body>
 <script>
@@ -19075,6 +19075,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       for(let i=0;i<end;i++)if(pngLayers[i].visible)drawCreativePlaced(bc,pngLayers[i],i,w,h);
       settings={...settings,backdrop};
     }
+    if(settings.kind==='sand'){
+      const frame=pngFrame(),edge=layerImageEdge(),sx=w/frame.width,sy=h/frame.height;
+      settings={...settings,particleBounds:{x:edge.x*sx,y:edge.y*sy,
+        right:(edge.x+edge.w)*sx,bottom:(edge.y+edge.h)*sy}};
+    }
     if(settings.kind==='glass'&&'selected' in settings)glassHitSource=source;
     const out=window.AtelierArtEffects.draw(source,settings);
     clipToLayerImageEdge(out.getContext('2d'),w,h);
@@ -23799,6 +23804,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.90"></script>
+<script src="./atelier-adjust.js?v=7.91"></script>
 </body>
 </html>

@@ -1,3 +1,10 @@
+AtelierAI iPad 7.91 – Dichter Rauch und mehr sichtbare Sandkörner
+
+Rauch bildet kräftigere, breitere Schwaden. Beim Sand trägt jeder
+abgetragene Teil der Effektauflösung Körner bei. Ein Teil der Körner
+bleibt nahe der Abrisskante, der Rest fliegt in Wischrichtung. Am
+Bildrand wird der Flug verkürzt. Wischrichtung und Tempo wirken weiter.
+
 AtelierAI iPad 7.90 – Wischrichtung und Tempo für Feuer, Rauch und Sand
 
 Beim Feuer den Flammenpinsel einschalten. Bei Rauch und Sand „Im Bild

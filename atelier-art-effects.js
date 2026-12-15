@@ -600,7 +600,7 @@ window.AtelierArtEffects = (() => {
   }
 
   function erode(ctx,source,s,rng){
-    const {width:w,height:h}=source,unit=Math.min(w,h),sample=sampleSource(source,410);
+    const {width:w,height:h}=source,unit=Math.min(w,h),sample=sampleSource(source,s.kind==='sand'?360:410);
     const {width:pw,height:ph,data}=sample,mask=canvas(pw,ph),mc=mask.getContext('2d');
     const eroded=mc.createImageData(pw,ph),candidates=[];
     const angle=s.angle*Math.PI/180,dx=Math.cos(angle),dy=Math.sin(angle);
@@ -609,7 +609,7 @@ window.AtelierArtEffects = (() => {
     for(let y=0;y<ph;y++)for(let x=0;x<pw;x++){
       const i=(y*pw+x)*4;
       if(data[i+3]<12)continue;
-      const px=x*w/pw,py=y*h/ph,u=(px-point.x)/unit,v=(py-point.y)/unit;
+      const px=(x+.5)*w/pw,py=(y+.5)*h/ph,u=(px-point.x)/unit,v=(py-point.y)/unit;
       const along=u*dx+v*dy,across=-u*dy+v*dx;
       const sway=(turbulence(u*14+22,v*14)-.5)*.24;
       const grain=(noise(u*225,v*225)-.5)*(smoke?.065:.115);
@@ -619,41 +619,57 @@ window.AtelierArtEffects = (() => {
         (1-smooth((along-reach*.66)/(reach*.34)));
       const lost=clamp(field*mix(.36,1.34,s.strength));
       eroded.data[i+3]=255*lost;
-      if(lost>.11){
-        if(rng()<lost*.39)candidates.push({x:px,y:py,index:i,lost});
+      if(eroded.data[i+3]&&(smoke?lost>.065&&rng()<lost*.54:true)){
+        candidates.push({x:px,y:py,index:i,lost:eroded.data[i+3]/255*data[i+3]/255});
       }
     }
     mc.putImageData(eroded,0,0);
     ctx.drawImage(source,0,0);
     ctx.globalCompositeOperation='destination-out';ctx.drawImage(mask,0,0,w,h);
     ctx.globalCompositeOperation='source-over';
-    return {candidates,data,unit,dx,dy};
+    return {candidates,data,unit,dx,dy,cellArea:w/pw*h/ph};
   }
 
   function sand(ctx,source,s,rng){
-    const {candidates,data,unit,dx,dy}=erode(ctx,source,s,rng);
-    if(!candidates.length)return;
-    const count=Math.round(mix(1700,6300,s.detail)*mix(.34,1,s.strength));
-    const coarse=unit*mix(.010,.0036,s.detail);
-    for(let i=0;i<count;i++){
-      const p=candidates[Math.floor(rng()*candidates.length)];
-      const travel=unit*Math.pow(rng(),2.22)*mix(.20,.75,s.strength);
-      const scatter=(rng()-.5)*travel*mix(.33,.90,rng());
-      const drop=travel*travel/unit*.29;
-      const x=p.x+dx*travel-dy*scatter,y=p.y+dy*travel+dx*scatter+drop;
-      const close=1-clamp(travel/(unit*.62)),size=Math.max(.36,coarse*mix(.15,1.18,rng())*mix(.22,1,close));
-      const alpha=clamp(p.lost*mix(.28,1.02,rng())*mix(.32,1,close));
-      const index=p.index,tint=mix(.65,1.24,rng()),warmth=clamp(.11+travel/unit*.87);
-      const tone=(data[index]*.25+data[index+1]*.61+data[index+2]*.14);
-      ctx.fillStyle=rgb(mix(data[index],tone*1.16+35,warmth)*tint,
-        mix(data[index+1],tone*.98+24,warmth)*tint,mix(data[index+2],tone*.75+15,warmth)*tint,alpha);
-      if(size<1.6){
-        ctx.fillRect(x,y,size,size*mix(.59,1.02,rng()));
-      }else{
-        const tilt=travel/unit*.8;
-        polygon(ctx,[{x:x-size*.54,y:y+size*tilt},{x:x+size*.22,y:y-size*.53},
-          {x:x+size*.65,y:y+size*.12},{x:x+size*.05,y:y+size*.60}]);
-        ctx.fill();
+    const {candidates,data,unit,dx,dy,cellArea}=erode(ctx,source,s,rng);
+    const {width:w,height:h}=source;
+    const frame=s.particleBounds||{x:0,y:0,right:w,bottom:h};
+    const left=clamp(frame.x,0,w),top=clamp(frame.y,0,h);
+    const right=clamp(frame.right,left,w),bottom=clamp(frame.bottom,top,h);
+
+    for(const p of candidates){
+      if(p.x<left||p.x>=right||p.y<top||p.y>=bottom)continue;
+      // Each eroded sample contributes grains instead of entering a lottery.
+      const grains=1+Math.round(s.detail*p.lost*2);
+      for(let j=0;j<grains;j++){
+        const travel=unit*Math.pow(rng(),j===0?3.5:1.55)
+          *mix(.16,j===0?.34:.86,s.strength);
+        const scatter=(rng()-.5)*travel*mix(.30,.86,rng());
+        const drop=travel*travel/unit*.27;
+        const vx=dx*travel-dy*scatter,vy=dy*travel+dx*scatter+drop;
+        const size=Math.min(right-left,bottom-top,Math.max(.44,
+          Math.sqrt(cellArea*p.lost/grains)*mix(1.02,1.63,rng())*mix(1.35,.90,s.detail)));
+        const insetX=Math.min(size*.68,(right-left)/2),insetY=Math.min(size*.68,(bottom-top)/2);
+        // Limit the whole displacement at the image boundary so grains remain visible.
+        const xLimit=vx>0?(right-insetX-p.x)/vx:vx<0?(left+insetX-p.x)/vx:1;
+        const yLimit=vy>0?(bottom-insetY-p.y)/vy:vy<0?(top+insetY-p.y)/vy:1;
+        const room=clamp(Math.min(xLimit,yLimit));
+        const x=clamp(p.x+vx*room,left+insetX,right-insetX);
+        const y=clamp(p.y+vy*room,top+insetY,bottom-insetY);
+        const index=p.index,tint=mix(.72,1.32,rng());
+        const warmth=clamp(.06+travel*room/unit*.66);
+        const tone=(data[index]*.25+data[index+1]*.61+data[index+2]*.14);
+        const alpha=clamp(Math.sqrt(p.lost)*mix(.62,1.16,rng()));
+        ctx.fillStyle=rgb(mix(data[index],tone*1.16+35,warmth)*tint,
+          mix(data[index+1],tone*.98+24,warmth)*tint,mix(data[index+2],tone*.75+15,warmth)*tint,alpha);
+        if(size<1.6){
+          ctx.fillRect(x-size*.5,y-size*.5,size,size*mix(.65,1.02,rng()));
+        }else{
+          const tilt=travel/unit*.45;
+          polygon(ctx,[{x:x-size*.54,y:y+size*tilt},{x:x+size*.22,y:y-size*.53},
+            {x:x+size*.65,y:y+size*.12},{x:x+size*.05,y:y+size*.60}]);
+          ctx.fill();
+        }
       }
     }
   }
@@ -663,19 +679,19 @@ window.AtelierArtEffects = (() => {
     if(!candidates.length)return;
     const {width:w,height:h}=source,k=Math.min(1,580/Math.max(w,h));
     const cloud=canvas(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k))),cc=cloud.getContext('2d');
-    const count=Math.min(28,Math.max(3,Math.round(candidates.length/29)));
+    const count=Math.min(78,Math.max(4,Math.round(candidates.length/17)));
     for(let i=0;i<count;i++){
       const p=candidates[Math.floor(rng()*candidates.length)];
       const travel=unit*mix(.19,.62,rng())*mix(.42,1,s.strength);
       const phase=rng()*TAU, curl=unit*mix(.025,.19,s.detail)*mix(.51,1.32,rng());
-      const stripe=unit*mix(.009,.027,rng())*mix(.8,1.38,s.detail);
+      const stripe=unit*mix(.016,.039,rng())*mix(.86,1.43,s.detail);
       const tint=mix(69,153,(data[p.index]+data[p.index+1]+data[p.index+2])/765);
       for(let j=0;j<39;j++){
         const t=j/38,along=t*travel;
         const twist=(Math.sin(t*6.9+phase)-Math.sin(phase))*curl*t;
         const x=p.x+dx*along-dy*twist,y=p.y+dy*along+dx*twist-t*t*travel*.21;
         const radius=(stripe*(.46+t*1.62)+curl*t*.09)*k;
-        const a=p.lost*s.strength*.23*(1-t)**.82*smooth((t+.06)*4);
+        const a=Math.sqrt(p.lost)*s.strength*.52*(1-t)**.67*smooth((t+.10)*4);
         glow(cc,x*k,y*k,radius,[[0,rgb(tint*.91,tint,tint*1.10,a)],
           [.38,rgb(tint,tint*1.04,tint*1.10,a*.69)],[1,rgb(tint,tint,tint,0)]]);
       }
@@ -687,7 +703,7 @@ window.AtelierArtEffects = (() => {
       if(!d[i+3])continue;
       const u=x/scale,v=y/scale;
       const fold=turbulence(u*21+v*7,v*24),thread=turbulence(u*39-fold*4,v*33+fold*4);
-      const opacity=clamp(.14+smooth((fold*.71+thread*.29-.24)*2.2)*.91);
+      const opacity=clamp(.24+smooth((fold*.71+thread*.29-.24)*2.2)*.86);
       const light=(thread-.47)*86;
       d[i]=clamp(d[i]+light,0,255);d[i+1]=clamp(d[i+1]+light,0,255);d[i+2]=clamp(d[i+2]+light,0,255);
       d[i+3]*=opacity;
@@ -786,7 +802,7 @@ window.AtelierArtEffects = (() => {
     else if (kind==='sand'||kind==='smoke'){
       const swipe=settings.swipe;
       const motion=swipe?{...settings,angle:swipe.angle,
-        strength:clamp(settings.strength*mix(.32,1.22,swipe.speed))}:settings;
+        strength:clamp(settings.strength*mix(.44,1.24,swipe.speed))}:settings;
       (kind==='sand'?sand:smoke)(ctx,source,motion,rng);
     }
     else {
