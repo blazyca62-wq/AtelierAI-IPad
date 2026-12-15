@@ -1,3 +1,21 @@
+AtelierAI iPad 7.78 – Sieben Effekte im Kreativstudio
+
+Foto öffnen und Kreativstudio → Effekte · Glas, Wasser, Feuer & mehr
+auswählen. Die Effekte können auf die gewählte Ebene oder auf alle
+sichtbaren Ebenen angewendet werden. Feuer liegt als transparente Ebene
+über dem Aufbau.
+
+Glasbruch, Rauch und Sand beginnen am gewählten Punkt im Bild. Beim
+Wasserkörper kannst du eine freigestellte Ebene ganz oder stellenweise
+bearbeiten. Mit dem Flammenpinsel tippst oder ziehst du im Bild, um
+Flammen zu setzen. Vektor-Malerei reduziert das Bild auf 8, 16 oder
+32 Farben und wird als Pixelebene übernommen. Low Poly baut das Bild
+aus Dreiecken auf.
+
+„Vorher anzeigen“ wechselt zwischen Vorschau und Original. „Als Ebene
+übernehmen“ speichert diesen Stand in den Maßen der Komposition.
+Zwei Finger verschieben und zoomen die Ansicht wie gewohnt.
+
 AtelierAI iPad 7.74 – Original für Glanzlichter ausrichten
 
 Das bearbeitete Bild öffnen. Unter Bild anpassen → Fotoregler →

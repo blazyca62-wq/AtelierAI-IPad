@@ -12,12 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
+  <script src="./atelier-art-effects.js?v=7.78"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.77"></script>
-  <script src="./atelier-geometry.js?v=7.77"></script>
-  <script src="./atelier-projection.js?v=7.77"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.77">
-  <title>AtelierAI iPad 7.77</title>
+  <script src="./atelier-color-eraser.js?v=7.78"></script>
+  <script src="./atelier-geometry.js?v=7.78"></script>
+  <script src="./atelier-projection.js?v=7.78"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.78">
+  <title>AtelierAI iPad 7.78</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -481,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.77"></script>
-<script src="./atelier-paper-paint.js?v=7.77" defer></script>
+<script defer src="./atelier-dice.js?v=7.78"></script>
+<script src="./atelier-paper-paint.js?v=7.78" defer></script>
 </head>
 <body>
 <script>
@@ -15617,7 +15618,39 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <button id="bgHarmonyReset" class="secondary" type="button" disabled>Anpassung zurücksetzen</button>
             <p id="bgHarmonyStatus">Passt Licht und Farbstimmung an die übrigen sichtbaren Ebenen an. Nach Verschieben oder Hintergrundwechsel erneut anpassen.</p></div></details>
 
-<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Bereich öffnen, dann eine Funktion wählen. Der Hinweis unter dem Namen zeigt, welche Ebenen sie verändert. Immer nur ein Werkzeug ist geöffnet.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Kontur, Licht, Spachtel"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><details data-studio-category><summary>Fotoeffekte</summary><p class="atelier-tool-hint">Verändere die fotografische Wirkung, etwa mit Schwarzweiß, Filmkorn oder einem einzelnen Farbton.</p>
+<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Bereich öffnen, dann eine Funktion wählen. Der Hinweis unter dem Namen zeigt, welche Ebenen sie verändert. Immer nur ein Werkzeug ist geöffnet.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Kontur, Licht, Spachtel"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><details data-studio-category><summary>Effekte · Glas, Wasser, Feuer &amp; mehr</summary>
+<details id="bgArtEffects" data-studio-tool><summary>Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand &amp; Low Poly</summary>
+<label>Effekt <select id="bgArtKind">
+<option value="glass">Glasbruch</option>
+<option value="vector">Vektor-Malerei</option>
+<option value="water">Körper aus Wasser</option>
+<option value="fire">Feuer</option>
+<option value="smoke">Rauch</option>
+<option value="sand">Sand</option>
+<option value="poly">Low Poly</option>
+</select></label>
+<p id="bgArtHint" class="atelier-tool-hint"></p>
+<label id="bgArtScopeRow">Anwenden auf <select id="bgArtScope">
+<option value="layer">Gewählte Ebene</option>
+<option value="composition">Sichtbare Ebenen</option>
+</select></label>
+<label>Stärke <input id="bgArtStrength" type="range" min="0" max="100" value="75"> <output id="bgArtStrengthValue">75 %</output></label>
+<label id="bgArtDetailRow"><span id="bgArtDetailLabel">Scherbenanzahl</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
+<label id="bgArtColorsRow" hidden>Farben <select id="bgArtColors"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label>
+<label id="bgArtAngleRow" hidden>Richtung <select id="bgArtAngle">
+<option value="-90">Nach oben</option><option value="-45">Nach rechts oben</option><option value="0">Nach rechts</option><option value="45">Nach rechts unten</option><option value="90">Nach unten</option><option value="135">Nach links unten</option><option value="180">Nach links</option><option value="-135">Nach links oben</option>
+</select></label>
+<div id="bgArtPointRow" class="bg-choice">
+<button id="bgArtPoint" class="secondary" type="button" aria-pressed="false">Startpunkt im Bild setzen</button>
+<button id="bgArtReset" class="secondary" type="button">Startpunkt zurücksetzen</button>
+</div>
+<div class="bg-choice">
+<button id="bgArtApply" type="button">Als Ebene übernehmen</button>
+<button id="bgArtCompare" class="secondary" type="button" aria-pressed="false">Vorher anzeigen</button>
+</div>
+<p id="bgArtInfo" role="status"></p>
+</details></details>
+<details data-studio-category><summary>Fotoeffekte</summary><p class="atelier-tool-hint">Verändere die fotografische Wirkung, etwa mit Schwarzweiß, Filmkorn oder einem einzelnen Farbton.</p>
 <details id="bgPhotoEffects" data-studio-tool><summary>Color Key, Schwarzweiß, Vintage, Glitch &amp; Spiegelungen</summary>
 <p class="studio-purpose">Sichtbare Ebenen · Das Ergebnis erscheint als neue Ebene in Originalgröße. Beim Übernehmen werden die bisherigen Ebenen ausgeblendet.</p>
 <label>Effekt <select id="bgPhotoKind">
@@ -15910,11 +15943,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     for(const id of ['bgCreativeOpacity','bgCreativeBlend','bgCreativeReset','bgBlendStrength'])$(id).disabled=!e||busy;
     for(const id of ['bgCreativeDuplicate','bgCreativeRecolor','bgCreativeTexture'])$(id).disabled=!e||studyIndex<0||busy;
   }
-  function drawCreativePlaced(ctx,e,index,w,h,context=false,view=false,keepBlend=false){
+  function drawCreativePlaced(ctx,e,index,w,h,context=false,view=false,keepBlend=false,frameImage=false){
     const c=normalizeCreative(e.creative),compare=view&&fxCompare;
     const mode=(soloLayer.checked&&!keepBlend)||compare?'source-over':c.blend,t=c.blendStrength/100;
     const draw=(target,blend)=>{target.save();target.globalAlpha=c.opacity/100;target.globalCompositeOperation=blend;
-      if(e.shared||sceneLight.amount)target.drawImage(renderIdeaFrame(e,index,w,h,view,false,context),0,0);
+      if(frameImage)target.drawImage(e.image,0,0,w,h);
+      else if(e.shared||sceneLight.amount)target.drawImage(renderIdeaFrame(e,index,w,h,view,false,context),0,0);
       else drawPlacedStudyLayer(target,e,index,w,h,context,view);target.restore();};
     if(mode==='source-over'||t===0){draw(ctx,'source-over');return;}
     if(t===1){draw(ctx,mode);return;}
@@ -18928,6 +18962,197 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   photoPanel.addEventListener('toggle',()=>{if(photoPanel.open&&!$('bgPhotoSide').options.length)setPhotoKind();});
 
+  const artPanel=$('bgArtEffects'),artKind=$('bgArtKind'),artScope=$('bgArtScope');
+  const artStrength=$('bgArtStrength'),artDetail=$('bgArtDetail');
+  const artPresets={
+    glass:{strength:72,detail:40,label:'Scherbenanzahl',point:{x:.5,y:.48},
+      hint:'Setze den Bruchpunkt im Bild. Mit der Stärke vergrößerst du den Versatz und die Lücken zwischen den Scherben.'},
+    vector:{strength:100,detail:35,label:'Konturstärke',
+      hint:'Macht aus dem Bild ruhige Farbflächen mit klaren Konturen. Die Ebene lässt sich als Malvorlage verwenden.'},
+    water:{strength:90,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
+      hint:'Auf einer freigestellten Ebene folgen Wasserkanten und Tropfen der Silhouette. Tippe auf einen Bereich, um nur dort Wasser zu erzeugen.'},
+    fire:{strength:90,detail:51,label:'Flammenhöhe',point:{x:.5,y:.78},
+      hint:'Mit dem Flammenpinsel eine Stelle antippen oder eine Spur ziehen. Feuer und Glut liegen auf einer transparenten Ebene über dem Bild.'},
+    smoke:{strength:88,detail:55,label:'Größe der Rauchschwaden',point:{x:.67,y:.5},angle:-45,
+      hint:'Setze die Stelle im Bild, an der das Motiv sich in Rauch auflöst. Die Richtung legt fest, wohin der Rauch zieht.'},
+    sand:{strength:87,detail:65,label:'Feinheit der Körner',point:{x:.68,y:.5},angle:0,
+      hint:'Setze die Stelle im Bild, an der das Motiv zu Sand zerfällt. Die Körner nehmen Farben aus dem Motiv auf.'},
+    poly:{strength:100,detail:43,label:'Feinheit der Dreiecke',
+      hint:'Zerlegt das Bild in farbige Dreiecksflächen. Mit mehr Feinheit bleiben kleinere Details erkennbar.'}
+  };
+  let artDraft=null,artBase=null,artPoint=null,artMarks=[],artArmed=false,artComparing=false,artFrame=0;
+
+  function artOpen(){
+    return !overlay.hidden&&pngMode&&pngBase&&$('bgVariantStudio').open&&artPanel.parentElement.open&&artPanel.open;
+  }
+  function artSettings(){
+    const kind=artKind.value,preset=artPresets[kind];
+    return {kind,strength:Number(artStrength.value)/100,detail:Number(artDetail.value)/100,
+      point:artPoint||preset.point,local:!!artPoint,marks:artMarks,
+      angle:Number($('bgArtAngle').value),colors:Number($('bgArtColors').value)};
+  }
+  function artTarget(){
+    if(artKind.value!=='fire'&&artScope.value==='layer')return selectedStudyLayer();
+    return null;
+  }
+  function artReplacement(target,out){
+    const copy=frameEntry(target||pngBase,artKind.selectedOptions[0].textContent,out);
+    Object.assign(copy,{lightOverlay:null,shadowOverlay:null,toneEmptyBase:false,bakedSceneLight:true});
+    if(target)copy.creative=normalizeCreative(target.creative);
+    return copy;
+  }
+  function artResult(w,h,settings,target){
+    let source;
+    if(settings.kind==='fire')source={width:w,height:h};
+    else if(target)source=renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h);
+    else source=photoSource(w,h);
+    const out=window.AtelierArtEffects.draw(source,settings);
+    clipToLayerImageEdge(out.getContext('2d'),w,h);
+    return out;
+  }
+  function artPreview(){
+    if(!artOpen()||!pngPreview||!window.AtelierArtEffects)return null;
+    if(artBase!==pngBase){
+      artBase=pngBase;
+      artPoint=null;artMarks=[];artArmed=false;artComparing=false;
+      syncArtControls();
+    }
+    const target=artTarget(), settings=artSettings();
+    if(artComparing||(artArmed&&settings.kind!=='fire')){
+      if(target&&!target.visible){
+        const {width:w,height:h}=pngPreview;
+        const copy=artReplacement(target,renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h));
+        return composePngLayers(w,h,false,true,null,true,{target,entry:copy});
+      }
+      return null;
+    }
+    if(artDraft?.preview!==pngPreview||artDraft?.target!==target){
+      const scale=Math.min(1,930/Math.max(pngPreview.width,pngPreview.height));
+      const w=Math.max(1,Math.round(pngPreview.width*scale)),h=Math.max(1,Math.round(pngPreview.height*scale));
+      let result=artResult(w,h,settings,target);
+      if(target)result=composePngLayers(w,h,false,true,null,true,{target,entry:artReplacement(target,result)});
+      else if(settings.kind==='fire'){
+        const scene=photoSource(w,h);
+        scene.getContext('2d').drawImage(result,0,0);
+        result=scene;
+      }
+      artDraft={preview:pngPreview,target,result};
+    }
+    return artDraft.result;
+  }
+  function syncArtControls(){
+    const kind=artKind.value,preset=artPresets[kind];
+    $('bgArtHint').textContent=preset.hint;
+    $('bgArtScopeRow').hidden=kind==='fire';
+    $('bgArtColorsRow').hidden=kind!=='vector';
+    $('bgArtAngleRow').hidden=preset.angle===undefined;
+    $('bgArtPointRow').hidden=!preset.point;
+    $('bgArtDetailRow').hidden=kind==='water'&&!artPoint;
+    $('bgArtDetailLabel').textContent=preset.label;
+    $('bgArtStrengthValue').textContent=artStrength.value+' %';
+    $('bgArtPoint').setAttribute('aria-pressed',String(artArmed));
+    $('bgArtPoint').textContent=kind==='fire'?(artArmed?'Flammenpinsel ausschalten':'Flammenpinsel einschalten'):
+      kind==='water'?'Wasserbereich im Bild wählen':'Startpunkt im Bild setzen';
+    $('bgArtReset').textContent=kind==='fire'?'Flammenspuren löschen':kind==='water'?'Ganze Fläche bearbeiten':'Startpunkt zurücksetzen';
+    $('bgArtCompare').setAttribute('aria-pressed',String(artComparing));
+    $('bgArtCompare').textContent=artComparing?'Effekt anzeigen':'Vorher anzeigen';
+  }
+  function refreshArt(){
+    artDraft=null;
+    syncArtControls();
+    if(artFrame)return;
+    artFrame=requestAnimationFrame(()=>{artFrame=0;if(pngMode&&pngPreview&&!overlay.hidden)render();});
+  }
+  function resetArtKind(){
+    const preset=artPresets[artKind.value];
+    artStrength.value=preset.strength;
+    artDetail.value=preset.detail;
+    if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
+    if(artKind.value==='water')artScope.value='layer';
+    artPoint=null;artMarks=[];artArmed=false;artComparing=false;
+    $('bgArtInfo').textContent='';
+    refreshArt();
+  }
+  function artGesturePoint(points,p){
+    if(!viewport()||points.length>=48)return;
+    const q=toImage(p),x=q.x/pngPreview.width,y=q.y/pngPreview.height;
+    if(x<0||x>1||y<0||y>1)return;
+    const previous=points[points.length-1];
+    const distance=previous?Math.hypot((x-previous.x)*pngPreview.width,(y-previous.y)*pngPreview.height):Infinity;
+    if(distance>=Math.min(pngPreview.width,pngPreview.height)*.028)points.push({x,y});
+  }
+  function finishArtGesture(gesture,p){
+    if(!artOpen()||!artArmed)return;
+    const kind=artKind.value;
+    if(kind!=='fire'){
+      if(Math.hypot(p.x-gesture.start.x,p.y-gesture.start.y)>14)return;
+      const points=[];
+      artGesturePoint(points,p);
+      if(!points.length)return;
+      artPoint=points[0];artArmed=false;
+      $('bgArtInfo').textContent=kind==='water'?'Wasserbereich gesetzt.':'Startpunkt gesetzt.';
+    }else{
+      artGesturePoint(gesture.points,p);
+      artMarks=[...artMarks,...gesture.points].slice(-64);
+      if(artMarks.length)$('bgArtInfo').textContent='Weitere Flammen antippen oder einzeichnen.';
+    }
+    refreshArt();
+  }
+  artKind.onchange=resetArtKind;
+  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors']){
+    $(id).oninput=()=>{artComparing=false;refreshArt();};
+  }
+  $('bgArtPoint').onclick=()=>{
+    if(!artOpen()||busy)return;
+    stopFxTools();
+    artArmed=!artArmed;artComparing=false;pngMoveMode=false;
+    $('bgArtInfo').textContent=artArmed?(artKind.value==='fire'?
+      'Tippe oder ziehe mit Finger oder Pencil dort, wo die Flammen beginnen sollen.':'Tippe auf die gewünschte Stelle im Bild.'):'';
+    refreshArt();
+  };
+  $('bgArtReset').onclick=()=>{
+    artPoint=null;artMarks=[];artArmed=false;artComparing=false;
+    $('bgArtInfo').textContent=artKind.value==='fire'?'Flammenspuren gelöscht. Die Vorschau zeigt eine Beispielflamme.':'';
+    refreshArt();
+  };
+  $('bgArtCompare').onclick=()=>{
+    artArmed=false;artComparing=!artComparing;$('bgArtInfo').textContent='';refreshArt();
+  };
+  for(const panel of [artPanel,artPanel.parentElement,$('bgVariantStudio')]){
+    panel.addEventListener('toggle',()=>{
+      if(!artOpen()){artArmed=false;artComparing=false;}
+      else if(pngMode&&pngBase&&(soloLayer.checked||paintSequence.checked||fxCompare||focusControl.value!=='off')){
+        soloLayer.checked=paintSequence.checked=false;fxCompare=false;focusControl.value='off';
+        renderPngStack();
+      }
+      refreshArt();
+    });
+  }
+  $('bgArtApply').onclick=()=>{
+    if(!artOpen()||busy||moduleWorkspace)return;
+    const settings=artSettings(),target=artTarget();
+    if(!settings.strength){$('bgArtInfo').textContent='Erhöhe die Stärke, um einen Effekt zu übernehmen.';return;}
+    runIdea(async()=>{
+      const frame=pngFrame(),out=artResult(frame.width,frame.height,settings,target);
+      const copy=artReplacement(target,out);
+      copy.data=await bridge.encodeCanvas(out);
+      rememberPngScene();
+      if(target){
+        const index=pngLayers.indexOf(target)+1;
+        target.visible=false;
+        pngLayers.splice(index,0,copy);studyIndex=index;
+      }else{
+        if(settings.kind!=='fire')for(const entry of [pngBase,...pngLayers])entry.visible=false;
+        pngLayers.push(copy);studyIndex=pngLayers.length-1;
+      }
+      artPoint=null;artMarks=[];artDraft=null;
+      artPanel.open=false;
+      showStudioComposition();
+      say(copy.name+' als Ebene übernommen.');
+    });
+  };
+  resetArtKind();
+
   const weatherTool=$('bgWeatherTool'),weatherKind=$('bgWeatherKind');
   let weatherDraft=null,weatherDirection=false,weatherSeed=2880329,weatherFrame=0;
   let weatherClock=0,weatherLast=0,weatherPaused=false,weatherTarget=null;
@@ -19534,7 +19759,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   const showPngBase=()=>soloLayer.checked?studyIndex<0:pngBase.visible;
 
-  function composePngLayers(w,h,view=false,allVisible=false,exclude=null,keepBlend=false){
+  function composePngLayers(w,h,view=false,allVisible=false,exclude=null,keepBlend=false,replacement=null){
     const paint=view?paintPreview():null;
     const scratch=isPaintMask(paint?.mode)?paintMask(paint,true):null;
     const fragment=view&&fragmentValid()?fragmentSession:null;
@@ -19544,6 +19769,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(fragment?.target==='whole')return fragmented;
     const parts=fragment?.target==='marked'?new Map(fragment.parts.map(part=>[part.entry,part])):null;
     function drawEntry(ctx,entry,index,w,h,context,view){
+      if(replacement?.target===entry){
+        drawCreativePlaced(ctx,replacement.entry,index,w,h,false,false,keepBlend,true);
+        return;
+      }
       const part=parts?.get(entry);
       if(part)ctx.drawImage(renderFragments(part.source,{...fragment,...part},w,h,null,true),0,0);
       else if(!parts&&fragment?.entry===entry&&!growth)ctx.drawImage(fragmented,0,0);
@@ -19558,12 +19787,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const index=original?(original===pngBase?-1:pngLayers.indexOf(original)):studyIndex;
     if(hiddenBaseFill.value==='white'){ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);}
     const baseVisible=!allVisible&&soloLayer.checked?index<0:comparing?studioPreviewVisible(pngBase):pngBase.visible;
-    if(baseVisible||!parts&&fragment?.entry===pngBase)drawEntry(ctx,pngBase,-1,w,h,view&&index!==-1,view);
+    if(baseVisible||replacement?.target===pngBase||!parts&&fragment?.entry===pngBase)drawEntry(ctx,pngBase,-1,w,h,view&&index!==-1,view);
     const start=!allVisible&&soloLayer.checked?Math.max(0,index):0,end=!allVisible&&(soloLayer.checked||paintSequence.checked)?index+1:pngLayers.length;
     for(let i=start;i<end;i++){
       const layer=pngLayers[i];if(!layer||layer===exclude||(view&&weatherVisible()&&layer===weatherTarget))continue;
       if(comparing&&layer.studioEffect)continue;
-      if((allVisible||!soloLayer.checked)&&!(comparing?studioPreviewVisible(layer):layer.visible)&&(parts||fragment?.entry!==layer))continue;
+      if((allVisible||!soloLayer.checked)&&!(comparing?studioPreviewVisible(layer):layer.visible)&&replacement?.target!==layer&&(parts||fragment?.entry!==layer))continue;
       drawEntry(ctx,layer,i,w,h,view&&index!==i,view);
     }
     if(view)clipToLayerImageEdge(ctx,w,h);
@@ -20686,7 +20915,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       screenCtx.fillRect(drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
     }
     const maskView=$('bgMaskView').checked&&!$('bgOriginal').checked;
-    let active=pngMode?(photoPreview()||v.scene):v.scene;
+    let active=pngMode?(artPreview()||photoPreview()||v.scene):v.scene;
     try{if(!pngMode&&working()&&!maskView&&!$('bgOriginal').checked&&(kind.value!=='photo'||photo))active=composedPreview();}catch(_e){}
     screenCtx.imageSmoothingEnabled=true;screenCtx.imageSmoothingQuality='high';screenCtx.drawImage(active,drawX,drawY,v.scene.width*drawScale,v.scene.height*drawScale);
     if(pngMode){drawPaintPreview(v);drawWeatherPreview(v);drawFragmentGesture();return;}
@@ -21700,7 +21929,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   stage.addEventListener('pointerdown',e=>{if(!(pngMode?pngPreview:preview)||busy||e.pointerType==='mouse'&&e.button!==0)return;stage.setPointerCapture(e.pointerId);const p=point(e);gestures.set(e.pointerId,p);
     if(gestures.size===2){endPaintStroke(false);if(gest?.type==='edgePoint')edgePointEntry=null;if(gest?.type==='fragment')finishFragment(p,false);finishLayerStroke(false);finishBrush(false);if(gest?.type==='lasso'&&draft){draft.length=gest.draftLength;if(!draft.length)draft=null;lassoHistory.length=gest.historyLength;}const a=[...gestures.values()],mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};viewport();const distance=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y));if(!(pngMode&&pngMoveMode&&beginPngPinch(mid,distance,a)))gest={type:'pinch',dist:distance,zoom,mid,focus:toImage(mid)};render();}
-    else if(gestures.size===1){viewport();const q=toImage(p);if(pngMode&&weatherDirection&&weatherVisible()){gest={type:'weatherDirection',start:p};}else if(photoPicking&&photoOpen()){gest={type:'photoPick',start:p};}else if(pngMode&&startPaintStroke(p,e)){gest={type:'studioPaint',start:p};}else if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(pngMode){
+    else if(gestures.size===1){viewport();const q=toImage(p);if(artArmed&&artOpen()){gest={type:'artMark',start:p,points:[]};if(artKind.value==='fire')artGesturePoint(gest.points,p);}else if(pngMode&&weatherDirection&&weatherVisible()){gest={type:'weatherDirection',start:p};}else if(photoPicking&&photoOpen()){gest={type:'photoPick',start:p};}else if(pngMode&&startPaintStroke(p,e)){gest={type:'studioPaint',start:p};}else if(pngMode&&edgePointEntry===selectedStudyLayer()&&edgePointEntry){gest={type:'edgePoint',start:p};}else if(fragmentGesture&&fragmentValid()){fragmentGesture.path=[];trackFragment(p);gest={type:'fragment'};}else if(pngMode){
       const layer=selectedStudyLayer();
       if(layerBrushMode&&layer){beginLayerStroke(p);gest={type:"softBrush",start:p};}
       else if(pngMoveMode&&layer){
@@ -21743,6 +21972,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     gestures.set(e.pointerId,p);
     if(gestures.size>=2){const a=[...gestures.values()],dist=Math.max(1,Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)),mid={x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2};if(pngMode&&pngMoveMode&&selectedStudyLayer()){if(gest?.type!=='pngPinch')beginPngPinch(mid,dist,a);updatePngPinch(mid,dist,a);e.preventDefault();return;}if(gest?.type!=='pinch'){viewport();gest={type:'pinch',dist,zoom,mid,focus:toImage(mid)};}zoom=Math.max(1,Math.min(10,gest.zoom*dist/gest.dist));const base=Math.min(stage.clientWidth/scene.width,stage.clientHeight/scene.height)*zoom;panX=mid.x-(stage.clientWidth-scene.width*base)/2-gest.focus.x*base;panY=mid.y-(stage.clientHeight-scene.height*base)/2-gest.focus.y*base;render();}
+    else if(gest?.type==='artMark'){if(artKind.value==='fire')artGesturePoint(gest.points,p);}
     else if(gest?.type==='studioPaint'){movePaintStroke(p,e);}
     else if(gest?.type==='fragment'){trackFragment(p);}
     else if(gest?.type==='softBrush'&&layerBrushStroke){updateLayerStroke(p);}
@@ -21771,7 +22001,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(showPngBase()&&hit(pngBase,true))selectStudyLayer(-1);
   }
   function pointerEnd(e){if(!gestures.has(e.pointerId))return;const isLast=gestures.size===1,was=gest?.type,p=point(e);gestures.delete(e.pointerId);
-    if(isLast){if(was==='photoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)samplePhotoColor(p);}else if(was==='weatherDirection'){if(e.type==='pointerup'&&weatherVisible())finishWeatherDirection(gest.start,p);}else if(was==='studioPaint'){
+    if(isLast){if(was==='artMark'){if(e.type==='pointerup')finishArtGesture(gest,p);}else if(was==='photoPick'){if(e.type==='pointerup'&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)samplePhotoColor(p);}else if(was==='weatherDirection'){if(e.type==='pointerup'&&weatherVisible())finishWeatherDirection(gest.start,p);}else if(was==='studioPaint'){
       const commit=e.type==='pointerup';
       if(commit&&paintPicking&&Math.hypot(p.x-gest.start.x,p.y-gest.start.y)<12)pickPaintColor(p,e);
       if(commit)movePaintStroke(p,e);
@@ -23144,6 +23374,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Stofffalten und Gardinen zeichnen", "Geometrie → Projektion & Kante", "Falten Saum Licht Schattierung Vordergrund", ["Zeichne die Falten und stelle Breite, Tiefe und Schattierung ein. Maskiere Stellen, auf denen das Muster seine Form behalten soll. Für Gardinen ziehst du eine gewellte Saumlinie und passt unter „Falten einzeln“ die Verläufe an. Die Lichtwirkung kann getrennt von der Verformung eingestellt werden."]]
     ]],
     ["Kreativstudio", [
+      ["Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand und Low Poly", "Kreativstudio → Effekte · Glas, Wasser, Feuer & mehr", "Scherben Farbflächen Dreiecke Flammenpinsel Rauchschwaden Sandkörner", ["Wähle einen Effekt und stelle Stärke und Details in der Vorschau ein.", "Glasbruch, Rauch und Sand starten an der Stelle, die du im Bild antippst. Für Feuer schalte den Flammenpinsel ein und tippe oder ziehe über das Bild.", "Für Körper aus Wasser wähle eine freigestellte Ebene. Über „Wasserbereich im Bild wählen“ beschränkst du den Effekt auf den gewünschten Teil.", "Vergleiche das Ergebnis über „Vorher anzeigen“. Mit „Als Ebene übernehmen“ wird der Effekt in Bildgröße im Ebenenaufbau gespeichert."]],
       ["Vorschau auf eine Ebene oder das ganze Bild anwenden", "Ebenen → Kreativstudio · Bild gestalten", "Vorschau übernehmen Geltungsbereich Original Ebenen", ["Lies beim Werkzeug den Geltungsbereich: gewählte Ebene, markierte Ebenen oder sichtbares Gesamtbild. Prüfe die Vorschau und übernimm die gewünschte Fassung. Manche Werkzeuge fügen eine Ebene hinzu, andere ersetzen die Vorschau durch eine neue Fassung und blenden die ursprünglichen Ebenen aus. Prüfe nach der Übernahme den Ebenenstapel."]],
       ["Fotografische Looks und Color Key", "Kreativstudio → Color Key, Schwarzweiß, Vintage, Glitch & Spiegelungen", "Low-Key Fine Art Retro Analog Pixelmosaik Kaleidoskop", ["Wähle den Effekt und vergleiche ihn mit der Vorher-Ansicht. Color Key lässt einen ausgewählten Farbbereich stehen. Fine-Art-Schwarzweiß und Low-Key steuern Helligkeit und Kontrast. Vintage, Retro und Analog verändern die Bildanmutung. Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop ordnen Teile des Bildes neu."]],
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
@@ -23398,6 +23629,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.77"></script>
+<script src="./atelier-adjust.js?v=7.78"></script>
 </body>
 </html>

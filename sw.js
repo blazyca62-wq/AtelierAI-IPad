@@ -1,7 +1,7 @@
-const VERSION='7.77';
+const VERSION='7.78';
 const PREFIX='atelierai-offline-'+encodeURIComponent(self.registration.scope)+'-';
 const CACHE=PREFIX+VERSION;
-const FILES=['app.html','layer-workspace.html','atelier-paint.js','atelier-dice.js','atelier-paper-paint.js','atelier-weather.js','atelier-photo-effects.js','atelier-adjust.js','atelier-color-eraser.js','atelier-geometry.js','atelier-geometry.css','atelier-projection.js','index.html','START.html','manifest.webmanifest','icon-192.png','icon-512.png'];
+const FILES=['app.html','layer-workspace.html','atelier-paint.js','atelier-dice.js','atelier-paper-paint.js','atelier-weather.js','atelier-art-effects.js','atelier-photo-effects.js','atelier-adjust.js','atelier-color-eraser.js','atelier-geometry.js','atelier-geometry.css','atelier-projection.js','index.html','START.html','manifest.webmanifest','icon-192.png','icon-512.png'];
 const urlFor=p=>new URL(p,self.registration.scope).href;
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
