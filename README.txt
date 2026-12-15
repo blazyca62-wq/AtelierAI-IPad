@@ -1,3 +1,32 @@
+AtelierAI iPad 7.81 – Effekte im Kreativstudio finden
+
+Foto-Looks: Schwarzweiß, Color Key, Vintage und Filmkorn.
+Motiv verwandeln & auflösen: Sand, Rauch, Körper aus Wasser und Fragmentieren.
+Feuer, Wetter & Glas: Flammenpinsel, Wetter, Fensterscheibe und Glasbruch.
+Bildaufbau: Spiegelungen und Kaleidoskop, neben der malerischen Spiegelung.
+Stilisieren & Oberflächen: Vektor-Malerei, Low Poly, Glitch, Pixelmosaik
+und die Werkzeuge für malerische Oberflächen.
+
+Über „Funktion suchen“ lässt sich ein Effekt direkt finden.
+
+AtelierAI iPad 7.80 – Sand, Rauch, Wasser und Feuer
+
+Für Sand, Rauch und Wasser eine freigestellte Ebene auswählen. Eine
+sichtbare Hintergrundebene darunter zeigt die Transparenz und wird
+beim Wassereffekt zusätzlich für die Lichtbrechung berücksichtigt.
+Den Hintergrund für diese Brechung vor der Übernahme wählen.
+
+Sand und Rauch beginnen an der Stelle, die du im Motiv antippst, und
+folgen der gewählten Richtung. Mit dem Flammenpinsel legst du fest,
+wo die Flammen ansetzen. Feuer wird als eigene Ebene gespeichert.
+
+AtelierAI iPad 7.79 – Glasbruch mit verzweigten Haarrissen
+
+Im Kreativstudio unter Effekte → Glasbruch die Einschlagstelle setzen.
+„Stärke“ betont Bruchkanten und Lichtreflexe. „Rissdichte“ regelt,
+wie dicht sich die Risse verzweigen. Feine Splitter sammeln sich
+um die Einschlagstelle.
+
 AtelierAI iPad 7.78 – Sieben Effekte im Kreativstudio
 
 Foto öffnen und Kreativstudio → Effekte · Glas, Wasser, Feuer & mehr

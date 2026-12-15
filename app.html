@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.78"></script>
+  <script src="./atelier-art-effects.js?v=7.81"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.78"></script>
-  <script src="./atelier-geometry.js?v=7.78"></script>
-  <script src="./atelier-projection.js?v=7.78"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.78">
-  <title>AtelierAI iPad 7.78</title>
+  <script src="./atelier-color-eraser.js?v=7.81"></script>
+  <script src="./atelier-geometry.js?v=7.81"></script>
+  <script src="./atelier-projection.js?v=7.81"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.81">
+  <title>AtelierAI iPad 7.81</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.78"></script>
-<script src="./atelier-paper-paint.js?v=7.78" defer></script>
+<script defer src="./atelier-dice.js?v=7.81"></script>
+<script src="./atelier-paper-paint.js?v=7.81" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.78</div>
+    <div class="title">AtelierAI 7.81</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -7210,7 +7210,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     let x=(r*.4124564+g*.3575761+b*.1804375)/.95047;
     let y=(r*.2126729+g*.7151522+b*.0721750);
     let z=(r*.0193339+g*.1191920+b*.9503041)/1.08883;
-    const f=v=>v>.008856?Math.cbrt(v):(7.787*v+16/116);
+    const f=v=>v>.008856?Math.cbrt(v):(7.817*v+16/116);
     const fx=f(x), fy=f(y), fz=f(z);
     return [116*fy-16,500*(fx-fy),200*(fy-fz)];
   }
@@ -7225,7 +7225,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const pixels=new Uint8ClampedArray(data.pixels);
     const toLab=rgb=>{
       const v=rgb.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
-      const f=x=>x>.008856?Math.cbrt(x):7.787*x+16/116;
+      const f=x=>x>.008856?Math.cbrt(x):7.817*x+16/116;
       const x=f((v[0]*.4124564+v[1]*.3575761+v[2]*.1804375)/.95047),y=f(v[0]*.2126729+v[1]*.7151522+v[2]*.0721750),z=f((v[0]*.0193339+v[1]*.1191920+v[2]*.9503041)/1.08883);
       return [116*y-16,500*(x-y),200*(y-z)];
     };
@@ -7361,7 +7361,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     // Sublinear area weights still retain small distinctive accents.
     const toLab=rgb=>{
       const v=rgb.map(x=>{x/=255;return x<=.04045?x/12.92:((x+.055)/1.055)**2.4;});
-      const f=x=>x>.008856?Math.cbrt(x):7.787*x+16/116;
+      const f=x=>x>.008856?Math.cbrt(x):7.817*x+16/116;
       const x=f((v[0]*.4124564+v[1]*.3575761+v[2]*.1804375)/.95047),y=f(v[0]*.2126729+v[1]*.7151522+v[2]*.0721750),z=f((v[0]*.0193339+v[1]*.1191920+v[2]*.9503041)/1.08883);
       return [116*y-16,500*(x-y),200*(y-z)];
     };
@@ -9274,7 +9274,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     function lab(r,g,b){
       const lin=v=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);};
       r=lin(r);g=lin(g);b=lin(b);
-      const f=v=>v>.008856?Math.cbrt(v):7.787*v+16/116;
+      const f=v=>v>.008856?Math.cbrt(v):7.817*v+16/116;
       const x=f((r*.4124564+g*.3575761+b*.1804375)/.95047);
       const y=f(r*.2126729+g*.7151522+b*.0721750);
       const z=f((r*.0193339+g*.1191920+b*.9503041)/1.08883);
@@ -16147,6 +16147,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 #bgVariantStudio [data-studio-tool]>summary{padding:9px 0;font-weight:650;cursor:pointer}
 #bgVariantStudio .studio-purpose{font-size:12px;color:#52675f;border-left:3px solid #86a597;padding-left:7px}
 #bgVariantStudio [hidden]{display:none!important}
+#bgVariantStudio .bg-effect-panel-title{display:none}
 #bgStudioSearch{width:100%;min-height:40px;box-sizing:border-box}
 #bgEditorBox{width:100%;height:100%}
 #bgEditorHead{flex-wrap:wrap;padding:6px 9px;gap:5px}
@@ -16168,7 +16169,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.78</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.81</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16296,8 +16297,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
             <button id="bgHarmonyReset" class="secondary" type="button" disabled>Anpassung zurücksetzen</button>
             <p id="bgHarmonyStatus">Passt Licht und Farbstimmung an die übrigen sichtbaren Ebenen an. Nach Verschieben oder Hintergrundwechsel erneut anpassen.</p></div></details>
 
-<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Bereich öffnen, dann eine Funktion wählen. Der Hinweis unter dem Namen zeigt, welche Ebenen sie verändert. Immer nur ein Werkzeug ist geöffnet.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Kontur, Licht, Spachtel"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><details data-studio-category><summary>Effekte · Glas, Wasser, Feuer &amp; mehr</summary>
-<details id="bgArtEffects" data-studio-tool><summary>Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand &amp; Low Poly</summary>
+<details class="bg-ui-group" id="bgVariantStudio"><summary>Kreativstudio · Bild gestalten</summary><div class="bg-ui-inner"><p>Wähle, was du am Bild verändern willst.</p><label>Funktion suchen <input id="bgStudioSearch" type="search" placeholder="z. B. Sand, Schwarzweiß, Spiegelung"></label><p id="bgStudioNoMatch" hidden>Keine passende Funktion. Anderen Suchbegriff eingeben.</p><div id="bgImageIdeas"><div id="bgEffectControls" hidden><details id="bgArtEffects"><summary class="bg-effect-panel-title">Einstellungen</summary>
 <label>Effekt <select id="bgArtKind">
 <option value="glass">Glasbruch</option>
 <option value="vector">Vektor-Malerei</option>
@@ -16313,7 +16313,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="composition">Sichtbare Ebenen</option>
 </select></label>
 <label>Stärke <input id="bgArtStrength" type="range" min="0" max="100" value="75"> <output id="bgArtStrengthValue">75 %</output></label>
-<label id="bgArtDetailRow"><span id="bgArtDetailLabel">Scherbenanzahl</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
+<label id="bgArtDetailRow"><span id="bgArtDetailLabel">Rissdichte</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
 <label id="bgArtColorsRow" hidden>Farben <select id="bgArtColors"><option value="8">8</option><option value="16" selected>16</option><option value="32">32</option></select></label>
 <label id="bgArtAngleRow" hidden>Richtung <select id="bgArtAngle">
 <option value="-90">Nach oben</option><option value="-45">Nach rechts oben</option><option value="0">Nach rechts</option><option value="45">Nach rechts unten</option><option value="90">Nach unten</option><option value="135">Nach links unten</option><option value="180">Nach links</option><option value="-135">Nach links oben</option>
@@ -16327,9 +16327,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <button id="bgArtCompare" class="secondary" type="button" aria-pressed="false">Vorher anzeigen</button>
 </div>
 <p id="bgArtInfo" role="status"></p>
-</details></details>
-<details data-studio-category><summary>Fotoeffekte</summary><p class="atelier-tool-hint">Verändere die fotografische Wirkung, etwa mit Schwarzweiß, Filmkorn oder einem einzelnen Farbton.</p>
-<details id="bgPhotoEffects" data-studio-tool><summary>Color Key, Schwarzweiß, Vintage, Glitch &amp; Spiegelungen</summary>
+</details><details id="bgPhotoEffects"><summary class="bg-effect-panel-title">Einstellungen</summary>
 <p class="studio-purpose">Sichtbare Ebenen · Das Ergebnis erscheint als neue Ebene in Originalgröße. Beim Übernehmen werden die bisherigen Ebenen ausgeblendet.</p>
 <label>Effekt <select id="bgPhotoKind">
 <optgroup label="Farbe und Tonwerte">
@@ -16348,45 +16346,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgPhotoSideRow" hidden>Bildhälfte als Quelle <select id="bgPhotoSide"></select></label>
 <div class="bg-choice"><button id="bgPhotoApply" type="button">Als Ebene übernehmen</button><button id="bgPhotoCompare" type="button" class="secondary" aria-pressed="false">Vorher anzeigen</button></div>
 <p id="bgPhotoInfo" role="status"></p>
-</details></details>
-<details data-studio-category><summary>Malen &amp; Farbauftrag</summary><p class="atelier-tool-hint">Setze mit Finger oder Pencil sichtbare Striche, Tupfer und Spachtelspuren.</p>
-<details id="bgPaintTools" data-studio-tool><summary>Farbe ziehen, spritzen &amp; bearbeiten</summary>
-<p class="studio-purpose">Direkt im Bild malen. Zwei Finger verschieben und zoomen die Ansicht.</p>
-<label>Werkzeug <select id="bgPaintMode">
-<option value="pull">Farben ineinanderziehen</option>
-<option value="spray">Farbe spritzen</option>
-<option value="scrape">Schabespuren</option>
-<option value="dab">Frische Farbe auftupfen</option>
-<option value="edge">Pigment an Kanten</option>
-<option value="print">Farbabdruck · Monotypie</option>
-<option value="knife">Spachtelkante</option>
-<option value="canvas">Trockener Pinsel · Leinwand</option>
-<optgroup label="Feine Malwerkzeuge">
-<option value="carry">Farbe über Kanten ziehen</option>
-<option value="bounce">Lichtreflexe malen</option>
-<option value="paletteScrape">Spachtelabzug</option>
-<option value="lost">Verlorene Kanten</option>
-<option value="echo">Farbe als Echo</option>
-</optgroup>
-</select></label>
-<label id="bgPaintStyleRow"><span id="bgPaintStyleLabel">Pinselspitze</span> <select id="bgPaintStyle"></select></label>
-<label><span id="bgPaintWidthLabel">Pinselbreite</span> <input id="bgPaintWidth" type="range" min="2" max="180" value="44"> <output id="bgPaintWidthVal">44 px</output></label>
-<label><span id="bgPaintAmountLabel">Farbmitnahme</span> <input id="bgPaintAmount" type="range" min="0" max="100" value="72"> <output id="bgPaintAmountVal">72 %</output></label>
-<label id="bgPaintSampleRow"><input id="bgPaintSample" type="checkbox" checked> Bildfarben</label>
-<label id="bgPaintColorRow">Farbe <input id="bgPaintColor" type="color" value="#d0a259"> <button id="bgPaintPick" type="button" class="secondary" aria-pressed="false">Farbe im Bild aufnehmen</button></label>
-<div class="bg-choice"><button id="bgPaintOn" type="button" aria-pressed="false">Pinsel einschalten</button><button id="bgPaintUndo" type="button" class="secondary" disabled>Letzten Strich zurück</button></div>
-<div class="bg-choice"><button id="bgPaintApply" type="button" disabled>Als Ebene übernehmen</button><button id="bgPaintReset" type="button" class="secondary" disabled>Vorschau zurücksetzen</button></div>
-<div id="bgPaintEcho" class="bg-choice" hidden></div>
-<p id="bgPaintInfo" role="status"></p>
-</details></details>
-<details data-studio-category><summary>Bildaufbau</summary><p class="atelier-tool-hint">Lege Bilder übereinander, fülle Motive mit einem zweiten Bild oder löse Bildteile in Partikel auf.</p><details data-studio-tool><summary>Farbe &amp; Bildstruktur als Kopie</summary><p class="studio-purpose">Gewählte Motivebene · Farb- oder Strukturvariante als neue Ebene.</p><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
-            <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
-            <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
-            <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
-            <input id="bgCreativeTextureInput" type="file" accept="image/*" hidden>
-            <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p></div></details><details data-studio-tool><summary>Doppelbelichtung</summary><p class="studio-purpose">Gewählte Ebene · Ein zweites Bild innerhalb der Motivform.</p><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
-<label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
-<button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
+</details></div>
+<details data-studio-category><summary>Foto-Looks</summary><details data-studio-tool data-effect-engine="photo" data-effect-keys="mono,low,key" data-effect-search="Schwarzweiß &amp; einzelne Farbe Fine-Art Low-Key Color Key Tonwerte"><summary>Schwarzweiß &amp; einzelne Farbe</summary></details><details data-studio-tool data-effect-engine="photo" data-effect-keys="vintage,retro,analog" data-effect-search="Vintage &amp; Filmkorn Sepia Retro Analog Farbdruck"><summary>Vintage &amp; Filmkorn</summary></details></details>
+<details data-studio-category><summary>Motiv verwandeln &amp; auflösen</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="sand,smoke" data-effect-search="Sand &amp; Rauch zerfallen auflösen Partikel Körner Schwaden"><summary>Sand &amp; Rauch</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="water" data-effect-search="Körper aus Wasser Wasserkörper Reflexe Lichtbrechung"><summary>Körper aus Wasser</summary></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
 <button id="bgPigmentLook" type="button" class="secondary">Pigment-Look automatisch</button>
 <label id="bgPigmentColorsRow" hidden>Bildfarben <select id="bgPigmentColors"><option value="8">8 Farben</option><option value="16">16 Farben</option><option value="32">32 Farben</option><option value="48">48 Farben</option><option value="64" selected>64 Farben</option></select></label>
 <label id="bgPigmentFinishRow" hidden>Auftrag <select id="bgPigmentFinish"><option value="original">Sprenkel</option><option value="oil">Ölpinsel</option></select></label>
@@ -16432,8 +16394,64 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <button id="bgFragmentApply" type="button" disabled>Als Ebenen übernehmen</button>
 <button id="bgFragmentNextColor" type="button" class="secondary" hidden disabled>Übernehmen &amp; nächste Farbe</button>
 <button id="bgFragmentCancel" type="button" class="secondary" disabled>Vorschau beenden</button>
-<p id="bgFragmentInfo" role="status"></p></details>
-<details data-studio-tool><summary>Farbebenen auseinanderziehen</summary><p class="studio-purpose">Markierte Farbebenen · Versetzte Kopien erstellen.</p><p>Mindestens zwei Farbebenen markieren. Ihre Kopien werden versetzt, die Originale bleiben ausgeblendet erhalten.</p><div id="bgColorShiftTargets"></div><label>Richtung <select id="bgColorShiftDirection"><option value="x">Waagerecht</option><option value="y">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Abstand <input id="bgColorShiftOffset" type="range" min="0" max="100" value="12"><output id="bgColorShiftOffsetVal">12 px</output></label><label>Stärke <input id="bgColorShiftStrength" type="range" min="0" max="100" value="100"><output id="bgColorShiftStrengthVal">100 %</output></label><button id="bgColorShiftCreate" type="button">Markierte Farbebenen versetzen</button><button id="bgColorShiftReset" class="secondary" type="button">Farbebenen-Versatz zurücksetzen</button><p>Richtung, Abstand und Stärke wirken nach dem Erstellen sofort auf die gewählte Versatzgruppe.</p></details><details data-studio-tool><summary>Malerische Spiegelung</summary><p class="studio-purpose">Gewählte Ebene · Spiegelung als neue Ebene.</p><label>Wasserlinie <input id="bgReflectionLine" type="range" min="5" max="95" value="65"><output id="bgReflectionLineVal">65 %</output></label><label>Spiegelhöhe <input id="bgReflectionHeight" type="range" min="10" max="100" value="60"><output id="bgReflectionHeightVal">60 %</output></label><label>Wellen <input id="bgReflectionWaves" type="range" min="0" max="100" value="15"><output id="bgReflectionWavesVal">15 %</output></label><label>Nach unten auflösen <input id="bgReflectionFade" type="range" min="0" max="100" value="70"><output id="bgReflectionFadeVal">70 %</output></label><label>Stärke <input id="bgReflectionStrength" type="range" min="0" max="100" value="55"><output id="bgReflectionStrengthVal">55 %</output></label><button id="bgReflectionCreate" type="button">Spiegelung erstellen / ersetzen</button><button id="bgReflectionReset" class="secondary" type="button">Spiegelung zurücksetzen</button><p>Spiegelt die gewählte Ebene unterhalb der Wasserlinie. Die Linie bezieht sich auf das Gesamtbild. Regler wirken nach dem Erstellen sofort; die Spiegelung bleibt eine eigene Ebene.</p></details></details><details data-studio-category><summary>Farbe &amp; Licht</summary><p class="atelier-tool-hint">Stimme die Farben und das Licht einzelner Ebenen oder der ganzen Komposition ab.</p><details data-studio-tool id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><p class="studio-purpose">Gewählte Ebene · Überlagern und lasieren.</p><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option><option value="darken">Abdunkeln</option><option value="lighten">Aufhellen · Maximum</option><option value="hard-light">Hartes Licht</option><option value="color-dodge">Farbig abwedeln</option><option value="color-burn">Farbig nachbelichten</option><option value="difference">Differenz</option><option value="exclusion">Ausschluss</option><option value="hue">Nur Farbton</option><option value="saturation">Nur Sättigung</option></select></label>
+<p id="bgFragmentInfo" role="status"></p></details></details>
+<details data-studio-category><summary>Feuer, Wetter &amp; Glas</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="fire" data-effect-search="Feuer &amp; Funken Flammen Glut Flammenpinsel"><summary>Feuer &amp; Funken</summary></details><details id="bgWeatherTool" data-studio-tool><summary>Regen, Schnee, Nebel &amp; Fensterscheibe</summary>
+<p class="studio-purpose">Neue Ebene · Wetter und Scheibeneffekte kombinieren.</p>
+<label>Effekt <select id="bgWeatherKind"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="mist">Bodennebel</option><option value="wet">Nasse Scheibe</option><option value="frost">Beschlagene Scheibe</option></select></label>
+<label>Dichte <input id="bgWeatherDensity" aria-describedby="bgWeatherDensityHelp" type="range" min="1" max="250" value="85"><output id="bgWeatherDensityVal">85 %</output></label><p class="atelier-tool-hint" id="bgWeatherDensityHelp">Bestimmt, wie viele Tropfen oder Flocken zu sehen sind bzw. wie dicht der Nebel ist.</p>
+<label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
+<label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
+<div class="bg-choice" id="bgWeatherStormPresetRow"><button id="bgWeatherStormPreset" type="button" class="secondary">Starkregen</button></div>
+<label id="bgWeatherStormRow">Sturmstärke <input id="bgWeatherStorm" type="range" min="0" max="100" value="0"><output id="bgWeatherStormVal">0 %</output></label>
+<label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
+<label id="bgWeatherFogRow" hidden>Beschlag <input id="bgWeatherFog" type="range" min="0" max="100" value="44"><output id="bgWeatherFogVal">44 %</output></label>
+<label id="bgWeatherRunoffRow" hidden>Verlaufende Tropfen <input id="bgWeatherRunoff" type="range" min="0" max="100" value="24"><output id="bgWeatherRunoffVal">24 %</output></label>
+<label id="bgWeatherSpeedRow">Geschwindigkeit <input id="bgWeatherSpeed" type="range" min="0" max="220" value="100"><output id="bgWeatherSpeedVal">100 %</output></label>
+<label id="bgWeatherAngleRow">Fallrichtung <input id="bgWeatherAngle" type="range" min="-180" max="180" value="14"><output id="bgWeatherAngleVal">14°</output></label>
+<div class="bg-choice"><button id="bgWeatherPreview" type="button">Vorschau zeigen</button><button id="bgWeatherPause" type="button" class="secondary" aria-pressed="false">Bewegung pausieren</button><button id="bgWeatherDirection" type="button" class="secondary" aria-pressed="false">Richtung wischen</button><button id="bgWeatherShuffle" type="button" class="secondary">Neu verteilen</button></div>
+<div class="bg-choice"><button id="bgWeatherApply" type="button">Als Ebene übernehmen</button><button id="bgWeatherClear" type="button" class="secondary">Vorschau aus</button><button id="bgWeatherWipe" type="button" class="secondary" hidden>Beschlag frei wischen</button></div>
+<p id="bgWeatherInfo" role="status">Für Vorschau oder Übernahme eine Ebenenkomposition öffnen.</p>
+</details><details data-studio-tool data-effect-engine="art" data-effect-keys="glass" data-effect-search="Glasbruch Scherben Riss Einschlag"><summary>Glasbruch</summary></details></details>
+
+<details data-studio-category><summary>Malen &amp; Farbauftrag</summary><p class="atelier-tool-hint">Setze mit Finger oder Pencil sichtbare Striche, Tupfer und Spachtelspuren.</p>
+<details id="bgPaintTools" data-studio-tool><summary>Farbe ziehen, spritzen &amp; bearbeiten</summary>
+<p class="studio-purpose">Direkt im Bild malen. Zwei Finger verschieben und zoomen die Ansicht.</p>
+<label>Werkzeug <select id="bgPaintMode">
+<option value="pull">Farben ineinanderziehen</option>
+<option value="spray">Farbe spritzen</option>
+<option value="scrape">Schabespuren</option>
+<option value="dab">Frische Farbe auftupfen</option>
+<option value="edge">Pigment an Kanten</option>
+<option value="print">Farbabdruck · Monotypie</option>
+<option value="knife">Spachtelkante</option>
+<option value="canvas">Trockener Pinsel · Leinwand</option>
+<optgroup label="Feine Malwerkzeuge">
+<option value="carry">Farbe über Kanten ziehen</option>
+<option value="bounce">Lichtreflexe malen</option>
+<option value="paletteScrape">Spachtelabzug</option>
+<option value="lost">Verlorene Kanten</option>
+<option value="echo">Farbe als Echo</option>
+</optgroup>
+</select></label>
+<label id="bgPaintStyleRow"><span id="bgPaintStyleLabel">Pinselspitze</span> <select id="bgPaintStyle"></select></label>
+<label><span id="bgPaintWidthLabel">Pinselbreite</span> <input id="bgPaintWidth" type="range" min="2" max="180" value="44"> <output id="bgPaintWidthVal">44 px</output></label>
+<label><span id="bgPaintAmountLabel">Farbmitnahme</span> <input id="bgPaintAmount" type="range" min="0" max="100" value="72"> <output id="bgPaintAmountVal">72 %</output></label>
+<label id="bgPaintSampleRow"><input id="bgPaintSample" type="checkbox" checked> Bildfarben</label>
+<label id="bgPaintColorRow">Farbe <input id="bgPaintColor" type="color" value="#d0a259"> <button id="bgPaintPick" type="button" class="secondary" aria-pressed="false">Farbe im Bild aufnehmen</button></label>
+<div class="bg-choice"><button id="bgPaintOn" type="button" aria-pressed="false">Pinsel einschalten</button><button id="bgPaintUndo" type="button" class="secondary" disabled>Letzten Strich zurück</button></div>
+<div class="bg-choice"><button id="bgPaintApply" type="button" disabled>Als Ebene übernehmen</button><button id="bgPaintReset" type="button" class="secondary" disabled>Vorschau zurücksetzen</button></div>
+<div id="bgPaintEcho" class="bg-choice" hidden></div>
+<p id="bgPaintInfo" role="status"></p>
+</details></details>
+<details data-studio-category><summary>Bildaufbau</summary><p class="atelier-tool-hint">Lege Bilder übereinander, fülle Motive mit einem zweiten Bild oder löse Bildteile in Partikel auf.</p><details data-studio-tool><summary>Farbe &amp; Bildstruktur als Kopie</summary><p class="studio-purpose">Gewählte Motivebene · Farb- oder Strukturvariante als neue Ebene.</p><div class="bg-ui-inner"><label>Neue Flächenfarbe <input id="bgCreativeColor" type="color" value="#456c9a"></label>
+            <label>Original-Tonwerte erhalten <input id="bgCreativeTones" type="range" min="0" max="100" value="70"><output id="bgCreativeTonesVal">70 %</output></label>
+            <button id="bgCreativeRecolor" type="button">Farbe in Ebene einsetzen</button>
+            <button id="bgCreativeTexture" type="button">Bild / Malstruktur in Ebene einsetzen</button>
+            <input id="bgCreativeTextureInput" type="file" accept="image/*" hidden>
+            <p>Nur die vorhandene Form wird gefüllt; transparente Stellen bleiben transparent. Die Variante liegt auf einer neuen Ebene, das Original wird ausgeblendet. Mit den Häkchen oder „Aufbau-Schritt zurück“ vergleichen. 0 % nutzt die neue Farbe bzw. Bildtextur, 100 % orientiert sich an den ursprünglichen Tonwerten.</p></div></details><details data-studio-tool><summary>Doppelbelichtung</summary><p class="studio-purpose">Gewählte Ebene · Ein zweites Bild innerhalb der Motivform.</p><button id="bgDoubleOpen" type="button">Bild in Motiv einblenden</button><input id="bgDoubleInput" type="file" accept="image/*" hidden>
+<label>Mischung <input id="bgDoubleStrength" type="range" min="0" max="100" value="0"><output id="bgDoubleStrengthVal">0 %</output></label>
+<button id="bgDoubleToLayer" type="button">Doppelbelichtung als eigene Ebene übernehmen</button><p>Die neue Ebene lässt sich mit allen Modulen bearbeiten. Motivmaske und vollständiger Bildinhalt bleiben getrennt gespeichert. In den Modulen bearbeitest du den Bildinhalt vor der Maske.</p><button id="bgDoubleMove" class="secondary" type="button" aria-pressed="false">Zweites Bild mit Fingern platzieren: AUS</button><button id="bgDoubleResetPosition" class="secondary" type="button">Bildplatzierung zurücksetzen</button><button id="bgDoubleClear" class="secondary" type="button">Zweites Bild entfernen</button><p id="bgDoubleInfo">Kein zweites Bild gewählt.</p><p><strong>Bildfläche = sichtbare Pixel der gewählten Ebene.</strong> Schwarze Streifen werden mit dem Bild gefüllt. Durchsichtige Zwischenräume bleiben durchsichtig. Beim Laden wird nur diese Ebene gezeigt; „Alle anzeigen“ blendet die übrigen Ebenen wieder ein.</p><p>„Mit Fingern platzieren“ einschalten: ein Finger verschiebt nur das zweite Bild; zwei Finger vergrößern oder verkleinern es. Die Motivkontur bleibt fest. Wieder ausschalten, um die Ansicht zu zoomen. 0 % zeigt das Motiv, 100 % das zweite Bild innerhalb seiner Kontur.</p></details><details data-lab-idea data-studio-tool><summary>Ein Bild über mehrere Motive</summary><p class="studio-purpose">Markierte Motive · Ein zusammenhängendes Bild einsetzen.</p><p>Motive markieren und ein gemeinsames Bild laden. Ein Finger verschiebt das Bild durch alle Motive, zwei Finger skalieren es. Die Formen bleiben fest.</p><div id="bgSharedTargets"></div><button id="bgSharedLoad" type="button">Gemeinsames Bild laden</button><input id="bgSharedInput" type="file" accept="image/*" hidden><button id="bgSharedMove" class="secondary" type="button">Gemeinsames Bild mit Fingern platzieren</button><button id="bgSharedReset" class="secondary" type="button">Gemeinsames Bild zurücksetzen</button><button id="bgSharedRelease" class="secondary" type="button">Gewählte Gruppe als einzelne Bildebenen lösen</button><p>Beim Lösen bleibt das Aussehen erhalten. Danach ist jede Bildebene unabhängig bearbeitbar. Die Modulbearbeitung löst nur die gewählte Ebene automatisch aus der Gruppe.</p></details><details data-studio-tool><summary>Bild hinter Farblücken</summary><p class="studio-purpose">Gewählte Motivebene · Zweites Bild hinter transparente Stellen.</p><p>Eine Farbebene mit durchsichtigen Lücken wählen. Das geladene Bild liegt direkt dahinter und scheint durch sämtliche Lücken. „Alle anzeigen“ wird aktiviert.</p><button id="bgGapLoad" type="button">Bild hinter diese Ebene laden</button><input id="bgGapInput" type="file" accept="image/*" hidden><label>Stärke <input id="bgGapStrength" type="range" min="0" max="100" value="100"><output id="bgGapStrengthVal">100 %</output></label><button id="bgGapReset" class="secondary" type="button">Bild hinter Farblücken zurücksetzen</button><p>Die neue Bildebene kannst du anschließend wie gewohnt verschieben und skalieren. Bei einer vollständig deckenden Ebene zuerst eine Farbe auflösen.</p></details>
+<details data-studio-tool><summary>Farbebenen auseinanderziehen</summary><p class="studio-purpose">Markierte Farbebenen · Versetzte Kopien erstellen.</p><p>Mindestens zwei Farbebenen markieren. Ihre Kopien werden versetzt, die Originale bleiben ausgeblendet erhalten.</p><div id="bgColorShiftTargets"></div><label>Richtung <select id="bgColorShiftDirection"><option value="x">Waagerecht</option><option value="y">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Abstand <input id="bgColorShiftOffset" type="range" min="0" max="100" value="12"><output id="bgColorShiftOffsetVal">12 px</output></label><label>Stärke <input id="bgColorShiftStrength" type="range" min="0" max="100" value="100"><output id="bgColorShiftStrengthVal">100 %</output></label><button id="bgColorShiftCreate" type="button">Markierte Farbebenen versetzen</button><button id="bgColorShiftReset" class="secondary" type="button">Farbebenen-Versatz zurücksetzen</button><p>Richtung, Abstand und Stärke wirken nach dem Erstellen sofort auf die gewählte Versatzgruppe.</p></details><details data-studio-tool data-effect-engine="photo" data-effect-keys="mirrorX,mirrorY,water,kaleidoscope" data-effect-search="Spiegelungen &amp; Kaleidoskop waagerecht senkrecht Wasser Symmetrie"><summary>Spiegelungen &amp; Kaleidoskop</summary></details><details data-studio-tool><summary>Malerische Spiegelung</summary><p class="studio-purpose">Gewählte Ebene · Spiegelung als neue Ebene.</p><label>Wasserlinie <input id="bgReflectionLine" type="range" min="5" max="95" value="65"><output id="bgReflectionLineVal">65 %</output></label><label>Spiegelhöhe <input id="bgReflectionHeight" type="range" min="10" max="100" value="60"><output id="bgReflectionHeightVal">60 %</output></label><label>Wellen <input id="bgReflectionWaves" type="range" min="0" max="100" value="15"><output id="bgReflectionWavesVal">15 %</output></label><label>Nach unten auflösen <input id="bgReflectionFade" type="range" min="0" max="100" value="70"><output id="bgReflectionFadeVal">70 %</output></label><label>Stärke <input id="bgReflectionStrength" type="range" min="0" max="100" value="55"><output id="bgReflectionStrengthVal">55 %</output></label><button id="bgReflectionCreate" type="button">Spiegelung erstellen / ersetzen</button><button id="bgReflectionReset" class="secondary" type="button">Spiegelung zurücksetzen</button><p>Spiegelt die gewählte Ebene unterhalb der Wasserlinie. Die Linie bezieht sich auf das Gesamtbild. Regler wirken nach dem Erstellen sofort; die Spiegelung bleibt eine eigene Ebene.</p></details></details><details data-studio-category><summary>Farbe &amp; Licht</summary><p class="atelier-tool-hint">Stimme die Farben und das Licht einzelner Ebenen oder der ganzen Komposition ab.</p><details data-studio-tool id="bgCreativeLayer"><summary>Überlagerung &amp; Lasuren</summary><p class="studio-purpose">Gewählte Ebene · Überlagern und lasieren.</p><label>Überlagerung <select id="bgCreativeBlend"><option value="source-over">Normal</option><option value="multiply">Lasur · Multiplizieren</option><option value="screen">Licht · Aufhellen</option><option value="soft-light">Sanftes Licht</option><option value="overlay">Kontrast · Überlagern</option><option value="color">Nur Farbe</option><option value="luminosity">Nur Helligkeit</option><option value="darken">Abdunkeln</option><option value="lighten">Aufhellen · Maximum</option><option value="hard-light">Hartes Licht</option><option value="color-dodge">Farbig abwedeln</option><option value="color-burn">Farbig nachbelichten</option><option value="difference">Differenz</option><option value="exclusion">Ausschluss</option><option value="hue">Nur Farbton</option><option value="saturation">Nur Sättigung</option></select></label>
             <label>Überlagerungsstärke <input id="bgBlendStrength" aria-describedby="bgBlendStrengthHelp" type="range" min="0" max="100" value="100"><output id="bgBlendStrengthVal">100 %</output></label><p class="atelier-tool-hint" id="bgBlendStrengthHelp">Regelt, wie stark die gewählte Überlagerung mit dem Bild darunter verrechnet wird.</p>
 <button id="bgCreativeReset" class="secondary" type="button">Überlagerung zurücksetzen</button>
             <p>0 % zeigt die normale Ebene, 100 % die volle Überlagerung mit den unteren Ebenen. Die Ebenendeckkraft bleibt unabhängig. Für Überlagerungen „Alle anzeigen“ wählen.</p>
@@ -16459,27 +16477,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <button id="bgEdgeReset" class="secondary" type="button">Konturen auflösen zurücksetzen</button><label>Breite <input id="bgEdgeWidth" type="range" min="1" max="100" value="20"><output id="bgEdgeWidthVal">20</output></label>
 <label>Stärke <input id="bgEdgeStrength" type="range" min="0" max="100" value="0"><output id="bgEdgeStrengthVal">0 %</output></label><p>„Mit Hintergrund verschmelzen“ macht die Transparenz an Fragmenträndern weich. „Nur Innenlöcher“ beschränkt die Wirkung auf eingeschlossene Lücken. „Alle Kanten“ schließt auch die Außenkontur ein. „Auch Farbkanten“ erfasst zusätzlich Farbgrenzen. Bei „Teilweise auflösen“ bleiben manche Stellen deutlich, andere verschwinden sanft.</p><hr><strong>Gezielt mit dem Pencil</strong><p>Über gewünschte Randstellen malen. „Zurückmalen“ holt gelöschte Stellen zurück. Dieser Pinsel nutzt dieselbe Radiermaske wie „Weich radieren &amp; malen“.</p><button id="bgContourBrush" type="button" aria-pressed="false">Konturen mit Pencil auflösen</button><button id="bgContourRestore" class="secondary" type="button" aria-pressed="false">Konturen zurückmalen</button><button id="bgContourOff" class="secondary" type="button">Pinsel aus</button><label>Pinselgröße <input id="bgContourBrushSize" type="range" min="2" max="600" value="100"><output id="bgContourBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgContourBrushStrength" type="range" min="1" max="100" value="40"><output id="bgContourBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgContourBrushEdge" type="range" min="0" max="100" value="75"><output id="bgContourBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Motiv teilweise auflösen</summary><p class="studio-purpose">Gewählte Ebene · Farbe oder Tonwerte transparent machen.</p><label>Auflösen nach <select id="bgDissolveMode"><option value="off">Aus</option><option value="color">Gewählter Farbe</option><option value="light">Hellen Tonwerten</option><option value="dark">Dunklen Tonwerten</option></select></label>
 <button id="bgDissolvePick" class="secondary" type="button" aria-pressed="false">Farbe im Motiv aufnehmen</button><label>Aufgenommene Farbe <input id="bgDissolveColor" type="color" value="#ffffff"></label><label>Farbbereich <input id="bgDissolveRange" type="range" min="5" max="100" value="35"><output id="bgDissolveRangeVal">35 %</output></label>
-<label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Untere Ebenen durchmalen</summary><p class="studio-purpose">Gewählte Motivebene · Untere Bildteile gezielt hineinmalen.</p><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Mit den Reglern hier einstellen. Zwei Finger zoomen weiterhin die Ansicht.</p><label>Pinselgröße <input id="bgRevealBrushSize" type="range" min="2" max="600" value="100"><output id="bgRevealBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgRevealBrushStrength" type="range" min="1" max="100" value="40"><output id="bgRevealBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgRevealBrushEdge" type="range" min="0" max="100" value="75"><output id="bgRevealBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Zwei Varianten zusammenmalen</summary><p class="studio-purpose">Gewählte Ebene · Zwei Fassungen mit dem Pencil mischen.</p><p>Die zu bearbeitende Ebene wählen. Als zweite Fassung ein Bild laden oder eine gesicherte Kompositionsvariante wählen. Mit dem weichen Pinsel nur die gewünschten Stellen sichtbar machen.</p><label>Gesicherte Variante <select id="bgVariantPaintSelect"><option value="">Variante wählen</option></select></label><button id="bgVariantPaintUse" type="button">Gewählte Variante als Pinselfarbe laden</button><button id="bgVariantPaintLoad" type="button">Zweite Fassung als Bild laden</button><input id="bgVariantPaintInput" type="file" accept="image/*" hidden><p id="bgVariantPaintInfo">Noch keine zweite Fassung geladen.</p><div class="bg-choice"><button id="bgVariantPaintBrush" type="button" aria-pressed="false">Varianten-Pinsel einschalten</button><button id="bgVariantPaintOff" class="secondary" type="button">Pinsel aus</button></div><label>Pinselgröße <input id="bgVariantBrushSize" type="range" min="2" max="600" value="100"><output id="bgVariantBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgVariantBrushStrength" type="range" min="1" max="100" value="40"><output id="bgVariantBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgVariantBrushEdge" type="range" min="0" max="100" value="75"><output id="bgVariantBrushEdgeVal">75 %</output></label><label>Gesamtwirkung <input id="bgVariantPaintStrength" type="range" min="0" max="100" value="100"><output id="bgVariantPaintStrengthVal">100 %</output></label><button id="bgVariantPaintReset" class="secondary" type="button">Gemalte Varianten-Mischung zurücksetzen</button><p>Die äußere Motivform bleibt erhalten. Zwei Finger zoomen. „Aufbau-Schritt zurück“ nimmt den letzten Pinselstrich zurück. Die zweite Fassung und die gemalten Stellen werden im Projekt gespeichert.</p></details></details><details data-studio-category><summary>Malerische Oberfläche</summary><p class="atelier-tool-hint">Verteile Farbflecken, Spachtelzüge oder versetzte Konturen über die Komposition.</p><details data-studio-tool id="bgColorBreakTool"><summary>Farben durchbrechen lassen</summary><p class="studio-purpose">Gesamtbild · Farbflecken verbinden Motive und Hintergrund.</p><p>Verteilt Farben der sichtbaren Ebenen an anderen Stellen im Bild. Das Ergebnis liegt als transparente Ebene über dem Aufbau.</p>
+<label>Auflösung <input id="bgDissolveStrength" type="range" min="0" max="100" value="0"><output id="bgDissolveStrengthVal">0 %</output></label><p>Mit „Farbe im Motiv aufnehmen“ die gewünschte Motivfarbe antippen. Diese und ähnliche Farben werden durchsichtig; der Hintergrund scheint durch. „Farbbereich“ bestimmt, welche ähnlichen Farben dazugehören. „Auflösung“ bestimmt, wie durchsichtig sie werden. Das Original bleibt erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Untere Ebenen durchmalen</summary><p class="studio-purpose">Gewählte Motivebene · Untere Bildteile gezielt hineinmalen.</p><p>Mit einem weichen Pinsel Bildteile der sichtbaren unteren Ebenen in das gewählte Motiv malen. Seine äußere Form bleibt erhalten.</p><button id="bgRevealBrush" type="button">Durchmal-Pinsel einschalten</button><button id="bgRevealReset" class="secondary" type="button">Durchmalen zurücksetzen</button><button id="bgRevealOff" class="secondary" type="button">Pinsel aus</button><p>Mit den Reglern hier einstellen. Zwei Finger zoomen weiterhin die Ansicht.</p><label>Pinselgröße <input id="bgRevealBrushSize" type="range" min="2" max="600" value="100"><output id="bgRevealBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgRevealBrushStrength" type="range" min="1" max="100" value="40"><output id="bgRevealBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgRevealBrushEdge" type="range" min="0" max="100" value="75"><output id="bgRevealBrushEdgeVal">75 %</output></label></details><details data-studio-tool><summary>Zwei Varianten zusammenmalen</summary><p class="studio-purpose">Gewählte Ebene · Zwei Fassungen mit dem Pencil mischen.</p><p>Die zu bearbeitende Ebene wählen. Als zweite Fassung ein Bild laden oder eine gesicherte Kompositionsvariante wählen. Mit dem weichen Pinsel nur die gewünschten Stellen sichtbar machen.</p><label>Gesicherte Variante <select id="bgVariantPaintSelect"><option value="">Variante wählen</option></select></label><button id="bgVariantPaintUse" type="button">Gewählte Variante als Pinselfarbe laden</button><button id="bgVariantPaintLoad" type="button">Zweite Fassung als Bild laden</button><input id="bgVariantPaintInput" type="file" accept="image/*" hidden><p id="bgVariantPaintInfo">Noch keine zweite Fassung geladen.</p><div class="bg-choice"><button id="bgVariantPaintBrush" type="button" aria-pressed="false">Varianten-Pinsel einschalten</button><button id="bgVariantPaintOff" class="secondary" type="button">Pinsel aus</button></div><label>Pinselgröße <input id="bgVariantBrushSize" type="range" min="2" max="600" value="100"><output id="bgVariantBrushSizeVal">100 px</output></label><label>Pinselstärke <input id="bgVariantBrushStrength" type="range" min="1" max="100" value="40"><output id="bgVariantBrushStrengthVal">40 %</output></label><label>Weiche Kante <input id="bgVariantBrushEdge" type="range" min="0" max="100" value="75"><output id="bgVariantBrushEdgeVal">75 %</output></label><label>Gesamtwirkung <input id="bgVariantPaintStrength" type="range" min="0" max="100" value="100"><output id="bgVariantPaintStrengthVal">100 %</output></label><button id="bgVariantPaintReset" class="secondary" type="button">Gemalte Varianten-Mischung zurücksetzen</button><p>Die äußere Motivform bleibt erhalten. Zwei Finger zoomen. „Aufbau-Schritt zurück“ nimmt den letzten Pinselstrich zurück. Die zweite Fassung und die gemalten Stellen werden im Projekt gespeichert.</p></details></details><details data-studio-category><summary>Stilisieren &amp; Oberflächen</summary><p class="atelier-tool-hint">Verteile Farbflecken, Spachtelzüge oder versetzte Konturen über die Komposition.</p><details data-studio-tool data-effect-engine="art" data-effect-keys="vector,poly" data-effect-search="Vektor-Malerei &amp; Low Poly Dreiecke Farbflächen Malvorlage"><summary>Vektor-Malerei &amp; Low Poly</summary></details><details data-studio-tool data-effect-engine="photo" data-effect-keys="glitch,pixel" data-effect-search="Glitch &amp; Pixelmosaik RGB Versatz Pixel Digital Mosaik"><summary>Glitch &amp; Pixelmosaik</summary></details><details data-studio-tool id="bgColorBreakTool"><summary>Farben durchbrechen lassen</summary><p class="studio-purpose">Gesamtbild · Farbflecken verbinden Motive und Hintergrund.</p><p>Verteilt Farben der sichtbaren Ebenen an anderen Stellen im Bild. Das Ergebnis liegt als transparente Ebene über dem Aufbau.</p>
 <label>Farbquelle <select id="bgColorBreakSource"><option value="layers">Farben zwischen Ebenen austauschen</option><option value="base">Farben des Hintergrunds verteilen</option></select></label>
 <label>Fleckengröße <input id="bgColorBreakSize" type="range" min="1" max="30" value="9"><output id="bgColorBreakSizeVal">9 %</output></label><label>Anzahl <input id="bgColorBreakCount" type="range" min="8" max="160" value="40"><output id="bgColorBreakCountVal">40</output></label><label>Stärke <input id="bgColorBreakStrength" type="range" min="0" max="100" value="25"><output id="bgColorBreakStrengthVal">25 %</output></label>
-<button id="bgColorBreakCreate" type="button">Farbflecken erstellen / aktualisieren</button><button id="bgColorBreakShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgColorBreakReset" class="secondary" type="button">Farbflecken zurücksetzen</button><p>Größe, Anzahl oder Farbquelle ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort auf die erstellte Ebene. Freie Bildstellen bleiben transparent. Mit „Weich radieren &amp; malen“ lassen sich einzelne Flecken entfernen.</p></details><details data-studio-tool id="bgPaletteKnifeTool"><summary>Spachtelflächen über das Bild</summary><p class="studio-purpose">Gesamtbild · Breite Farbzüge verbinden mehrere Ebenen.</p><p>Nimmt Farben aus deinem Bild auf und verteilt unregelmäßige, längliche Farbzüge als eigene transparente Ebene.</p><label>Flächengröße <input id="bgPaletteKnifeSize" type="range" min="1" max="30" value="12"><output id="bgPaletteKnifeSizeVal">12 %</output></label><label>Anzahl <input id="bgPaletteKnifeCount" type="range" min="8" max="160" value="28"><output id="bgPaletteKnifeCountVal">28</output></label><label>Richtung <select id="bgPaletteKnifeDirection"><option value="mixed">Frei gemischt</option><option value="horizontal">Waagerecht</option><option value="vertical">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Stärke <input id="bgPaletteKnifeStrength" type="range" min="0" max="100" value="35"><output id="bgPaletteKnifeStrengthVal">35 %</output></label><button id="bgPaletteKnifeCreate" type="button">Spachtelflächen erstellen / aktualisieren</button><button id="bgPaletteKnifeShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgPaletteKnifeReset" class="secondary" type="button">Spachtelflächen zurücksetzen</button><p>Größe, Anzahl oder Richtung ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort. Die neue Ebene kannst du verschieben, radieren und in anderen Modulen bearbeiten. Die ursprünglichen Ebenen bleiben erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Kontur als eigene Ebene</summary><p class="studio-purpose">Gewählte Ebene · Umriss als neue Ebene.</p><label>Breite <input id="bgOutlineWidth" type="range" min="1" max="30" value="4"><output id="bgOutlineWidthVal">4 px</output></label><label>Konturfarbe <input id="bgOutlineColor" type="color" value="#334f73"></label><button id="bgOutlineCreate" type="button">Konturebene erstellen</button><button id="bgOutlineReset" class="secondary" type="button">Kontur zurücksetzen</button><p>Erzeugt den äußeren Umriss und die Ränder transparenter Lücken. Die neue Kontur lässt sich einfärben oder über Doppelbelichtung mit einem Bild füllen.</p></details><details data-lab-idea data-studio-tool><summary>Farbige Versatzkopie</summary><p class="studio-purpose">Gewählte Ebene · Farbige Kopie dahinterlegen.</p><label>Farbe <input id="bgEchoColor" type="color" value="#bd6485"></label><label>Richtung <select id="bgEchoDirection"><option value="se">Rechts unten</option><option value="ne">Rechts oben</option><option value="sw">Links unten</option><option value="nw">Links oben</option></select></label><label>Versatz <input id="bgEchoOffset" type="range" min="1" max="100" value="12"><output id="bgEchoOffsetVal">12 px</output></label><button id="bgEchoCreate" type="button">Farbkopie hinter das Motiv legen</button><button id="bgEchoReset" class="secondary" type="button">Farbversatz zurücksetzen</button><p>Die Kopie startet mit 55 % Deckkraft. Danach wie jede andere Ebene verschieben, radieren oder gestalten.</p></details><details data-lab-idea data-studio-tool><summary>Streifengruppen gegeneinander versetzen</summary><p class="studio-purpose">Gewählte Streifenebene · Bildausschnitte verschieben.</p><p>Für bereits freigestellte, getrennte Streifen. Zusammenhängende Streifen werden abwechselnd auf Gruppen verteilt; nur die Bildausschnitte werden versetzt.</p><label>Gruppen <select id="bgStripeCount"><option value="2">2 Gruppen</option><option value="3" selected>3 Gruppen</option></select></label><label>Bildversatz <input id="bgStripeOffset" type="range" min="0" max="10" value="2"><output id="bgStripeOffsetVal">2 %</output></label><button id="bgStripeCreate" type="button">Streifengruppen erstellen</button><button id="bgStripeReset" class="secondary" type="button">Streifengruppen zurücksetzen</button><p>Die Originalebene bleibt ausgeblendet erhalten. Jede Gruppe lässt sich anschließend mit Doppelbelichtung separat füllen oder verschieben.</p></details></details><details data-studio-category><summary>Wetter &amp; Scheibe</summary><p class="atelier-tool-hint">Lege Regen, Schnee, Nebel oder eine beschlagene Scheibe über das Bild.</p>
-<details id="bgWeatherTool" data-studio-tool><summary>Regen, Schnee, Nebel &amp; Fensterscheibe</summary>
-<p class="studio-purpose">Neue Ebene · Wetter und Scheibeneffekte kombinieren.</p>
-<label>Effekt <select id="bgWeatherKind"><option value="rain">Regen</option><option value="snow">Schnee</option><option value="mist">Bodennebel</option><option value="wet">Nasse Scheibe</option><option value="frost">Beschlagene Scheibe</option></select></label>
-<label>Dichte <input id="bgWeatherDensity" aria-describedby="bgWeatherDensityHelp" type="range" min="1" max="250" value="85"><output id="bgWeatherDensityVal">85 %</output></label><p class="atelier-tool-hint" id="bgWeatherDensityHelp">Bestimmt, wie viele Tropfen oder Flocken zu sehen sind bzw. wie dicht der Nebel ist.</p>
-<label><span id="bgWeatherSizeLabel">Größe</span> <input id="bgWeatherSize" type="range" min="25" max="250" value="100"><output id="bgWeatherSizeVal">100 %</output></label>
-<label id="bgWeatherLevelRow" hidden>Höhe vom unteren Bildrand <input id="bgWeatherLevel" type="range" min="0" max="100" value="17"><output id="bgWeatherLevelVal">17 %</output></label>
-<div class="bg-choice" id="bgWeatherStormPresetRow"><button id="bgWeatherStormPreset" type="button" class="secondary">Starkregen</button></div>
-<label id="bgWeatherStormRow">Sturmstärke <input id="bgWeatherStorm" type="range" min="0" max="100" value="0"><output id="bgWeatherStormVal">0 %</output></label>
-<label id="bgWeatherStrengthRow">Kontrast <input id="bgWeatherStrength" type="range" min="0" max="100" value="55"><output id="bgWeatherStrengthVal">55 %</output></label>
-<label id="bgWeatherFogRow" hidden>Beschlag <input id="bgWeatherFog" type="range" min="0" max="100" value="44"><output id="bgWeatherFogVal">44 %</output></label>
-<label id="bgWeatherRunoffRow" hidden>Verlaufende Tropfen <input id="bgWeatherRunoff" type="range" min="0" max="100" value="24"><output id="bgWeatherRunoffVal">24 %</output></label>
-<label id="bgWeatherSpeedRow">Geschwindigkeit <input id="bgWeatherSpeed" type="range" min="0" max="220" value="100"><output id="bgWeatherSpeedVal">100 %</output></label>
-<label id="bgWeatherAngleRow">Fallrichtung <input id="bgWeatherAngle" type="range" min="-180" max="180" value="14"><output id="bgWeatherAngleVal">14°</output></label>
-<div class="bg-choice"><button id="bgWeatherPreview" type="button">Vorschau zeigen</button><button id="bgWeatherPause" type="button" class="secondary" aria-pressed="false">Bewegung pausieren</button><button id="bgWeatherDirection" type="button" class="secondary" aria-pressed="false">Richtung wischen</button><button id="bgWeatherShuffle" type="button" class="secondary">Neu verteilen</button></div>
-<div class="bg-choice"><button id="bgWeatherApply" type="button">Als Ebene übernehmen</button><button id="bgWeatherClear" type="button" class="secondary">Vorschau aus</button><button id="bgWeatherWipe" type="button" class="secondary" hidden>Beschlag frei wischen</button></div>
-<p id="bgWeatherInfo" role="status">Für Vorschau oder Übernahme eine Ebenenkomposition öffnen.</p>
-</details></details>
+<button id="bgColorBreakCreate" type="button">Farbflecken erstellen / aktualisieren</button><button id="bgColorBreakShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgColorBreakReset" class="secondary" type="button">Farbflecken zurücksetzen</button><p>Größe, Anzahl oder Farbquelle ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort auf die erstellte Ebene. Freie Bildstellen bleiben transparent. Mit „Weich radieren &amp; malen“ lassen sich einzelne Flecken entfernen.</p></details><details data-studio-tool id="bgPaletteKnifeTool"><summary>Spachtelflächen über das Bild</summary><p class="studio-purpose">Gesamtbild · Breite Farbzüge verbinden mehrere Ebenen.</p><p>Nimmt Farben aus deinem Bild auf und verteilt unregelmäßige, längliche Farbzüge als eigene transparente Ebene.</p><label>Flächengröße <input id="bgPaletteKnifeSize" type="range" min="1" max="30" value="12"><output id="bgPaletteKnifeSizeVal">12 %</output></label><label>Anzahl <input id="bgPaletteKnifeCount" type="range" min="8" max="160" value="28"><output id="bgPaletteKnifeCountVal">28</output></label><label>Richtung <select id="bgPaletteKnifeDirection"><option value="mixed">Frei gemischt</option><option value="horizontal">Waagerecht</option><option value="vertical">Senkrecht</option><option value="diagonal">Diagonal</option></select></label><label>Stärke <input id="bgPaletteKnifeStrength" type="range" min="0" max="100" value="35"><output id="bgPaletteKnifeStrengthVal">35 %</output></label><button id="bgPaletteKnifeCreate" type="button">Spachtelflächen erstellen / aktualisieren</button><button id="bgPaletteKnifeShuffle" class="secondary" type="button">Andere Verteilung</button><button id="bgPaletteKnifeReset" class="secondary" type="button">Spachtelflächen zurücksetzen</button><p>Größe, Anzahl oder Richtung ändern und „aktualisieren“ tippen. Dabei wird diese Effektebene neu aufgebaut. Stärke wirkt sofort. Die neue Ebene kannst du verschieben, radieren und in anderen Modulen bearbeiten. Die ursprünglichen Ebenen bleiben erhalten.</p></details><details data-lab-idea data-studio-tool><summary>Kontur als eigene Ebene</summary><p class="studio-purpose">Gewählte Ebene · Umriss als neue Ebene.</p><label>Breite <input id="bgOutlineWidth" type="range" min="1" max="30" value="4"><output id="bgOutlineWidthVal">4 px</output></label><label>Konturfarbe <input id="bgOutlineColor" type="color" value="#334f73"></label><button id="bgOutlineCreate" type="button">Konturebene erstellen</button><button id="bgOutlineReset" class="secondary" type="button">Kontur zurücksetzen</button><p>Erzeugt den äußeren Umriss und die Ränder transparenter Lücken. Die neue Kontur lässt sich einfärben oder über Doppelbelichtung mit einem Bild füllen.</p></details><details data-lab-idea data-studio-tool><summary>Farbige Versatzkopie</summary><p class="studio-purpose">Gewählte Ebene · Farbige Kopie dahinterlegen.</p><label>Farbe <input id="bgEchoColor" type="color" value="#bd6485"></label><label>Richtung <select id="bgEchoDirection"><option value="se">Rechts unten</option><option value="ne">Rechts oben</option><option value="sw">Links unten</option><option value="nw">Links oben</option></select></label><label>Versatz <input id="bgEchoOffset" type="range" min="1" max="100" value="12"><output id="bgEchoOffsetVal">12 px</output></label><button id="bgEchoCreate" type="button">Farbkopie hinter das Motiv legen</button><button id="bgEchoReset" class="secondary" type="button">Farbversatz zurücksetzen</button><p>Die Kopie startet mit 55 % Deckkraft. Danach wie jede andere Ebene verschieben, radieren oder gestalten.</p></details><details data-lab-idea data-studio-tool><summary>Streifengruppen gegeneinander versetzen</summary><p class="studio-purpose">Gewählte Streifenebene · Bildausschnitte verschieben.</p><p>Für bereits freigestellte, getrennte Streifen. Zusammenhängende Streifen werden abwechselnd auf Gruppen verteilt; nur die Bildausschnitte werden versetzt.</p><label>Gruppen <select id="bgStripeCount"><option value="2">2 Gruppen</option><option value="3" selected>3 Gruppen</option></select></label><label>Bildversatz <input id="bgStripeOffset" type="range" min="0" max="10" value="2"><output id="bgStripeOffsetVal">2 %</output></label><button id="bgStripeCreate" type="button">Streifengruppen erstellen</button><button id="bgStripeReset" class="secondary" type="button">Streifengruppen zurücksetzen</button><p>Die Originalebene bleibt ausgeblendet erhalten. Jede Gruppe lässt sich anschließend mit Doppelbelichtung separat füllen oder verschieben.</p></details></details>
 <details data-studio-category><summary>Varianten</summary><p class="atelier-tool-hint">Sichere verschiedene Fassungen und rufe sie zum Vergleichen wieder auf.</p><details data-studio-tool><summary>Kompositionsvarianten</summary><p class="studio-purpose">Gesamtbild · Fassungen sichern und vergleichen.</p><label>Name <input id="bgVariantName" type="text" maxlength="60" placeholder="z. B. Abendlicht"></label>
 <button id="bgVariantSave" type="button">Aktuellen Aufbau als Variante sichern</button>
 <label>Gesicherte Varianten <select id="bgVariantSelect"><option value="">Noch keine Variante</option></select></label>
@@ -17151,7 +17152,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   for(const detail of $('bgVariantStudio').querySelectorAll('[data-studio-tool]'))detail.addEventListener('toggle',()=>{if(detail.open){finishLayerStroke(true);stopFxTools();for(const other of $('bgVariantStudio').querySelectorAll('[data-studio-tool]'))if(other!==detail)other.open=false;syncLayerBrush();}else if(detail.contains(document.getElementById(layerBrushMode==='reveal'?'bgRevealBrush':layerBrushMode==='variant'?'bgVariantPaintBrush':'bgContourBrush'))){finishLayerStroke(true);stopFxTools();syncLayerBrush();}});
   for(const category of $('bgVariantStudio').querySelectorAll('[data-studio-category]'))category.addEventListener('toggle',()=>{if(category.open)for(const other of $('bgVariantStudio').querySelectorAll('[data-studio-category]'))if(other!==category){other.open=false;for(const tool of other.querySelectorAll('[data-studio-tool]'))tool.open=false;}if(!category.open){finishLayerStroke(true);stopFxTools();syncLayerBrush();}});
   $('bgVariantStudio').addEventListener('toggle',()=>{if(!$('bgVariantStudio').open){finishLayerStroke(true);stopFxTools();syncLayerBrush();}});
-  $('bgStudioSearch').addEventListener('input',()=>{const query=$('bgStudioSearch').value.toLocaleLowerCase('de').trim();let count=0;for(const group of $('bgVariantStudio').querySelectorAll('[data-studio-category]')){let found=0;for(const tool of group.querySelectorAll('[data-studio-tool]')){const match=!query||tool.textContent.toLocaleLowerCase('de').includes(query);tool.hidden=!match;if(!match)tool.open=false;if(match)found++;}group.hidden=!found;count+=found;}if(query){const first=$('bgVariantStudio').querySelector('[data-studio-category]:not([hidden])');if(first)first.open=true;}$('bgStudioNoMatch').hidden=count>0;});
+  $('bgStudioSearch').addEventListener('input',()=>{const query=$('bgStudioSearch').value.toLocaleLowerCase('de').trim();let count=0;for(const group of $('bgVariantStudio').querySelectorAll('[data-studio-category]')){let found=0;for(const tool of group.querySelectorAll('[data-studio-tool]')){const terms=tool.dataset.effectSearch||tool.textContent;const match=!query||terms.toLocaleLowerCase('de').includes(query);tool.hidden=!match;if(!match)tool.open=false;if(match)found++;}group.hidden=!found;count+=found;}if(query){const first=$('bgVariantStudio').querySelector('[data-studio-category]:not([hidden])');if(first)first.open=true;}$('bgStudioNoMatch').hidden=count>0;});
   for(const prefix of ['bgContourBrush','bgRevealBrush'])for(const [suffix,target] of [['Size','bgSoftSize'],['Strength','bgSoftStrength'],['Edge','bgSoftEdge']])$(prefix+suffix).addEventListener('input',()=>{$(target).value=$(prefix+suffix).value;syncLayerBrush()});
   for(const [id,mode] of [['bgContourBrush','erase'],['bgContourRestore','restore'],['bgContourOff',null]])$(id).addEventListener('click',()=>setLayerBrush(mode));
 
@@ -19549,7 +19550,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   let photoDraft=null, photoComparing=false, photoPicking=false;
   function photoOpen(){
-    return !overlay.hidden&&pngMode&&pngBase&&$('bgVariantStudio').open&&photoPanel.parentElement.open&&photoPanel.open;
+    return !overlay.hidden&&pngMode&&pngBase&&$('bgVariantStudio').open&&photoPanel.parentElement.open&&photoPanel.closest('[data-studio-category]')?.open&&photoPanel.open;
   }
   function photoSettings(){
     const kind=photoKind.value;
@@ -19656,7 +19657,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     photoPicking=false;photoComparing=!photoComparing;
     syncPhotoEffects();render();
   };
-  for(const panel of [photoPanel,photoPanel.parentElement,$('bgVariantStudio')]){
+  for(const panel of [photoPanel,...$('bgVariantStudio').querySelectorAll('[data-effect-engine=photo], [data-studio-category]'),$('bgVariantStudio')]){
     panel.addEventListener('toggle',()=>{
       if(!photoOpen()){
         photoDraft=null;photoPicking=photoComparing=false;
@@ -19677,7 +19678,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       for(const entry of [pngBase,...pngLayers])entry.visible=false;
       pngLayers.push(copy);studyIndex=pngLayers.length-1;
       photoDraft=null;photoPicking=photoComparing=false;
-      photoPanel.open=false;
+      photoPanel.parentElement.open=false;
       showStudioComposition();
     });
   };
@@ -19686,25 +19687,25 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const artPanel=$('bgArtEffects'),artKind=$('bgArtKind'),artScope=$('bgArtScope');
   const artStrength=$('bgArtStrength'),artDetail=$('bgArtDetail');
   const artPresets={
-    glass:{strength:72,detail:40,label:'Scherbenanzahl',point:{x:.5,y:.48},
-      hint:'Setze den Bruchpunkt im Bild. Mit der Stärke vergrößerst du den Versatz und die Lücken zwischen den Scherben.'},
+    glass:{strength:72,detail:43,label:'Rissdichte',point:{x:.5,y:.48},
+      hint:'Tippe auf die Einschlagstelle. Die Stärke betont Bruchkanten und Lichtreflexe, die Rissdichte steuert die feinen Verzweigungen.'},
     vector:{strength:100,detail:35,label:'Konturstärke',
       hint:'Macht aus dem Bild ruhige Farbflächen mit klaren Konturen. Die Ebene lässt sich als Malvorlage verwenden.'},
     water:{strength:90,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
-      hint:'Auf einer freigestellten Ebene folgen Wasserkanten und Tropfen der Silhouette. Tippe auf einen Bereich, um nur dort Wasser zu erzeugen.'},
+      hint:'Wähle ein freigestelltes Motiv über einem Hintergrund. Lichtkanten zeichnen die Silhouette nach. Der Hintergrund schimmert verzerrt hindurch. Tippe für einen Teilbereich in das Motiv.'},
     fire:{strength:90,detail:51,label:'Flammenhöhe',point:{x:.5,y:.78},
       hint:'Mit dem Flammenpinsel eine Stelle antippen oder eine Spur ziehen. Feuer und Glut liegen auf einer transparenten Ebene über dem Bild.'},
     smoke:{strength:88,detail:55,label:'Größe der Rauchschwaden',point:{x:.67,y:.5},angle:-45,
-      hint:'Setze die Stelle im Bild, an der das Motiv sich in Rauch auflöst. Die Richtung legt fest, wohin der Rauch zieht.'},
+      hint:'Wähle eine freigestellte Ebene und tippe in das Motiv, wo es sich in Rauch verwandeln soll. Wähle die Richtung der Schwaden.'},
     sand:{strength:87,detail:65,label:'Feinheit der Körner',point:{x:.68,y:.5},angle:0,
-      hint:'Setze die Stelle im Bild, an der das Motiv zu Sand zerfällt. Die Körner nehmen Farben aus dem Motiv auf.'},
+      hint:'Wähle eine freigestellte Ebene. Tippe im Motiv auf die Stelle, ab der es in Windrichtung zu einzelnen Körnern zerfallen soll.'},
     poly:{strength:100,detail:43,label:'Feinheit der Dreiecke',
       hint:'Zerlegt das Bild in farbige Dreiecksflächen. Mit mehr Feinheit bleiben kleinere Details erkennbar.'}
   };
   let artDraft=null,artBase=null,artPoint=null,artMarks=[],artArmed=false,artComparing=false,artFrame=0;
 
   function artOpen(){
-    return !overlay.hidden&&pngMode&&pngBase&&$('bgVariantStudio').open&&artPanel.parentElement.open&&artPanel.open;
+    return !overlay.hidden&&pngMode&&pngBase&&$('bgVariantStudio').open&&artPanel.parentElement.open&&artPanel.closest('[data-studio-category]')?.open&&artPanel.open;
   }
   function artSettings(){
     const kind=artKind.value,preset=artPresets[kind];
@@ -19727,6 +19728,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(settings.kind==='fire')source={width:w,height:h};
     else if(target)source=renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h);
     else source=photoSource(w,h);
+    if(settings.kind==='water'&&target&&target!==pngBase){
+      const backdrop=canvas(w,h),bc=backdrop.getContext('2d');
+      if(hiddenBaseFill.value==='white'){bc.fillStyle='#fff';bc.fillRect(0,0,w,h);}
+      if(pngBase.visible)drawCreativePlaced(bc,pngBase,-1,w,h);
+      const end=pngLayers.indexOf(target);
+      for(let i=0;i<end;i++)if(pngLayers[i].visible)drawCreativePlaced(bc,pngLayers[i],i,w,h);
+      settings={...settings,backdrop};
+    }
     const out=window.AtelierArtEffects.draw(source,settings);
     clipToLayerImageEdge(out.getContext('2d'),w,h);
     return out;
@@ -19839,7 +19848,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgArtCompare').onclick=()=>{
     artArmed=false;artComparing=!artComparing;$('bgArtInfo').textContent='';refreshArt();
   };
-  for(const panel of [artPanel,artPanel.parentElement,$('bgVariantStudio')]){
+  for(const panel of [artPanel,...$('bgVariantStudio').querySelectorAll('[data-effect-engine=art], [data-studio-category]'),$('bgVariantStudio')]){
     panel.addEventListener('toggle',()=>{
       if(!artOpen()){artArmed=false;artComparing=false;}
       else if(pngMode&&pngBase&&(soloLayer.checked||paintSequence.checked||fxCompare||focusControl.value!=='off')){
@@ -19867,12 +19876,43 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         pngLayers.push(copy);studyIndex=pngLayers.length-1;
       }
       artPoint=null;artMarks=[];artDraft=null;
-      artPanel.open=false;
+      artPanel.parentElement.open=false;
       showStudioComposition();
       say(copy.name+' als Ebene übernommen.');
     });
   };
   resetArtKind();
+
+  const effectEditors={
+    art:{panel:artPanel,select:artKind,reset:resetArtKind},
+    photo:{panel:photoPanel,select:photoKind,reset:setPhotoKind}
+  };
+  for(const editor of Object.values(effectEditors)){
+    editor.options=new Map([...editor.select.options].map(option=>[option.value,option]));
+    editor.label=editor.select.closest('label');
+  }
+  for(const tool of $('bgVariantStudio').querySelectorAll('[data-effect-engine]')){
+    tool.addEventListener('toggle',()=>{
+      if(!tool.open||!tool.parentElement.open)return;
+      const editor=effectEditors[tool.dataset.effectEngine];
+      if(editor.panel.parentElement===tool)return;
+      const keys=tool.dataset.effectKeys.split(',');
+      editor.select.replaceChildren(...keys.map(key=>editor.options.get(key)));
+      editor.label.hidden=keys.length===1;
+      editor.select.value=tool.dataset.effectChoice||keys[0];
+      if(!editor.select.value)editor.select.value=keys[0];
+      tool.append(editor.panel);
+      editor.panel.open=true;
+      editor.reset();
+    });
+  }
+  for(const editor of Object.values(effectEditors)){
+    editor.select.addEventListener('change',()=>{
+      const tool=editor.panel.parentElement;
+      if(tool.dataset.effectEngine)tool.dataset.effectChoice=editor.select.value;
+    });
+  }
+
 
   const weatherTool=$('bgWeatherTool'),weatherKind=$('bgWeatherKind');
   let weatherDraft=null,weatherDirection=false,weatherSeed=2880329,weatherFrame=0;
@@ -20836,7 +20876,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.78':'Hintergrund ersetzen · AtelierAI 7.78');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.81':'Hintergrund ersetzen · AtelierAI 7.81');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -24766,9 +24806,9 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Stofffalten und Gardinen zeichnen", "Geometrie → Projektion & Kante", "Falten Saum Licht Schattierung Vordergrund", ["Zeichne die Falten und stelle Breite, Tiefe und Schattierung ein. Maskiere Stellen, auf denen das Muster seine Form behalten soll. Für Gardinen ziehst du eine gewellte Saumlinie und passt unter „Falten einzeln“ die Verläufe an. Die Lichtwirkung kann getrennt von der Verformung eingestellt werden."]]
     ]],
     ["Kreativstudio", [
-      ["Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand und Low Poly", "Kreativstudio → Effekte · Glas, Wasser, Feuer & mehr", "Scherben Farbflächen Dreiecke Flammenpinsel Rauchschwaden Sandkörner", ["Wähle einen Effekt und stelle Stärke und Details in der Vorschau ein.", "Glasbruch, Rauch und Sand starten an der Stelle, die du im Bild antippst. Für Feuer schalte den Flammenpinsel ein und tippe oder ziehe über das Bild.", "Für Körper aus Wasser wähle eine freigestellte Ebene. Über „Wasserbereich im Bild wählen“ beschränkst du den Effekt auf den gewünschten Teil.", "Vergleiche das Ergebnis über „Vorher anzeigen“. Mit „Als Ebene übernehmen“ wird der Effekt in Bildgröße im Ebenenaufbau gespeichert."]],
+      ["Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand und Low Poly", "Kreativstudio → Motiv verwandeln & auflösen, Feuer, Wetter & Glas oder Stilisieren & Oberflächen", "Scherben Farbflächen Dreiecke Flammenpinsel Rauchschwaden Sandkörner", ["Wähle einen Effekt und stelle Stärke und Details in der Vorschau ein.", "Glasbruch, Rauch und Sand starten an der Stelle, die du im Bild antippst. Für Feuer schalte den Flammenpinsel ein und tippe oder ziehe über das Bild.", "Für Körper aus Wasser wähle eine freigestellte Ebene. Über „Wasserbereich im Bild wählen“ beschränkst du den Effekt auf den gewünschten Teil.", "Vergleiche das Ergebnis über „Vorher anzeigen“. Mit „Als Ebene übernehmen“ wird der Effekt in Bildgröße im Ebenenaufbau gespeichert."]],
       ["Vorschau auf eine Ebene oder das ganze Bild anwenden", "Ebenen → Kreativstudio · Bild gestalten", "Vorschau übernehmen Geltungsbereich Original Ebenen", ["Lies beim Werkzeug den Geltungsbereich: gewählte Ebene, markierte Ebenen oder sichtbares Gesamtbild. Prüfe die Vorschau und übernimm die gewünschte Fassung. Manche Werkzeuge fügen eine Ebene hinzu, andere ersetzen die Vorschau durch eine neue Fassung und blenden die ursprünglichen Ebenen aus. Prüfe nach der Übernahme den Ebenenstapel."]],
-      ["Fotografische Looks und Color Key", "Kreativstudio → Color Key, Schwarzweiß, Vintage, Glitch & Spiegelungen", "Low-Key Fine Art Retro Analog Pixelmosaik Kaleidoskop", ["Wähle den Effekt und vergleiche ihn mit der Vorher-Ansicht. Color Key lässt einen ausgewählten Farbbereich stehen. Fine-Art-Schwarzweiß und Low-Key steuern Helligkeit und Kontrast. Vintage, Retro und Analog verändern die Bildanmutung. Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop ordnen Teile des Bildes neu."]],
+      ["Fotografische Looks und Color Key", "Kreativstudio → Foto-Looks, Stilisieren & Oberflächen oder Bildaufbau", "Low-Key Fine Art Retro Analog Pixelmosaik Kaleidoskop", ["Wähle den Effekt und vergleiche ihn mit der Vorher-Ansicht. Color Key lässt einen ausgewählten Farbbereich stehen. Fine-Art-Schwarzweiß und Low-Key steuern Helligkeit und Kontrast. Vintage, Retro und Analog verändern die Bildanmutung. Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop ordnen Teile des Bildes neu."]],
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
       ["Doppelbelichtung, Struktur und überlagerte Farbebenen", "Kreativstudio → Bildaufbau", "Strukturtextur Doppelbelichtung Motivmaske versetzte Farbebenen", ["Bei der Doppelbelichtung lädst du ein zweites Bild, richtest es auf dem Motiv aus und regelst die Überlagerung. Transparente Bereiche der Motivform bleiben frei. Die Übernahme ergibt eine eigene Ebene. Mit „Farbebenen auseinanderziehen“ lassen sich markierte Farbebenen als versetzte Kopien anordnen."]],
       ["Digitale Lasuren, Licht und gemeinsame Stimmung", "Kreativstudio → Farben & Licht", "Goldocker Siena Umbra Bernsteinlicht Reflexe Lichtsaum warm kalt", ["Wähle eine Ebene und stelle Lasur-Preset und Lasurstärke ein. Lichter und Schatten können getrennt gefärbt werden. Für eine gemeinsame Stimmung wende die Farbwirkung gezielt auf alle Ebenen an. „Gemeinsames Licht“ stimmt die Lichtseite der Motive mit dem Hintergrund ab. Wähle Richtung, Lichtfarbe, Tiefe der Schatten und Lichtsaum."]],
@@ -25034,6 +25074,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.78"></script>
+<script src="./atelier-adjust.js?v=7.81"></script>
 </body>
 </html>
