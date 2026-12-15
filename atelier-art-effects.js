@@ -58,136 +58,132 @@ window.AtelierArtEffects = (() => {
     ctx.globalCompositeOperation = 'source-over';
   }
 
-  function glass(ctx, source, s, rng) {
-    const {width:w, height:h} = source, unit = Math.min(w,h);
-    const origin = {x:s.point.x*w,y:s.point.y*h};
-    const detail = s.detail, strength = s.strength;
-    const spread = unit*mix(.40,1.08,strength);
-    const scale = Math.max(.55,unit/800);
-    const impact = unit*mix(.014,.037,strength);
-    const turn = rng()*TAU;
-    const paths = [], main = [];
-    const direction = (angle, distance, from) => ({
-      x:from.x+Math.cos(angle)*distance,y:from.y+Math.sin(angle)*distance
-    });
-
-    // Each fracture starts at a different point on the impact scar. Most stop
-    // early, while a few extend well beyond the dense web of small cracks.
-    const count = Math.round(mix(5,10,detail));
-    for (let i=0, angle=turn; i<count; i++) {
-      const remaining = turn+TAU-angle;
-      const gap = remaining/(count-i);
-      const heading = angle+gap*mix(.09,.69,rng());
-      angle += gap*mix(.59,1.34,rng());
-      const length = spread*mix(.19,1.19,Math.pow(rng(),1.15));
-      const start = direction(heading,impact*mix(.22,1.05,rng()),origin);
-      const points = [start];
-      const steps = Math.round(mix(6,19,length/spread));
-      let bearing = heading;
-      for (let j=0; j<steps; j++){
-        bearing = mix(bearing,heading,.35)+(rng()-.5)*mix(.72,.30,j/steps);
-        points.push(direction(bearing,length/steps*mix(.54,1.56,rng()),points[j]));
-      }
-      main.push({points,heading});
-      paths.push({points,width:mix(.83,1.85,rng()),shade:mix(.67,1,rng())});
-    }
-
-    // A branch inherits its parent’s exact vertex, so the two cracks meet.
-    for (const {points,heading} of main){
-      for (let i=1;i<points.length-2;i++){
-        const along = i/(points.length-1);
-        if(rng()>mix(.28,.65,detail)*(1-.67*along))continue;
-        const side = rng()<.5?-1:1;
-        const length = spread*mix(.018,.19,rng())*(1-.64*along);
-        const branch = [points[i]];
-        let angle = heading+side*mix(.38,1.41,rng());
-        const steps = Math.round(mix(3,8,rng()));
-        for(let j=0;j<steps;j++){
-          angle += (rng()-.5)*.81;
-          branch.push(direction(angle,length/steps*mix(.6,1.43,rng()),branch[j]));
-        }
-        paths.push({points:branch,width:mix(.43,.88,rng()),shade:mix(.43,.87,rng())});
-        if(detail>.33&&rng()<detail*.78){
-          const from=branch[1+Math.floor(rng()*(steps-1))];
-          const end=direction(angle-side*mix(.54,1.22,rng()),length*mix(.20,.46,rng()),from);
-          paths.push({points:[from,direction(angle,length*.16,from),end],width:.38,shade:.57});
+  function clipShard(points, w, h) {
+    for (const [axis, edge, side] of [['x',0,1],['x',w,-1],['y',0,1],['y',h,-1]]) {
+      const clipped = [];
+      for (let i=0;i<points.length;i++) {
+        const a=points[i], b=points[(i+1)%points.length];
+        const from=(a[axis]-edge)*side>=0, to=(b[axis]-edge)*side>=0;
+        if(from)clipped.push(a);
+        if(from!==to){
+          const t=(edge-a[axis])/(b[axis]-a[axis]);
+          clipped.push({x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)});
         }
       }
+      points=clipped;
     }
+    return points;
+  }
 
-    // Broken cross-cracks connect only some neighboring rays. Multiple
-    // irregular spans near the impact produce small, angular fragments.
-    const ordered=main.slice().sort((a,b)=>a.heading-b.heading);
-    for(let i=0;i<ordered.length;i++){
-      const left=ordered[i],right=ordered[(i+1)%ordered.length];
-      const spans=1+Math.floor(rng()*mix(2,5,detail));
-      for(let j=0;j<spans;j++){
-        if(rng()<.20)continue;
-        const fraction=mix(.07,.53,Math.pow(rng(),1.75));
-        const first=left.points[Math.max(1,Math.round((left.points.length-1)*fraction))];
-        const last=right.points[Math.max(1,Math.round((right.points.length-1)*clamp(fraction+mix(-.11,.14,rng()),.05,.69)))];
-        const dx=last.x-first.x,dy=last.y-first.y;
-        const cross=[first];
-        const steps=Math.round(mix(2,6,rng()));
-        for(let k=1;k<steps;k++){
-          const t=k/steps, jog=(rng()-.5)*.42+Math.sin(t*Math.PI)*mix(-.27,.05,rng());
-          cross.push({x:first.x+dx*t-dy*jog,y:first.y+dy*t+dx*jog});
-        }
-        cross.push(last);
-        paths.push({points:cross,width:mix(.49,1.01,rng()),shade:mix(.56,.94,rng()),taper:false});
+  function glassShards(w,h,s) {
+    const rng=randomFrom(39311229), unit=Math.min(w,h);
+    const origin={x:s.point.x*w,y:s.point.y*h};
+    const count=Math.round(mix(7,15,s.detail));
+    const turn=rng()*TAU;
+    const rays=Array.from({length:count},(_,i)=>turn+(i+mix(-.35,.35,rng()))*TAU/count);
+    const radii=[.045,.16,.39];
+    if(s.detail>.65)radii.splice(2,0,.26);
+    const rings=radii.map(radius=>rays.map(angle=>{
+      const distance=unit*radius*mix(.83,1.17,rng());
+      return {x:origin.x+Math.cos(angle)*distance,y:origin.y+Math.sin(angle)*distance};
+    }));
+    rings.push(rays.map(angle=>{
+      const distance=Math.hypot(w,h)*2;
+      return {x:origin.x+Math.cos(angle)*distance,y:origin.y+Math.sin(angle)*distance};
+    }));
+
+    const shards=[];
+    function add(id, edges, angle) {
+      const points=clipShard(edges,w,h);
+      const depth=rng(), scatter=mix(.55,1.35,rng());
+      if(points.length<3)return;
+      const center=points.reduce((sum,p)=>({x:sum.x+p.x/points.length,y:sum.y+p.y/points.length}),{x:0,y:0});
+      const heading=Math.atan2(center.y-origin.y,center.x-origin.x);
+      const size=unit*.24*(s.spread||0)*scatter;
+      const move=s.moves?.[id];
+      const x=Math.cos(heading)*size+(move?.x||0)*w;
+      const y=Math.sin(heading)*size+(move?.y||0)*h;
+      const xs=points.map(p=>p.x),ys=points.map(p=>p.y);
+      const left=Math.min(...xs),top=Math.min(...ys);
+      const width=Math.max(...xs)-left,height=Math.max(...ys)-top;
+      if(width>0&&height>0)shards.push({id,points,edges,angle,depth,x,y,left,top,width,height});
+    }
+    for(let i=0;i<count;i++){
+      const next=(i+1)%count;
+      add('0-'+i,[origin,rings[0][i],rings[0][next]],rays[i]);
+      for(let j=1;j<rings.length;j++){
+        const a=rings[j-1][i],b=rings[j][i],c=rings[j][next],d=rings[j-1][next];
+        const id=j+'-'+i;
+        if(j<rings.length-1&&rng()<mix(.25,.68,s.detail)){
+          add(id+'a',[a,b,d],rays[i]);add(id+'b',[b,c,d],rays[i]);
+        }else add(id,[a,b,c,d],rays[i]);
       }
     }
+    const order=s.order||[];
+    return shards.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));
+  }
 
-    const texture=canvas(w,h), tc=texture.getContext('2d');
-    const bevel=canvas(w,h), bc=bevel.getContext('2d');
-    const opacity=smooth(strength)*.84+strength*.16;
-    function segment(target, a, b, offset, width, color){
-      target.beginPath();
-      target.moveTo(a.x+offset,a.y-offset*.45);
-      target.lineTo(b.x+offset,b.y-offset*.45);
-      target.lineWidth=width;
-      target.strokeStyle=color;
-      target.stroke();
-    }
-    tc.lineCap=bc.lineCap='round';
-    for(const {points,width,shade,taper=true} of paths){
-      for(let i=1;i<points.length;i++){
-        const t=i/(points.length-1);
-        const a=points[i-1],b=points[i];
-        const edge=scale*width*(taper ? mix(1,.34,Math.pow(t,1.33)) : .82)*mix(.70,1.18,rng());
-        const depth=opacity*shade;
-        segment(bc,a,b,0,Math.max(.5,edge*2.35),rgb(255,255,255,depth*.72));
-        segment(tc,a,b,-scale*.47,Math.max(.27,edge*1.12),rgb(22,28,35,depth*mix(.36,.86,rng())));
-        segment(tc,a,b,scale*.49,Math.max(.23,edge*.67),rgb(243,252,255,depth*mix(.29,.98,rng())));
+  function glassHit(w,h,s,x,y,visible) {
+    for(const shard of glassShards(w,h,s).reverse()){
+      const px=x-shard.x,py=y-shard.y;
+      if(px<shard.left||px>shard.left+shard.width||py<shard.top||py>shard.top+shard.height)continue;
+      let inside=false;
+      for(let i=0,j=shard.points.length-1;i<shard.points.length;j=i++){
+        const a=shard.points[i],b=shard.points[j];
+        if((a.y>py)!==(b.y>py)&&px<(b.x-a.x)*(py-a.y)/(b.y-a.y)+a.x)inside=!inside;
       }
+      if(inside&&(!visible||visible(px,py)))return shard.id;
     }
+    return null;
+  }
 
-    // Small facets in the impact scar catch different amounts of light.
-    const chips=Math.round(mix(9,43,detail)*mix(.60,1,strength));
-    for(let i=0;i<chips;i++){
-      const angle=rng()*TAU;
-      const center=direction(angle,impact*mix(.12,1.56,Math.pow(rng(),1.85)),origin);
-      const size=impact*mix(.035,.31,Math.pow(rng(),2.3));
-      const tip=direction(angle+mix(-.8,.8,rng()),size*mix(.8,2,rng()),center);
-      const back=direction(angle+2.35,size*mix(.3,.91,rng()),center);
-      const foot=direction(angle-2.27,size*mix(.22,.80,rng()),center);
-      polygon(tc,[tip,back,foot]);
-      tc.fillStyle=rng()<.67?rgb(239,249,255,opacity*mix(.13,.76,rng())):
-        rgb(33,44,55,opacity*mix(.16,.76,rng()));
-      tc.fill();
-      if(rng()<.49)segment(tc,tip,back,0,Math.max(.22,scale*.53),rgb(255,255,255,opacity*.72));
+  function glass(ctx,source,s) {
+    const {width:w,height:h}=source;
+    const shards=glassShards(w,h,s);
+    const displaced=shards.some(shard=>shard.x||shard.y);
+    const facets=canvas(w,h),fc=facets.getContext('2d');
+    const scale=Math.max(.65,Math.min(w,h)/650);
+    const strength=s.strength;
+    if(!displaced)ctx.drawImage(source,0,0);
+    for(const shard of shards){
+      const {x,y,left,top,width,height,points,edges,depth,angle}=shard;
+      if(displaced){
+        ctx.save();
+        ctx.translate(x,y);
+        polygon(ctx,points);
+        ctx.clip();
+        ctx.drawImage(source,left,top,width,height,left,top,width,height);
+        ctx.restore();
+      }
+
+      fc.save();
+      fc.translate(x,y);
+      polygon(fc,points);
+      fc.clip();
+      if(displaced)fc.clearRect(left,top,width,height);
+      fc.fillStyle=depth>.48?rgb(211,240,255,strength*.16*depth):rgb(16,23,39,strength*.16*(1-depth));
+      fc.fillRect(left,top,width,height);
+      for(let i=0;i<edges.length;i++){
+        const a=edges[i], b=edges[(i+1)%edges.length];
+        const light=.5+.5*Math.cos(Math.atan2(b.y-a.y,b.x-a.x)-angle+.9);
+        fc.beginPath();fc.moveTo(a.x,a.y);fc.lineTo(b.x,b.y);
+        fc.lineWidth=scale*mix(2,8,strength);
+        fc.strokeStyle=rgb(17,24,39,strength*.88);
+        fc.stroke();
+        fc.lineWidth=scale*mix(1,4.6,strength);
+        fc.strokeStyle=rgb(233,249,255,strength*mix(.42,1,light));
+        fc.stroke();
+      }
+      if(shard.id===s.selected){
+        polygon(fc,points);
+        fc.lineWidth=scale*5;
+        fc.strokeStyle='#ffcb5c';
+        fc.stroke();
+      }
+      fc.restore();
     }
-    // A small displacement shows through the bevel only, so the image still
-    // reads as a single pane. Source-atop preserves existing transparency.
-    const refraction=canvas(w,h), rc=refraction.getContext('2d');
-    const offset=scale*mix(.70,2.1,strength);
-    rc.drawImage(source,offset,-offset*.57);
-    rc.globalCompositeOperation='destination-in';
-    rc.drawImage(bevel,0,0);
-    ctx.drawImage(source,0,0);
     ctx.globalCompositeOperation='source-atop';
-    ctx.drawImage(refraction,0,0);
-    ctx.drawImage(texture,0,0);
+    ctx.drawImage(facets,0,0);
     ctx.globalCompositeOperation='source-over';
   }
 
@@ -532,7 +528,7 @@ window.AtelierArtEffects = (() => {
     const {kind,strength} = settings;
     if (kind==='fire') fire(ctx,settings,rng);
     else if (!strength) ctx.drawImage(source,0,0);
-    else if (kind==='glass') glass(ctx,source,settings,rng);
+    else if (kind==='glass') glass(ctx,source,settings);
     else if (kind==='water') water(ctx,source,settings);
     else if (kind==='sand') sand(ctx,source,settings,rng);
     else if (kind==='smoke') smoke(ctx,source,settings,rng);
@@ -552,5 +548,5 @@ window.AtelierArtEffects = (() => {
     return result;
   }
 
-  return {draw};
+  return {draw,glassHit};
 })();

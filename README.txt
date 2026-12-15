@@ -1,3 +1,14 @@
+AtelierAI iPad 7.82 – Bewegliche Glasscherben
+
+Kreativstudio → Feuer, Wetter & Glas → Glasbruch.
+„Scherben spreizen“ zieht alle Scherben von der Einschlagstelle weg.
+Für einzelne Stücke „Scherben verschieben“ einschalten und die gewünschte
+Scherbe mit Finger oder Pencil ziehen. In den Lücken scheint eine
+sichtbare Ebene darunter durch. Ohne Hintergrund bleiben sie transparent.
+„Verschiebung zurücksetzen“ legt die Scherben wieder bündig aneinander.
+Bei neuer Rissdichte oder Einschlagstelle werden die Scherben neu gebildet.
+„Als Ebene übernehmen“ speichert das sichtbare Ergebnis ohne Auswahlrahmen.
+
 AtelierAI iPad 7.81 – Effekte im Kreativstudio finden
 
 Foto-Looks: Schwarzweiß, Color Key, Vintage und Filmkorn.
