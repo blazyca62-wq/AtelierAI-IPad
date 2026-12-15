@@ -186,7 +186,6 @@ window.AtelierArtEffects = (() => {
     const shards=glassShards(w,h,s);
     const displaced=shards.some(shard=>shard.x||shard.y);
     const scale=Math.max(.44,unit/700);
-    const depth=clamp(s.thickness??.48);
     const origin={x:s.point.x*w,y:s.point.y*h};
     if(!displaced)ctx.drawImage(source,0,0);
 
@@ -204,24 +203,14 @@ window.AtelierArtEffects = (() => {
     ctx.save();
     ctx.globalCompositeOperation='source-atop';
     if(s.strength>0){
-      const key=JSON.stringify([w,h,s.point,s.detail,s.spread,s.moves,s.order,depth]);
+      const key=JSON.stringify([w,h,s.point,s.detail,s.spread,s.moves,s.order]);
       if(glassEdgeCache?.key!==key){
         const facets=canvas(w,h);
-        const refractionMask=depth>0?canvas(w,h):null;
-        drawGlassEdges(facets.getContext('2d'),refractionMask?.getContext('2d'),shards,origin,unit,scale,depth,displaced);
-        glassEdgeCache={key,facets,refractionMask};
+        drawGlassEdges(facets.getContext('2d'),shards,origin,unit,scale,displaced);
+        glassEdgeCache={key,facets};
       }
       ctx.globalAlpha=s.strength;
-      const {facets,refractionMask}=glassEdgeCache;
-      if(refractionMask){
-        const refracted=canvas(w,h), rc=refracted.getContext('2d');
-        const offset=scale*depth*8;
-        rc.drawImage(ctx.canvas,offset,-offset*.62);
-        rc.globalCompositeOperation='destination-in';
-        rc.drawImage(refractionMask,0,0);
-        ctx.drawImage(refracted,0,0);
-      }
-      ctx.drawImage(facets,0,0);
+      ctx.drawImage(glassEdgeCache.facets,0,0);
     }
     const selected=shards.find(shard=>shard.id===s.selected);
     if(selected){
@@ -234,9 +223,97 @@ window.AtelierArtEffects = (() => {
       ctx.stroke();
     }
     ctx.restore();
+    const depth=clamp(s.thickness??.48);
+    if(displaced&&depth>0&&s.strength>0)drawGlassWalls(ctx,shards,w,h,depth,s.strength,origin);
   }
 
-  function drawGlassEdges(fc,mask,shards,origin,unit,scale,depth,displaced){
+  function drawGlassWalls(ctx,shards,w,h,depth,strength,origin) {
+    const unit=Math.min(w,h), scale=Math.max(.44,unit/700);
+    // The projected back edge shares the front edge's vertices in the glass plane.
+    const dx=scale*depth*8, dy=scale*depth*15;
+    const wall=canvas(w,h), wc=wall.getContext('2d');
+    const projectedAlpha=canvas(w,h), ac=projectedAlpha.getContext('2d');
+    for(const t of [.18,.42,.67,.91,1])ac.drawImage(ctx.canvas,dx*t,dy*t);
+
+    const rng=randomFrom(472312);
+    for(const shard of shards){
+      wc.save();
+      wc.translate(shard.x,shard.y);
+      for(let i=0;i<shard.edges.length;i++){
+        const a=shard.edges[i], b=shard.edges[(i+1)%shard.edges.length];
+        const ex=b.x-a.x,ey=b.y-a.y,length=Math.hypot(ex,ey);
+        if(!length)continue;
+        const nx=ey/length,ny=-ex/length;
+        const width=nx*dx+ny*dy;
+        if(width<.24)continue;
+        const light=clamp(.46-.58*nx+.44*ny);
+        const mid={x:(a.x+b.x)*.5,y:(a.y+b.y)*.5};
+        const face=[a,b,{x:b.x+dx,y:b.y+dy},{x:a.x+dx,y:a.y+dy}];
+        const shade=wc.createLinearGradient(mid.x,mid.y,mid.x+nx*width,mid.y+ny*width);
+        shade.addColorStop(0,rgb(mix(12,203,light),mix(30,239,light),mix(35,235,light),.95));
+        shade.addColorStop(.21,rgb(mix(4,63,light),mix(16,123,light),mix(23,125,light),.90));
+        shade.addColorStop(.68,rgb(mix(7,95,light),mix(32,171,light),mix(38,168,light),.58));
+        shade.addColorStop(1,rgb(mix(5,35,light),mix(20,86,light),mix(24,93,light),.85));
+        polygon(wc,face);
+        wc.fillStyle=shade;wc.fill();
+        wc.save();wc.clip();
+        const near=1-smooth(Math.hypot(mid.x-origin.x,mid.y-origin.y)/(unit*.25));
+        const count=Math.min(34,Math.ceil(length/(scale*mix(19,5,near))));
+        for(let j=0;j<count;j++){
+          const t=(j+rng()*.87)/count;
+          const span=Math.min(1-t,mix(.06,.72,rng())/count);
+          const x=a.x+ex*t,y=a.y+ey*t;
+          const top=mix(.02,.58,rng()), bottom=mix(.58,1,rng());
+          wc.beginPath();
+          wc.moveTo(x+dx*top,y+dy*top);
+          wc.quadraticCurveTo(x+ex*span*.8+dx*.53,y+ey*span*.8+dy*.53,
+            x+ex*span+dx*bottom,y+ey*span+dy*bottom);
+          wc.lineWidth=scale*mix(.30,1.22,rng());
+          wc.strokeStyle=rng()<mix(.25,.78,light)?
+            rgb(224,251,249,mix(.24,.91,rng())):rgb(8,28,35,mix(.22,.76,rng()));
+          wc.stroke();
+
+          if(rng()<mix(.30,.73,near)){
+            // Small facets catch the light independently across the broken face.
+            const reach=Math.min(1-t,span*mix(.45,1.9,rng()));
+            const depthAtTip=mix(.43,.98,rng());
+            polygon(wc,[
+              {x:x+dx*top,y:y+dy*top},
+              {x:x+ex*reach*.58+dx*top,y:y+ey*reach*.58+dy*top},
+              {x:x+ex*reach+dx*depthAtTip,y:y+ey*reach+dy*depthAtTip},
+              {x:x+ex*reach*.39+dx*bottom,y:y+ey*reach*.39+dy*bottom}
+            ]);
+            wc.fillStyle=rng()<mix(.28,.78,light)?
+              rgb(211,250,247,mix(.16,.69,rng())):rgb(8,29,33,mix(.16,.60,rng()));
+            wc.fill();
+          }
+          if(light>.45&&rng()<.34){
+            const start=mix(.02,.21,rng()), end=Math.min(1,t+mix(.12,.79,rng())/count);
+            wc.beginPath();
+            wc.moveTo(x+dx*start,y+dy*start);
+            wc.lineTo(a.x+ex*end+dx*start,a.y+ey*end+dy*start);
+            wc.lineWidth=scale*mix(.34,1.2,rng());
+            wc.strokeStyle=rgb(238,255,253,mix(.46,.96,rng()));
+            wc.stroke();
+          }
+        }
+        wc.restore();
+      }
+      wc.restore();
+    }
+
+    // Only extrude where there is source material. The original front covers
+    // the hidden walls, so the narrow face is visible only inside open gaps.
+    wc.globalCompositeOperation='destination-in';
+    wc.drawImage(projectedAlpha,0,0);
+    ctx.save();
+    ctx.globalCompositeOperation='destination-over';
+    ctx.globalAlpha=strength;
+    ctx.drawImage(wall,0,0);
+    ctx.restore();
+  }
+
+  function drawGlassEdges(fc,shards,origin,unit,scale,displaced){
     function line(a,b,offset,width,color){
       const dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
       if(!length)return;
@@ -249,30 +326,6 @@ window.AtelierArtEffects = (() => {
         {x:mix(a.x,b.x,end),y:mix(a.y,b.y,end)},offset,width,color);
     }
 
-    function fractureFace(a,b,nx,ny,width,light,jitter){
-      const offset=(p,d)=>({x:p.x+nx*d,y:p.y+ny*d});
-      const mid={x:mix(a.x,b.x,.50),y:mix(a.y,b.y,.50)};
-      const back=offset(mid,width);
-      const face=[a,b,offset(b,width*mix(.32,.68,jitter)),back,offset(a,width*mix(.78,.35,jitter))];
-      const shade=fc.createLinearGradient(mid.x,mid.y,back.x,back.y);
-      shade.addColorStop(0,rgb(10,25,30,mix(.68,.24,light)));
-      shade.addColorStop(.24,rgb(48,87,88,mix(.61,.29,light)));
-      shade.addColorStop(.58,rgb(mix(27,203,light),mix(51,235,light),mix(58,226,light),mix(.56,.69,light)));
-      shade.addColorStop(.83,rgb(mix(45,232,light),mix(76,248,light),mix(79,239,light),mix(.37,.45,light)));
-      shade.addColorStop(1,rgb(73,119,120,0));
-      polygon(fc,face);
-      fc.fillStyle=shade;
-      fc.fill();
-
-      polygon(mask,face);
-      const lens=mask.createLinearGradient(mid.x,mid.y,back.x,back.y);
-      lens.addColorStop(0,'rgba(255,255,255,0)');
-      lens.addColorStop(.37,'rgba(255,255,255,.82)');
-      lens.addColorStop(1,'rgba(255,255,255,0)');
-      mask.fillStyle=lens;
-      mask.fill();
-    }
-
     for(const shard of shards){
       const {x,y,left,top,width,height,points,edges,branches}=shard;
       const rng=randomFrom(shard.id.split('-').reduce((n,v)=>n*61+Number(v),31));
@@ -281,11 +334,6 @@ window.AtelierArtEffects = (() => {
       polygon(fc,points);
       fc.clip();
       if(displaced)fc.clearRect(left,top,width,height);
-      if(mask){
-        mask.save();mask.translate(x,y);
-        polygon(mask,points);mask.clip();
-        if(displaced)mask.clearRect(left,top,width,height);
-      }
       const edgeGap=displaced?Math.min(1,Math.hypot(x,y)/(unit*.027)):0;
       for(let i=0;i<edges.length;i++){
         const a=edges[i], b=edges[(i+1)%edges.length];
@@ -295,12 +343,7 @@ window.AtelierArtEffects = (() => {
         const near=1-smooth(distance/.19);
         const angle=Math.atan2(b.y-a.y,b.x-a.x);
         const light=.5+.5*Math.cos(angle-.78);
-        // The inward normal puts the inset fracture surface on the glass side.
-        const nx=-Math.sin(angle),ny=Math.cos(angle);
-        const grain=rng();
-        const faceWidth=Math.min(length*.46,scale*depth*mix(6,23,Math.abs(Math.cos(angle-.78)))
-          *mix(.66,1.3,grain)*mix(.74,1.12,near)*(1+edgeGap*.24));
-        if(mask&&faceWidth>.18)fractureFace(a,b,nx,ny,faceWidth,light,grain);
+        // Polygon winding puts the glass face to the left of each directed edge.
         const thickness=scale*mix(.59,1.36,near)*mix(.72,1.28,rng())*(1+.50*edgeGap);
         const contrast=mix(.61,.95,near);
         line(a,b,thickness*.51,thickness*1.65,rgb(20,27,34,contrast*mix(.16,.76,1-light)));
@@ -312,15 +355,6 @@ window.AtelierArtEffects = (() => {
           const end=Math.min(1,start+mix(.06,.43,rng())/flashes);
           section(a,b,start,end,thickness*mix(.18,.95,rng()),thickness*mix(.4,1.03,rng()),
             rgb(242,251,255,mix(.29,.92,rng())*mix(.34,1,light)));
-          const rim=faceWidth*mix(.31,.67,rng());
-          const rimWidth=scale*mix(.40,.92,rng());
-          if(faceWidth>.7){
-            section(a,b,start,end,rim,rimWidth,
-              rgb(228,253,241,mix(.11,.83,light)));
-            const t=(start+end)*.5, at={x:mix(a.x,b.x,t),y:mix(a.y,b.y,t)};
-            const tip={x:at.x+nx*rim,y:at.y+ny*rim};
-            line(at,tip,0,scale*.46,rgb(205,239,229,mix(.13,.49,light)));
-          }
         }
         if(near>.63){
           for(let j=0;j<Math.min(6,length/(3*scale));j++){
@@ -353,7 +387,6 @@ window.AtelierArtEffects = (() => {
           fc.fill();
         }
       }
-      mask?.restore();
       fc.restore();
     }
   }

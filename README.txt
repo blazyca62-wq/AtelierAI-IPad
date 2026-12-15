@@ -1,3 +1,10 @@
+AtelierAI iPad 7.86 – Freiliegende Glasbruchflächen
+
+Die Glasdicke wird an freiliegenden Bruchflächen sichtbar. Bei bündigen
+Scherben bleiben feine Haarrisse sichtbar. Beim Spreizen oder Verschieben
+zeigen die Scherben ihre offenen, teils spiegelnden Seitenflächen.
+Die Glasdicke bestimmt deren Tiefe. Die helle Oberseite bleibt unverfärbt.
+
 AtelierAI iPad 7.85 – Sichtbare Glasdicke
 
 „Glasdicke“ steuert die Breite der Bruchflächen. Sie haben eine helle und
