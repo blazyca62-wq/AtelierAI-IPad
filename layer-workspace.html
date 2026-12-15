@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.87"></script>
+  <script src="./atelier-art-effects.js?v=7.89"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.87"></script>
-  <script src="./atelier-geometry.js?v=7.87"></script>
-  <script src="./atelier-projection.js?v=7.87"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.87">
-  <title>AtelierAI iPad 7.87</title>
+  <script src="./atelier-color-eraser.js?v=7.89"></script>
+  <script src="./atelier-geometry.js?v=7.89"></script>
+  <script src="./atelier-projection.js?v=7.89"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.89">
+  <title>AtelierAI iPad 7.89</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.87"></script>
-<script src="./atelier-paper-paint.js?v=7.87" defer></script>
+<script defer src="./atelier-dice.js?v=7.89"></script>
+<script src="./atelier-paper-paint.js?v=7.89" defer></script>
 </head>
 <body>
 <script>
@@ -15641,10 +15641,19 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgArtStrengthRow"><span id="bgArtStrengthLabel">Stärke</span> <input id="bgArtStrength" type="range" min="0" max="100" value="75"> <output id="bgArtStrengthValue">75 %</output></label>
 <label id="bgArtDetailRow"><span id="bgArtDetailLabel">Rissdichte</span> <input id="bgArtDetail" type="range" min="0" max="100" value="35"></label>
 <div id="bgGlassControls" hidden>
+  <label>Einschlagstelle <select id="bgGlassImpact">
+    <option value="clear">Klar gerissen</option>
+    <option value="crushed">Zertrümmert</option>
+  </select></label>
+  <button id="bgGlassShuffle" class="secondary" type="button">Neues Rissmuster</button>
   <label id="bgGlassThicknessRow" class="glass-strength"><span>Glasdicke</span> <input id="bgGlassThickness" type="range" min="0" max="100" value="48"><output id="bgGlassThicknessValue">48 %</output></label>
   <label class="glass-strength"><span>Kantenlicht</span> <input id="bgGlassLight" type="range" min="0" max="100" value="72"><output id="bgGlassLightValue">72 %</output></label>
   <label class="glass-strength"><span>Kantenschatten</span> <input id="bgGlassShadow" type="range" min="0" max="100" value="72"><output id="bgGlassShadowValue">72 %</output></label>
   <label>Scherben spreizen <input id="bgGlassSpread" type="range" min="0" max="100" value="0"><output id="bgGlassSpreadValue">0 %</output></label>
+  <label>Hinter den Scherben <select id="bgGlassBackground">
+    <option value="source">Gleiches Bild (Standard)</option>
+    <option value="layers">Darunterliegende Ebenen</option>
+  </select></label>
   <div class="bg-choice">
     <button id="bgGlassMove" class="secondary" type="button" aria-pressed="false">Scherben verschieben</button>
     <button id="bgGlassReset" class="secondary" type="button">Verschiebung zurücksetzen</button>
@@ -19000,6 +19009,11 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const glassLight=$('bgGlassLight'),glassShadow=$('bgGlassShadow');
   let glassMoving=false, glassMoves={}, glassOrder=[], glassSelected=null, glassHitSource=null;
 
+  let glassSeed=0;
+  function renewGlassPattern(){
+    glassSeed=(glassSeed+1+Math.floor(Math.random()*4294967295))>>>0;
+    resetGlassMoves();
+  }
   function resetGlassMoves(){
     glassMoves={};glassOrder=[];glassSelected=null;
   }
@@ -19035,7 +19049,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       point:artPoint||preset.point,local:!!artPoint,marks:artMarks,
       angle:Number($('bgArtAngle').value),colors:Number($('bgArtColors').value),
       spread:Number(glassSpread.value)/100,thickness:Number(glassThickness.value)/100,
-      edgeLight:Number(glassLight.value)/100,edgeShadow:Number(glassShadow.value)/100,moves:glassMoves,order:glassOrder};
+      edgeLight:Number(glassLight.value)/100,edgeShadow:Number(glassShadow.value)/100,
+      fillGlassGaps:$('bgGlassBackground').value==='source',glassSeed,glassImpact:$('bgGlassImpact').value,moves:glassMoves,order:glassOrder};
   }
   function artTarget(){
     if(artKind.value!=='fire'&&artScope.value==='layer')return selectedStudyLayer();
@@ -19069,7 +19084,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(!artOpen()||!pngPreview||!window.AtelierArtEffects)return null;
     if(artBase!==pngBase){
       artBase=pngBase;
-      resetGlassMoves();glassMoving=false;
+      renewGlassPattern();glassMoving=false;
       artPoint=null;artMarks=[];artArmed=false;artComparing=false;
       syncArtControls();
     }
@@ -19130,8 +19145,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }
   function resetArtKind(){
     const preset=artPresets[artKind.value];
-    resetGlassMoves();glassMoving=false;glassSpread.value=0;glassThickness.value=48;
+    renewGlassPattern();glassMoving=false;glassSpread.value=0;glassThickness.value=48;
+    $('bgGlassImpact').value='clear';
     glassLight.value=glassShadow.value=72;
+    $('bgGlassBackground').value='source';
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
@@ -19156,7 +19173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       const points=[];
       artGesturePoint(points,p);
       if(!points.length)return;
-      if(kind==='glass')resetGlassMoves();
+      if(kind==='glass')renewGlassPattern();
       artPoint=points[0];artArmed=false;
       $('bgArtInfo').textContent=kind==='water'?'Wasserbereich gesetzt.':'Startpunkt gesetzt.';
     }else{
@@ -19167,12 +19184,23 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     refreshArt();
   }
   artKind.onchange=resetArtKind;
-  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread','bgGlassThickness','bgGlassLight','bgGlassShadow']){
+  for(const id of ['bgArtScope','bgArtStrength','bgArtDetail','bgArtAngle','bgArtColors','bgGlassSpread','bgGlassThickness','bgGlassLight','bgGlassShadow','bgGlassBackground']){
     $(id).oninput=()=>{
       if(artKind.value==='glass'&&id==='bgArtDetail')resetGlassMoves();
       artComparing=false;refreshArt();
     };
   }
+  artDetail.onchange=()=>{
+    if(artKind.value!=='glass')return;
+    renewGlassPattern();refreshArt();
+  };
+  $('bgGlassImpact').onchange=()=>{
+    renewGlassPattern();artComparing=false;refreshArt();
+  };
+  $('bgGlassShuffle').onclick=()=>{
+    if(!artOpen()||busy)return;
+    renewGlassPattern();artArmed=false;artComparing=false;refreshArt();
+  };
   glassMove.onclick=()=>{
     if(!artOpen()||busy)return;
     stopFxTools();
@@ -19194,7 +19222,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     refreshArt();
   };
   $('bgArtReset').onclick=()=>{
-    if(artKind.value==='glass')resetGlassMoves();
+    if(artKind.value==='glass')renewGlassPattern();
     artPoint=null;artMarks=[];artArmed=false;artComparing=false;
     $('bgArtInfo').textContent=artKind.value==='fire'?'Flammenspuren gelöscht. Die Vorschau zeigt eine Beispielflamme.':'';
     refreshArt();
@@ -23749,6 +23777,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.87"></script>
+<script src="./atelier-adjust.js?v=7.89"></script>
 </body>
 </html>

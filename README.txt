@@ -1,3 +1,19 @@
+AtelierAI iPad 7.89 – Zufällige Rissmuster und Einschlagstelle
+
+Eine neue Einschlagstelle, eine bestätigte Änderung der Rissdichte oder
+„Neues Rissmuster“ erzeugt jeweils neue Risse. Höhere Rissdichte erzeugt
+mehr Haupt-, Quer- und Nebenrisse. „Klar gerissen“ zeigt einen offenen
+Rissstern. „Zertrümmert“ erzeugt viele kleine Splitter eng am Einschlag.
+Ein neues Muster setzt einzelne Scherbenverschiebungen zurück.
+
+AtelierAI iPad 7.88 – Das gleiche Bild hinter den Scherben
+
+„Hinter den Scherben“ verwendet standardmäßig das ungebrochene
+Ausgangsbild. Beim Spreizen oder Verschieben erscheint es in den Lücken.
+Bruchflächen und Lichtreflexe bleiben darüber sichtbar. Für einen
+anderen Hintergrund „Darunterliegende Ebenen“ wählen. Wo keine Ebene
+sichtbar ist, bleiben die Lücken transparent.
+
 AtelierAI iPad 7.87 – Licht und Schatten an den Bruchflächen
 
 Unter Glasbruch regelt „Kantenlicht“ die Reflexe und „Kantenschatten“
