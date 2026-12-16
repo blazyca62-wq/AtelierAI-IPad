@@ -1,3 +1,6 @@
+AtelierAI iPad 8.09 – Untermalung mit Farbempfehlungen
+Form & Licht → Großformen. Atelier analysiert die Farbstimmung der Arbeitsvorlage und schlägt eine harmonische Farbe sowie eine Gegenfarbe vor. Weitere Grundfarben: Blaugrau, Olivgrau, Violettgrau, Umbra. Unter Eigene Farbe: Farbwähler oder Pipette aus dem Originalbild. Tonwertpalette, 2–12 Stufen und Detailreduzierung bleiben frei einstellbar.
+
 AtelierAI iPad 8.08 – Untermalung mit frei einstellbaren Tonwerten und Details
 Form & Licht → Großformen → Farbmodus: Sepia / Siena gebrannt oder Schwarz-Weiß. Posterize: 2–12 Tonwertstufen. Detailreduzierung 0–100 % unabhängig davon. Ohne Posterize bleibt die monochrome Untermalung mit weichen Übergängen erhalten.
 

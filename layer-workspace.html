@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.08"></script>
+  <script src="./atelier-art-effects.js?v=8.09"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.08"></script>
-  <script src="./atelier-geometry.js?v=8.08"></script>
-  <script src="./atelier-projection.js?v=8.08"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.08">
-  <title>AtelierAI iPad 8.08</title>
+  <script src="./atelier-color-eraser.js?v=8.09"></script>
+  <script src="./atelier-geometry.js?v=8.09"></script>
+  <script src="./atelier-projection.js?v=8.09"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.09">
+  <title>AtelierAI iPad 8.09</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=8.08"></script>
-<script src="./atelier-paper-paint.js?v=8.08" defer></script>
+<script defer src="./atelier-dice.js?v=8.09"></script>
+<script src="./atelier-paper-paint.js?v=8.09" defer></script>
 </head>
 <body>
 <script>
@@ -1492,7 +1492,31 @@
             <option value="original">Originalfarben</option>
             <option value="siena">Untermalung · Sepia / Siena gebrannt</option>
             <option value="gray">Untermalung · Schwarz-Weiß</option>
+            <option value="harmonic">Untermalung · Harmonischer Vorschlag</option>
+            <option value="complement">Untermalung · Komplementärer Vorschlag</option>
+            <option value="bluegray">Untermalung · Blaugrau</option>
+            <option value="olivegray">Untermalung · Olivgrau (Verdaccio)</option>
+            <option value="violetgray">Untermalung · Violettgrau</option>
+            <option value="umber">Untermalung · Umbra</option>
+            <option value="custom">Untermalung · Eigene Farbe</option>
           </select>
+          <div style="margin:10px 0">
+            <div class="tiny" id="formsUnderpaintAdvice" aria-live="polite">Öffne ein Bild für Farbempfehlungen.</div>
+            <div class="grid2" style="gap:6px;margin-top:6px">
+              <button id="formsUnderpaintHarmonic" class="secondary" type="button" disabled style="white-space:normal;min-height:44px"><span id="formsUnderpaintHarmonicSwatch" style="display:block;height:16px;border:1px solid #888;border-radius:4px;margin-bottom:4px;background:#808080"></span>Harmonisch</button>
+              <button id="formsUnderpaintComplement" class="secondary" type="button" disabled style="white-space:normal;min-height:44px"><span id="formsUnderpaintComplementSwatch" style="display:block;height:16px;border:1px solid #888;border-radius:4px;margin-bottom:4px;background:#986248"></span>Komplementär</button>
+            </div>
+            <div id="formsUnderpaintCustomRow" hidden style="margin:10px 0">
+              <label for="formsUnderpaintCustom">Eigene Grundfarbe</label>
+              <input id="formsUnderpaintCustom" type="color" value="#536b88" style="width:100%;height:44px">
+              <button id="formsUnderpaintPipette" class="secondary" type="button" style="width:100%;margin-top:5px">Pipette aus Originalbild</button>
+              <div id="formsUnderpaintPickArea" hidden>
+                <p class="tiny">Tippe eine Farbe im Originalbild an.</p>
+                <canvas id="formsUnderpaintPickCanvas" style="display:block;width:100%;height:auto;max-height:300px;object-fit:contain;touch-action:manipulation;cursor:crosshair"></canvas>
+                <button id="formsUnderpaintPickCancel" class="secondary" type="button" style="width:100%">Abbrechen</button>
+              </div>
+            </div>
+          </div>
           <label style="display:block;margin:10px 0 8px"><input type="checkbox" id="formsPosterize"> <strong>Posterize (Tontrennung)</strong></label>
           <label for="formsPosterizeSteps">Tonwertstufen: <span id="formsPosterizeStepsVal">5</span></label>
           <input id="formsPosterizeSteps" type="range" min="2" max="12" step="1" value="5" style="width:100%;min-height:44px">
@@ -1500,8 +1524,10 @@
             <label for="formsUnderpaintDetail">Detailreduzierung: <span id="formsUnderpaintDetailVal">75 %</span></label>
             <input id="formsUnderpaintDetail" type="range" min="0" max="100" step="1" value="75" style="width:100%;min-height:44px">
             <div style="display:flex;justify-content:space-between;font-size:12px"><span>Alle Details</span><span>Nur große Formen</span></div>
+            <div class="tiny" style="margin-top:10px">Tonwertpalette</div>
+            <div id="formsUnderpaintRamp" style="display:flex;height:25px;border:1px solid #888;border-radius:4px;overflow:hidden" aria-label="Tonwertpalette"></div>
           </div>
-          <p class="tiny">Tonwertstufen bestimmen die Anzahl der Helligkeiten. Detailreduzierung fasst kleine Strukturen zu größeren Flächen zusammen. Ohne Posterize bleiben Sepia und Schwarz-Weiß erhalten, mit weichen Übergängen. Bei Originalfarben ohne Posterize gelten wieder die normalen Großformen. Die Vorschau lässt sich als Malvorlage übernehmen.</p>
+          <p class="tiny">Tonwertstufen bestimmen die Anzahl der Helligkeiten. Detailreduzierung fasst kleine Strukturen zu größeren Flächen zusammen. Ohne Posterize bleibt jede gewählte Untermalungsfarbe mit weichen Übergängen erhalten. Bei Originalfarben ohne Posterize gelten wieder die normalen Großformen. Die Vorschau lässt sich als Malvorlage übernehmen.</p>
         </div>
         <button id="formsApply" type="button" style="width:100%;margin-bottom:8px" disabled>Als Malvorlage übernehmen</button>
         <p class="tiny">Übernimmt die Großformen als Arbeitsvorlage für weitere Module.</p>
@@ -4574,6 +4600,7 @@
     originalGridGeometry=null;originalGridEnabled=false;syncOriginalGridButtons();
     lastSmartColor=null;lastAverageColor=null;correctionRecipeHint=null;mixResultCache.clear();clearStudioWheelRecipe();mixResults.replaceChildren();surfaceResults.replaceChildren();surfaceBaseResults.replaceChildren();surfaceBaseRevision++;surfaceBaseIndex=0;surfaceBaseRecipes=[];surfaceBaseSuggestionCache.clear();
     sourceCanvas.width=sourceCanvas.height=1;placeholder.style.display='';fileInput.value='';
+    underpaintAdvice=null;document.getElementById('formsUnderpaintPickArea').hidden=true;syncUnderpaintControls();
     document.dispatchEvent(new Event('atelier-reset-photo'));renderPicturePalettePanels();renderPalettePlan();studioRender();syncVisibleCrop();draw();
   }
   async function studioList(){
@@ -10467,7 +10494,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {level:formLevel,squint:document.getElementById('formsSquint').checked,
       blur:document.getElementById('formsSquintBlur').value,
       light:document.getElementById('formsSquintLight').value,
-      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterPalette:document.getElementById('formsPosterizePalette').value,underpaintDetail:document.getElementById('formsUnderpaintDetail').value};
+      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterPalette:document.getElementById('formsPosterizePalette').value,underpaintDetail:document.getElementById('formsUnderpaintDetail').value,underpaintColor:document.getElementById('formsUnderpaintCustom').value};
   }
   function captureCroppedForms(cell){
     if(!formLevel)return null;
@@ -10491,6 +10518,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     document.getElementById('formsPosterizeStepsVal').textContent=settings.posterSteps||5;
     document.getElementById('formsPosterizePalette').value=settings.posterPalette||(settings.posterGray?'gray':'original');
     document.getElementById('formsUnderpaintDetail').value=settings.underpaintDetail??75;
+    document.getElementById('formsUnderpaintCustom').value=settings.underpaintColor||'#536b88';
     syncUnderpaintControls();
     formsSquintPreview=settings.soft;syncSquintPreview();
     setFormLevel(settings.level);
@@ -10518,6 +10546,70 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     return a;
   }
+  let underpaintAdvice=null;
+  const underpaintPresets={bluegray:'#536b88',olivegray:'#737b58',violetgray:'#74627c',umber:'#655344'};
+  const underpaintSiena=[[43,24,16],[91,52,33],[157,95,60],[210,154,112],[249,222,188]];
+  function underpaintHex(rgb){return '#'+rgb.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('');}
+  function underpaintHsl(h,s,l){
+    const c=(1-Math.abs(2*l-1))*s,x=c*(1-Math.abs((h/60)%2-1)),m=l-c/2;
+    const rgb=h<60?[c,x,0]:h<120?[x,c,0]:h<180?[0,c,x]:h<240?[0,x,c]:h<300?[x,0,c]:[c,0,x];
+    return underpaintHex(rgb.map(v=>(v+m)*255));
+  }
+  function analyzeUnderpaintColors(data){
+    const bins=new Float64Array(36);let visible=0,colored=0;
+    for(let i=0;i<data.length;i+=4){
+      const a=data[i+3]/255;if(a<.05)continue;visible+=a;
+      const r=data[i]/255,g=data[i+1]/255,b=data[i+2]/255,max=Math.max(r,g,b),min=Math.min(r,g,b),c=max-min,l=(max+min)/2;
+      if(c<.065||l<.06||l>.96)continue;
+      let h=max===r?((g-b)/c+6)%6:max===g?(b-r)/c+2:(r-g)/c+4;
+      const weight=a*c*(.45+.55*Math.sin(Math.PI*l));
+      bins[Math.floor(h*6)%36]+=weight;colored+=weight;
+    }
+    let peak=0,best=0;
+    for(let i=0;i<36;i++){let sum=0;for(let j=-2;j<=2;j++)sum+=bins[(i+j+36)%36]*(j===0?1:Math.abs(j)===1?.85:.6);if(sum>best){best=sum;peak=i;}}
+    if(!visible||colored/visible<.045||best/Math.max(1e-9,colored)<.28)return {harmonic:'#808080',complement:'#986248',label:'Keine eindeutige Farbstimmung: Neutralgrau · warme Alternative (kein eindeutiges Komplement).'};
+    let vx=0,vy=0;
+    for(let j=-2;j<=2;j++){const i=(peak+j+36)%36,t=(i+.5)*Math.PI/18;vx+=Math.cos(t)*bins[i];vy+=Math.sin(t)*bins[i];}
+    const h=(Math.atan2(vy,vx)*180/Math.PI+360)%360,opposite=(h+180)%360;
+    const hueName=v=>['Rot','Orange','Gelb','Gelbgrün','Grün','Türkis','Cyan','Blau','Blauviolett','Violett','Magenta','Rotviolett'][Math.round(v/30)%12];
+    const sat=Math.max(.22,Math.min(.48,.22+colored/visible*.55));
+    return {harmonic:underpaintHsl(h,sat,.43),complement:underpaintHsl(opposite,Math.min(.42,sat),.43),label:'Farbstimmung: '+hueName(h)+' · Gegenfarbe: '+hueName(opposite)};
+  }
+  function updateUnderpaintAdvice(){
+    if(!loaded){underpaintAdvice=null;syncUnderpaintControls();return;}
+    const c=document.createElement('canvas'),s=Math.min(1,100/Math.max(sourceCanvas.width,sourceCanvas.height));
+    c.width=Math.max(1,Math.round(sourceCanvas.width*s));c.height=Math.max(1,Math.round(sourceCanvas.height*s));
+    const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(sourceCanvas,0,0,c.width,c.height);
+    underpaintAdvice=analyzeUnderpaintColors(cx.getImageData(0,0,c.width,c.height).data);
+    document.getElementById('formsUnderpaintPickArea').hidden=true;
+    syncUnderpaintControls();
+  }
+  function underpaintBase(palette){
+    if(palette==='custom')return document.getElementById('formsUnderpaintCustom').value;
+    if(palette==='harmonic'||palette==='complement')return underpaintAdvice?.[palette]||(palette==='harmonic'?'#808080':'#986248');
+    return underpaintPresets[palette]||'#808080';
+  }
+  function underpaintToneMapper(palette){
+    const linear=v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4;};
+    const srgb=v=>Math.round(255*(v<=.0031308?12.92*v:1.055*Math.max(0,v)**(1/2.4)-.055));
+    const base=underpaintBase(palette).slice(1).match(/../g).map(v=>linear(parseInt(v,16)));
+    const Y=.2126*base[0]+.7152*base[1]+.0722*base[2];
+    return (L,t)=>{
+      L=Math.max(0,Math.min(100,L));
+      if(palette==='siena'){
+        let pos=Math.max(0,Math.min(1,t))*4,lo=Math.floor(pos),hi=Math.ceil(pos);
+        return underpaintSiena[lo].map((c,k)=>Math.round(c+(underpaintSiena[hi][k]-c)*(pos-lo)));
+      }
+      const y=L>8?((L+16)/116)**3:L/903.2963;
+      if(palette==='gray'||Y<.000001||Y>.999999){const g=srgb(y);return [g,g,g];}
+      // Preserve perceptual lightness: darken the chosen pigment with black,
+      // lighten with white, rather than overlaying the same tint on all tones.
+      return base.map(v=>srgb(y<=Y?v*y/Y:v+(1-v)*(y-Y)/(1-Y)));
+    };
+  }
+  function selectUnderpaintPalette(palette){
+    const el=document.getElementById('formsPosterizePalette');el.value=palette;el.dispatchEvent(new Event('change'));
+  }
   function syncUnderpaintControls(){
     const paletteControl=document.getElementById('formsPosterizePalette');
     const mono=paletteControl.value!=='original';
@@ -10526,6 +10618,20 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     document.getElementById('formsUnderpaintControls').hidden=!mono;
     document.getElementById('formsPosterizeSteps').disabled=!poster;
     document.getElementById('formsUnderpaintDetailVal').textContent=document.getElementById('formsUnderpaintDetail').value+' %';
+    document.getElementById('formsUnderpaintCustomRow').hidden=paletteControl.value!=='custom';
+    if(paletteControl.value!=='custom')document.getElementById('formsUnderpaintPickArea').hidden=true;
+    document.getElementById('formsUnderpaintAdvice').textContent=underpaintAdvice?.label||'Öffne ein Bild für Farbempfehlungen.';
+    for(const [id,k] of [['Harmonic','harmonic'],['Complement','complement']]){
+      const btn=document.getElementById('formsUnderpaint'+id),active=paletteControl.value===k;
+      btn.disabled=!underpaintAdvice;btn.setAttribute('aria-pressed',String(active));btn.classList.toggle('active',active);btn.classList.toggle('secondary',!active);
+      document.getElementById('formsUnderpaint'+id+'Swatch').style.background=underpaintBase(k);
+    }
+    const ramp=document.getElementById('formsUnderpaintRamp');
+    if(mono){
+      const n=+document.getElementById('formsPosterizeSteps').value,mapper=underpaintToneMapper(paletteControl.value);
+      const colors=Array.from({length:poster?n:24},(_,i,arr)=>underpaintHex(mapper((i+.5)*100/(poster?n:24),i/((poster?n:24)-1))));
+      ramp.style.background=poster?'linear-gradient(to right,'+colors.flatMap((c,i)=>[c+' '+i*100/n+'%',c+' '+(i+1)*100/n+'%']).join(',')+')':'linear-gradient(to right,'+colors.join(',')+')';
+    }
   }
   function rebuildPosterizeForms(){
     const w=sourceCanvas.width,h=sourceCanvas.height;
@@ -10546,12 +10652,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const toLight=y=>y>.0088564517?116*Math.cbrt(y)-16:903.2963*y;
     const fromLight=L=>L>8?Math.pow((L+16)/116,3):L/903.2963;
     const levels=Array.from({length:steps},(_,i)=>toSrgb(fromLight((i+.5)*100/steps)));
-    const sienaStops=[[43,24,16],[91,52,33],[157,95,60],[210,154,112],[249,222,188]];
-    const sienaAt=t=>{
-      const pos=Math.max(0,Math.min(1,t))*(sienaStops.length-1),lo=Math.floor(pos),hi=Math.ceil(pos);
-      return sienaStops[lo].map((c,k)=>Math.round(c+(sienaStops[hi][k]-c)*(pos-lo)));
-    };
-    const sienaLevels=levels.map((_,i)=>sienaAt(i/(steps-1)));
+    const mapper=underpaintToneMapper(palette);
+    const monoLevels=Array.from({length:steps},(_,i)=>mapper((i+.5)*100/steps,i/(steps-1)));
+    const monoContinuous=mono&&!poster?Array.from({length:1001},(_,i)=>mapper(i/10,i/1000)):null;
     let smoothed=null,blend=0;
     if(detail>0){
       const values=new Float32Array(ww*wh*2);
@@ -10571,9 +10674,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(smoothed&&smoothed[j+1]>1e-6)L+=(smoothed[j]/smoothed[j+1]-L)*blend;
       const bin=Math.max(0,Math.min(steps-1,Math.floor(L*steps/100)));
       const target=poster?levels[bin]:toSrgb(fromLight(L));
-      if(palette==='gray'){data[i]=data[i+1]=data[i+2]=target;}
-      else if(palette==='siena'){
-        const rgb=poster?sienaLevels[bin]:sienaAt(L/100);
+      if(mono){
+        const rgb=poster?monoLevels[bin]:monoContinuous[Math.max(0,Math.min(1000,Math.round(L*10)))];
         data[i]=rgb[0];data[i+1]=rgb[1];data[i+2]=rgb[2];
       }else{
         const ratio=target/Math.max(1,toSrgb(Y));
@@ -10601,7 +10703,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       croppedFormsSnapshot=null;renderedFormLevel=null;
     }
     const palette=document.getElementById('formsPosterizePalette').value,poster=document.getElementById('formsPosterize').checked;
-    const mode=formsOriginalPreview?'original':(poster||palette!=='original')?'posterize:'+poster+':'+document.getElementById('formsPosterizeSteps').value+':'+palette+':'+document.getElementById('formsUnderpaintDetail').value:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
+    const mode=formsOriginalPreview?'original':(poster||palette!=='original')?'posterize:'+poster+':'+document.getElementById('formsPosterizeSteps').value+':'+palette+':'+underpaintBase(palette)+':'+document.getElementById('formsUnderpaintDetail').value:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
     if(renderedFormLevel===formLevel && renderedFormMode===mode){
       if(formLevel && renderedFormSpots!==Number(document.getElementById('formsSpots').value))renderFormsFilled();
       return;
@@ -11150,7 +11252,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   document.getElementById('formsSquintLight').addEventListener('change',()=>{if(document.getElementById('formsSquint').checked&&!formsSquintPreview)setFormLevel(formLevel||3);});
   syncSquintPreview();
   document.getElementById('formsPosterize').addEventListener('change',()=>{syncUnderpaintControls();setFormLevel(formLevel||3);});
-  document.getElementById('formsPosterizeSteps').addEventListener('input',e=>{document.getElementById('formsPosterizeStepsVal').textContent=e.target.value;});
+  document.getElementById('formsPosterizeSteps').addEventListener('input',e=>{document.getElementById('formsPosterizeStepsVal').textContent=e.target.value;syncUnderpaintControls();});
   document.getElementById('formsPosterizeSteps').addEventListener('change',()=>{if(document.getElementById('formsPosterize').checked)setFormLevel(formLevel||3);});
   document.getElementById('formsPosterizePalette').addEventListener('change',e=>{
     if(e.target.dataset.previousPalette==='original'&&e.target.value!=='original')document.getElementById('formsPosterize').checked=true;
@@ -11158,6 +11260,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   });
   document.getElementById('formsUnderpaintDetail').addEventListener('input',syncUnderpaintControls);
   document.getElementById('formsUnderpaintDetail').addEventListener('change',()=>{if(document.getElementById('formsPosterizePalette').value!=='original')setFormLevel(formLevel||3);});
+  document.getElementById('formsUnderpaintHarmonic').addEventListener('click',()=>selectUnderpaintPalette('harmonic'));
+  document.getElementById('formsUnderpaintComplement').addEventListener('click',()=>selectUnderpaintPalette('complement'));
+  document.getElementById('formsUnderpaintCustom').addEventListener('input',syncUnderpaintControls);
+  document.getElementById('formsUnderpaintCustom').addEventListener('change',()=>{syncUnderpaintControls();setFormLevel(formLevel||3);});
+  document.getElementById('formsUnderpaintPipette').addEventListener('click',()=>{
+    if(!loaded){alert('Bitte zuerst ein Bild öffnen.');return;}
+    const c=document.getElementById('formsUnderpaintPickCanvas'),s=Math.min(1,320/Math.max(sourceCanvas.width,sourceCanvas.height));
+    c.width=Math.max(1,Math.round(sourceCanvas.width*s));c.height=Math.max(1,Math.round(sourceCanvas.height*s));c.getContext('2d').drawImage(sourceCanvas,0,0,c.width,c.height);
+    document.getElementById('formsUnderpaintPickArea').hidden=false;
+  });
+  document.getElementById('formsUnderpaintPickCancel').addEventListener('click',()=>{document.getElementById('formsUnderpaintPickArea').hidden=true;});
+  document.getElementById('formsUnderpaintPickCanvas').addEventListener('click',e=>{
+    if(!loaded)return;
+    const c=e.currentTarget,r=c.getBoundingClientRect(),fit=Math.min(r.width/c.width,r.height/c.height);
+    const u=(e.clientX-r.left-(r.width-c.width*fit)/2)/(c.width*fit),v=(e.clientY-r.top-(r.height-c.height*fit)/2)/(c.height*fit);
+    if(u<0||v<0||u>=1||v>=1)return;
+    const d=sourceCtx.getImageData(Math.floor(u*sourceCanvas.width),Math.floor(v*sourceCanvas.height),1,1).data;
+    if(!d[3])return;
+    document.getElementById('formsUnderpaintCustom').value=underpaintHex([d[0],d[1],d[2]]);
+    document.getElementById('formsUnderpaintPickArea').hidden=true;syncUnderpaintControls();setFormLevel(formLevel||3);
+  });
   syncUnderpaintControls();
   formsOriginal.addEventListener('click',toggleFormsOriginal);
   syncFormsOriginal();
@@ -12110,6 +12233,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     resetBuild32();cancelIsolation();isolationRevision++;isolationSentKey=null;
     sourceCanvas.width=img.width;sourceCanvas.height=img.height;
     sourceCtx.clearRect(0,0,img.width,img.height);sourceCtx.drawImage(img,0,0);
+    updateUnderpaintAdvice();
     startPicturePalette();resetSketchImage();rebuildToneGrayOriginal();
     renderedFormLevel=null;rebuildForms();rebuildToneImage();fitImage();
   }
@@ -23664,7 +23788,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Englischsprachige Bild-Prompts bauen", "Malvorlage → Prompt-Generator", "KI Text Negativprompt kopieren", ["Wähle Motiv, Pose, Malweise, Farbe und Licht. Atelier baut einen englischen Prompt und einen Negativ-Prompt. „Groß öffnen“ bietet mehr Platz, „Zum Prompt“ zeigt die Ausgabe. Kopiere den fertigen Text oder ergänze ihn direkt. Eine neue Auswahl erzeugt den Text aus den Auswahlfeldern erneut."]]
     ]],
     ["Form, Licht & Raster", [
-      ["Untermalung in Sepia oder Schwarz-Weiß", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle im „Farbmodus“ Sepia / Siena gebrannt oder Schwarz-Weiß. Posterize wird zunächst eingeschaltet; ausschalten ergibt eine weiche Untermalung.", "3. Wähle 2–12 Tonwertstufen bei aktivem Posterize. Mit Detailreduzierung (0–100 %) bestimmst du unabhängig, wie viele kleine Formen sichtbar bleiben. 0 % erhält Details, 100 % konzentriert sich auf große Flächen.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
+      ["Untermalung mit Farbempfehlungen", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle Sepia, Schwarz-Weiß, eine andere Pigmentfarbe, den harmonischen oder komplementären Vorschlag. Bei „Eigene Farbe“ nutze den Farbwähler oder die Pipette aus dem Originalbild. Posterize lässt sich für weiche Übergänge ausschalten.", "3. Wähle 2–12 Tonwertstufen bei aktivem Posterize. Mit Detailreduzierung (0–100 %) bestimmst du unabhängig, wie viele kleine Formen sichtbar bleiben. 0 % erhält Details, 100 % konzentriert sich auf große Flächen.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
       ["Großformen und ruhige Farbflächen", "Form & Licht → Großformen", "Augen zusammenkneifen Flecken Komposition Flächen", ["Wähle eine Großformenstufe und vergleiche mit dem Original. Große zusammenhängende Flächen helfen dir, das Motiv beim Malen zu gliedern. „Augen zusammenkneifen“ und „Ruhige Großflächen“ lassen kleine Farbinseln zurücktreten. Schalte Posterize aus, um wieder die klassische Großformenansicht zu sehen."]],
       ["Hell, Mittel und Dunkel einzeln untersuchen", "Form & Licht → Tonwerte", "Licht Schatten Schwarzweiß transparente Tonwertebene Original einblenden", ["Die drei Regler blenden unterschiedliche Helligkeitsgruppen ein. Bei 0 ist die Gruppe verborgen, bei 100 vollständig sichtbar. Die Richtung legt fest, welche Stellen der Gruppe beim Aufziehen zuerst erscheinen. Nutze „Nur Tonwert“, um die ausgewählten Stellen isoliert zu prüfen, oder „Original einblenden“ als Orientierung.", "„Sichtbare Tonwerte als eine Ebene übernehmen“ erzeugt eine Ebene mit transparenten Stellen außerhalb der sichtbaren Tonwerte. Für eine flächige Vorlage mit genau fünf Helligkeiten nutze die Tontrennung unter Großformen."]],
       ["Vorzeichnung für Öl oder Aquarell", "Form & Licht → Vorzeichnung", "Linien Konturen drucken Zeichenvorlage Formverlauf", ["Starte mit „Aquarell · ruhig“ für wenige Linien oder „Öl · ausführlich“ für mehr Formverläufe. Regle Formverlauf, Linienkraft und Linienbreite und prüfe die Vorlage gegen das Original. „Vorzeichnung als PNG speichern“ erstellt eine Druckvorlage auf weißem Grund."]],
@@ -23966,6 +24090,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.08"></script>
+<script src="./atelier-adjust.js?v=8.09"></script>
 </body>
 </html>
