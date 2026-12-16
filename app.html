@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.00"></script>
+  <script src="./atelier-art-effects.js?v=8.02"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.00"></script>
-  <script src="./atelier-geometry.js?v=8.00"></script>
-  <script src="./atelier-projection.js?v=8.00"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.00">
-  <title>AtelierAI iPad 8.00</title>
+  <script src="./atelier-color-eraser.js?v=8.02"></script>
+  <script src="./atelier-geometry.js?v=8.02"></script>
+  <script src="./atelier-projection.js?v=8.02"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.02">
+  <title>AtelierAI iPad 8.02</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=8.00"></script>
-<script src="./atelier-paper-paint.js?v=8.00" defer></script>
+<script defer src="./atelier-dice.js?v=8.02"></script>
+<script src="./atelier-paper-paint.js?v=8.02" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 8.00</div>
+    <div class="title">AtelierAI 8.02</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16173,7 +16173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.00</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.02</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -16309,6 +16309,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="ice">Natureis</option>
 <option value="blueIce">Eis mit blauem Bodenlicht</option>
 <option value="crystal">Glattes Kristallglas</option>
+<option value="glassSculpture">Glas-Skulptur</option>
 <option value="plateGlass">Schichtglas mit Linien</option>
 <option value="runoff">Wasser fließen lassen</option>
 <option value="underwater">Person unter Wasser</option>
@@ -16359,6 +16360,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <label id="bgArtAngleRow" hidden>Richtung <select id="bgArtAngle">
 <option value="-90">Nach oben</option><option value="-45">Nach rechts oben</option><option value="0">Nach rechts</option><option value="45">Nach rechts unten</option><option value="90">Nach unten</option><option value="135">Nach links unten</option><option value="180">Nach links</option><option value="-135">Nach links oben</option>
 </select></label>
+<div id="bgWaterBrush" hidden>
+<label>Pinselgröße <input type="range" id="bgWaterSize" min="2" max="30" value="11"></label>
+<div class="bg-choice">
+<button type="button" class="secondary" id="bgWaterDrag" aria-pressed="false">Verformen durch Wischen</button>
+<button type="button" class="secondary" id="bgWaterUndo">Letzten Wisch zurück</button>
+</div>
+</div>
 <div id="bgArtPointRow" class="bg-choice">
 <button id="bgArtPoint" class="secondary" type="button" aria-pressed="false">Startpunkt im Bild setzen</button>
 <button id="bgArtReset" class="secondary" type="button">Startpunkt zurücksetzen</button>
@@ -16389,7 +16397,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p id="bgPhotoInfo" role="status"></p>
 </details></div>
 <details data-studio-category><summary>Foto-Looks</summary><details data-studio-tool data-effect-engine="photo" data-effect-keys="mono,low,key" data-effect-search="Schwarzweiß &amp; einzelne Farbe Fine-Art Low-Key Color Key Tonwerte"><summary>Schwarzweiß &amp; einzelne Farbe</summary></details><details data-studio-tool data-effect-engine="photo" data-effect-keys="vintage,retro,analog" data-effect-search="Vintage &amp; Filmkorn Sepia Retro Analog Farbdruck"><summary>Vintage &amp; Filmkorn</summary></details></details>
-<details data-studio-category><summary>Motiv verwandeln &amp; auflösen</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="sand,smoke" data-effect-search="Sand &amp; Rauch zerfallen auflösen Partikel Körner Schwaden"><summary>Sand &amp; Rauch</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="water" data-effect-search="Körper aus Wasser Wasserkörper Reflexe Lichtbrechung"><summary>Körper aus Wasser</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="runoff" data-effect-search="Wasser fließen lassen Rinnsale Wassertropfen Gesicht"><summary>Wasser fließen lassen</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="underwater" data-effect-search="Person unter Wasser Tauchen Luftblasen Lichtstrahlen Wasseroberfläche"><summary>Person unter Wasser</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="ice,blueIce" data-effect-search="Körper aus Eis Eisskulptur Frost Kristalle Bodenlicht blau"><summary>Körper aus Eis</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="crystal,plateGlass" data-effect-search="Körper aus Glas Glasfigur Farbglas Glasfarbe Kristallglas Schichtglas grün transparent"><summary>Körper aus Glas</summary></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
+<details data-studio-category><summary>Motiv verwandeln &amp; auflösen</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="sand,smoke" data-effect-search="Sand &amp; Rauch zerfallen auflösen Partikel Körner Schwaden"><summary>Sand &amp; Rauch</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="water" data-effect-search="Körper aus Wasser Wasserkörper Reflexe Lichtbrechung"><summary>Körper aus Wasser</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="runoff" data-effect-search="Wasser fließen lassen Rinnsale Wassertropfen Gesicht"><summary>Wasser fließen lassen</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="underwater" data-effect-search="Person unter Wasser Tauchen Luftblasen Lichtstrahlen Wasseroberfläche"><summary>Person unter Wasser</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="ice,blueIce" data-effect-search="Körper aus Eis Eisskulptur Frost Kristalle Bodenlicht blau"><summary>Körper aus Eis</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="crystal,glassSculpture,plateGlass" data-effect-search="Körper aus Glas Glasfigur Farbglas Glasfarbe Kristallglas Schichtglas grün transparent"><summary>Körper aus Glas</summary></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
 <button id="bgPigmentLook" type="button" class="secondary">Pigment-Look automatisch</button>
 <label id="bgPigmentColorsRow" hidden>Bildfarben <select id="bgPigmentColors"><option value="8">8 Farben</option><option value="16">16 Farben</option><option value="32">32 Farben</option><option value="48">48 Farben</option><option value="64" selected>64 Farben</option></select></label>
 <label id="bgPigmentFinishRow" hidden>Auftrag <select id="bgPigmentFinish"><option value="original">Sprenkel</option><option value="oil">Ölpinsel</option></select></label>
@@ -19736,14 +19744,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       hint:'Wähle die freigestellte Motivebene. Transparente Wasserflächen, helle Strömungslinien und Tropfen folgen der Figur. Tippe ins Motiv, um nur einen Bereich zu verwandeln.'},
     crystal:{strength:100,detail:52,label:'Lichtbrechung',point:{x:.5,y:.5},
       hint:'Wähle eine freigestellte Figur. Durchsichtigkeit lässt den Hintergrund durchscheinen. Lichtbrechung verzerrt ihn im Glas.'},
+    glassSculpture:{strength:100,detail:58,label:'Lichtbrechung',point:{x:.5,y:.5},
+      hint:'Fasst feine Strukturen zu glatten Glasflächen zusammen. Breite Reflexe geben dem Motiv Volumen. Wähle eine freigestellte Ebene über dem Hintergrund.'},
     plateGlass:{strength:100,detail:52,label:'Dicke der Glasschichten',point:{x:.5,y:.5},
       hint:'Die Linien zeigen die Plattenkanten. Für eine glatte Oberfläche wähle Glattes Kristallglas.'},
     blueIce:{strength:100,detail:60,label:'Blaues Bodenlicht',point:{x:.5,y:.5},
       hint:'Das Eis leuchtet von unten. Der Regler verstärkt das blaue Licht. Besonders gut sichtbar vor dunklem Hintergrund.'},
     ice:{strength:100,detail:50,label:'Frostanteil',point:{x:.5,y:.5},
       hint:'Wähle die freigestellte Motivebene. Klare Eisflächen, helle Schnitzkanten und stellenweiser Frost formen eine durchscheinende Skulptur. Wähle die ganze Fläche oder tippe für einen Teilbereich ins Motiv.'},
-    underwater:{strength:72,detail:44,label:'Luftblasen',point:{x:.51,y:.44},
-      hint:'Licht von oben, Wasserfarbe und Wellen legen sich über das Bild. Mit „Blasenquelle setzen“ tippst du auf Mund oder Nase. Bei 0 % bleiben die Luftblasen aus.'},
+    underwater:{strength:72,detail:65,label:'Luftblasen',point:{x:.51,y:.44},
+      hint:'Setze die Blasenquelle auf Mund oder Nase. Mit „Verformen durch Wischen“ ziehst du Bildbereiche mit Finger oder Pencil. Schnelleres Wischen wirkt stärker.'},
     runoff:{strength:88,detail:27,label:'Breite der Rinnsale',point:{x:.5,y:.5},
       hint:'Schalte den Wasserpinsel ein und ziehe mit Finger oder Pencil die Wasserbahn über Stirn, Wange oder Kinn. Durch Antippen entsteht ein abwärts laufendes Rinnsal. Am Ende fallen Tropfen.'},
     fire:{strength:85,detail:43,label:'Flammenhöhe',point:{x:.5,y:.78},
@@ -19820,7 +19830,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(settings.kind==='fire'&&fireAnchor)source=renderIdeaFrame(fireAnchor,fireAnchor===pngBase?-1:pngLayers.indexOf(fireAnchor),w,h);
     else if(target)source=renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h);
     else source=photoSource(w,h);
-    if((['water','ice','blueIce','crystal','plateGlass'].includes(settings.kind))&&target&&target!==pngBase){
+    if((['water','ice','blueIce','crystal','plateGlass','glassSculpture'].includes(settings.kind))&&target&&target!==pngBase){
       const backdrop=canvas(w,h),bc=backdrop.getContext('2d');
       if(hiddenBaseFill.value==='white'){bc.fillStyle='#fff';bc.fillRect(0,0,w,h);}
       if(pngBase.visible)drawCreativePlaced(bc,pngBase,-1,w,h);
@@ -19848,7 +19858,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     const target=artTarget(), settings=artSettings();
     const fireAnchor=settings.kind==='fire'?selectedStudyLayer():null;
-    if(artComparing||(artArmed&&!['fire','runoff'].includes(settings.kind))){
+    if(artComparing||(artArmed&&!['fire','runoff','underwater'].includes(settings.kind))){
       if(target&&!target.visible){
         const {width:w,height:h}=pngPreview;
         const copy=artReplacement(target,renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h));
@@ -19885,7 +19895,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     glassMove.textContent=glassMoving?'Scherben verschieben beenden':'Scherben verschieben';
     $('bgArtAngleRow').hidden=preset.angle===undefined;
     $('bgArtPointRow').hidden=!preset.point;
-    $('bgOpticalGlass').hidden=!['crystal','plateGlass'].includes(kind);
+    $('bgOpticalGlass').hidden=!['crystal','plateGlass','glassSculpture'].includes(kind);
     $('bgCustomHueRow').hidden=$('bgGlassHue').value!=='custom';
     $('bgExposureText').textContent=$('bgGlassExposure').value+' %';
     $('bgClarityText').textContent=$('bgGlassClarity').value+' %';
@@ -19894,11 +19904,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgArtStrengthRow').classList.toggle('glass-strength',kind==='glass');
     $('bgArtStrengthLabel').textContent=kind==='glass'?'Bruchkanten':['fire','runoff'].includes(kind)?'Deckkraft':kind==='underwater'?'Unterwasserwirkung':'Stärke';
     $('bgArtStrengthValue').textContent=artStrength.value+' %';
-    $('bgArtPoint').setAttribute('aria-pressed',String(artArmed));
-    $('bgArtPoint').textContent=kind==='underwater'?(artArmed?'Blasenquelle wählen beenden':'Blasenquelle setzen'):kind==='runoff'?(artArmed?'Wasserpinsel ausschalten':'Wasserpinsel einschalten'):kind==='fire'?(artArmed?'Flammenpinsel ausschalten':'Flammenpinsel einschalten'):
-      ['water','ice','blueIce','crystal','plateGlass'].includes(kind)?'Teilbereich im Bild wählen':kind==='glass'?'Einschlagstelle setzen':
+    const deforming=artArmed==='warp';
+    $('bgWaterBrush').hidden=kind!=='underwater';
+    $('bgWaterDrag').setAttribute('aria-pressed',String(deforming));
+    $('bgWaterDrag').textContent=deforming?'Wischen beenden':'Verformen durch Wischen';
+    $('bgWaterUndo').disabled=!artMarks.length;
+    $('bgArtPoint').setAttribute('aria-pressed',String(artArmed===true));
+    $('bgArtPoint').textContent=kind==='underwater'?(artArmed===true?'Auswahl beenden':'Blasenquelle setzen'):kind==='runoff'?(artArmed?'Wasserpinsel ausschalten':'Wasserpinsel einschalten'):kind==='fire'?(artArmed?'Flammenpinsel ausschalten':'Flammenpinsel einschalten'):
+      ['water','ice','blueIce','crystal','plateGlass','glassSculpture'].includes(kind)?'Teilbereich im Bild wählen':kind==='glass'?'Einschlagstelle setzen':
       kind==='smoke'||kind==='sand'?(artArmed?'Wischfunktion beenden':'Im Bild wischen'):'Startpunkt im Bild setzen';
-    $('bgArtReset').textContent=kind==='underwater'?'Blasenquelle zurücksetzen':kind==='runoff'?'Wasserspuren löschen':kind==='fire'?'Flammenspuren löschen':['water','ice','blueIce','crystal','plateGlass'].includes(kind)?'Ganze Fläche bearbeiten':kind==='glass'?'Einschlagstelle zurücksetzen':'Startpunkt zurücksetzen';
+    $('bgArtReset').textContent=kind==='underwater'?'Blasenquelle zurücksetzen':kind==='runoff'?'Wasserspuren löschen':kind==='fire'?'Flammenspuren löschen':['water','ice','blueIce','crystal','plateGlass','glassSculpture'].includes(kind)?'Ganze Fläche bearbeiten':kind==='glass'?'Einschlagstelle zurücksetzen':'Startpunkt zurücksetzen';
     $('bgArtCompare').setAttribute('aria-pressed',String(artComparing));
     $('bgArtCompare').textContent=artComparing?'Effekt anzeigen':'Vorher anzeigen';
   }
@@ -19916,7 +19931,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
-    if(['water','ice','blueIce','crystal','plateGlass'].includes(artKind.value))artScope.value='layer';
+    if(['water','ice','blueIce','crystal','plateGlass','glassSculpture'].includes(artKind.value))artScope.value='layer';
     artPoint=null;artMarks=[];artSwipe=null;artArmed=false;artComparing=false;
     $('bgArtInfo').textContent='';
     refreshArt();
@@ -19927,20 +19942,27 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(x<0||x>1||y<0||y>1)return;
     const previous=points[points.length-1];
     const distance=previous?Math.hypot((x-previous.x)*pngPreview.width,(y-previous.y)*pngPreview.height):Infinity;
-    const runoff=artKind.value==='runoff';
+    const runoff=artKind.value==='runoff'||artArmed==='warp';
     if(points.length<(runoff?500:48)&&distance>=Math.min(pngPreview.width,pngPreview.height)*(runoff?.0035:.028))points.push({x,y});
   }
   function recordArtSwipe(gesture,p,time){
     const previous=gesture.swipePoints[gesture.swipePoints.length-1];
     if(previous&&Math.hypot(p.x-previous.x,p.y-previous.y)<2)return;
     gesture.swipePoints.push({x:p.x,y:p.y,time});
-    if(['fire','runoff'].includes(artKind.value))artGesturePoint(gesture.points,p);
+    if(artArmed==='warp'||['fire','runoff'].includes(artKind.value))artGesturePoint(gesture.points,p);
   }
   function finishArtGesture(gesture,p,time){
     if(!artOpen()||!artArmed)return;
     const kind=artKind.value;
     const drifting=kind==='sand'||kind==='smoke';
-    if(kind==='runoff'){
+    if(kind==='underwater' && artArmed==='warp'){
+      recordArtSwipe(gesture,p,time);
+      const points=gesture.points;
+      if(points.length<2)return;
+      const speed=window.AtelierArtEffects.measureSwipe(gesture.swipePoints)?.speed || 0;
+      artMarks.push({points,radius:Number($('bgWaterSize').value)/100,gain:.21+.41*speed});
+      $('bgArtInfo').textContent='Verformung übernommen. Du kannst weiterwischen.';
+    }else if(kind==='runoff'){
       artGesturePoint(gesture.points,p);
       if(!gesture.points.length)return;
       artMarks=[...artMarks,gesture.points].slice(-30);
@@ -19981,7 +20003,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!points.length)return;
       if(kind==='glass')renewGlassPattern();
       artPoint=points[0];artArmed=false;
-      $('bgArtInfo').textContent=['water','ice','blueIce','crystal','plateGlass'].includes(kind)?'Teilbereich gesetzt.':'Startpunkt gesetzt.';
+      $('bgArtInfo').textContent=['water','ice','blueIce','crystal','plateGlass','glassSculpture'].includes(kind)?'Teilbereich gesetzt.':'Startpunkt gesetzt.';
     }
     refreshArt();
   }
@@ -20018,11 +20040,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgGlassReset').onclick=()=>{
     resetGlassMoves();glassSpread.value=0;artComparing=false;refreshArt();
   };
+  $('bgWaterDrag').onclick=()=>{
+    if(!artOpen()||busy)return;
+    stopFxTools();
+    artArmed=artArmed==='warp'?false:'warp';
+    artComparing=pngMoveMode=false;
+    $('bgArtInfo').textContent=artArmed?'Wische im Bild. Beim Loslassen siehst du die Verformung.':'';
+    refreshArt();
+  };
+  $('bgWaterUndo').onclick=()=>{
+    if(!artOpen()||busy)return;
+    artMarks.pop();
+    artComparing=false;
+    $('bgArtInfo').textContent='Letzte Verformung entfernt.';
+    refreshArt();
+  };
   $('bgArtPoint').onclick=()=>{
     if(!artOpen()||busy)return;
     stopFxTools();
     glassMoving=false;glassSelected=null;
-    artArmed=!artArmed;artComparing=false;pngMoveMode=false;
+    artArmed=artArmed!==true;artComparing=false;pngMoveMode=false;
     $('bgArtInfo').textContent=artArmed?(artKind.value==='runoff'?'Ziehe eine Wasserspur über das Bild.':artKind.value==='fire'?
       'Tippe oder wische an jeder gewünschten Stelle für eine Flamme.':
       (artKind.value==='sand'||artKind.value==='smoke')?'Wische im Bild in die gewünschte Richtung. Schnell = stärker.':'Tippe auf die gewünschte Stelle im Bild.'):'';
@@ -20030,7 +20067,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   };
   $('bgArtReset').onclick=()=>{
     if(artKind.value==='glass')renewGlassPattern();
-    artPoint=null;artMarks=[];artSwipe=null;artArmed=false;artComparing=false;
+    if(artKind.value!=='underwater')artMarks=[];
+    artPoint=null;artSwipe=null;artArmed=false;artComparing=false;
     $('bgArtInfo').textContent=artKind.value==='fire'?'Flammenspuren gelöscht. Die Vorschau zeigt eine Beispielflamme.':'';
     refreshArt();
   };
@@ -21074,7 +21112,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.00':'Hintergrund ersetzen · AtelierAI 8.00');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.02':'Hintergrund ersetzen · AtelierAI 8.02');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25273,6 +25311,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.00"></script>
+<script src="./atelier-adjust.js?v=8.02"></script>
 </body>
 </html>

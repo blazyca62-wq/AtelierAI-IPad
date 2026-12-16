@@ -536,19 +536,62 @@ window.AtelierArtEffects = (() => {
   }
 
   // Distance inside the silhouette controls optical thickness and highlights.
-  function silhouetteDepth(pixels) {
+  function silhouetteDepth(pixels, allDiagonals=false) {
     const {width:w,height:h,data}=pixels,depth=new Float32Array(w*h);
     for(let i=0;i<depth.length;i++)depth[i]=data[i*4+3]<38?0:1e6;
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const i=y*w+x;
-      depth[i]=Math.min(depth[i],x?depth[i-1]+1:1,y?depth[i-w]+1:1,x&&y?depth[i-w-1]+1.414:1e6);
+      depth[i]=Math.min(depth[i],x?depth[i-1]+1:1,y?depth[i-w]+1:1,x&&y?depth[i-w-1]+1.414:1e6,
+        allDiagonals&&x+1<w&&y?depth[i-w+1]+1.414:1e6);
     }
     for(let y=h-1;y>=0;y--)for(let x=w-1;x>=0;x--){
       const i=y*w+x;
       depth[i]=Math.min(depth[i],x+1<w?depth[i+1]+1:1,y+1<h?depth[i+w]+1:1,
-        x+1<w&&y+1<h?depth[i+w+1]+1.414:1e6);
+        x+1<w&&y+1<h?depth[i+w+1]+1.414:1e6,
+        allDiagonals&&x&&y+1<h?depth[i+w-1]+1.414:1e6);
     }
     return depth;
+  }
+
+  function blurField(field,w,h,radius) {
+    const size=2*radius+1;
+    const horizontal=new Float32Array(field.length);
+    const result=new Float32Array(field.length);
+    for(let y=0;y<h;y++){
+      const row=y*w;
+      let sum=0;
+      for(let x=0;x<=Math.min(radius,w-1);x++)sum+=field[row+x];
+      for(let x=0;x<w;x++){
+        horizontal[row+x]=sum/size;
+        if(x>=radius)sum-=field[row+x-radius];
+        if(x+radius+1<w)sum+=field[row+x+radius+1];
+      }
+    }
+    for(let x=0;x<w;x++){
+      let sum=0;
+      for(let y=0;y<=Math.min(radius,h-1);y++)sum+=horizontal[y*w+x];
+      for(let y=0;y<h;y++){
+        result[y*w+x]=sum/size;
+        if(y>=radius)sum-=horizontal[(y-radius)*w+x];
+        if(y+radius+1<h)sum+=horizontal[(y+radius+1)*w+x];
+      }
+    }
+    return result;
+  }
+
+  function roundedGlassMask(pixels,unit) {
+    const {width:w,height:h,data}=pixels;
+    const alpha=Float32Array.from({length:w*h},(_,j)=>data[j*4+3]/255);
+    const radius=Math.max(2,Math.round(unit*.009));
+    const broad=blurField(blurField(alpha,w,h,radius),w,h,radius);
+    const shape=alpha.map((value,j)=>Math.max(
+      smooth((broad[j]-.31)/.36),
+      value*smooth((broad[j]-.10)/.24)
+    ));
+    const matte={width:w,height:h,data:new Uint8ClampedArray(data.length)};
+    for(let j=0;j<shape.length;j++)matte.data[j*4+3]=255*shape[j];
+    const distance=silhouetteDepth(matte,true);
+    return {shape,depth:blurField(distance,w,h,Math.max(1,Math.round(radius*1.15)))};
   }
 
   function sculpture(ctx, source, settings) {
@@ -557,20 +600,21 @@ window.AtelierArtEffects = (() => {
     const backdrop=settings.backdrop ? sampleSource(settings.backdrop,limit) : null;
     const {width:w,height:h,data}=pixels;
     const stacked=settings.kind==='plateGlass';
-    const glass=stacked || settings.kind==='crystal';
+    const rounded=settings.kind==='glassSculpture';
+    const glass=stacked || rounded || settings.kind==='crystal';
     const blue=settings.kind==='blueIce';
     const clarity=clamp(settings.clarity ?? .78);
     const exposure=clamp(settings.exposure ?? 0,-1,1);
     const color=settings.glassColor || (stacked ? '#48dd99' : '#ffffff');
     const filter=[1,3,5].map(start=>parseInt(color.slice(start,start+2),16)/255);
-    const depth=silhouetteDepth(pixels);
+    const depth=rounded ? null : silhouetteDepth(pixels);
     const surface=canvas(w,h), sc=surface.getContext('2d');
     const output=sc.createImageData(w,h);
     const mask=canvas(w,h), mc=mask.getContext('2d');
     const coverage=mc.createImageData(w,h);
-    const relief=new Float32Array(depth.length);
+    const relief=new Float32Array(w*h);
     let top=h,bottom=-1;
-    for(let j=0;j<depth.length;j++){
+    for(let j=0;j<w*h;j++){
       const i=j*4;
       if(data[i+3]<38) continue;
       const row=Math.floor(j/w);
@@ -580,6 +624,8 @@ window.AtelierArtEffects = (() => {
     }
     const height=Math.max(1,bottom-top+1);
     const unit=Math.max(1,Math.min(w,h,height));
+    const roundedMask=rounded ? roundedGlassMask(pixels,unit) : null;
+    const profile=roundedMask?.depth || depth;
     const step=Math.max(2,Math.round(unit*.006));
     const pitch=Math.max(3,Math.round(height*mix(.004,.023,settings.detail)));
     const reach=Math.min(w,h)*.30, px=settings.point.x*w, py=settings.point.y*h;
@@ -592,49 +638,50 @@ window.AtelierArtEffects = (() => {
     const band=(value,width)=>smooth(1-Math.abs(value)/width);
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const j=y*w+x,i=j*4;
-      if(!data[i+3])continue;
+      const alpha=rounded ? roundedMask.shape[j]*255 : data[i+3];
+      if(!alpha&&!data[i+3])continue;
       const local=settings.local ? 1-smooth((Math.hypot(x-px,y-py)/reach-.48)/.52) : 1;
       const amount=settings.strength*local;
       if(amount<.001)continue;
       coverage.data[i+3]=255*amount;
 
       // Combine the silhouette bevel and the photograph's relief at two scales.
-      const tone=relief[j], distance=depth[j]/unit;
+      const tone=relief[j], distance=profile[j]/unit;
       const dx=toneAt(x+step,y,tone)-toneAt(x-step,y,tone);
       const dy=toneAt(x,y+step,tone)-toneAt(x,y-step,tone);
       const fineX=toneAt(x+1,y,tone)-toneAt(x-1,y,tone);
       const fineY=toneAt(x,y+1,tone)-toneAt(x,y-1,tone);
-      const gx=(depth[y*w+Math.min(w-1,x+step)]-depth[y*w+Math.max(0,x-step)])/(2*step);
-      const gy=(depth[Math.min(h-1,y+step)*w+x]-depth[Math.max(0,y-step)*w+x])/(2*step);
+      const gx=(profile[y*w+Math.min(w-1,x+step)]-profile[y*w+Math.max(0,x-step)])/(2*step);
+      const gy=(profile[Math.min(h-1,y+step)*w+x]-profile[Math.max(0,y-step)*w+x])/(2*step);
       const bevel=Math.exp(-distance*46);
       const u=x/unit,v=y/unit;
       const cloud=glass ? .5 : turbulence(u*16+v*4,v*14);
       const grain=glass ? .5 : noise(u*138+cloud*6,v*85-u*24);
       const frost=glass ? 0 : frostLevel*smooth((cloud-.42)*4.5)*(.46+.54*grain);
       const rough=(grain-.5)*(.07+frost*.29);
-      const nx=Math.tanh(gx*bevel*1.65+dx*3.2+fineX*1.1+rough);
-      const ny=Math.tanh(gy*bevel*1.65+dy*3.2+fineY*1.1-rough);
+      const nx=rounded ? Math.tanh(gx*2.35) : Math.tanh(gx*bevel*1.65+dx*3.2+fineX*1.1+rough);
+      const ny=rounded ? Math.tanh(gy*2.35) : Math.tanh(gy*bevel*1.65+dy*3.2+fineY*1.1-rough);
       const slope=nx*.82+ny*.57;
-      const rim=Math.exp(-Math.max(0,depth[j]-1)/Math.max(.7,unit*.0019));
+      const rim=Math.exp(-Math.max(0,profile[j]-1)/Math.max(.7,unit*.0019));
       const fineEdge=clamp(Math.hypot(fineX,fineY)*3.1);
       // Narrow reflected strips with adjacent dark edges preserve the clear centre.
       const glint=band(slope-.53,.115)+.72*band(slope+.76,.09);
-      const shade=.52*band(slope-.34,.15)+.37*band(slope+.59,.13);
+      const shade=rounded ? .38*smooth((slope+.06)/.92) : .52*band(slope-.34,.15)+.37*band(slope+.59,.13);
       const level=clamp((y-top)/height);
       const lift=blue ? settings.detail*(.26+1.15*level**3) : 0;
       const seam=stacked ? (y-top)%pitch : -1;
       const lip=seam===0 ? .62 : 0;
       const shadow=stacked && seam===pitch-1 ? .45 : 0;
-      const highlight=clamp(.76*glint+rim*.88+fineEdge*.48+lip+frost*.42);
-      const density=clamp(.45+tone*.42+dx*.38+dy*.26-shade-shadow);
-      const off=unit*bend*(.35+.65*smooth(distance*55));
+      const highlight=rounded ? .52*smooth((-slope+.04)/.89)*smooth(profile[j]/(step*1.6)) : clamp(.76*glint+rim*.88+fineEdge*.48+lip+frost*.42);
+      const density=rounded ? clamp(.34+.30*smooth(distance*35)-slope*.31) : clamp(.45+tone*.42+dx*.38+dy*.26-shade-shadow);
+      const off=unit*bend*(rounded ? smooth(distance*65) : .35+.65*smooth(distance*55));
       const sx=(x+off*nx)/w;
       const sy=(y+off*ny+(stacked ? pitch*.5-seam : 0))/h;
       const index=backdrop ? pixelIndex(backdrop,sx,sy) : 0;
       const behind=backdrop ? backdrop.data[index+3]/255 : 0;
       if(glass){
         // Keep the edge reflections visible as the interior clears.
-        const transmission=behind*clarity*(1-shade)*(1-shadow);
+        const transmission=behind*clarity*(1-shade*(rounded ? .38 : 1))*(1-shadow);
         const opacity=1-clarity*(1-.38*behind);
         const thickness=.55+.35*bevel+.1*(1-density);
         for(let c=0;c<3;c++){
@@ -643,7 +690,7 @@ window.AtelierArtEffects = (() => {
           const light=exposure<0 ? tinted*(1+.94*exposure) : mix(tinted,185+70*filter[c],exposure);
           output.data[i+c]=mix(light,255,highlight);
         }
-        output.data[i+3]=data[i+3]*clamp(opacity+highlight*.85+shade*.64+shadow+bevel*.18);
+        output.data[i+3]=alpha*clamp(opacity+highlight*.85+shade*(rounded ? .24 : .64)+shadow+bevel*(rounded ? .04 : .18));
       }else{
         const transmission=behind*.69*(1-frost*.79)*(1-shade);
         const tint=blue ? .70 : .14;
@@ -1132,6 +1179,38 @@ window.AtelierArtEffects = (() => {
     return {angle:Math.atan2(dy,dx)*180/Math.PI,speed:clamp((pixelsPerSecond-85)/920)};
   }
 
+  // Integrate short brush steps along the path so slow and fast event rates
+  // produce the same displacement for a given curve and pressure setting.
+  function waterField(w,h,strokes) {
+    const horizontal=new Float32Array(w*h), vertical=new Float32Array(w*h);
+    for(const {points,radius,gain} of strokes){
+      const size=Math.max(1,radius*Math.min(w,h));
+      for(let i=1;i<points.length;i++){
+        const start=points[i-1], end=points[i];
+        const dx=(end.x-start.x)*w, dy=(end.y-start.y)*h;
+        const steps=Math.ceil(Math.hypot(dx,dy)/(size*.22));
+        for(let step=0;step<steps;step++){
+          const t=(step+.5)/steps;
+          const cx=start.x*w+t*dx, cy=start.y*h+t*dy;
+          const right=Math.min(w-1,Math.floor(cx+size));
+          const bottom=Math.min(h-1,Math.floor(cy+size));
+          const left=Math.max(0,Math.ceil(cx-size));
+          for(let y=Math.max(0,Math.ceil(cy-size));y<=bottom;y++){
+            const row=1-((y-cy)/size)**2;
+            for(let x=left;x<=right;x++){
+              const falloff=row-((x-cx)/size)**2;
+              if(falloff<=0)continue;
+              const weight=gain*falloff*falloff/steps;
+              horizontal[y*w+x]+=dx*weight;
+              vertical[y*w+x]+=dy*weight;
+            }
+          }
+        }
+      }
+    }
+    return {horizontal,vertical};
+  }
+
   function underwater(ctx, source, settings, rng) {
     const {width:w, height:h} = source;
     const {strength, detail, point} = settings;
@@ -1149,6 +1228,7 @@ window.AtelierArtEffects = (() => {
     const warped = canvas(pw,ph);
     const wc = warped.getContext('2d');
     const frame = wc.createImageData(pw,ph);
+    const field=settings.marks?.length ? waterField(pw,ph,settings.marks) : null;
     const amplitude = Math.min(pw,ph)*.014*strength;
     const waveColumns = Float32Array.from({length:pw},(_,x)=>Math.sin(x/pw*23));
     for(let y=0;y<ph;y++){
@@ -1158,8 +1238,8 @@ window.AtelierArtEffects = (() => {
       const scattering = strength*(.045+.25*depth);
       const warmLoss = strength*(.21+.53*depth);
       for(let x=0;x<pw;x++){
-        const sx = clamp(x+Math.round(wave*(Math.sin(phase+waveColumns[x]*1.7)+.4*Math.sin(phase*2.7+x/pw*19))),0,pw-1);
-        const sy = clamp(y+Math.round(wave*.55*Math.sin(phase*.7+x/pw*24)),0,ph-1);
+        const sx = clamp(x+Math.round(-(field?.horizontal[y*pw+x] || 0)+wave*(Math.sin(phase+waveColumns[x]*1.7)+.4*Math.sin(phase*2.7+x/pw*19))),0,pw-1);
+        const sy = clamp(y+Math.round(-(field?.vertical[y*pw+x] || 0)+wave*.55*Math.sin(phase*.7+x/pw*24)),0,ph-1);
         const i = 4*(sy*pw+sx), j = 4*(y*pw+x);
         frame.data[j] = mix(data[i]*(1-warmLoss),18,scattering);
         frame.data[j+1] = mix(data[i+1]*(1-strength*.23*depth),123-66*depth,scattering);
@@ -1220,21 +1300,26 @@ window.AtelierArtEffects = (() => {
       ctx.stroke();
     }
 
-    // Small suspended particles remain scattered around the larger bubbles.
-    for(let i=0;i<Math.round(135*detail);i++){
-      const x=rng()*w, y=Math.pow(rng(),1.44)*h;
-      const radius=unit*(.00045+rng()*.0013);
-      ctx.fillStyle=rgb(176,228,240,(.09+rng()*.28)*strength);
+    // Independent seeds keep existing bubbles in place as density increases.
+    const mist=randomFrom(9713);
+    for(let i=0;i<Math.round(4200*detail*detail);i++){
+      const rise=mist();
+      const plume=mist()<.68;
+      const x=plume ? point.x*w+unit*((mist()+mist()-1)*(.055+.46*rise)+.045*Math.sin(8*rise)) : mist()*w;
+      const y=plume ? point.y*h*(1-rise) : h*mist()**2;
+      const radius=unit*(.00035+mist()**2*.00165);
+      ctx.fillStyle=rgb(204,244,255,(.25+mist()*.65)*strength);
       ctx.beginPath();
       ctx.arc(x,y,radius,0,TAU);
       ctx.fill();
     }
 
-    for(let i=0;i<Math.round(detail*72);i++){
-      const rise=rng(), scatter=rng()-.5;
-      const x=w*point.x+unit*(scatter*(.09+.22*rise)+.1*rise+.036*Math.sin(rise*8));
-      const y=h*point.y*(1-rise);
-      const radius=unit*(.0012+Math.pow(rng(),2.5)*.010)*(1+rise*.35);
+    for(let i=0;i<Math.round(980*detail**1.45);i++){
+      const rise=rng(), scatter=rng()+rng()-1;
+      const plume=rng()<.78;
+      const x=plume ? w*point.x+unit*(scatter*(.048+.34*rise)+.045*Math.sin(8*rise)) : rng()*w;
+      const y=plume ? h*point.y*(1-rise) : h*rng()**1.8;
+      const radius=unit*(.0014+rng()**4*(plume?.014:.006))*(1+rise*.25);
       ctx.save();
       ctx.translate(x,y);
       ctx.rotate((rng()-.5)*1.8);
@@ -1269,7 +1354,7 @@ window.AtelierArtEffects = (() => {
     else if (kind==='glass') glass(ctx,source,settings);
     else if (!strength) ctx.drawImage(source,0,0);
     else if (kind==='underwater') underwater(ctx,source,settings,rng);
-    else if (['ice','blueIce','crystal','plateGlass'].includes(kind)) sculpture(ctx,source,settings);
+    else if (['ice','blueIce','crystal','plateGlass','glassSculpture'].includes(kind)) sculpture(ctx,source,settings);
     else if (kind==='water') materialBody(ctx,source,settings,rng);
     else if (kind==='sand'||kind==='smoke'){
       const swipe=settings.swipe;

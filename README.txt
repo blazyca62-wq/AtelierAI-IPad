@@ -1,3 +1,10 @@
+AtelierAI iPad 8.02 – Glas-Skulptur
+Kreativstudio → Motiv verwandeln & auflösen → Körper aus Glas → Glas-Skulptur.
+Die Variante bündelt feine Konturen und formt breite Reflexe. Glasfarbe, Helligkeit, Durchsichtigkeit und Lichtbrechung lassen sich einstellen.
+
+AtelierAI iPad 8.01 – Dichtere Luftblasen und Verformen durch Wischen
+Pinselgröße vor dem Wischen wählen. Schnelleres Wischen verstärkt die Verformung. Mit „Letzten Wisch zurück“ einzeln korrigieren.
+
 AtelierAI iPad 8.00 – Person unter Wasser
 Kreativstudio → Motiv verwandeln & auflösen → Person unter Wasser.
 Unterwasserwirkung und Luftblasen einstellen. Die Blasenquelle kann im Bild gesetzt werden.
