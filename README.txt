@@ -1,3 +1,7 @@
+AtelierAI iPad 7.97 – Eis und Glas
+
+Kreativstudio → Motiv verwandeln & auflösen → Körper aus Eis oder Körper aus Glas. Wähle eine freigestellte Ebene über dem Hintergrund.
+
 AtelierAI iPad 7.96 – Körper aus Eis
 
 Der Eis-Effekt formt eine durchscheinende Skulptur mit hellen Schnitzkanten und stellenweisem Frost.

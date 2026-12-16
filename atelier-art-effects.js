@@ -551,70 +551,96 @@ window.AtelierArtEffects = (() => {
     return depth;
   }
 
-  function iceSculpture(ctx, source, settings) {
-    const pixels = sampleSource(source, 960);
-    const backdrop = settings.backdrop ? sampleSource(settings.backdrop, 960) : null;
-    const {width:w, height:h, data} = pixels;
-    const unit = Math.min(w,h);
-    const depth = silhouetteDepth(pixels);
-    const surface = canvas(w,h), sc = surface.getContext('2d');
-    const output = sc.createImageData(w,h);
-    const mask = canvas(w,h), mc = mask.getContext('2d');
-    const coverage = mc.createImageData(w,h);
-    const relief = new Float32Array(depth.length);
-    for (let j=0; j<relief.length; j++){
+  function sculpture(ctx, source, settings) {
+    const limit=1440;
+    const pixels=sampleSource(source,limit);
+    const backdrop=settings.backdrop ? sampleSource(settings.backdrop,limit) : null;
+    const {width:w,height:h,data}=pixels;
+    const stacked=settings.kind==='plateGlass';
+    const glass=stacked || settings.kind==='crystal';
+    const blue=settings.kind==='blueIce';
+    const depth=silhouetteDepth(pixels);
+    const surface=canvas(w,h), sc=surface.getContext('2d');
+    const output=sc.createImageData(w,h);
+    const mask=canvas(w,h), mc=mask.getContext('2d');
+    const coverage=mc.createImageData(w,h);
+    const relief=new Float32Array(depth.length);
+    let top=h,bottom=-1;
+    for(let j=0;j<depth.length;j++){
       const i=j*4;
-      const tone=(data[i]*.23+data[i+1]*.64+data[i+2]*.13)/255;
-      relief[j]=Math.sqrt(tone);
+      if(data[i+3]<38) continue;
+      const row=Math.floor(j/w);
+      top=Math.min(top,row);
+      bottom=Math.max(bottom,row);
+      relief[j]=Math.sqrt((data[i]*.23+data[i+1]*.64+data[i+2]*.13)/255);
     }
+    const height=Math.max(1,bottom-top+1);
+    const unit=Math.max(1,Math.min(w,h,height));
+    const step=Math.max(2,Math.round(unit*.006));
+    const pitch=Math.max(3,Math.round(height*mix(.004,.023,settings.detail)));
+    const reach=Math.min(w,h)*.30, px=settings.point.x*w, py=settings.point.y*h;
+    const bend=stacked ? .027 : glass ? mix(.002,.071,settings.detail) : .029;
+    const frostLevel=blue ? .55 : settings.detail;
     const toneAt=(x,y,fallback)=>{
       const j=clamp(y,0,h-1)*w+clamp(x,0,w-1);
       return data[j*4+3]>64 ? relief[j] : fallback;
     };
-    const reach=unit*.30, px=settings.point.x*w, py=settings.point.y*h;
-    const grainScale=mix(38,100,settings.detail);
-    const broadStep=Math.max(2,Math.round(unit*.009));
-    for (let y=0; y<h; y++) for (let x=0; x<w; x++){
-      const j=y*w+x, i=j*4;
-      const alpha=data[i+3];
-      if (!alpha) continue;
+    const band=(value,width)=>smooth(1-Math.abs(value)/width);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+      const j=y*w+x,i=j*4;
+      if(!data[i+3])continue;
       const local=settings.local ? 1-smooth((Math.hypot(x-px,y-py)/reach-.48)/.52) : 1;
       const amount=settings.strength*local;
-      if (amount<.001) continue;
+      if(amount<.001)continue;
       coverage.data[i+3]=255*amount;
 
-      const u=x/unit, v=y/unit, thickness=depth[j]/unit, tone=relief[j];
-      const gx=depth[j+Math.min(1,w-1-x)]-depth[j-Math.min(1,x)];
-      const gy=depth[j+w*Math.min(1,h-1-y)]-depth[j-w*Math.min(1,y)];
-      const dx=toneAt(x+broadStep,y,tone)-toneAt(x-broadStep,y,tone);
-      const dy=toneAt(x,y+broadStep,tone)-toneAt(x,y-broadStep,tone);
+      // Combine the silhouette bevel and the photograph's relief at two scales.
+      const tone=relief[j], distance=depth[j]/unit;
+      const dx=toneAt(x+step,y,tone)-toneAt(x-step,y,tone);
+      const dy=toneAt(x,y+step,tone)-toneAt(x,y-step,tone);
       const fineX=toneAt(x+1,y,tone)-toneAt(x-1,y,tone);
       const fineY=toneAt(x,y+1,tone)-toneAt(x,y-1,tone);
-      const cloud=turbulence(u*15+v*3,v*13);
-      const toolMarks=noise(u*grainScale+v*12,v*grainScale*.24);
-      const bevel=Math.exp(-thickness*118)*smooth(thickness*970);
-      const shoulder=Math.exp(-Math.abs(thickness-.018)*185);
-      const facing=clamp(.47+gx*.23+gy*.18);
-      const carved=clamp((dx*.75+dy)*2.65,-.70,.70);
-      const etching=clamp((fineX*.65+fineY)*3.3,-.48,.48);
-      const frost=smooth((cloud-.54)*5.5)*mix(.38,.95,toolMarks);
-      const reflection=smooth(clamp(bevel*facing*.95+shoulder*facing*.40+
-        Math.max(0,carved+etching)*1.12+frost*.56));
-      const body=clamp(.40+tone*.46+carved*.35+etching*.29+cloud*.16);
-      const bendX=gx*.58+dx*4.2+(cloud-.5)*.8;
-      const bendY=gy*.58+dy*4.2+(toolMarks-.5)*.42;
-      const shift=unit*(.006+Math.min(.032,thickness*.46));
-      const refraction=backdrop ? pixelIndex(backdrop,(x+shift*bendX)/w,(y+shift*bendY)/h) : 0;
-      const behind=backdrop ? backdrop.data[refraction+3]/255 : 0;
-      const transmission=behind*(1-reflection)*mix(.52,.22,frost);
-      const red=43+body*148, green=64+body*147, blue=81+body*150;
-      for(let channel=0; channel<3; channel++){
-        const iceColor=channel===0 ? red : channel===1 ? green : blue;
-        const refracted=transmission ? mix(iceColor,backdrop.data[refraction+channel],transmission) : iceColor;
-        output.data[i+channel]=mix(refracted,channel===0 ? 249 : 255,reflection);
+      const gx=(depth[y*w+Math.min(w-1,x+step)]-depth[y*w+Math.max(0,x-step)])/(2*step);
+      const gy=(depth[Math.min(h-1,y+step)*w+x]-depth[Math.max(0,y-step)*w+x])/(2*step);
+      const bevel=Math.exp(-distance*46);
+      const u=x/unit,v=y/unit;
+      const cloud=glass ? .5 : turbulence(u*16+v*4,v*14);
+      const grain=glass ? .5 : noise(u*138+cloud*6,v*85-u*24);
+      const frost=glass ? 0 : frostLevel*smooth((cloud-.42)*4.5)*(.46+.54*grain);
+      const rough=(grain-.5)*(.07+frost*.29);
+      const nx=Math.tanh(gx*bevel*1.65+dx*3.2+fineX*1.1+rough);
+      const ny=Math.tanh(gy*bevel*1.65+dy*3.2+fineY*1.1-rough);
+      const slope=nx*.82+ny*.57;
+      const rim=Math.exp(-Math.max(0,depth[j]-1)/Math.max(.7,unit*.0019));
+      const fineEdge=clamp(Math.hypot(fineX,fineY)*3.1);
+      // Narrow reflected strips with adjacent dark edges preserve the clear centre.
+      const glint=band(slope-.53,.115)+.72*band(slope+.76,.09);
+      const shade=.52*band(slope-.34,.15)+.37*band(slope+.59,.13);
+      const level=clamp((y-top)/height);
+      const lift=blue ? settings.detail*(.26+1.15*level**3) : 0;
+      const seam=stacked ? (y-top)%pitch : -1;
+      const lip=seam===0 ? .62 : 0;
+      const shadow=stacked && seam===pitch-1 ? .45 : 0;
+      const highlight=clamp(.76*glint+rim*.88+fineEdge*.48+lip+frost*.42);
+      const density=clamp(.45+tone*.42+dx*.38+dy*.26-shade-shadow);
+      const off=unit*bend*(.35+.65*smooth(distance*55));
+      const sx=(x+off*nx)/w;
+      const sy=(y+off*ny+(stacked ? pitch*.5-seam : 0))/h;
+      const index=backdrop ? pixelIndex(backdrop,sx,sy) : 0;
+      const behind=backdrop ? backdrop.data[index+3]/255 : 0;
+      const transmission=behind*(glass ? .91 : .69)*(1-frost*.79)*(1-shade)*(1-shadow);
+      const tint=stacked ? .52 : blue ? .70 : glass ? .035 : .14;
+      for(let c=0;c<3;c++){
+        const absorption=c===0 ? 1 : c===1 ? (stacked ? 0 : .35) : (stacked ? .23 : 0);
+        const base=22+density*208;
+        const light=behind ? mix(base,backdrop.data[index+c],transmission) : base;
+        const body=light*(1-tint*absorption)+lift*[0,177,247][c];
+        const reflected=blue ? [108,229,255][c] : [246,252,255][c];
+        output.data[i+c]=mix(body,reflected,highlight);
       }
-      const clearIce=.29+body*.34+shoulder*.12;
-      output.data[i+3]=alpha*clamp(clearIce+frost*.22+reflection*.39+transmission*.20);
+      const clear=stacked ? .47 : glass ? .15 : .37;
+      output.data[i+3]=data[i+3]*clamp(clear+behind*(glass ? .65 : .38)+
+        highlight*.78+shade*.64+shadow+frost*.45+lift*.55+bevel*.18);
     }
 
     sc.putImageData(output,0,0);
@@ -1095,7 +1121,7 @@ window.AtelierArtEffects = (() => {
     else if (kind==='runoff') runoff(ctx,source,settings,rng);
     else if (kind==='glass') glass(ctx,source,settings);
     else if (!strength) ctx.drawImage(source,0,0);
-    else if (kind==='ice') iceSculpture(ctx,source,settings);
+    else if (['ice','blueIce','crystal','plateGlass'].includes(kind)) sculpture(ctx,source,settings);
     else if (kind==='water') materialBody(ctx,source,settings,rng);
     else if (kind==='sand'||kind==='smoke'){
       const swipe=settings.swipe;
