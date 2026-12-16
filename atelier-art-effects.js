@@ -596,11 +596,12 @@ window.AtelierArtEffects = (() => {
     return {shape,depth,fine};
   }
 
-  function shadeSculpture(output,i,alpha,dx,dy,fill,backdrop,x,y,settings,filter) {
+  function shadeSculpture(output,i,alpha,dx,dy,fill,backdrop,x,y,settings,filter,outline) {
     const length=Math.hypot(dx,dy,1);
     const nx=-dx/length,ny=-dy/length;
     const facing=(nx-ny)*.707;
     const rim=smooth((.56-fill)/.34);
+    const outlineWeight=smooth((.78-fill)/.36);
     const reflection=Math.exp(-((facing-.42)**2)/.015);
     const bounce=Math.exp(-((facing+.68)**2)/.009);
     const shine=clamp(.46*reflection+.26*bounce+.55*rim+.09/length);
@@ -612,7 +613,9 @@ window.AtelierArtEffects = (() => {
       const incident=mix(115+65*facing,backdrop?.data[index+c] ?? 0,transmission);
       const body=(incident*(.76+.32*facing)+22+18*facing)*(.22+.78*filter[c]);
       const lit=exposure<0 ? body*(1+.8*exposure) : mix(body,245,exposure);
-      output[i+c]=mix(lit,245+10*filter[c],shine);
+      const reflected=245+10*filter[c];
+      const edge=outline ? mix(reflected,outline[c],outlineWeight) : reflected;
+      output[i+c]=mix(lit,edge,shine);
     }
     const bodyOpacity=1-clarity*(.98-.055*transmission);
     const reflectionOpacity=shine*.92+.08*Math.abs(facing);
@@ -632,6 +635,10 @@ window.AtelierArtEffects = (() => {
     const exposure=clamp(settings.exposure ?? 0,-1,1);
     const color=settings.glassColor || (stacked ? '#48dd99' : '#ffffff');
     const filter=[1,3,5].map(start=>parseInt(color.slice(start,start+2),16)/255);
+    const outlineColor=settings.outlineColor;
+    const outline=glass && /^#[0-9a-f]{6}$/i.test(outlineColor) && outlineColor.toLowerCase()!=='#ffffff'
+      ? [1,3,5].map(start=>parseInt(outlineColor.slice(start,start+2),16))
+      : null;
     const depth=rounded ? null : silhouetteDepth(pixels);
     const surface=canvas(w,h), sc=surface.getContext('2d');
     const output=sc.createImageData(w,h);
@@ -681,7 +688,7 @@ window.AtelierArtEffects = (() => {
       if(rounded){
         const offset=unit*bend/Math.hypot(gx,gy,1);
         shadeSculpture(output.data,i,alpha,gx,gy,roundedMask.fine[j],backdrop,
-          (x+gx*offset)/w,(y+gy*offset)/h,settings,filter);
+          (x+gx*offset)/w,(y+gy*offset)/h,settings,filter,outline);
         continue;
       }
       const bevel=Math.exp(-distance*46);
@@ -719,7 +726,8 @@ window.AtelierArtEffects = (() => {
           const incident=transmission ? mix(22+density*208,backdrop.data[index+c],transmission) : 22+density*208;
           const tinted=incident*mix(1,filter[c],thickness)+filter[c]*16;
           const light=exposure<0 ? tinted*(1+.94*exposure) : mix(tinted,185+70*filter[c],exposure);
-          output.data[i+c]=mix(light,255,highlight);
+          const edge=outline ? mix(255,outline[c],rim) : 255;
+          output.data[i+c]=mix(light,edge,highlight);
         }
         output.data[i+3]=alpha*clamp(opacity+highlight*.85+shade*.64+shadow+bevel*.18);
       }else{

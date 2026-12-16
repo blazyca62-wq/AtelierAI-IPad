@@ -1,3 +1,6 @@
+AtelierAI iPad 8.05 – Umrissfarbe für Glas
+Kreativstudio → Motiv verwandeln & auflösen → Körper aus Glas. Mit „Umrissfarbe“ die Lichtkanten einfärben. Weiß stellt die ursprünglichen Lichtkanten wieder her. Glasfarbe und Durchsichtigkeit lassen sich unabhängig einstellen.
+
 AtelierAI iPad 8.04 – Glas-Skulptur mit höherer Durchsichtigkeit. Bei 100 % bleibt der Hintergrund deutlich sichtbar.
 
 AtelierAI iPad 8.03 – Glas-Skulptur mit zusammenhängender Silhouette und gerundeten Reflexen.
