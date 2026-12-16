@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.91"></script>
+  <script src="./atelier-art-effects.js?v=7.94"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.91"></script>
-  <script src="./atelier-geometry.js?v=7.91"></script>
-  <script src="./atelier-projection.js?v=7.91"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.91">
-  <title>AtelierAI iPad 7.91</title>
+  <script src="./atelier-color-eraser.js?v=7.94"></script>
+  <script src="./atelier-geometry.js?v=7.94"></script>
+  <script src="./atelier-projection.js?v=7.94"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.94">
+  <title>AtelierAI iPad 7.94</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.91"></script>
-<script src="./atelier-paper-paint.js?v=7.91" defer></script>
+<script defer src="./atelier-dice.js?v=7.94"></script>
+<script src="./atelier-paper-paint.js?v=7.94" defer></script>
 </head>
 <body>
 <script>
@@ -15628,6 +15628,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <option value="glass">Glasbruch</option>
 <option value="vector">Vektor-Malerei</option>
 <option value="water">Körper aus Wasser</option>
+<option value="ice">Körper aus Eis</option>
+<option value="runoff">Wasser fließen lassen</option>
 <option value="fire">Feuer</option>
 <option value="smoke">Rauch</option>
 <option value="sand">Sand</option>
@@ -15693,7 +15695,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 <p id="bgPhotoInfo" role="status"></p>
 </details></div>
 <details data-studio-category><summary>Foto-Looks</summary><details data-studio-tool data-effect-engine="photo" data-effect-keys="mono,low,key" data-effect-search="Schwarzweiß &amp; einzelne Farbe Fine-Art Low-Key Color Key Tonwerte"><summary>Schwarzweiß &amp; einzelne Farbe</summary></details><details data-studio-tool data-effect-engine="photo" data-effect-keys="vintage,retro,analog" data-effect-search="Vintage &amp; Filmkorn Sepia Retro Analog Farbdruck"><summary>Vintage &amp; Filmkorn</summary></details></details>
-<details data-studio-category><summary>Motiv verwandeln &amp; auflösen</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="sand,smoke" data-effect-search="Sand &amp; Rauch zerfallen auflösen Partikel Körner Schwaden"><summary>Sand &amp; Rauch</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="water" data-effect-search="Körper aus Wasser Wasserkörper Reflexe Lichtbrechung"><summary>Körper aus Wasser</summary></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
+<details data-studio-category><summary>Motiv verwandeln &amp; auflösen</summary><details data-studio-tool data-effect-engine="art" data-effect-keys="sand,smoke" data-effect-search="Sand &amp; Rauch zerfallen auflösen Partikel Körner Schwaden"><summary>Sand &amp; Rauch</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="water" data-effect-search="Körper aus Wasser Wasserkörper Reflexe Lichtbrechung"><summary>Körper aus Wasser</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="runoff" data-effect-search="Wasser fließen lassen Rinnsale Wassertropfen Gesicht"><summary>Wasser fließen lassen</summary></details><details data-studio-tool data-effect-engine="art" data-effect-keys="ice" data-effect-search="Körper aus Eis Eisskulptur Frost Kristalle Risse"><summary>Körper aus Eis</summary></details><details data-studio-tool id="bgFragmentTool"><summary>Fragmentieren</summary><p class="atelier-tool-hint">Löse Bildteile in Staub, Fetzen oder Farbe auf. Nutze „Ins Gemälde verlaufen“, um ein Motiv mit der Ebene darunter zu verbinden.</p>
 <button id="bgPigmentLook" type="button" class="secondary">Pigment-Look automatisch</button>
 <label id="bgPigmentColorsRow" hidden>Bildfarben <select id="bgPigmentColors"><option value="8">8 Farben</option><option value="16">16 Farben</option><option value="32">32 Farben</option><option value="48">48 Farben</option><option value="64" selected>64 Farben</option></select></label>
 <label id="bgPigmentFinishRow" hidden>Auftrag <select id="bgPigmentFinish"><option value="original">Sprenkel</option><option value="oil">Ölpinsel</option></select></label>
@@ -18993,10 +18995,14 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       hint:'Spreize die Scherben leicht, um ihre Seitenflächen zu sehen. „Kantenlicht“ und „Kantenschatten“ regeln dort die Reflexe und dunklen Facetten getrennt.'},
     vector:{strength:100,detail:35,label:'Konturstärke',
       hint:'Macht aus dem Bild ruhige Farbflächen mit klaren Konturen. Die Ebene lässt sich als Malvorlage verwenden.'},
-    water:{strength:90,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
-      hint:'Wähle ein freigestelltes Motiv über einem Hintergrund. Lichtkanten zeichnen die Silhouette nach. Der Hintergrund schimmert verzerrt hindurch. Tippe für einen Teilbereich in das Motiv.'},
+    water:{strength:100,detail:50,label:'Größe des Bereichs',point:{x:.5,y:.5},
+      hint:'Wähle die freigestellte Motivebene. Transparente Wasserflächen, helle Strömungslinien und Tropfen folgen der Figur. Tippe ins Motiv, um nur einen Bereich zu verwandeln.'},
+    ice:{strength:100,detail:50,label:'Feinheit der Kristalle',point:{x:.5,y:.5},
+      hint:'Wähle die freigestellte Motivebene. Das Motiv wird zu einer durchscheinenden Eisskulptur mit Facetten, Rissen und Frost. Tippe ins Motiv für einen Teilbereich.'},
+    runoff:{strength:88,detail:27,label:'Breite der Rinnsale',point:{x:.5,y:.5},
+      hint:'Schalte den Wasserpinsel ein und ziehe mit Finger oder Pencil die Wasserbahn über Stirn, Wange oder Kinn. Durch Antippen entsteht ein abwärts laufendes Rinnsal. Am Ende fallen Tropfen.'},
     fire:{strength:90,detail:51,label:'Flammenhöhe',point:{x:.5,y:.78},
-      hint:'Tippe für aufsteigende Flammen oder wische, um sie in deine Wischrichtung zu ziehen. Schnelleres Wischen erzeugt kräftigere Flammen.'},
+      hint:'Wähle die freigestellte Motivebene und tippe an ihre Kante. Wische für Wind: Je schneller du wischst, desto stärker biegen sich die Flammen. Bei durchgehend deckenden Bildern setzt du die Flammen direkt mit dem Pinsel.'},
     smoke:{strength:88,detail:55,label:'Größe der Rauchschwaden',point:{x:.67,y:.5},angle:-45,
       hint:'Wische ab der Stelle, die zu Rauch werden soll. Die Schwaden ziehen in Wischrichtung. Schnelleres Wischen löst mehr Rauch.'},
     sand:{strength:87,detail:65,label:'Feinheit der Körner',point:{x:.68,y:.5},angle:0,
@@ -19053,7 +19059,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       fillGlassGaps:$('bgGlassBackground').value==='source',glassSeed,glassImpact:$('bgGlassImpact').value,moves:glassMoves,order:glassOrder};
   }
   function artTarget(){
-    if(artKind.value!=='fire'&&artScope.value==='layer')return selectedStudyLayer();
+    if(!['fire','runoff'].includes(artKind.value)&&artScope.value==='layer')return selectedStudyLayer();
     return null;
   }
   function artReplacement(target,out){
@@ -19062,12 +19068,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     if(target)copy.creative=normalizeCreative(target.creative);
     return copy;
   }
-  function artResult(w,h,settings,target){
+  function artResult(w,h,settings,target,fireAnchor){
     let source;
-    if(settings.kind==='fire')source={width:w,height:h};
+    if(settings.kind==='fire'&&fireAnchor)source=renderIdeaFrame(fireAnchor,fireAnchor===pngBase?-1:pngLayers.indexOf(fireAnchor),w,h);
     else if(target)source=renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h);
     else source=photoSource(w,h);
-    if(settings.kind==='water'&&target&&target!==pngBase){
+    if((settings.kind==='water'||settings.kind==='ice')&&target&&target!==pngBase){
       const backdrop=canvas(w,h),bc=backdrop.getContext('2d');
       if(hiddenBaseFill.value==='white'){bc.fillStyle='#fff';bc.fillRect(0,0,w,h);}
       if(pngBase.visible)drawCreativePlaced(bc,pngBase,-1,w,h);
@@ -19094,7 +19100,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       syncArtControls();
     }
     const target=artTarget(), settings=artSettings();
-    if(artComparing||(artArmed&&settings.kind!=='fire')){
+    const fireAnchor=settings.kind==='fire'?selectedStudyLayer():null;
+    if(artComparing||(artArmed&&!['fire','runoff'].includes(settings.kind))){
       if(target&&!target.visible){
         const {width:w,height:h}=pngPreview;
         const copy=artReplacement(target,renderIdeaFrame(target,target===pngBase?-1:pngLayers.indexOf(target),w,h));
@@ -19102,24 +19109,24 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       return null;
     }
-    if(artDraft?.preview!==pngPreview||artDraft?.target!==target){
+    if(artDraft?.preview!==pngPreview||artDraft?.target!==target||artDraft?.fireAnchor!==fireAnchor){
       const scale=Math.min(1,930/Math.max(pngPreview.width,pngPreview.height));
       const w=Math.max(1,Math.round(pngPreview.width*scale)),h=Math.max(1,Math.round(pngPreview.height*scale));
-      let result=artResult(w,h,{...settings,selected:glassMoving?glassSelected:null},target);
+      let result=artResult(w,h,{...settings,selected:glassMoving?glassSelected:null},target,fireAnchor);
       if(target)result=composePngLayers(w,h,false,true,null,true,{target,entry:artReplacement(target,result)});
-      else if(settings.kind==='fire'){
+      else if(['fire','runoff'].includes(settings.kind)){
         const scene=photoSource(w,h);
         scene.getContext('2d').drawImage(result,0,0);
         result=scene;
       }
-      artDraft={preview:pngPreview,target,result};
+      artDraft={preview:pngPreview,target,fireAnchor,result};
     }
     return artDraft.result;
   }
   function syncArtControls(){
     const kind=artKind.value,preset=artPresets[kind];
     $('bgArtHint').textContent=preset.hint;
-    $('bgArtScopeRow').hidden=kind==='fire';
+    $('bgArtScopeRow').hidden=['fire','runoff'].includes(kind);
     $('bgArtColorsRow').hidden=kind!=='vector';
     $('bgGlassControls').hidden=kind!=='glass';
     $('bgGlassSpreadValue').textContent=glassSpread.value+' %';
@@ -19134,13 +19141,13 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgArtDetailRow').hidden=kind==='water'&&!artPoint;
     $('bgArtDetailLabel').textContent=preset.label;
     $('bgArtStrengthRow').classList.toggle('glass-strength',kind==='glass');
-    $('bgArtStrengthLabel').textContent=kind==='glass'?'Bruchkanten':'Stärke';
+    $('bgArtStrengthLabel').textContent=kind==='glass'?'Bruchkanten':['fire','runoff'].includes(kind)?'Deckkraft':'Stärke';
     $('bgArtStrengthValue').textContent=artStrength.value+' %';
     $('bgArtPoint').setAttribute('aria-pressed',String(artArmed));
-    $('bgArtPoint').textContent=kind==='fire'?(artArmed?'Flammenpinsel ausschalten':'Flammenpinsel einschalten'):
-      kind==='water'?'Wasserbereich im Bild wählen':kind==='glass'?'Einschlagstelle setzen':
+    $('bgArtPoint').textContent=kind==='runoff'?(artArmed?'Wasserpinsel ausschalten':'Wasserpinsel einschalten'):kind==='fire'?(artArmed?'Flammenpinsel ausschalten':'Flammenpinsel einschalten'):
+      kind==='water'||kind==='ice'?'Teilbereich im Bild wählen':kind==='glass'?'Einschlagstelle setzen':
       kind==='smoke'||kind==='sand'?(artArmed?'Wischfunktion beenden':'Im Bild wischen'):'Startpunkt im Bild setzen';
-    $('bgArtReset').textContent=kind==='fire'?'Flammenspuren löschen':kind==='water'?'Ganze Fläche bearbeiten':kind==='glass'?'Einschlagstelle zurücksetzen':'Startpunkt zurücksetzen';
+    $('bgArtReset').textContent=kind==='runoff'?'Wasserspuren löschen':kind==='fire'?'Flammenspuren löschen':kind==='water'||kind==='ice'?'Ganze Fläche bearbeiten':kind==='glass'?'Einschlagstelle zurücksetzen':'Startpunkt zurücksetzen';
     $('bgArtCompare').setAttribute('aria-pressed',String(artComparing));
     $('bgArtCompare').textContent=artComparing?'Effekt anzeigen':'Vorher anzeigen';
   }
@@ -19158,34 +19165,41 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     artStrength.value=preset.strength;
     artDetail.value=preset.detail;
     if(preset.angle!==undefined)$('bgArtAngle').value=String(preset.angle);
-    if(artKind.value==='water')artScope.value='layer';
+    if(['water','ice'].includes(artKind.value))artScope.value='layer';
     artPoint=null;artMarks=[];artSwipe=null;artArmed=false;artComparing=false;
     $('bgArtInfo').textContent='';
     refreshArt();
   }
   function artGesturePoint(points,p){
-    if(!viewport()||points.length>=48)return;
+    if(!viewport())return;
     const q=toImage(p),x=q.x/pngPreview.width,y=q.y/pngPreview.height;
     if(x<0||x>1||y<0||y>1)return;
     const previous=points[points.length-1];
     const distance=previous?Math.hypot((x-previous.x)*pngPreview.width,(y-previous.y)*pngPreview.height):Infinity;
-    if(distance>=Math.min(pngPreview.width,pngPreview.height)*.028)points.push({x,y});
+    const runoff=artKind.value==='runoff';
+    if(points.length<(runoff?500:48)&&distance>=Math.min(pngPreview.width,pngPreview.height)*(runoff?.0035:.028))points.push({x,y});
   }
   function recordArtSwipe(gesture,p,time){
     const previous=gesture.swipePoints[gesture.swipePoints.length-1];
     if(previous&&Math.hypot(p.x-previous.x,p.y-previous.y)<2)return;
     gesture.swipePoints.push({x:p.x,y:p.y,time});
-    if(artKind.value==='fire')artGesturePoint(gesture.points,p);
+    if(['fire','runoff'].includes(artKind.value))artGesturePoint(gesture.points,p);
   }
   function finishArtGesture(gesture,p,time){
     if(!artOpen()||!artArmed)return;
     const kind=artKind.value;
     const drifting=kind==='sand'||kind==='smoke';
-    if(kind==='fire'||drifting){
+    if(kind==='runoff'){
+      artGesturePoint(gesture.points,p);
+      if(!gesture.points.length)return;
+      artMarks=[...artMarks,gesture.points].slice(-30);
+      $('bgArtInfo').textContent='Weitere Rinnsale einzeichnen oder übernehmen.';
+    }else if(kind==='fire'||drifting){
       recordArtSwipe(gesture,p,time);
       const swipe=window.AtelierArtEffects.measureSwipe(gesture.swipePoints);
       if(kind==='fire'){
-        artMarks=[...artMarks,...gesture.points.map(mark=>({...mark,swipe}))].slice(-64);
+        artMarks=[...artMarks,...gesture.points].slice(-64);
+        if(swipe)artSwipe=swipe;
       }else{
         const points=[];
         artGesturePoint(points,swipe?gesture.start:p);
@@ -19201,7 +19215,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       if(!points.length)return;
       if(kind==='glass')renewGlassPattern();
       artPoint=points[0];artArmed=false;
-      $('bgArtInfo').textContent=kind==='water'?'Wasserbereich gesetzt.':'Startpunkt gesetzt.';
+      $('bgArtInfo').textContent=kind==='water'||kind==='ice'?'Teilbereich gesetzt.':'Startpunkt gesetzt.';
     }
     refreshArt();
   }
@@ -19243,8 +19257,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     stopFxTools();
     glassMoving=false;glassSelected=null;
     artArmed=!artArmed;artComparing=false;pngMoveMode=false;
-    $('bgArtInfo').textContent=artArmed?(artKind.value==='fire'?
-      'Tippe oder wische mit Finger oder Pencil.':
+    $('bgArtInfo').textContent=artArmed?(artKind.value==='runoff'?'Ziehe eine Wasserspur über das Bild.':artKind.value==='fire'?
+      'Tippe an die Motivkante oder wische für Wind.':
       (artKind.value==='sand'||artKind.value==='smoke')?'Wische im Bild in die gewünschte Richtung. Schnell = stärker.':'Tippe auf die gewünschte Stelle im Bild.'):'';
     refreshArt();
   };
@@ -19270,13 +19284,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgArtApply').onclick=()=>{
     if(!artOpen()||busy||moduleWorkspace)return;
     const settings=artSettings(),target=artTarget();
+    if(settings.kind==='runoff'&&!settings.marks.length){
+      $('bgArtInfo').textContent='Zeichne zuerst eine Wasserspur mit dem Wasserpinsel.';
+      return;
+    }
     const glassDisplaced=settings.kind==='glass'&&(settings.spread>0||Object.values(settings.moves).some(({x,y})=>x||y));
     if(!settings.strength&&!glassDisplaced){
-      $('bgArtInfo').textContent=settings.kind==='glass'?'Erhöhe „Bruchkanten“ oder verschiebe eine Scherbe.':'Erhöhe die Stärke, um einen Effekt zu übernehmen.';
+      $('bgArtInfo').textContent=settings.kind==='glass'?'Erhöhe „Bruchkanten“ oder verschiebe eine Scherbe.':['fire','runoff'].includes(settings.kind)?'Erhöhe die Deckkraft.':'Erhöhe die Stärke, um einen Effekt zu übernehmen.';
       return;
     }
     runIdea(async()=>{
-      const frame=pngFrame(),out=artResult(frame.width,frame.height,settings,target);
+      const frame=pngFrame(),fireAnchor=settings.kind==='fire'?selectedStudyLayer():null;
+      const out=artResult(frame.width,frame.height,settings,target,fireAnchor);
       const copy=artReplacement(target,out);
       copy.data=await bridge.encodeCanvas(out);
       rememberPngScene();
@@ -19285,7 +19304,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         target.visible=false;
         pngLayers.splice(index,0,copy);studyIndex=index;
       }else{
-        if(settings.kind!=='fire')for(const entry of [pngBase,...pngLayers])entry.visible=false;
+        if(!['fire','runoff'].includes(settings.kind))for(const entry of [pngBase,...pngLayers])entry.visible=false;
         pngLayers.push(copy);studyIndex=pngLayers.length-1;
       }
       artPoint=null;artMarks=[];artSwipe=null;artDraft=null;resetGlassMoves();glassMoving=false;
@@ -23549,7 +23568,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Stofffalten und Gardinen zeichnen", "Geometrie → Projektion & Kante", "Falten Saum Licht Schattierung Vordergrund", ["Zeichne die Falten und stelle Breite, Tiefe und Schattierung ein. Maskiere Stellen, auf denen das Muster seine Form behalten soll. Für Gardinen ziehst du eine gewellte Saumlinie und passt unter „Falten einzeln“ die Verläufe an. Die Lichtwirkung kann getrennt von der Verformung eingestellt werden."]]
     ]],
     ["Kreativstudio", [
-      ["Glasbruch, Vektor-Malerei, Körper aus Wasser, Feuer, Rauch, Sand und Low Poly", "Kreativstudio → Motiv verwandeln & auflösen, Feuer, Wetter & Glas oder Stilisieren & Oberflächen", "Scherben Farbflächen Dreiecke Flammenpinsel Rauchschwaden Sandkörner", ["Wähle einen Effekt und stelle Stärke und Details in der Vorschau ein.", "Glasbruch, Rauch und Sand starten an der Stelle, die du im Bild antippst. Beim Glasbruch kannst du alle Scherben spreizen oder einzelne Bildstücke direkt ziehen. Für Feuer schalte den Flammenpinsel ein und tippe oder ziehe über das Bild.", "Für Körper aus Wasser wähle eine freigestellte Ebene. Über „Wasserbereich im Bild wählen“ beschränkst du den Effekt auf den gewünschten Teil.", "Vergleiche das Ergebnis über „Vorher anzeigen“. Mit „Als Ebene übernehmen“ wird der Effekt in Bildgröße im Ebenenaufbau gespeichert."]],
+      ["Glasbruch, Vektor-Malerei, Körper aus Wasser und Eis, Feuer, Rauch, Sand und Low Poly", "Kreativstudio → Motiv verwandeln & auflösen, Feuer, Wetter & Glas oder Stilisieren & Oberflächen", "Scherben Farbflächen Dreiecke Flammenpinsel Rauchschwaden Sandkörner", ["Wähle einen Effekt und stelle Stärke und Details in der Vorschau ein.", "Glasbruch, Rauch und Sand starten an der Stelle, die du im Bild antippst. Beim Glasbruch kannst du alle Scherben spreizen oder einzelne Bildstücke direkt ziehen. Für Feuer schalte den Flammenpinsel ein und tippe oder ziehe über das Bild.", "Für Körper aus Wasser wähle eine freigestellte Ebene. Über „Wasserbereich im Bild wählen“ beschränkst du den Effekt auf den gewünschten Teil.", "Vergleiche das Ergebnis über „Vorher anzeigen“. Mit „Als Ebene übernehmen“ wird der Effekt in Bildgröße im Ebenenaufbau gespeichert."]],
       ["Vorschau auf eine Ebene oder das ganze Bild anwenden", "Ebenen → Kreativstudio · Bild gestalten", "Vorschau übernehmen Geltungsbereich Original Ebenen", ["Lies beim Werkzeug den Geltungsbereich: gewählte Ebene, markierte Ebenen oder sichtbares Gesamtbild. Prüfe die Vorschau und übernimm die gewünschte Fassung. Manche Werkzeuge fügen eine Ebene hinzu, andere ersetzen die Vorschau durch eine neue Fassung und blenden die ursprünglichen Ebenen aus. Prüfe nach der Übernahme den Ebenenstapel."]],
       ["Fotografische Looks und Color Key", "Kreativstudio → Foto-Looks, Stilisieren & Oberflächen oder Bildaufbau", "Low-Key Fine Art Retro Analog Pixelmosaik Kaleidoskop", ["Wähle den Effekt und vergleiche ihn mit der Vorher-Ansicht. Color Key lässt einen ausgewählten Farbbereich stehen. Fine-Art-Schwarzweiß und Low-Key steuern Helligkeit und Kontrast. Vintage, Retro und Analog verändern die Bildanmutung. Glitch, Pixelmosaik, Spiegelungen und Kaleidoskop ordnen Teile des Bildes neu."]],
       ["Malwerkzeuge, Spachtel und Pigmentstrukturen", "Kreativstudio → Malen & Farbauftrag", "Farbe ziehen spritzen Ölpinsel Schwamm Monotypie Schaben Leinwand", ["Wähle das Werkzeug und prüfe, ob es mit Bildfarbe, Pipettenfarbe oder gewählter Farbe arbeitet. Ziehe Farbe in die Nachbarfläche, tippe Pigment oder Schwammstruktur auf oder setze Spritzer entlang einer Geste. Mit Spachtelkante, trockener Leinwand und Schabespuren kannst du die Oberfläche variieren. Übernimm die Fassung, sobald Pinselgröße, Stärke und Struktur passen."]],
@@ -23804,6 +23823,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.91"></script>
+<script src="./atelier-adjust.js?v=7.94"></script>
 </body>
 </html>

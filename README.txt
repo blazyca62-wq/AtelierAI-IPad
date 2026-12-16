@@ -1,3 +1,30 @@
+AtelierAI iPad 7.94 – Wasser fließen lassen
+
+Kreativstudio → Motiv verwandeln & auflösen → Wasser fließen lassen.
+Wasserpinsel einschalten und mit Finger oder Pencil eine Spur über
+das Bild ziehen. Ein Tipp erzeugt ein abwärts laufendes Rinnsal.
+Die Wasserbahn übernimmt Farben aus dem Bild und bekommt helle
+Reflexe. Am Ende fallen Tropfen. Deckkraft und Breite sind regelbar.
+„Übernehmen“ legt das Wasser auf eine eigene Ebene.
+
+AtelierAI iPad 7.93 – Körper aus Wasser und Eis
+
+Im Kreativstudio unter „Motiv verwandeln & auflösen“ eine freigestellte
+Motivebene auswählen. „Körper aus Wasser“ zeigt durchscheinende
+Strömungsfalten und Tropfen an der Silhouette. „Körper aus Eis“
+formt durchscheinende Kristallflächen mit Rissen und Frost.
+Eine sichtbare Ebene darunter kann durch das Material schimmern.
+Mit „Teilbereich im Bild wählen“ lässt sich nur ein Teil verwandeln.
+
+AtelierAI iPad 7.92 – Flammen an Motivkanten
+
+Unter „Feuer & Funken“ die freigestellte Motivebene wählen und den
+Flammenpinsel einschalten. Tippe nahe an die Motivkante. Beim Wischen
+biegen sich die Flammen in Wischrichtung, bei höherem Tempo stärker.
+„Flammenhöhe“ ändert die Größe. „Deckkraft“ regelt die Sichtbarkeit.
+Bei einem deckenden Foto kannst du die Flammen direkt platzieren.
+„Übernehmen“ legt das Feuer als eigene Ebene ab.
+
 AtelierAI iPad 7.91 – Dichter Rauch und mehr sichtbare Sandkörner
 
 Rauch bildet kräftigere, breitere Schwaden. Beim Sand trägt jeder
