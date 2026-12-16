@@ -1,3 +1,7 @@
+AtelierAI iPad 8.00 – Person unter Wasser
+Kreativstudio → Motiv verwandeln & auflösen → Person unter Wasser.
+Unterwasserwirkung und Luftblasen einstellen. Die Blasenquelle kann im Bild gesetzt werden.
+
 AtelierAI iPad 7.99 – Mehrere Flammen
 Pro Ebene bis zu 32 Flammen durch Tippen oder Wischen setzen. Zum Ändern der Windrichtung am Fuß der jeweiligen Flamme wischen.
 

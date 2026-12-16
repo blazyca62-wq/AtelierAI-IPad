@@ -1132,6 +1132,134 @@ window.AtelierArtEffects = (() => {
     return {angle:Math.atan2(dy,dx)*180/Math.PI,speed:clamp((pixelsPerSecond-85)/920)};
   }
 
+  function underwater(ctx, source, settings, rng) {
+    const {width:w, height:h} = source;
+    const {strength, detail, point} = settings;
+    const unit = Math.min(w,h);
+
+    const water = ctx.createLinearGradient(0,0,0,h);
+    water.addColorStop(0,'#46b8cd');
+    water.addColorStop(.24,'#087a95');
+    water.addColorStop(1,'#031e36');
+    ctx.fillStyle = water;
+    ctx.fillRect(0,0,w,h);
+
+    const pixels = sampleSource(source,1800);
+    const {width:pw,height:ph,data} = pixels;
+    const warped = canvas(pw,ph);
+    const wc = warped.getContext('2d');
+    const frame = wc.createImageData(pw,ph);
+    const amplitude = Math.min(pw,ph)*.014*strength;
+    const waveColumns = Float32Array.from({length:pw},(_,x)=>Math.sin(x/pw*23));
+    for(let y=0;y<ph;y++){
+      const depth = y/Math.max(1,ph-1);
+      const wave = amplitude*(.23+.77*Math.exp(-depth*4));
+      const phase = depth*53;
+      const scattering = strength*(.045+.25*depth);
+      const warmLoss = strength*(.21+.53*depth);
+      for(let x=0;x<pw;x++){
+        const sx = clamp(x+Math.round(wave*(Math.sin(phase+waveColumns[x]*1.7)+.4*Math.sin(phase*2.7+x/pw*19))),0,pw-1);
+        const sy = clamp(y+Math.round(wave*.55*Math.sin(phase*.7+x/pw*24)),0,ph-1);
+        const i = 4*(sy*pw+sx), j = 4*(y*pw+x);
+        frame.data[j] = mix(data[i]*(1-warmLoss),18,scattering);
+        frame.data[j+1] = mix(data[i+1]*(1-strength*.23*depth),123-66*depth,scattering);
+        frame.data[j+2] = mix(data[i+2]*(1-strength*.15*depth),166-66*depth,scattering);
+        frame.data[j+3] = data[i+3];
+      }
+    }
+    wc.putImageData(frame,0,0);
+    ctx.imageSmoothingQuality='high';
+    const opacity = clamp(strength*1.65);
+    if(opacity<1)ctx.drawImage(source,0,0);
+    ctx.globalAlpha=opacity;
+    ctx.drawImage(warped,0,0,w,h);
+    ctx.globalAlpha=1;
+
+    const surface = ctx.createLinearGradient(0,0,0,h*.36);
+    surface.addColorStop(0,rgb(142,231,247,.47*strength));
+    surface.addColorStop(.45,rgb(50,192,218,.18*strength));
+    surface.addColorStop(1,'rgba(50,192,218,0)');
+    ctx.fillStyle=surface;
+    ctx.fillRect(0,0,w,h*.36);
+
+    const lightX=w*.38;
+    ctx.save();
+    ctx.globalCompositeOperation='screen';
+    const light=ctx.createRadialGradient(lightX,0,0,lightX,0,Math.hypot(w*.53,h*.49));
+    light.addColorStop(0,rgb(192,244,251,.55*strength));
+    light.addColorStop(1,'rgba(33,162,200,0)');
+    ctx.fillStyle=light;
+    ctx.fillRect(0,0,w,h);
+
+    const rays=ctx.createLinearGradient(0,0,0,h*.88);
+    rays.addColorStop(0,rgb(174,235,247,.17*strength));
+    rays.addColorStop(1,'rgba(72,187,209,0)');
+    ctx.fillStyle=rays;
+    ctx.filter='blur('+Math.max(1,unit*.016)+'px)';
+    for(let i=0;i<9;i++){
+      const start=lightX+(rng()-.5)*w*.36;
+      const end=start+(start-lightX)*2.8+unit*.21;
+      const width=unit*(.025+rng()*.065);
+      polygon(ctx,[{x:start,y:-h*.03},{x:start+width*.28,y:-h*.03},
+        {x:end+width,y:h*.87},{x:end-width,y:h*.87}]);
+      ctx.fill();
+    }
+    ctx.restore();
+
+    ctx.lineCap='round';
+    for(let i=0;i<94;i++){
+      const depth=Math.pow(rng(),1.7);
+      const x=rng()*w, y=h*(.012+depth*.23);
+      const length=unit*(.009+rng()*.10)*(.65+depth);
+      const curl=(rng()-.5)*unit*.022;
+      ctx.strokeStyle=rgb(193,240,251,(.14+rng()*.46)*(1-depth)*strength);
+      ctx.lineWidth=Math.max(.4,unit*(.00035+rng()*.0012));
+      ctx.beginPath();
+      ctx.moveTo(x-length*.5,y);
+      ctx.bezierCurveTo(x-length*.2,y+curl,x+length*.16,y-curl*.7,x+length*.5,y+curl*.12);
+      ctx.stroke();
+    }
+
+    // Small suspended particles remain scattered around the larger bubbles.
+    for(let i=0;i<Math.round(135*detail);i++){
+      const x=rng()*w, y=Math.pow(rng(),1.44)*h;
+      const radius=unit*(.00045+rng()*.0013);
+      ctx.fillStyle=rgb(176,228,240,(.09+rng()*.28)*strength);
+      ctx.beginPath();
+      ctx.arc(x,y,radius,0,TAU);
+      ctx.fill();
+    }
+
+    for(let i=0;i<Math.round(detail*72);i++){
+      const rise=rng(), scatter=rng()-.5;
+      const x=w*point.x+unit*(scatter*(.09+.22*rise)+.1*rise+.036*Math.sin(rise*8));
+      const y=h*point.y*(1-rise);
+      const radius=unit*(.0012+Math.pow(rng(),2.5)*.010)*(1+rise*.35);
+      ctx.save();
+      ctx.translate(x,y);
+      ctx.rotate((rng()-.5)*1.8);
+      ctx.scale(1,.65+rng()*.29);
+      const lens=ctx.createRadialGradient(0,0,0,0,0,radius);
+      lens.addColorStop(0,'rgba(125,215,238,0)');
+      lens.addColorStop(.75,rgb(12,56,78,.20*strength));
+      lens.addColorStop(1,rgb(152,226,242,.50*strength));
+      ctx.fillStyle=lens;
+      ctx.beginPath();
+      ctx.arc(0,0,radius,0,TAU);
+      ctx.fill();
+      ctx.lineWidth=Math.max(.45,radius*.14);
+      ctx.strokeStyle=rgb(230,250,255,.82*strength);
+      ctx.beginPath();
+      ctx.arc(0,0,radius*.84,3.54,4.74);
+      ctx.stroke();
+      ctx.strokeStyle=rgb(174,231,248,.58*strength);
+      ctx.beginPath();
+      ctx.arc(0,0,radius*.84,.35,1.3);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+
   function draw(source, settings) {
     const result = canvas(source.width,source.height), ctx = result.getContext('2d');
     const rng = randomFrom(39311229);
@@ -1140,6 +1268,7 @@ window.AtelierArtEffects = (() => {
     else if (kind==='runoff') runoff(ctx,source,settings,rng);
     else if (kind==='glass') glass(ctx,source,settings);
     else if (!strength) ctx.drawImage(source,0,0);
+    else if (kind==='underwater') underwater(ctx,source,settings,rng);
     else if (['ice','blueIce','crystal','plateGlass'].includes(kind)) sculpture(ctx,source,settings);
     else if (kind==='water') materialBody(ctx,source,settings,rng);
     else if (kind==='sand'||kind==='smoke'){
