@@ -614,7 +614,9 @@ window.AtelierArtEffects = (() => {
       const lit=exposure<0 ? body*(1+.8*exposure) : mix(body,245,exposure);
       output[i+c]=mix(lit,245+10*filter[c],shine);
     }
-    output[i+3]=alpha*clamp(1-clarity*(.76-.34*transmission)+shine*.92+.15*Math.abs(facing));
+    const bodyOpacity=1-clarity*(.98-.055*transmission);
+    const reflectionOpacity=shine*.92+.08*Math.abs(facing);
+    output[i+3]=alpha*clamp(bodyOpacity+reflectionOpacity);
   }
 
   function sculpture(ctx, source, settings) {

@@ -1,3 +1,5 @@
+AtelierAI iPad 8.04 – Glas-Skulptur mit höherer Durchsichtigkeit. Bei 100 % bleibt der Hintergrund deutlich sichtbar.
+
 AtelierAI iPad 8.03 – Glas-Skulptur mit zusammenhängender Silhouette und gerundeten Reflexen.
 
 AtelierAI iPad 8.02 – Glas-Skulptur
