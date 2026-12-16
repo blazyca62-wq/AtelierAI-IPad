@@ -559,6 +559,10 @@ window.AtelierArtEffects = (() => {
     const stacked=settings.kind==='plateGlass';
     const glass=stacked || settings.kind==='crystal';
     const blue=settings.kind==='blueIce';
+    const clarity=clamp(settings.clarity ?? .78);
+    const exposure=clamp(settings.exposure ?? 0,-1,1);
+    const color=settings.glassColor || (stacked ? '#48dd99' : '#ffffff');
+    const filter=[1,3,5].map(start=>parseInt(color.slice(start,start+2),16)/255);
     const depth=silhouetteDepth(pixels);
     const surface=canvas(w,h), sc=surface.getContext('2d');
     const output=sc.createImageData(w,h);
@@ -628,19 +632,31 @@ window.AtelierArtEffects = (() => {
       const sy=(y+off*ny+(stacked ? pitch*.5-seam : 0))/h;
       const index=backdrop ? pixelIndex(backdrop,sx,sy) : 0;
       const behind=backdrop ? backdrop.data[index+3]/255 : 0;
-      const transmission=behind*(glass ? .91 : .69)*(1-frost*.79)*(1-shade)*(1-shadow);
-      const tint=stacked ? .52 : blue ? .70 : glass ? .035 : .14;
-      for(let c=0;c<3;c++){
-        const absorption=c===0 ? 1 : c===1 ? (stacked ? 0 : .35) : (stacked ? .23 : 0);
-        const base=22+density*208;
-        const light=behind ? mix(base,backdrop.data[index+c],transmission) : base;
-        const body=light*(1-tint*absorption)+lift*[0,177,247][c];
-        const reflected=blue ? [108,229,255][c] : [246,252,255][c];
-        output.data[i+c]=mix(body,reflected,highlight);
+      if(glass){
+        // Keep the edge reflections visible as the interior clears.
+        const transmission=behind*clarity*(1-shade)*(1-shadow);
+        const opacity=1-clarity*(1-.38*behind);
+        const thickness=.55+.35*bevel+.1*(1-density);
+        for(let c=0;c<3;c++){
+          const incident=transmission ? mix(22+density*208,backdrop.data[index+c],transmission) : 22+density*208;
+          const tinted=incident*mix(1,filter[c],thickness)+filter[c]*16;
+          const light=exposure<0 ? tinted*(1+.94*exposure) : mix(tinted,185+70*filter[c],exposure);
+          output.data[i+c]=mix(light,255,highlight);
+        }
+        output.data[i+3]=data[i+3]*clamp(opacity+highlight*.85+shade*.64+shadow+bevel*.18);
+      }else{
+        const transmission=behind*.69*(1-frost*.79)*(1-shade);
+        const tint=blue ? .70 : .14;
+        for(let c=0;c<3;c++){
+          const absorption=c===0 ? 1 : c===1 ? .35 : 0;
+          const base=22+density*208;
+          const light=behind ? mix(base,backdrop.data[index+c],transmission) : base;
+          const body=light*(1-tint*absorption)+lift*[0,177,247][c];
+          const reflected=blue ? [108,229,255][c] : [246,252,255][c];
+          output.data[i+c]=mix(body,reflected,highlight);
+        }
+        output.data[i+3]=data[i+3]*clamp(.37+behind*.38+highlight*.78+shade*.64+frost*.45+lift*.55+bevel*.18);
       }
-      const clear=stacked ? .47 : glass ? .15 : .37;
-      output.data[i+3]=data[i+3]*clamp(clear+behind*(glass ? .65 : .38)+
-        highlight*.78+shade*.64+shadow+frost*.45+lift*.55+bevel*.18);
     }
 
     sc.putImageData(output,0,0);
@@ -907,28 +923,28 @@ window.AtelierArtEffects = (() => {
   function flameRoots(image, marks, point) {
     const {width:w,height:h,data}=image;
     const edge=[];
-    let hasSubject=false,hasTransparency=false;
+    let hasSubject=false;
     const alpha=(x,y)=>data[(y*w+x)*4+3];
     for(let y=0;y<h;y++)for(let x=0;x<w;x++){
       const a=alpha(x,y);
-      if(a<96){hasTransparency=true;continue;}
+      if(a<96)continue;
       hasSubject=true;
       if(x+1<w&&(alpha(x+1,y)<96))edge.push({x:x+1,y:y+.5});
       if(x>0&&(alpha(x-1,y)<96))edge.push({x,y:y+.5});
       if(y+1<h&&(alpha(x,y+1)<96))edge.push({x:x+.5,y:y+1});
       if(y>0&&(alpha(x,y-1)<96))edge.push({x:x+.5,y});
     }
-    if(!hasSubject)return [];
+    if(!hasSubject&&!marks.length)return [];
     const unit=Math.min(w,h),roots=[];
     for(const mark of marks.length?marks:[point]){
       const x=mark.x*w,y=mark.y*h;
-      let root=hasTransparency?null:{x,y};
-      let nearest=marks.length?(unit*.085)**2:Infinity;
+      let root={x,y};
+      let nearest=marks.length?(unit*.012)**2:Infinity;
       for(const p of edge){
         const distance=(p.x-x)**2+(p.y-y)**2;
         if(distance<nearest){root=p;nearest=distance;}
       }
-      if(root&&!roots.some(p=>Math.hypot(p.x-root.x,p.y-root.y)<unit*.027))roots.push(root);
+      roots.push({...root,swipe:mark.swipe});
     }
     return roots;
   }
@@ -939,12 +955,15 @@ window.AtelierArtEffects = (() => {
     const fw=image.width,fh=image.height,unit=Math.min(fw,fh);
     const flames=canvas(fw,fh),fc=flames.getContext('2d'),pixels=fc.createImageData(fw,fh);
     const height=unit*mix(.047,.285,s.detail);
-    const wind=s.swipe,angle=(wind?.angle??0)*Math.PI/180;
-    const gust=wind?mix(.18,.93,wind.speed):0;
-    const emitters=flameRoots(image,s.marks,s.point).map(({x,y})=>({
-      x,y,h:height*mix(.69,1.30,rng())*(1-Math.sin(angle)*gust*.27),
-      phase:rng()*17,lean:mix(-.30,.30,rng()),wind:Math.cos(angle)*gust
-    }));
+    const emitters=flameRoots(image,s.marks,s.point).map(({x,y,swipe})=>{
+      const wind=swipe===undefined ? s.swipe : swipe;
+      const angle=(wind?.angle??0)*Math.PI/180;
+      const gust=wind ? mix(.18,.93,wind.speed) : 0;
+      return {
+        x,y,h:height*mix(.69,1.30,rng())*(1-Math.sin(angle)*gust*.27),
+        phase:rng()*17,lean:mix(-.30,.30,rng()),wind:Math.cos(angle)*gust
+      };
+    });
     const heat=new Float32Array(fw*fh);
     for(const p of emitters){
       const endX=p.x+p.wind*p.h*1.65;

@@ -1,3 +1,9 @@
+AtelierAI iPad 7.99 – Mehrere Flammen
+Pro Ebene bis zu 32 Flammen durch Tippen oder Wischen setzen. Zum Ändern der Windrichtung am Fuß der jeweiligen Flamme wischen.
+
+AtelierAI iPad 7.98 – Farbglas
+Körper aus Glas → Glattes Kristallglas für eine glatte Figur. Die Glasfarbe, Helligkeit und Durchsichtigkeit lassen sich unabhängig einstellen. Schichtglas hat sichtbare Plattenkanten.
+
 AtelierAI iPad 7.97 – Eis und Glas
 
 Kreativstudio → Motiv verwandeln & auflösen → Körper aus Eis oder Körper aus Glas. Wähle eine freigestellte Ebene über dem Hintergrund.
