@@ -1,3 +1,5 @@
+AtelierAI iPad 8.03 – Glas-Skulptur mit zusammenhängender Silhouette und gerundeten Reflexen.
+
 AtelierAI iPad 8.02 – Glas-Skulptur
 Kreativstudio → Motiv verwandeln & auflösen → Körper aus Glas → Glas-Skulptur.
 Die Variante bündelt feine Konturen und formt breite Reflexe. Glasfarbe, Helligkeit, Durchsichtigkeit und Lichtbrechung lassen sich einstellen.

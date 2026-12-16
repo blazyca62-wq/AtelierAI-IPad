@@ -581,17 +581,40 @@ window.AtelierArtEffects = (() => {
 
   function roundedGlassMask(pixels,unit) {
     const {width:w,height:h,data}=pixels;
-    const alpha=Float32Array.from({length:w*h},(_,j)=>data[j*4+3]/255);
-    const radius=Math.max(2,Math.round(unit*.009));
-    const broad=blurField(blurField(alpha,w,h,radius),w,h,radius);
-    const shape=alpha.map((value,j)=>Math.max(
-      smooth((broad[j]-.31)/.36),
-      value*smooth((broad[j]-.10)/.24)
-    ));
-    const matte={width:w,height:h,data:new Uint8ClampedArray(data.length)};
-    for(let j=0;j<shape.length;j++)matte.data[j*4+3]=255*shape[j];
-    const distance=silhouetteDepth(matte,true);
-    return {shape,depth:blurField(distance,w,h,Math.max(1,Math.round(radius*1.15)))};
+    const alpha=new Float32Array(w*h);
+    for(let j=0;j<alpha.length;j++)alpha[j]=data[j*4+3]/255;
+    const radius=Math.max(1,Math.round(unit*.006));
+    const soften=(field,r)=>blurField(blurField(field,w,h,r),w,h,r);
+    const fine=soften(alpha,radius);
+    const shape=fine.map((v,j)=>Math.max(smooth((v-.18)/.21),alpha[j]*smooth((v-.06)/.22)));
+    // Build rounded relief from overlapping masses at three scales.
+    const middle=soften(alpha,radius*4);
+    const broad=soften(alpha,radius*12);
+    const tone=alpha.map((v,j)=>v*(data[j*4+1]/255-.35));
+    const folds=soften(tone,radius*2);
+    const depth=fine.map((v,j)=>radius*(2*v+9*middle[j]+24*broad[j]+24*folds[j]));
+    return {shape,depth,fine};
+  }
+
+  function shadeSculpture(output,i,alpha,dx,dy,fill,backdrop,x,y,settings,filter) {
+    const length=Math.hypot(dx,dy,1);
+    const nx=-dx/length,ny=-dy/length;
+    const facing=(nx-ny)*.707;
+    const rim=smooth((.56-fill)/.34);
+    const reflection=Math.exp(-((facing-.42)**2)/.015);
+    const bounce=Math.exp(-((facing+.68)**2)/.009);
+    const shine=clamp(.46*reflection+.26*bounce+.55*rim+.09/length);
+    const clarity=settings.clarity ?? .78;
+    const exposure=settings.exposure ?? 0;
+    const index=backdrop ? pixelIndex(backdrop,x,y) : 0;
+    const transmission=backdrop ? clarity*backdrop.data[index+3]/255 : 0;
+    for(let c=0;c<3;c++){
+      const incident=mix(115+65*facing,backdrop?.data[index+c] ?? 0,transmission);
+      const body=(incident*(.76+.32*facing)+22+18*facing)*(.22+.78*filter[c]);
+      const lit=exposure<0 ? body*(1+.8*exposure) : mix(body,245,exposure);
+      output[i+c]=mix(lit,245+10*filter[c],shine);
+    }
+    output[i+3]=alpha*clamp(1-clarity*(.76-.34*transmission)+shine*.92+.15*Math.abs(facing));
   }
 
   function sculpture(ctx, source, settings) {
@@ -653,35 +676,41 @@ window.AtelierArtEffects = (() => {
       const fineY=toneAt(x,y+1,tone)-toneAt(x,y-1,tone);
       const gx=(profile[y*w+Math.min(w-1,x+step)]-profile[y*w+Math.max(0,x-step)])/(2*step);
       const gy=(profile[Math.min(h-1,y+step)*w+x]-profile[Math.max(0,y-step)*w+x])/(2*step);
+      if(rounded){
+        const offset=unit*bend/Math.hypot(gx,gy,1);
+        shadeSculpture(output.data,i,alpha,gx,gy,roundedMask.fine[j],backdrop,
+          (x+gx*offset)/w,(y+gy*offset)/h,settings,filter);
+        continue;
+      }
       const bevel=Math.exp(-distance*46);
       const u=x/unit,v=y/unit;
       const cloud=glass ? .5 : turbulence(u*16+v*4,v*14);
       const grain=glass ? .5 : noise(u*138+cloud*6,v*85-u*24);
       const frost=glass ? 0 : frostLevel*smooth((cloud-.42)*4.5)*(.46+.54*grain);
       const rough=(grain-.5)*(.07+frost*.29);
-      const nx=rounded ? Math.tanh(gx*2.35) : Math.tanh(gx*bevel*1.65+dx*3.2+fineX*1.1+rough);
-      const ny=rounded ? Math.tanh(gy*2.35) : Math.tanh(gy*bevel*1.65+dy*3.2+fineY*1.1-rough);
+      const nx=Math.tanh(gx*bevel*1.65+dx*3.2+fineX*1.1+rough);
+      const ny=Math.tanh(gy*bevel*1.65+dy*3.2+fineY*1.1-rough);
       const slope=nx*.82+ny*.57;
       const rim=Math.exp(-Math.max(0,profile[j]-1)/Math.max(.7,unit*.0019));
       const fineEdge=clamp(Math.hypot(fineX,fineY)*3.1);
       // Narrow reflected strips with adjacent dark edges preserve the clear centre.
       const glint=band(slope-.53,.115)+.72*band(slope+.76,.09);
-      const shade=rounded ? .38*smooth((slope+.06)/.92) : .52*band(slope-.34,.15)+.37*band(slope+.59,.13);
+      const shade=.52*band(slope-.34,.15)+.37*band(slope+.59,.13);
       const level=clamp((y-top)/height);
       const lift=blue ? settings.detail*(.26+1.15*level**3) : 0;
       const seam=stacked ? (y-top)%pitch : -1;
       const lip=seam===0 ? .62 : 0;
       const shadow=stacked && seam===pitch-1 ? .45 : 0;
-      const highlight=rounded ? .52*smooth((-slope+.04)/.89)*smooth(profile[j]/(step*1.6)) : clamp(.76*glint+rim*.88+fineEdge*.48+lip+frost*.42);
-      const density=rounded ? clamp(.34+.30*smooth(distance*35)-slope*.31) : clamp(.45+tone*.42+dx*.38+dy*.26-shade-shadow);
-      const off=unit*bend*(rounded ? smooth(distance*65) : .35+.65*smooth(distance*55));
+      const highlight=clamp(.76*glint+rim*.88+fineEdge*.48+lip+frost*.42);
+      const density=clamp(.45+tone*.42+dx*.38+dy*.26-shade-shadow);
+      const off=unit*bend*(.35+.65*smooth(distance*55));
       const sx=(x+off*nx)/w;
       const sy=(y+off*ny+(stacked ? pitch*.5-seam : 0))/h;
       const index=backdrop ? pixelIndex(backdrop,sx,sy) : 0;
       const behind=backdrop ? backdrop.data[index+3]/255 : 0;
       if(glass){
         // Keep the edge reflections visible as the interior clears.
-        const transmission=behind*clarity*(1-shade*(rounded ? .38 : 1))*(1-shadow);
+        const transmission=behind*clarity*(1-shade)*(1-shadow);
         const opacity=1-clarity*(1-.38*behind);
         const thickness=.55+.35*bevel+.1*(1-density);
         for(let c=0;c<3;c++){
@@ -690,7 +719,7 @@ window.AtelierArtEffects = (() => {
           const light=exposure<0 ? tinted*(1+.94*exposure) : mix(tinted,185+70*filter[c],exposure);
           output.data[i+c]=mix(light,255,highlight);
         }
-        output.data[i+3]=alpha*clamp(opacity+highlight*.85+shade*(rounded ? .24 : .64)+shadow+bevel*(rounded ? .04 : .18));
+        output.data[i+3]=alpha*clamp(opacity+highlight*.85+shade*.64+shadow+bevel*.18);
       }else{
         const transmission=behind*.69*(1-frost*.79)*(1-shade);
         const tint=blue ? .70 : .14;
