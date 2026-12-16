@@ -601,7 +601,6 @@ window.AtelierArtEffects = (() => {
     const nx=-dx/length,ny=-dy/length;
     const facing=(nx-ny)*.707;
     const rim=smooth((.56-fill)/.34);
-    const outlineWeight=smooth((.78-fill)/.36);
     const reflection=Math.exp(-((facing-.42)**2)/.015);
     const bounce=Math.exp(-((facing+.68)**2)/.009);
     const shine=clamp(.46*reflection+.26*bounce+.55*rim+.09/length);
@@ -613,9 +612,8 @@ window.AtelierArtEffects = (() => {
       const incident=mix(115+65*facing,backdrop?.data[index+c] ?? 0,transmission);
       const body=(incident*(.76+.32*facing)+22+18*facing)*(.22+.78*filter[c]);
       const lit=exposure<0 ? body*(1+.8*exposure) : mix(body,245,exposure);
-      const reflected=245+10*filter[c];
-      const edge=outline ? mix(reflected,outline[c],outlineWeight) : reflected;
-      output[i+c]=mix(lit,edge,shine);
+      const reflectionColor=outline ? outline[c] : 245+10*filter[c];
+      output[i+c]=mix(lit,reflectionColor,shine);
     }
     const bodyOpacity=1-clarity*(.98-.055*transmission);
     const reflectionOpacity=shine*.92+.08*Math.abs(facing);
@@ -726,8 +724,8 @@ window.AtelierArtEffects = (() => {
           const incident=transmission ? mix(22+density*208,backdrop.data[index+c],transmission) : 22+density*208;
           const tinted=incident*mix(1,filter[c],thickness)+filter[c]*16;
           const light=exposure<0 ? tinted*(1+.94*exposure) : mix(tinted,185+70*filter[c],exposure);
-          const edge=outline ? mix(255,outline[c],rim) : 255;
-          output.data[i+c]=mix(light,edge,highlight);
+          const reflectionColor=outline ? outline[c] : 255;
+          output.data[i+c]=mix(light,reflectionColor,highlight);
         }
         output.data[i+3]=alpha*clamp(opacity+highlight*.85+shade*.64+shadow+bevel*.18);
       }else{

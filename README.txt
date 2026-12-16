@@ -1,3 +1,6 @@
+AtelierAI iPad 8.06 – Alle Glasreflexe einfärben
+„Umrissfarbe“ färbt die hellen Konturen und Reflexe außen und innen in allen drei Varianten unter „Körper aus Glas“.
+
 AtelierAI iPad 8.05 – Umrissfarbe für Glas
 Kreativstudio → Motiv verwandeln & auflösen → Körper aus Glas. Mit „Umrissfarbe“ die Lichtkanten einfärben. Weiß stellt die ursprünglichen Lichtkanten wieder her. Glasfarbe und Durchsichtigkeit lassen sich unabhängig einstellen.
 
