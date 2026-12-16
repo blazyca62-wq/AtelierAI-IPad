@@ -1,3 +1,6 @@
+AtelierAI iPad 8.08 – Untermalung mit frei einstellbaren Tonwerten und Details
+Form & Licht → Großformen → Farbmodus: Sepia / Siena gebrannt oder Schwarz-Weiß. Posterize: 2–12 Tonwertstufen. Detailreduzierung 0–100 % unabhängig davon. Ohne Posterize bleibt die monochrome Untermalung mit weichen Übergängen erhalten.
+
 AtelierAI iPad 8.07 – Person unter Wasser auf der gewählten Ebene
 Atelier übernimmt das bearbeitete Motiv als neue Ebene am selben Platz im Stapel. Licht und Wasserfärbung folgen dem Motiv. Die Luftblasen können darüber hinaus aufsteigen.
 

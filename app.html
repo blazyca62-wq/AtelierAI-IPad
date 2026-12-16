@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.07"></script>
+  <script src="./atelier-art-effects.js?v=8.08"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.07"></script>
-  <script src="./atelier-geometry.js?v=8.07"></script>
-  <script src="./atelier-projection.js?v=8.07"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.07">
-  <title>AtelierAI iPad 8.07</title>
+  <script src="./atelier-color-eraser.js?v=8.08"></script>
+  <script src="./atelier-geometry.js?v=8.08"></script>
+  <script src="./atelier-projection.js?v=8.08"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.08">
+  <title>AtelierAI iPad 8.08</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=8.07"></script>
-<script src="./atelier-paper-paint.js?v=8.07" defer></script>
+<script defer src="./atelier-dice.js?v=8.08"></script>
+<script src="./atelier-paper-paint.js?v=8.08" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 8.07</div>
+    <div class="title">AtelierAI 8.08</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1512,16 +1512,22 @@
       <div class="section" id="formsPanel">
         <h3>Großformen</h3>
         <div style="border:1px solid #bbb;border-radius:10px;padding:10px;margin:8px 0 12px">
-          <label style="display:block;margin-bottom:8px"><input type="checkbox" id="formsPosterize"> <strong>Posterize (Tontrennung) einschalten</strong></label>
-          <label for="formsPosterizeSteps">Tonwertstufen: <span id="formsPosterizeStepsVal">5</span></label>
-          <input id="formsPosterizeSteps" type="range" min="3" max="8" step="1" value="5" style="width:100%;min-height:44px">
+          <strong>Untermalung &amp; Tontrennung</strong>
           <label for="formsPosterizePalette" style="display:block;margin-top:8px">Farbmodus</label>
           <select id="formsPosterizePalette" style="width:100%;min-height:44px">
             <option value="original">Originalfarben</option>
-            <option value="siena">Untermalung · Siena gebrannt</option>
+            <option value="siena">Untermalung · Sepia / Siena gebrannt</option>
             <option value="gray">Untermalung · Schwarz-Weiß</option>
           </select>
-          <p class="tiny">Posterize teilt das Foto in 3–8 klar getrennte Helligkeitsstufen. Siena und Schwarz-Weiß erzeugen eine einfarbige Untermalung. Bei Originalfarben bleiben die Farbtöne möglichst erhalten. Ausschalten zeigt wieder die gewohnten Großformen. Die Darstellung kann als Malvorlage übernommen werden.</p>
+          <label style="display:block;margin:10px 0 8px"><input type="checkbox" id="formsPosterize"> <strong>Posterize (Tontrennung)</strong></label>
+          <label for="formsPosterizeSteps">Tonwertstufen: <span id="formsPosterizeStepsVal">5</span></label>
+          <input id="formsPosterizeSteps" type="range" min="2" max="12" step="1" value="5" style="width:100%;min-height:44px">
+          <div id="formsUnderpaintControls" hidden>
+            <label for="formsUnderpaintDetail">Detailreduzierung: <span id="formsUnderpaintDetailVal">75 %</span></label>
+            <input id="formsUnderpaintDetail" type="range" min="0" max="100" step="1" value="75" style="width:100%;min-height:44px">
+            <div style="display:flex;justify-content:space-between;font-size:12px"><span>Alle Details</span><span>Nur große Formen</span></div>
+          </div>
+          <p class="tiny">Tonwertstufen bestimmen die Anzahl der Helligkeiten. Detailreduzierung fasst kleine Strukturen zu größeren Flächen zusammen. Ohne Posterize bleiben Sepia und Schwarz-Weiß erhalten, mit weichen Übergängen. Bei Originalfarben ohne Posterize gelten wieder die normalen Großformen. Die Vorschau lässt sich als Malvorlage übernehmen.</p>
         </div>
         <button id="formsApply" type="button" style="width:100%;margin-bottom:8px" disabled>Als Malvorlage übernehmen</button>
         <p class="tiny">Übernimmt die Großformen als Arbeitsvorlage für weitere Module.</p>
@@ -10910,7 +10916,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     return {level:formLevel,squint:document.getElementById('formsSquint').checked,
       blur:document.getElementById('formsSquintBlur').value,
       light:document.getElementById('formsSquintLight').value,
-      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterPalette:document.getElementById('formsPosterizePalette').value};
+      spots:document.getElementById('formsSpots').value,soft:formsSquintPreview,poster:document.getElementById('formsPosterize').checked,posterSteps:document.getElementById('formsPosterizeSteps').value,posterPalette:document.getElementById('formsPosterizePalette').value,underpaintDetail:document.getElementById('formsUnderpaintDetail').value};
   }
   function captureCroppedForms(cell){
     if(!formLevel)return null;
@@ -10933,12 +10939,44 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     document.getElementById('formsPosterizeSteps').value=settings.posterSteps||5;
     document.getElementById('formsPosterizeStepsVal').textContent=settings.posterSteps||5;
     document.getElementById('formsPosterizePalette').value=settings.posterPalette||(settings.posterGray?'gray':'original');
+    document.getElementById('formsUnderpaintDetail').value=settings.underpaintDetail??75;
+    syncUnderpaintControls();
     formsSquintPreview=settings.soft;syncSquintPreview();
     setFormLevel(settings.level);
     if(snapshot.preview)toggleFormsOriginal();
   }
+  // Alpha-weighted separable blur of lightness only. Three box passes approximate
+  // a Gaussian; the transparent silhouette stays intact.
+  function underpaintBlur(values,w,h,radius){
+    let a=values;
+    for(let pass=0;pass<3;pass++)for(let axis=0;axis<2;axis++){
+      const b=new Float32Array(a.length),len=axis?h:w,lines=axis?w:h,stride=axis?w:1;
+      for(let line=0;line<lines;line++){
+        const base=axis?line:line*w;
+        for(let c=0;c<2;c++){
+          const get=t=>a[(base+Math.max(0,Math.min(len-1,t))*stride)*2+c];
+          let sum=0;
+          for(let t=-radius;t<=radius;t++)sum+=get(t);
+          for(let t=0;t<len;t++){
+            b[(base+t*stride)*2+c]=sum/(2*radius+1);
+            sum+=get(t+radius+1)-get(t-radius);
+          }
+        }
+      }
+      a=b;
+    }
+    return a;
+  }
+  function syncUnderpaintControls(){
+    const paletteControl=document.getElementById('formsPosterizePalette');
+    const mono=paletteControl.value!=='original';
+    paletteControl.dataset.previousPalette=paletteControl.value;
+    const poster=document.getElementById('formsPosterize').checked;
+    document.getElementById('formsUnderpaintControls').hidden=!mono;
+    document.getElementById('formsPosterizeSteps').disabled=!poster;
+    document.getElementById('formsUnderpaintDetailVal').textContent=document.getElementById('formsUnderpaintDetail').value+' %';
+  }
   function rebuildPosterizeForms(){
-    // Analyze at a bounded size for responsive iPad/Safari rendering.
     const w=sourceCanvas.width,h=sourceCanvas.height;
     const scale=Math.min(1,1200/Math.max(w,h));
     const ww=Math.max(1,Math.round(w*scale)),wh=Math.max(1,Math.round(h*scale));
@@ -10946,49 +10984,59 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     const cx=work.getContext('2d',{willReadFrequently:true});
     cx.imageSmoothingEnabled=true;cx.imageSmoothingQuality='high';
     cx.drawImage(sourceCanvas,0,0,ww,wh);
-    const src=cx.getImageData(0,0,ww,wh);
-    const steps=Math.max(3,Math.min(8,Number(document.getElementById('formsPosterizeSteps').value)||5));
+    const src=cx.getImageData(0,0,ww,wh),data=src.data;
+    const steps=Math.max(2,Math.min(12,Number(document.getElementById('formsPosterizeSteps').value)||5));
     const palette=document.getElementById('formsPosterizePalette').value;
-    const data=src.data;
-    // sRGB lightness representation: equal bins in perceptual Lab L*.
-    const toLinear=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4);};
-    const toSrgb=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=0.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-0.055));};
-    const levels=Array.from({length:steps},(_,i)=>{
-      const L=(i+.5)*100/steps;
-      const y=L>8?Math.pow((L+16)/116,3):L/903.2963;
-      return toSrgb(y);
-    });
+    const poster=document.getElementById('formsPosterize').checked;
+    const mono=palette!=='original';
+    const detail=mono?Math.max(0,Math.min(100,Number(document.getElementById('formsUnderpaintDetail').value)))/100:0;
+    const lin=Array.from({length:256},(_,v)=>{v/=255;return v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4);});
+    const toSrgb=v=>{v=Math.max(0,Math.min(1,v));return Math.round(255*(v<=.0031308?12.92*v:1.055*Math.pow(v,1/2.4)-.055));};
+    const toLight=y=>y>.0088564517?116*Math.cbrt(y)-16:903.2963*y;
+    const fromLight=L=>L>8?Math.pow((L+16)/116,3):L/903.2963;
+    const levels=Array.from({length:steps},(_,i)=>toSrgb(fromLight((i+.5)*100/steps)));
     const sienaStops=[[43,24,16],[91,52,33],[157,95,60],[210,154,112],[249,222,188]];
-    const sienaLevels=levels.map((_,index)=>{
-      const position=index*(sienaStops.length-1)/(steps-1);
-      const left=Math.floor(position);
-      const right=Math.ceil(position);
-      return sienaStops[left].map((channel,c)=>Math.round(channel+(sienaStops[right][c]-channel)*(position-left)));
-    });
-    for(let i=0;i<data.length;i+=4){
-      const r=data[i],g=data[i+1],b=data[i+2];
-      const Y=.2126*toLinear(r)+.7152*toLinear(g)+.0722*toLinear(b);
-      const L=Y>0.0088564517?116*Math.cbrt(Y)-16:903.2963*Y;
-      const bin=Math.min(steps-1,Math.floor(L*steps/100));
-      const target=levels[bin];
-      if(palette==='gray'){data[i]=target;data[i+1]=target;data[i+2]=target;}
-      else if(palette==='siena'){
-        const [red,green,blue]=sienaLevels[bin];
-        data[i]=red;data[i+1]=green;data[i+2]=blue;
+    const sienaAt=t=>{
+      const pos=Math.max(0,Math.min(1,t))*(sienaStops.length-1),lo=Math.floor(pos),hi=Math.ceil(pos);
+      return sienaStops[lo].map((c,k)=>Math.round(c+(sienaStops[hi][k]-c)*(pos-lo)));
+    };
+    const sienaLevels=levels.map((_,i)=>sienaAt(i/(steps-1)));
+    let smoothed=null,blend=0;
+    if(detail>0){
+      const values=new Float32Array(ww*wh*2);
+      for(let i=0,j=0;i<data.length;i+=4,j+=2){
+        const alpha=data[i+3]/255;
+        values[j]=toLight(.2126*lin[data[i]]+.7152*lin[data[i+1]]+.0722*lin[data[i+2]])*alpha;
+        values[j+1]=alpha;
       }
-      else{
-        // Retain each pixel's hue/saturation while snapping overall brightness.
-        const current=toSrgb(Y),ratio=target/Math.max(1,current);
-        data[i]=Math.min(255,Math.round(r*ratio));
-        data[i+1]=Math.min(255,Math.round(g*ratio));
-        data[i+2]=Math.min(255,Math.round(b*ratio));
+      const radius=detail**1.65*Math.min(ww,wh)*.065;
+      blend=Math.min(1,radius);
+      smoothed=underpaintBlur(values,ww,wh,Math.max(1,Math.round(radius)));
+    }
+    for(let i=0,j=0;i<data.length;i+=4,j+=2){
+      const r=data[i],g=data[i+1],b=data[i+2];
+      const Y=.2126*lin[r]+.7152*lin[g]+.0722*lin[b];
+      let L=toLight(Y);
+      if(smoothed&&smoothed[j+1]>1e-6)L+=(smoothed[j]/smoothed[j+1]-L)*blend;
+      const bin=Math.max(0,Math.min(steps-1,Math.floor(L*steps/100)));
+      const target=poster?levels[bin]:toSrgb(fromLight(L));
+      if(palette==='gray'){data[i]=data[i+1]=data[i+2]=target;}
+      else if(palette==='siena'){
+        const rgb=poster?sienaLevels[bin]:sienaAt(L/100);
+        data[i]=rgb[0];data[i+1]=rgb[1];data[i+2]=rgb[2];
+      }else{
+        const ratio=target/Math.max(1,toSrgb(Y));
+        data[i]=Math.min(255,Math.round(r*ratio));data[i+1]=Math.min(255,Math.round(g*ratio));data[i+2]=Math.min(255,Math.round(b*ratio));
       }
     }
-    // Posterize has sharp boundaries, not blurred or merged color regions.
+    if(mono&&poster&&detail>0){
+      const min=Math.round(ww*wh*.004*detail**2);
+      if(min>=2)formsMergeSmallRegions(src,ww,wh,min,true);
+    }
     cx.putImageData(src,0,0);
-    formCtx.imageSmoothingEnabled=true;formCtx.imageSmoothingQuality='high';
+    formCtx.imageSmoothingEnabled=!mono||!poster;formCtx.imageSmoothingQuality='high';
     formCtx.drawImage(work,0,0,w,h);
-    formsBasePixels=null;formsRankData=null;renderedFormSpots=0;
+    formsBasePixels=null;formsRankData=null;renderedFormSpots=Number(document.getElementById('formsSpots').value);
   }
   function rebuildForms(){
     if(!loaded) return;
@@ -11001,7 +11049,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       }
       croppedFormsSnapshot=null;renderedFormLevel=null;
     }
-    const mode=formsOriginalPreview?'original':document.getElementById('formsPosterize').checked?'posterize:'+document.getElementById('formsPosterizeSteps').value+':'+document.getElementById('formsPosterizePalette').value:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
+    const palette=document.getElementById('formsPosterizePalette').value,poster=document.getElementById('formsPosterize').checked;
+    const mode=formsOriginalPreview?'original':(poster||palette!=='original')?'posterize:'+poster+':'+document.getElementById('formsPosterizeSteps').value+':'+palette+':'+document.getElementById('formsUnderpaintDetail').value:document.getElementById('formsSquint').checked?'squint:'+document.getElementById('formsSquintBlur').value+':'+formsSquintPreview+':'+document.getElementById('formsSquintLight').value:'classic';
     if(renderedFormLevel===formLevel && renderedFormMode===mode){
       if(formLevel && renderedFormSpots!==Number(document.getElementById('formsSpots').value))renderFormsFilled();
       return;
@@ -11549,13 +11598,16 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   document.getElementById('formsSquintLight').addEventListener('input',e=>{document.getElementById('formsSquintLightVal').textContent=e.target.value+' %';});
   document.getElementById('formsSquintLight').addEventListener('change',()=>{if(document.getElementById('formsSquint').checked&&!formsSquintPreview)setFormLevel(formLevel||3);});
   syncSquintPreview();
-  document.getElementById('formsPosterize').addEventListener('change',()=>setFormLevel(formLevel||3));
+  document.getElementById('formsPosterize').addEventListener('change',()=>{syncUnderpaintControls();setFormLevel(formLevel||3);});
   document.getElementById('formsPosterizeSteps').addEventListener('input',e=>{document.getElementById('formsPosterizeStepsVal').textContent=e.target.value;});
   document.getElementById('formsPosterizeSteps').addEventListener('change',()=>{if(document.getElementById('formsPosterize').checked)setFormLevel(formLevel||3);});
-  document.getElementById('formsPosterizePalette').addEventListener('change',()=>{
-    document.getElementById('formsPosterize').checked=true;
-    setFormLevel(formLevel||3);
+  document.getElementById('formsPosterizePalette').addEventListener('change',e=>{
+    if(e.target.dataset.previousPalette==='original'&&e.target.value!=='original')document.getElementById('formsPosterize').checked=true;
+    syncUnderpaintControls();setFormLevel(formLevel||3);
   });
+  document.getElementById('formsUnderpaintDetail').addEventListener('input',syncUnderpaintControls);
+  document.getElementById('formsUnderpaintDetail').addEventListener('change',()=>{if(document.getElementById('formsPosterizePalette').value!=='original')setFormLevel(formLevel||3);});
+  syncUnderpaintControls();
   formsOriginal.addEventListener('click',toggleFormsOriginal);
   syncFormsOriginal();
   formsSlider.addEventListener('input',()=>setFormLevel(formsSlider.value));
@@ -16173,7 +16225,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.07</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.08</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -21120,7 +21172,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.07':'Hintergrund ersetzen · AtelierAI 8.07');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.08':'Hintergrund ersetzen · AtelierAI 8.08');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25003,7 +25055,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Englischsprachige Bild-Prompts bauen", "Malvorlage → Prompt-Generator", "KI Text Negativprompt kopieren", ["Wähle Motiv, Pose, Malweise, Farbe und Licht. Atelier baut einen englischen Prompt und einen Negativ-Prompt. „Groß öffnen“ bietet mehr Platz, „Zum Prompt“ zeigt die Ausgabe. Kopiere den fertigen Text oder ergänze ihn direkt. Eine neue Auswahl erzeugt den Text aus den Auswahlfeldern erneut."]]
     ]],
     ["Form, Licht & Raster", [
-      ["Untermalung mit fünf Stufen in Siena oder Schwarz-Weiß", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle im „Farbmodus“ „Untermalung · Siena gebrannt“ oder „Untermalung · Schwarz-Weiß“. Atelier aktiviert die Tontrennung automatisch.", "3. Lass „Tonwertstufen“ auf 5 oder wähle zwischen 3 und 8. Siena legt warme Töne von dunkler Erde bis zu hellem Beige auf dieselben Helligkeitsgruppen. „Originalfarben“ behält die Farbtöne des Fotos möglichst bei.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
+      ["Untermalung in Sepia oder Schwarz-Weiß", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle im „Farbmodus“ Sepia / Siena gebrannt oder Schwarz-Weiß. Posterize wird zunächst eingeschaltet; ausschalten ergibt eine weiche Untermalung.", "3. Wähle 2–12 Tonwertstufen bei aktivem Posterize. Mit Detailreduzierung (0–100 %) bestimmst du unabhängig, wie viele kleine Formen sichtbar bleiben. 0 % erhält Details, 100 % konzentriert sich auf große Flächen.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
       ["Großformen und ruhige Farbflächen", "Form & Licht → Großformen", "Augen zusammenkneifen Flecken Komposition Flächen", ["Wähle eine Großformenstufe und vergleiche mit dem Original. Große zusammenhängende Flächen helfen dir, das Motiv beim Malen zu gliedern. „Augen zusammenkneifen“ und „Ruhige Großflächen“ lassen kleine Farbinseln zurücktreten. Schalte Posterize aus, um wieder die klassische Großformenansicht zu sehen."]],
       ["Hell, Mittel und Dunkel einzeln untersuchen", "Form & Licht → Tonwerte", "Licht Schatten Schwarzweiß transparente Tonwertebene Original einblenden", ["Die drei Regler blenden unterschiedliche Helligkeitsgruppen ein. Bei 0 ist die Gruppe verborgen, bei 100 vollständig sichtbar. Die Richtung legt fest, welche Stellen der Gruppe beim Aufziehen zuerst erscheinen. Nutze „Nur Tonwert“, um die ausgewählten Stellen isoliert zu prüfen, oder „Original einblenden“ als Orientierung.", "„Sichtbare Tonwerte als eine Ebene übernehmen“ erzeugt eine Ebene mit transparenten Stellen außerhalb der sichtbaren Tonwerte. Für eine flächige Vorlage mit genau fünf Helligkeiten nutze die Tontrennung unter Großformen."]],
       ["Vorzeichnung für Öl oder Aquarell", "Form & Licht → Vorzeichnung", "Linien Konturen drucken Zeichenvorlage Formverlauf", ["Starte mit „Aquarell · ruhig“ für wenige Linien oder „Öl · ausführlich“ für mehr Formverläufe. Regle Formverlauf, Linienkraft und Linienbreite und prüfe die Vorlage gegen das Original. „Vorzeichnung als PNG speichern“ erstellt eine Druckvorlage auf weißem Grund."]],
@@ -25319,6 +25371,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.07"></script>
+<script src="./atelier-adjust.js?v=8.08"></script>
 </body>
 </html>
