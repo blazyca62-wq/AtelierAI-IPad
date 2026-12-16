@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.06"></script>
+  <script src="./atelier-art-effects.js?v=8.07"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.06"></script>
-  <script src="./atelier-geometry.js?v=8.06"></script>
-  <script src="./atelier-projection.js?v=8.06"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.06">
-  <title>AtelierAI iPad 8.06</title>
+  <script src="./atelier-color-eraser.js?v=8.07"></script>
+  <script src="./atelier-geometry.js?v=8.07"></script>
+  <script src="./atelier-projection.js?v=8.07"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.07">
+  <title>AtelierAI iPad 8.07</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=8.06"></script>
-<script src="./atelier-paper-paint.js?v=8.06" defer></script>
+<script defer src="./atelier-dice.js?v=8.07"></script>
+<script src="./atelier-paper-paint.js?v=8.07" defer></script>
 </head>
 <body>
 <script>
@@ -19033,7 +19033,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ice:{strength:100,detail:50,label:'Frostanteil',point:{x:.5,y:.5},
       hint:'Wähle die freigestellte Motivebene. Klare Eisflächen, helle Schnitzkanten und stellenweiser Frost formen eine durchscheinende Skulptur. Wähle die ganze Fläche oder tippe für einen Teilbereich ins Motiv.'},
     underwater:{strength:72,detail:65,label:'Luftblasen',point:{x:.51,y:.44},
-      hint:'Setze die Blasenquelle auf Mund oder Nase. Mit „Verformen durch Wischen“ ziehst du Bildbereiche mit Finger oder Pencil. Schnelleres Wischen wirkt stärker.'},
+      hint:'Wirkt auf die gewählte Ebene. Setze die Blasenquelle auf Mund oder Nase. Mit „Verformen durch Wischen“ ziehst du Bildbereiche mit Finger oder Pencil. Schnelleres Wischen wirkt stärker.'},
     runoff:{strength:88,detail:27,label:'Breite der Rinnsale',point:{x:.5,y:.5},
       hint:'Schalte den Wasserpinsel ein und ziehe mit Finger oder Pencil die Wasserbahn über Stirn, Wange oder Kinn. Durch Antippen entsteht ein abwärts laufendes Rinnsal. Am Ende fallen Tropfen.'},
     fire:{strength:85,detail:43,label:'Flammenhöhe',point:{x:.5,y:.78},
@@ -19097,7 +19097,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       fillGlassGaps:$('bgGlassBackground').value==='source',glassSeed,glassImpact:$('bgGlassImpact').value,moves:glassMoves,order:glassOrder};
   }
   function artTarget(){
-    if(!['fire','runoff','underwater'].includes(artKind.value)&&artScope.value==='layer')return selectedStudyLayer();
+    if(artKind.value==='underwater')return selectedStudyLayer();
+    if(!['fire','runoff'].includes(artKind.value)&&artScope.value==='layer')return selectedStudyLayer();
     return null;
   }
   function artReplacement(target,out){
@@ -19138,6 +19139,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       syncArtControls();
     }
     const target=artTarget(), settings=artSettings();
+    if(settings.kind==='underwater'&&!target)return null;
     const fireAnchor=settings.kind==='fire'?selectedStudyLayer():null;
     if(artComparing||(artArmed&&!['fire','runoff','underwater'].includes(settings.kind))){
       if(target&&!target.visible){
@@ -19369,6 +19371,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   $('bgArtApply').onclick=()=>{
     if(!artOpen()||busy||moduleWorkspace)return;
     const settings=artSettings(),target=artTarget();
+    if(settings.kind==='underwater'&&!target){
+      $('bgArtInfo').textContent='Wähle zuerst die Ebene für den Unterwassereffekt.';
+      return;
+    }
     if(settings.kind==='runoff'&&!settings.marks.length){
       $('bgArtInfo').textContent='Zeichne zuerst eine Wasserspur mit dem Wasserpinsel.';
       return;
@@ -23908,6 +23914,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.06"></script>
+<script src="./atelier-adjust.js?v=8.07"></script>
 </body>
 </html>

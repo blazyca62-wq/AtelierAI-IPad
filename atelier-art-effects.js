@@ -1253,13 +1253,6 @@ window.AtelierArtEffects = (() => {
     const {strength, detail, point} = settings;
     const unit = Math.min(w,h);
 
-    const water = ctx.createLinearGradient(0,0,0,h);
-    water.addColorStop(0,'#46b8cd');
-    water.addColorStop(.24,'#087a95');
-    water.addColorStop(1,'#031e36');
-    ctx.fillStyle = water;
-    ctx.fillRect(0,0,w,h);
-
     const pixels = sampleSource(source,1800);
     const {width:pw,height:ph,data} = pixels;
     const warped = canvas(pw,ph);
@@ -1287,11 +1280,19 @@ window.AtelierArtEffects = (() => {
     wc.putImageData(frame,0,0);
     ctx.imageSmoothingQuality='high';
     const opacity = clamp(strength*1.65);
-    if(opacity<1)ctx.drawImage(source,0,0);
+    if(opacity<1){
+      ctx.globalAlpha=1-opacity;
+      ctx.drawImage(source,0,0);
+      ctx.globalCompositeOperation='lighter';
+    }
     ctx.globalAlpha=opacity;
     ctx.drawImage(warped,0,0,w,h);
     ctx.globalAlpha=1;
+    ctx.globalCompositeOperation='source-over';
 
+    // Keep surface light and water streaks inside the warped motif.
+    ctx.save();
+    ctx.globalCompositeOperation='source-atop';
     const surface = ctx.createLinearGradient(0,0,0,h*.36);
     surface.addColorStop(0,rgb(142,231,247,.47*strength));
     surface.addColorStop(.45,rgb(50,192,218,.18*strength));
@@ -1301,7 +1302,6 @@ window.AtelierArtEffects = (() => {
 
     const lightX=w*.38;
     ctx.save();
-    ctx.globalCompositeOperation='screen';
     const light=ctx.createRadialGradient(lightX,0,0,lightX,0,Math.hypot(w*.53,h*.49));
     light.addColorStop(0,rgb(192,244,251,.55*strength));
     light.addColorStop(1,'rgba(33,162,200,0)');
@@ -1336,6 +1336,8 @@ window.AtelierArtEffects = (() => {
       ctx.bezierCurveTo(x-length*.2,y+curl,x+length*.16,y-curl*.7,x+length*.5,y+curl*.12);
       ctx.stroke();
     }
+
+    ctx.restore();
 
     // Independent seeds keep existing bubbles in place as density increases.
     const mist=randomFrom(9713);

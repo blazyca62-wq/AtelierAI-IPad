@@ -1,3 +1,6 @@
+AtelierAI iPad 8.07 – Person unter Wasser auf der gewählten Ebene
+Atelier übernimmt das bearbeitete Motiv als neue Ebene am selben Platz im Stapel. Licht und Wasserfärbung folgen dem Motiv. Die Luftblasen können darüber hinaus aufsteigen.
+
 AtelierAI iPad 8.06 – Alle Glasreflexe einfärben
 „Umrissfarbe“ färbt die hellen Konturen und Reflexe außen und innen in allen drei Varianten unter „Körper aus Glas“.
 
