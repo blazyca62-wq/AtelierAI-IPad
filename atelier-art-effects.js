@@ -551,25 +551,82 @@ window.AtelierArtEffects = (() => {
     return depth;
   }
 
-  function iceCells(w,h,step,rng){
-    const cols=Math.ceil(w/step)+2,rows=Math.ceil(h/step)+2;
-    const cells=Array.from({length:cols*rows},(_,i)=>({
-      x:(i%cols-1+mix(.12,.88,rng()))*step,
-      y:(Math.floor(i/cols)-1+mix(.12,.88,rng()))*step,
-      shade:rng(),angle:rng()*TAU
-    }));
-    return (x,y)=>{
-      const col=Math.floor(x/step),row=Math.floor(y/step);
-      let nearest=Infinity,second=Infinity,face,neighbor;
-      for(let j=row;j<=row+2;j++)for(let i=col;i<=col+2;i++){
-        const cell=cells[j*cols+i],distance=(cell.x-x)**2+(cell.y-y)**2;
-        if(distance<nearest){
-          second=nearest;neighbor=face;nearest=distance;face=cell;
-        }else if(distance<second){second=distance;neighbor=cell;}
-      }
-      const seam=(second-nearest)/(2*Math.hypot(face.x-neighbor.x,face.y-neighbor.y));
-      return {face,seam};
+  function iceSculpture(ctx, source, settings) {
+    const pixels = sampleSource(source, 960);
+    const backdrop = settings.backdrop ? sampleSource(settings.backdrop, 960) : null;
+    const {width:w, height:h, data} = pixels;
+    const unit = Math.min(w,h);
+    const depth = silhouetteDepth(pixels);
+    const surface = canvas(w,h), sc = surface.getContext('2d');
+    const output = sc.createImageData(w,h);
+    const mask = canvas(w,h), mc = mask.getContext('2d');
+    const coverage = mc.createImageData(w,h);
+    const relief = new Float32Array(depth.length);
+    for (let j=0; j<relief.length; j++){
+      const i=j*4;
+      const tone=(data[i]*.23+data[i+1]*.64+data[i+2]*.13)/255;
+      relief[j]=Math.sqrt(tone);
+    }
+    const toneAt=(x,y,fallback)=>{
+      const j=clamp(y,0,h-1)*w+clamp(x,0,w-1);
+      return data[j*4+3]>64 ? relief[j] : fallback;
     };
+    const reach=unit*.30, px=settings.point.x*w, py=settings.point.y*h;
+    const grainScale=mix(38,100,settings.detail);
+    const broadStep=Math.max(2,Math.round(unit*.009));
+    for (let y=0; y<h; y++) for (let x=0; x<w; x++){
+      const j=y*w+x, i=j*4;
+      const alpha=data[i+3];
+      if (!alpha) continue;
+      const local=settings.local ? 1-smooth((Math.hypot(x-px,y-py)/reach-.48)/.52) : 1;
+      const amount=settings.strength*local;
+      if (amount<.001) continue;
+      coverage.data[i+3]=255*amount;
+
+      const u=x/unit, v=y/unit, thickness=depth[j]/unit, tone=relief[j];
+      const gx=depth[j+Math.min(1,w-1-x)]-depth[j-Math.min(1,x)];
+      const gy=depth[j+w*Math.min(1,h-1-y)]-depth[j-w*Math.min(1,y)];
+      const dx=toneAt(x+broadStep,y,tone)-toneAt(x-broadStep,y,tone);
+      const dy=toneAt(x,y+broadStep,tone)-toneAt(x,y-broadStep,tone);
+      const fineX=toneAt(x+1,y,tone)-toneAt(x-1,y,tone);
+      const fineY=toneAt(x,y+1,tone)-toneAt(x,y-1,tone);
+      const cloud=turbulence(u*15+v*3,v*13);
+      const toolMarks=noise(u*grainScale+v*12,v*grainScale*.24);
+      const bevel=Math.exp(-thickness*118)*smooth(thickness*970);
+      const shoulder=Math.exp(-Math.abs(thickness-.018)*185);
+      const facing=clamp(.47+gx*.23+gy*.18);
+      const carved=clamp((dx*.75+dy)*2.65,-.70,.70);
+      const etching=clamp((fineX*.65+fineY)*3.3,-.48,.48);
+      const frost=smooth((cloud-.54)*5.5)*mix(.38,.95,toolMarks);
+      const reflection=smooth(clamp(bevel*facing*.95+shoulder*facing*.40+
+        Math.max(0,carved+etching)*1.12+frost*.56));
+      const body=clamp(.40+tone*.46+carved*.35+etching*.29+cloud*.16);
+      const bendX=gx*.58+dx*4.2+(cloud-.5)*.8;
+      const bendY=gy*.58+dy*4.2+(toolMarks-.5)*.42;
+      const shift=unit*(.006+Math.min(.032,thickness*.46));
+      const refraction=backdrop ? pixelIndex(backdrop,(x+shift*bendX)/w,(y+shift*bendY)/h) : 0;
+      const behind=backdrop ? backdrop.data[refraction+3]/255 : 0;
+      const transmission=behind*(1-reflection)*mix(.52,.22,frost);
+      const red=43+body*148, green=64+body*147, blue=81+body*150;
+      for(let channel=0; channel<3; channel++){
+        const iceColor=channel===0 ? red : channel===1 ? green : blue;
+        const refracted=transmission ? mix(iceColor,backdrop.data[refraction+channel],transmission) : iceColor;
+        output.data[i+channel]=mix(refracted,channel===0 ? 249 : 255,reflection);
+      }
+      const clearIce=.29+body*.34+shoulder*.12;
+      output.data[i+3]=alpha*clamp(clearIce+frost*.22+reflection*.39+transmission*.20);
+    }
+
+    sc.putImageData(output,0,0);
+    mc.putImageData(coverage,0,0);
+    ctx.drawImage(source,0,0);
+    ctx.globalCompositeOperation='destination-out';
+    ctx.drawImage(mask,0,0,source.width,source.height);
+    sc.globalCompositeOperation='destination-in';
+    sc.drawImage(mask,0,0);
+    ctx.globalCompositeOperation='lighter';
+    ctx.drawImage(surface,0,0,source.width,source.height);
+    ctx.globalCompositeOperation='source-over';
   }
 
   function splashSheet(ctx,x,y,dx,dy,length,width,intensity,phase){
@@ -641,7 +698,6 @@ window.AtelierArtEffects = (() => {
   }
 
   function materialBody(ctx,source,s,rng){
-    const ice=s.kind==='ice';
     const {width:w,height:h}=source,pixels=sampleSource(source,900);
     const backdrop=s.backdrop?sampleSource(s.backdrop,900):null;
     const {width:pw,height:ph,data}=pixels,unit=Math.min(pw,ph),depth=silhouetteDepth(pixels);
@@ -649,7 +705,6 @@ window.AtelierArtEffects = (() => {
     const blendMask=canvas(pw,ph),mc=blendMask.getContext('2d'),mask=mc.createImageData(pw,ph);
     const reach=unit*mix(.10,.51,s.detail),px=s.point.x*pw,py=s.point.y*ph;
     const amount=(x,y)=>s.strength*(s.local?1-smooth((Math.hypot(x-px,y-py)-reach*.48)/(reach*.52)):1);
-    const facetAt=ice?iceCells(pw,ph,Math.max(4,unit*mix(.083,.021,s.detail)),rng):null;
     const tone=new Float32Array(depth.length);
     for(let j=0;j<tone.length;j++){
       const i=j*4;
@@ -672,41 +727,29 @@ window.AtelierArtEffects = (() => {
       const ly=toneAt(x,y-2,light)-toneAt(x,y+2,light);
       const flow=turbulence(u*9+v*3,v*10);
       const ripple=turbulence(u*24+flow*8,v*18-u*7);
-      const rim=Math.exp(-e*(ice?130:192));
+      const rim=Math.exp(-e*192);
       const litSide=clamp(.45+gx*.18+gy*.23);
       const shift=.009+Math.min(.067,e*.54);
-      let bendX=gx*.59+(flow-.5)*2.9+lx*2.7;
-      let bendY=gy*.59+(ripple-.5)*2.9+ly*2.7;
-      let highlight,body,opacity;
-      if(ice){
-        const {face,seam}=facetAt(x+(flow-.5)*unit*.011,y+(ripple-.5)*unit*.011);
-        const crack=Math.exp(-seam/Math.max(.58,unit*.0012))*smooth((ripple-.27)*3.5);
-        const frost=smooth((flow-.46)*4.4)*mix(.34,1,ripple)*smooth((face.shade-.13)*2.5);
-        bendX+=Math.cos(face.angle)*mix(.35,1.25,face.shade);
-        bendY+=Math.sin(face.angle)*mix(.35,1.25,face.shade);
-        highlight=clamp(rim*litSide*.78+crack*.89+frost*.47+smooth((ly+lx)*2)*.34);
-        body=clamp(.10+light*.57+face.shade*.35-crack*.14);
-        opacity=clamp(.35+frost*.31+highlight*.30+body*.16);
-      }else{
-        const wave=Math.sin(v*53+u*19+flow*19+ripple*4.4+light*5.2);
-        const crest=(1-clamp(Math.abs(wave-.32)*5.8))**2.2;
-        const fold=crest*smooth((ripple-.28)*4.5)*smooth(e*155);
-        const fine=turbulence(u*40+ripple*4,v*32-flow*5);
-        const film=smooth((flow*.51+ripple*.35+fine*.14-.30)*3.4);
-        const pocket=smooth((.51-film)*2.1);
-        const anatomy=smooth((lx*.75+ly)*3.6);
-        const glint=smooth((ripple-.69)*7)*smooth((flow-.32)*4);
-        highlight=clamp(rim*litSide*.91+fold*.79+anatomy*.88+glint*.60+light**3*.35);
-        body=clamp(.09+light*.66+flow*.28-fold*.19);
-        opacity=clamp(.095+body*.31+rim*.39+highlight*.64-pocket*.20);
-      }
+      const bendX=gx*.59+(flow-.5)*2.9+lx*2.7;
+      const bendY=gy*.59+(ripple-.5)*2.9+ly*2.7;
+      
+      const wave=Math.sin(v*53+u*19+flow*19+ripple*4.4+light*5.2);
+      const crest=(1-clamp(Math.abs(wave-.32)*5.8))**2.2;
+      const fold=crest*smooth((ripple-.28)*4.5)*smooth(e*155);
+      const fine=turbulence(u*40+ripple*4,v*32-flow*5);
+      const film=smooth((flow*.51+ripple*.35+fine*.14-.30)*3.4);
+      const pocket=smooth((.51-film)*2.1);
+      const anatomy=smooth((lx*.75+ly)*3.6);
+      const glint=smooth((ripple-.69)*7)*smooth((flow-.32)*4);
+      const highlight=clamp(rim*litSide*.91+fold*.79+anatomy*.88+glint*.60+light**3*.35);
+      const body=clamp(.09+light*.66+flow*.28-fold*.19);
+      const opacity=clamp(.095+body*.31+rim*.39+highlight*.64-pocket*.20);
       const bx=(x+unit*shift*bendX)/pw,by=(y+unit*shift*bendY)/ph;
       const refraction=backdrop?pixelIndex(backdrop,bx,by):0;
       const behind=backdrop?backdrop.data[refraction+3]/255:0;
-      const reflected=ice?[35+body*133,79+body*128,116+body*117]:
-        [8+body*95,35+body*123,52+body*136];
+      const reflected=[8+body*95,35+body*123,52+body*136];
       // Mostly transparent in clear areas, with localized refracted background detail.
-      const transmitted=behind*(ice?.53:.88)*(1-highlight*.76);
+      const transmitted=behind*.88*(1-highlight*.76);
       for(let c=0;c<3;c++){
         const base=transmitted?mix(reflected[c],backdrop.data[refraction+c],transmitted):reflected[c];
         out.data[i+c]=mix(base,c===0?241:254,highlight);
@@ -718,7 +761,7 @@ window.AtelierArtEffects = (() => {
     ctx.globalCompositeOperation='destination-out';ctx.drawImage(blendMask,0,0,w,h);
     sc.globalCompositeOperation='destination-in';sc.drawImage(blendMask,0,0);
     sc.globalCompositeOperation='source-over';
-    if(!ice)waterSpray(sc,pixels,depth,amount,rng);
+    waterSpray(sc,pixels,depth,amount,rng);
     ctx.globalCompositeOperation='lighter';ctx.drawImage(surface,0,0,w,h);
     ctx.globalCompositeOperation='source-over';
   }
@@ -1052,7 +1095,8 @@ window.AtelierArtEffects = (() => {
     else if (kind==='runoff') runoff(ctx,source,settings,rng);
     else if (kind==='glass') glass(ctx,source,settings);
     else if (!strength) ctx.drawImage(source,0,0);
-    else if (kind==='water'||kind==='ice') materialBody(ctx,source,settings,rng);
+    else if (kind==='ice') iceSculpture(ctx,source,settings);
+    else if (kind==='water') materialBody(ctx,source,settings,rng);
     else if (kind==='sand'||kind==='smoke'){
       const swipe=settings.swipe;
       const motion=swipe?{...settings,angle:swipe.angle,

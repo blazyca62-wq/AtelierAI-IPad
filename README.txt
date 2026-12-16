@@ -1,3 +1,7 @@
+AtelierAI iPad 7.96 – Körper aus Eis
+
+Der Eis-Effekt formt eine durchscheinende Skulptur mit hellen Schnitzkanten und stellenweisem Frost.
+
 AtelierAI iPad 7.95 – Feuer und Wasser überarbeitet
 
 Feuer: Die Flammenform aus 7.91 ist wieder die Grundlage. Antippen
