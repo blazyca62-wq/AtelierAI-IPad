@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.94"></script>
+  <script src="./atelier-art-effects.js?v=7.95"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.94"></script>
-  <script src="./atelier-geometry.js?v=7.94"></script>
-  <script src="./atelier-projection.js?v=7.94"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.94">
-  <title>AtelierAI iPad 7.94</title>
+  <script src="./atelier-color-eraser.js?v=7.95"></script>
+  <script src="./atelier-geometry.js?v=7.95"></script>
+  <script src="./atelier-projection.js?v=7.95"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.95">
+  <title>AtelierAI iPad 7.95</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -482,8 +482,8 @@
     .topbar>button,.topbar>.filelabel{white-space:normal;text-align:center;}
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
 </style>
-<script defer src="./atelier-dice.js?v=7.94"></script>
-<script src="./atelier-paper-paint.js?v=7.94" defer></script>
+<script defer src="./atelier-dice.js?v=7.95"></script>
+<script src="./atelier-paper-paint.js?v=7.95" defer></script>
 </head>
 <body>
 <script>
@@ -19001,8 +19001,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       hint:'Wähle die freigestellte Motivebene. Das Motiv wird zu einer durchscheinenden Eisskulptur mit Facetten, Rissen und Frost. Tippe ins Motiv für einen Teilbereich.'},
     runoff:{strength:88,detail:27,label:'Breite der Rinnsale',point:{x:.5,y:.5},
       hint:'Schalte den Wasserpinsel ein und ziehe mit Finger oder Pencil die Wasserbahn über Stirn, Wange oder Kinn. Durch Antippen entsteht ein abwärts laufendes Rinnsal. Am Ende fallen Tropfen.'},
-    fire:{strength:90,detail:51,label:'Flammenhöhe',point:{x:.5,y:.78},
-      hint:'Wähle die freigestellte Motivebene und tippe an ihre Kante. Wische für Wind: Je schneller du wischst, desto stärker biegen sich die Flammen. Bei durchgehend deckenden Bildern setzt du die Flammen direkt mit dem Pinsel.'},
+    fire:{strength:85,detail:43,label:'Flammenhöhe',point:{x:.5,y:.78},
+      hint:'Tippe für eine Flamme. Auf einer freigestellten Ebene rastet sie an der nahen Motivkante ein. Wischen biegt die vorhandenen Flammen in Windrichtung. Ein erster Wisch setzt die Flamme am Startpunkt.'},
     smoke:{strength:88,detail:55,label:'Größe der Rauchschwaden',point:{x:.67,y:.5},angle:-45,
       hint:'Wische ab der Stelle, die zu Rauch werden soll. Die Schwaden ziehen in Wischrichtung. Schnelleres Wischen löst mehr Rauch.'},
     sand:{strength:87,detail:65,label:'Feinheit der Körner',point:{x:.68,y:.5},angle:0,
@@ -19198,7 +19198,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       recordArtSwipe(gesture,p,time);
       const swipe=window.AtelierArtEffects.measureSwipe(gesture.swipePoints);
       if(kind==='fire'){
-        artMarks=[...artMarks,...gesture.points].slice(-64);
+        const root=gesture.points[0];
+        if(root&&(!swipe||!artMarks.length))artMarks=[...artMarks,root].slice(-32);
         if(swipe)artSwipe=swipe;
       }else{
         const points=[];
@@ -19207,7 +19208,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         artPoint=points[0];artSwipe=swipe;artArmed=false;
       }
       $('bgArtInfo').textContent=swipe?'Wischrichtung und Tempo übernommen.':
-        kind==='fire'?'Weitere Flammen antippen oder einzeichnen.':'Startpunkt gesetzt. Die eingestellte Richtung gilt.';
+        kind==='fire'?'Weitere Flammen antippen oder für Wind wischen.':'Startpunkt gesetzt. Die eingestellte Richtung gilt.';
     }else{
       if(Math.hypot(p.x-gesture.start.x,p.y-gesture.start.y)>14)return;
       const points=[];
@@ -23823,6 +23824,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.94"></script>
+<script src="./atelier-adjust.js?v=7.95"></script>
 </body>
 </html>

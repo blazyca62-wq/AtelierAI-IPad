@@ -1,3 +1,15 @@
+AtelierAI iPad 7.95 – Feuer und Wasser überarbeitet
+
+Feuer: Die Flammenform aus 7.91 ist wieder die Grundlage. Antippen
+setzt eine Flamme. Streichen biegt die vorhandenen Flammen; beim
+ersten Wisch liegt der Ansatz am Startpunkt. Auf einem freigestellten
+Motiv findet der Ansatz die nahe Motivkante.
+
+Körper aus Wasser: Stärkere Reflexe folgen der Figur. Durchscheinende
+Wasserfahnen und Tropfen lösen sich punktuell von der Silhouette.
+Wasser fließen lassen: Glattere Spuren mit schmalen Nebenläufen,
+wechselnder Breite und unterschiedlich geformten Tropfen.
+
 AtelierAI iPad 7.94 – Wasser fließen lassen
 
 Kreativstudio → Motiv verwandeln & auflösen → Wasser fließen lassen.

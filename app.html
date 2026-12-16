@@ -12,13 +12,13 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=7.94"></script>
+  <script src="./atelier-art-effects.js?v=7.95"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=7.94"></script>
-  <script src="./atelier-geometry.js?v=7.94"></script>
-  <script src="./atelier-projection.js?v=7.94"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=7.94">
-  <title>AtelierAI iPad 7.94</title>
+  <script src="./atelier-color-eraser.js?v=7.95"></script>
+  <script src="./atelier-geometry.js?v=7.95"></script>
+  <script src="./atelier-projection.js?v=7.95"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=7.95">
+  <title>AtelierAI iPad 7.95</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -491,8 +491,8 @@
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
 </style>
-<script defer src="./atelier-dice.js?v=7.94"></script>
-<script src="./atelier-paper-paint.js?v=7.94" defer></script>
+<script defer src="./atelier-dice.js?v=7.95"></script>
+<script src="./atelier-paper-paint.js?v=7.95" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1320,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 7.94</div>
+    <div class="title">AtelierAI 7.95</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -16173,7 +16173,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.94</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 7.95</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -19722,8 +19722,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       hint:'Wähle die freigestellte Motivebene. Das Motiv wird zu einer durchscheinenden Eisskulptur mit Facetten, Rissen und Frost. Tippe ins Motiv für einen Teilbereich.'},
     runoff:{strength:88,detail:27,label:'Breite der Rinnsale',point:{x:.5,y:.5},
       hint:'Schalte den Wasserpinsel ein und ziehe mit Finger oder Pencil die Wasserbahn über Stirn, Wange oder Kinn. Durch Antippen entsteht ein abwärts laufendes Rinnsal. Am Ende fallen Tropfen.'},
-    fire:{strength:90,detail:51,label:'Flammenhöhe',point:{x:.5,y:.78},
-      hint:'Wähle die freigestellte Motivebene und tippe an ihre Kante. Wische für Wind: Je schneller du wischst, desto stärker biegen sich die Flammen. Bei durchgehend deckenden Bildern setzt du die Flammen direkt mit dem Pinsel.'},
+    fire:{strength:85,detail:43,label:'Flammenhöhe',point:{x:.5,y:.78},
+      hint:'Tippe für eine Flamme. Auf einer freigestellten Ebene rastet sie an der nahen Motivkante ein. Wischen biegt die vorhandenen Flammen in Windrichtung. Ein erster Wisch setzt die Flamme am Startpunkt.'},
     smoke:{strength:88,detail:55,label:'Größe der Rauchschwaden',point:{x:.67,y:.5},angle:-45,
       hint:'Wische ab der Stelle, die zu Rauch werden soll. Die Schwaden ziehen in Wischrichtung. Schnelleres Wischen löst mehr Rauch.'},
     sand:{strength:87,detail:65,label:'Feinheit der Körner',point:{x:.68,y:.5},angle:0,
@@ -19919,7 +19919,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
       recordArtSwipe(gesture,p,time);
       const swipe=window.AtelierArtEffects.measureSwipe(gesture.swipePoints);
       if(kind==='fire'){
-        artMarks=[...artMarks,...gesture.points].slice(-64);
+        const root=gesture.points[0];
+        if(root&&(!swipe||!artMarks.length))artMarks=[...artMarks,root].slice(-32);
         if(swipe)artSwipe=swipe;
       }else{
         const points=[];
@@ -19928,7 +19929,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         artPoint=points[0];artSwipe=swipe;artArmed=false;
       }
       $('bgArtInfo').textContent=swipe?'Wischrichtung und Tempo übernommen.':
-        kind==='fire'?'Weitere Flammen antippen oder einzeichnen.':'Startpunkt gesetzt. Die eingestellte Richtung gilt.';
+        kind==='fire'?'Weitere Flammen antippen oder für Wind wischen.':'Startpunkt gesetzt. Die eingestellte Richtung gilt.';
     }else{
       if(Math.hypot(p.x-gesture.start.x,p.y-gesture.start.y)>14)return;
       const points=[];
@@ -21029,7 +21030,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.94':'Hintergrund ersetzen · AtelierAI 7.94');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 7.95':'Hintergrund ersetzen · AtelierAI 7.95');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25228,6 +25229,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=7.94"></script>
+<script src="./atelier-adjust.js?v=7.95"></script>
 </body>
 </html>

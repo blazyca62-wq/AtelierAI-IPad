@@ -572,10 +572,40 @@ window.AtelierArtEffects = (() => {
     };
   }
 
+  function splashSheet(ctx,x,y,dx,dy,length,width,intensity,phase){
+    const points=[];
+    for(let i=0;i<=18;i++){
+      const t=i/18,drift=length*(Math.sin(t*2.9)*.35+t*t*.19);
+      const flutter=(noise(t*6,phase)-.5)*width*.9*t;
+      points.push({
+        x:x+dx*length*t-dy*(drift+flutter),y:y+dy*length*t+dx*(drift+flutter)+length*t*t*.42,
+        half:width*(.23+Math.sin(Math.PI*t)*.77)*(1-.89*t)
+      });
+    }
+    const edge=(p,side)=>({x:p.x-dy*p.half*side,y:p.y+dx*p.half*side});
+    polygon(ctx,[...points.map(p=>edge(p,1)),...points.slice().reverse().map(p=>edge(p,-1))]);
+    const tip=points[points.length-1];
+    const gradient=ctx.createLinearGradient(x,y,tip.x,tip.y+.01);
+    gradient.addColorStop(0,rgb(124,193,221,intensity*.08));
+    gradient.addColorStop(.33,rgb(129,201,229,intensity*.51));
+    gradient.addColorStop(.71,rgb(62,125,155,intensity*.35));
+    gradient.addColorStop(1,rgb(200,241,255,intensity*.03));
+    ctx.fillStyle=gradient;ctx.fill();
+    for(let i=1;i<points.length;i++){
+      const t=i/18,a=edge(points[i-1],1),b=edge(points[i],1);
+      const glint=noise(t*12,phase);
+      ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);
+      ctx.lineWidth=Math.max(.45,width*.17*(1-t));
+      ctx.strokeStyle=rgb(207,245,255,intensity*glint*.81*(1-t*.58));
+      ctx.stroke();
+    }
+  }
+
   function waterSpray(ctx,pixels,depth,amount,rng){
     const {width:w,height:h,data}=pixels,unit=Math.min(w,h);
     const step=Math.max(2,Math.round(unit/165));
     const alpha=(x,y)=>data[(y*w+x)*4+3];
+    const sheets=[];
     for(let y=step;y<h-step;y+=step)for(let x=step;x<w-step;x+=step){
       const index=y*w+x;
       if(alpha(x,y)<96||depth[index]>step*1.3)continue;
@@ -586,7 +616,13 @@ window.AtelierArtEffects = (() => {
       const normal=Math.hypot(nx,ny);
       if(!normal)continue;
       const dx=nx/normal,dy=ny/normal,burst=unit*mix(.009,.058,current);
-      const drops=side<.15?5:2;
+      if(side<.14&&current>.49&&sheets.length<19&&
+        !sheets.some(p=>Math.hypot(p.x-x,p.y-y)<unit*.049)){
+        sheets.push({x,y});
+        splashSheet(ctx,x,y,dx,dy,burst*mix(1.05,2.1,rng()),
+          unit*mix(.003,.011,rng()),intensity,rng()*80);
+      }
+      const drops=side<.15?8:3;
       for(let k=0;k<drops;k++){
         const t=mix(.16,1.35,rng());
         const travel=burst*t*t,drift=burst*t*mix(-.5,.85,rng());
@@ -654,12 +690,15 @@ window.AtelierArtEffects = (() => {
       }else{
         const wave=Math.sin(v*53+u*19+flow*19+ripple*4.4+light*5.2);
         const crest=(1-clamp(Math.abs(wave-.32)*5.8))**2.2;
-        const fold=crest*smooth((ripple-.27)*3.6)*smooth(e*155);
+        const fold=crest*smooth((ripple-.28)*4.5)*smooth(e*155);
+        const fine=turbulence(u*40+ripple*4,v*32-flow*5);
+        const film=smooth((flow*.51+ripple*.35+fine*.14-.30)*3.4);
+        const pocket=smooth((.51-film)*2.1);
         const anatomy=smooth((lx*.75+ly)*3.6);
         const glint=smooth((ripple-.69)*7)*smooth((flow-.32)*4);
-        highlight=clamp(rim*litSide*.87+fold*.61+anatomy*.79+glint*.49+light**3*.25);
+        highlight=clamp(rim*litSide*.91+fold*.79+anatomy*.88+glint*.60+light**3*.35);
         body=clamp(.09+light*.66+flow*.28-fold*.19);
-        opacity=clamp(.14+body*.35+rim*.30+highlight*.59);
+        opacity=clamp(.095+body*.31+rim*.39+highlight*.64-pocket*.20);
       }
       const bx=(x+unit*shift*bendX)/pw,by=(y+unit*shift*bendY)/ph;
       const refraction=backdrop?pixelIndex(backdrop,bx,by):0;
@@ -667,12 +706,12 @@ window.AtelierArtEffects = (() => {
       const reflected=ice?[35+body*133,79+body*128,116+body*117]:
         [8+body*95,35+body*123,52+body*136];
       // Mostly transparent in clear areas, with localized refracted background detail.
-      const transmitted=behind*(ice?.53:.77)*(1-highlight*.67);
+      const transmitted=behind*(ice?.53:.88)*(1-highlight*.76);
       for(let c=0;c<3;c++){
         const base=transmitted?mix(reflected[c],backdrop.data[refraction+c],transmitted):reflected[c];
         out.data[i+c]=mix(base,c===0?241:254,highlight);
       }
-      out.data[i+3]=data[i+3]*clamp(opacity+behind*(.12+Math.hypot(bendX,bendY)*.08));
+      out.data[i+3]=data[i+3]*clamp(opacity+behind*(.06+Math.min(.33,Math.hypot(bendX,bendY)*.14)));
     }
     sc.putImageData(out,0,0);mc.putImageData(mask,0,0);
     ctx.drawImage(source,0,0);
@@ -829,132 +868,151 @@ window.AtelierArtEffects = (() => {
     if(!s.strength)return;
     const {width:w,height:h}=source,image=sampleSource(source,720);
     const fw=image.width,fh=image.height,unit=Math.min(fw,fh);
-    const roots=flameRoots(image,s.marks,s.point);
-    if(!roots.length)return;
-    const flames=canvas(fw,fh),fc=flames.getContext('2d');
+    const flames=canvas(fw,fh),fc=flames.getContext('2d'),pixels=fc.createImageData(fw,fh);
+    const height=unit*mix(.047,.285,s.detail);
+    const wind=s.swipe,angle=(wind?.angle??0)*Math.PI/180;
+    const gust=wind?mix(.18,.93,wind.speed):0;
+    const emitters=flameRoots(image,s.marks,s.point).map(({x,y})=>({
+      x,y,h:height*mix(.69,1.30,rng())*(1-Math.sin(angle)*gust*.27),
+      phase:rng()*17,lean:mix(-.30,.30,rng()),wind:Math.cos(angle)*gust
+    }));
     const heat=new Float32Array(fw*fh);
-    const angle=(s.swipe?.angle??0)*Math.PI/180;
-    const gust=s.swipe?mix(.24,1.52,s.swipe.speed):0;
-    const height=unit*mix(.055,.28,s.detail);
-    for(const root of roots){
-      // Several irregular tongues share each fixed ignition point.
-      for(let tongue=0;tongue<4;tongue++){
-        const length=height*mix(.40,1.24,rng());
-        const spread=length*mix(.075,.17,rng());
-        const driftX=Math.cos(angle)*gust*length;
-        const driftY=Math.sin(angle)*gust*length*.26;
-        const sway=length*mix(-.30,.30,rng()),phase=rng()*90;
-        const lean=length*mix(-.23,.23,rng()),fuel=mix(.69,1.16,rng());
-        const first=Math.max(0,Math.floor(root.y-length+driftY-spread*.2));
-        const last=Math.min(fh,Math.ceil(root.y+spread*.63));
-        for(let y=first;y<last;y++){
-          const rise=root.y-y-.5;
-          // Invert the rising path with quadratic wind displacement.
-          const t=2*rise/(length+Math.sqrt(Math.max(0,length*length-4*driftY*rise)));
-          const progress=clamp(t);
-          const curl=(noise(progress*4.3,phase)-.5)*length*.26*progress;
-          const center=root.x+driftX*progress**2+lean*progress+Math.sin(progress*5.7)*sway*progress+curl;
-          const taper=mix(1,.08,progress)*mix(.70,1.35,noise(progress*8,phase+9));
-          const width=Math.max(.65,spread*taper);
-          const ignition=smooth((rise+spread*.53)/Math.max(1,spread*.64));
-          const fade=1-smooth((progress-.44)/.56);
-          for(let x=Math.max(0,Math.floor(center-width*1.6));x<Math.min(fw,Math.ceil(center+width*1.6));x++){
-            const offset=(x+.5-center)/width;
-            const envelope=1-smooth((Math.abs(offset)-.13)/1.38);
-            const folds=turbulence(offset*1.8+phase,progress*10+offset*.67);
-            const density=clamp(envelope*ignition*fade*fuel*mix(.42,1.6,folds));
-            const i=y*fw+x;
-            heat[i]=1-(1-heat[i])*(1-density);
-          }
-        }
+    for(const p of emitters){
+      const endX=p.x+p.wind*p.h*1.65;
+      const radius=p.h*.64;
+      const minX=Math.max(0,Math.floor(Math.min(p.x,endX)-radius));
+      const maxX=Math.min(fw,Math.ceil(Math.max(p.x,endX)+radius));
+      const minY=Math.max(0,Math.floor(p.y-p.h*1.42));
+      const maxY=Math.min(fh,Math.ceil(p.y+p.h*.08));
+      for(let y=minY;y<maxY;y++)for(let x=minX;x<maxX;x++){
+          const rise=(p.y-y-.5)/p.h;
+          if(rise<-.07||rise>1.37)continue;
+          const t=clamp(rise);
+          const center=p.h*(p.wind*Math.max(0,rise)**1.65+p.lean*t+
+            (noise(t*6.5,p.phase)-.5)*.49*t);
+          const offset=x+.5-p.x-center;
+          const width=p.h*mix(.255,.023,t**.79);
+          const side=offset/p.h,absolute=Math.abs(offset);
+          if(absolute>width+p.h*.23)continue;
+          const curl=turbulence(side*16+p.phase,rise*14-side*7);
+          const fold=noise(side*27+curl*4,rise*7+p.phase);
+          const envelope=1-smooth((absolute-width*.39)/Math.max(.5,width*.93));
+          const ignition=smooth((rise+.053)/.095);
+          const diminish=1-smooth((rise-.32)/mix(.56,1.03,curl));
+          const density=clamp((envelope*mix(.43,1.45,curl)*ignition*diminish+(fold-.52)*.64-.10)*1.22);
+          heat[y*fw+x]=Math.max(heat[y*fw+x],density);
       }
     }
-    const pixels=fc.createImageData(fw,fh),d=pixels.data;
+    const d=pixels.data;
     for(let i=0;i<heat.length;i++){
       const f=heat[i],j=i*4;
       if(f<=.005)continue;
-      d[j]=mix(175,255,smooth(f*2.7));
-      d[j+1]=mix(28,248,smooth(f)**1.05);
-      d[j+2]=mix(10,211,f**3.25);
-      d[j+3]=255*smooth(f);
+      d[j]=mix(157,255,smooth(f*3.1));
+      d[j+1]=mix(15,209,f**1.68);
+      d[j+2]=mix(4,108,f**5.5);
+      d[j+3]=240*smooth(f*.88);
     }
     fc.putImageData(pixels,0,0);
-    for(const p of roots){
-      glow(fc,p.x,p.y,height*.32,[[0,rgb(255,87,18,.24)],[.38,rgb(255,65,10,.12)],[1,rgb(255,50,5,0)]]);
-      for(let i=0;i<5;i++){
-        const travel=mix(.24,1.33,rng());
-        const x=p.x+height*(Math.cos(angle)*gust*travel**2+mix(-.26,.26,rng()));
-        const y=p.y+height*(-travel+Math.sin(angle)*gust*.26*travel**2);
-        const r=Math.max(.6,height*mix(.005,.017,rng()));
-        glow(fc,x,y,r*1.7,[[0,rgb(255,211,115,mix(.32,.92,rng()))],[1,rgb(255,95,12,0)]]);
-      }
+    for(const p of emitters){
+      const x=p.x,y=p.y,r=p.h;
+      glow(fc,x,y,r*.40,[[0,rgb(255,87,18,.10)],[1,rgb(255,77,12,0)]]);
     }
-    ctx.save();
-    ctx.globalAlpha=s.strength;
-    ctx.drawImage(flames,0,0,w,h);
-    ctx.restore();
+    for(const p of emitters)for(let i=0;i<6;i++){
+      const t=mix(.28,1.44,rng());
+      const x=p.x+p.h*(p.wind*t**1.65+p.lean*t+mix(-.27,.27,rng()));
+      const y=p.y-p.h*t,r=Math.max(.47,p.h*mix(.004,.012,rng()));
+      glow(fc,x,y,r*1.9,[[0,rgb(255,211,113,mix(.37,.84,rng()))],[1,rgb(255,92,16,0)]]);
+    }
+    ctx.save();ctx.globalAlpha=s.strength;ctx.drawImage(flames,0,0,w,h);ctx.restore();
+  }
+
+  function smoothRivulet(path){
+    if(path.length<3)return path;
+    const refined=[path[0]];
+    for(let i=1;i<path.length;i++){
+      const a=path[i-1],b=path[i];
+      refined.push({x:mix(a.x,b.x,.25),y:mix(a.y,b.y,.25)},
+        {x:mix(a.x,b.x,.75),y:mix(a.y,b.y,.75)});
+    }
+    refined.push(path[path.length-1]);
+    return refined;
   }
 
   function runoff(ctx,source,s,rng){
     if(!s.strength||!s.marks.length)return;
-    const image=sampleSource(source,1050);
+    const image=sampleSource(source,1300);
     const {width:w,height:h,data}=image,unit=Math.min(w,h);
     const overlay=canvas(w,h),oc=overlay.getContext('2d'),wet=oc.createImageData(w,h);
     const radius=unit*mix(.0016,.0095,s.detail);
     const drops=[];
     for(const mark of s.marks){
-      const path=mark.map(p=>({x:p.x*w,y:p.y*h}));
+      let path=mark.map(p=>({x:p.x*w,y:p.y*h}));
       if(path.length===1){
         const {x,y}=path[0];
         path.push({x:x-unit*.009,y:y+unit*.07},{x:x+unit*.008,y:y+unit*.16},
           {x:x+unit*.004,y:y+unit*.24});
       }
+      path=smoothRivulet(path);
       const phase=rng()*60;
-      let distance=0;
-      for(let j=1;j<path.length;j++){
-        const a=path[j-1],b=path[j],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
-        if(!length)continue;
-        const nx=-dy/length,ny=dx/length;
-        const left=Math.max(0,Math.floor(Math.min(a.x,b.x)-radius*2.7));
-        const right=Math.min(w,Math.ceil(Math.max(a.x,b.x)+radius*2.7));
-        const top=Math.max(0,Math.floor(Math.min(a.y,b.y)-radius*2.7));
-        const bottom=Math.min(h,Math.ceil(Math.max(a.y,b.y)+radius*2.7));
-        for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
-          const px=x+.5-a.x,py=y+.5-a.y,t=clamp((px*dx+py*dy)/(length*length));
-          const along=(distance+t*length)/unit;
-          const across=px*nx+py*ny;
-          const waviness=(noise(along*29,phase)-.5)*radius*.75;
-          const width=radius*mix(.43,1.43,noise(along*46+phase,11));
-          const q=(across-waviness)/width;
-          const spread=Math.hypot(q,(px*dx+py*dy-t*length*length)/(length*width));
-          if(spread>=1.15)continue;
-          const edge=1-smooth((spread-.62)/.53);
-          const lightSide=nx>=0?-q:q;
-          const broken=blendGlints(along,phase);
-          const shine=Math.exp(-((lightSide-.66)**2)*57)*broken;
-          const shadow=Math.exp(-((lightSide+.74)**2)*18)*.30;
-          const displaced=pixelIndex(image,(x+nx*q*width*1.7)/w,(y+ny*q*width*1.7)/h);
-          const i=(y*w+x)*4;
-          const opacity=edge*(.43+.56*shine);
-          if(opacity*255<=wet.data[i+3])continue;
-          for(let c=0;c<3;c++){
-            const base=data[displaced+3]?data[displaced+c]:150+c*22;
-            wet.data[i+c]=mix(base*(1-shadow),c===0?241:254,shine*.92+.035);
-          }
-          wet.data[i+3]=255*opacity;
-        }
-        distance+=length;
+      const routes=[{path,scale:1,phase}];
+      if(path.length>5){
+        const start=Math.floor(path.length*.27),end=Math.ceil(path.length*.77);
+        const split=path.slice(start,end).map((p,i)=>{
+          const t=i/Math.max(1,end-start-1);
+          return {x:p.x+Math.sin(t*2.2)*unit*.013*(phase<30?-1:1),y:p.y+t*t*unit*.022};
+        });
+        routes.push({path:split,scale:.48,phase:phase+18});
       }
-      const end=path[path.length-1];
-      for(let i=0;i<5;i++){
-        const fall=i===0?0:unit*(i*.014+i*i*.002)*mix(.82,1.15,rng());
-        const x=end.x+(i?(noise(i*.72,phase)-.5)*unit*.022:0);
-        const y=end.y+fall;
-        drops.push({x,y,r:Math.max(.7,radius*mix(.51,1.19,rng())*(i===0?1.13:.76))});
+      for(const route of routes){
+        const path=route.path,streamRadius=radius*route.scale,phase=route.phase;
+        let distance=0;
+        for(let j=1;j<path.length;j++){
+          const a=path[j-1],b=path[j],dx=b.x-a.x,dy=b.y-a.y,length=Math.hypot(dx,dy);
+          if(!length)continue;
+          const nx=-dy/length,ny=dx/length;
+          const left=Math.max(0,Math.floor(Math.min(a.x,b.x)-radius*2.7));
+          const right=Math.min(w,Math.ceil(Math.max(a.x,b.x)+radius*2.7));
+          const top=Math.max(0,Math.floor(Math.min(a.y,b.y)-radius*2.7));
+          const bottom=Math.min(h,Math.ceil(Math.max(a.y,b.y)+radius*2.7));
+          for(let y=top;y<bottom;y++)for(let x=left;x<right;x++){
+            const px=x+.5-a.x,py=y+.5-a.y,t=clamp((px*dx+py*dy)/(length*length));
+            const along=(distance+t*length)/unit;
+            const across=px*nx+py*ny;
+            const waviness=(noise(along*29,phase)-.5)*radius*.75;
+            const width=streamRadius*mix(.29,1.49,noise(along*46+phase,11));
+            const q=(across-waviness)/width;
+            const spread=Math.hypot(q,(px*dx+py*dy-t*length*length)/(length*width));
+            if(spread>=1.15)continue;
+            const edge=1-smooth((spread-.62)/.53);
+            const lightSide=nx>=0?-q:q;
+            const broken=blendGlints(along,phase);
+            const shine=Math.exp(-((lightSide-.59)**2)*32)*broken;
+            const shadow=Math.exp(-((lightSide+.69)**2)*13)*.38;
+            const displaced=pixelIndex(image,(x+nx*q*width*2.25)/w,(y+ny*q*width*2.25)/h);
+            const i=(y*w+x)*4;
+            const opacity=edge*(.37+.60*shine)*mix(.54,1,noise(along*31+phase,8));
+            if(opacity*255<=wet.data[i+3])continue;
+            for(let c=0;c<3;c++){
+              const base=data[displaced+3]?data[displaced+c]:150+c*22;
+              wet.data[i+c]=mix(base*(1-shadow),c===0?241:254,shine*.92+.035);
+            }
+            wet.data[i+3]=255*opacity;
+          }
+          distance+=length;
+        }
+        const end=path[path.length-1];
+        const count=route.scale===1?4:2;
+        for(let i=0;i<count;i++){
+          const fall=i===0?0:unit*(i*.01+i*i*.003)*mix(.67,1.38,rng());
+          const x=end.x+(i?(noise(i*.72,phase)-.5)*unit*.022:0);
+          const y=end.y+fall;
+          drops.push({x,y,r:Math.max(.57,streamRadius*mix(.43,1.26,rng())*(i===0?1.21:.81)),
+            stretch:i===0?mix(1.25,1.85,rng()):mix(.88,1.39,rng())});
+        }
       }
     }
     oc.putImageData(wet,0,0);
-    for(const {x,y,r} of drops){
+    for(const {x,y,r,stretch} of drops){
       const i=pixelIndex(image,x/w,y/h),base=data[i+3]?[data[i],data[i+1],data[i+2]]:[106,136,157];
       const gradient=oc.createRadialGradient(x-r*.35,y-r*.56,0,x,y,r*1.36);
       gradient.addColorStop(0,rgb(250,254,255,.97));
@@ -963,7 +1021,7 @@ window.AtelierArtEffects = (() => {
       gradient.addColorStop(.86,rgb(...base,.69));
       gradient.addColorStop(1,rgb(206,232,245,.13));
       oc.fillStyle=gradient;
-      oc.beginPath();oc.ellipse(x,y,r*.79,r*1.31,0,0,TAU);oc.fill();
+      oc.beginPath();oc.ellipse(x,y,r*.79,r*stretch,0,0,TAU);oc.fill();
       glow(oc,x+r*.24,y+r*.65,r*.48,[[0,rgb(229,247,255,.70)],[1,rgb(229,247,255,0)]]);
     }
     ctx.save();ctx.globalAlpha=s.strength;ctx.drawImage(overlay,0,0,source.width,source.height);ctx.restore();
