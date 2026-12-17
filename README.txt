@@ -1,3 +1,5 @@
+Version 8.10 – Farbübertragung: Lichtstimmung stufenlos 0–100 %, Standard 35 %. Farbzuordnung bleibt beim Verstellen stabil. Vorschau und Export verwenden dieselbe Einstellung. Manuelle Farbersetzungen bleiben erhalten.
+
 AtelierAI iPad 8.09 – Untermalung mit Farbempfehlungen
 Form & Licht → Großformen. Atelier analysiert die Farbstimmung der Arbeitsvorlage und schlägt eine harmonische Farbe sowie eine Gegenfarbe vor. Weitere Grundfarben: Blaugrau, Olivgrau, Violettgrau, Umbra. Unter Eigene Farbe: Farbwähler oder Pipette aus dem Originalbild. Tonwertpalette, 2–12 Stufen und Detailreduzierung bleiben frei einstellbar.
 
