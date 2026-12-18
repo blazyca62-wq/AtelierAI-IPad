@@ -1,3 +1,6 @@
+Version 8.13 – Untermalung: 12-stufige Helligkeitsskala direkt auf den Farben
+Großformen → Untermalung: Die bestehende Grauwertberechnung aus dem Mischmodul (1 = Weiß, 12 = Schwarz) wird unverändert für Zielton und Mischprobe verwendet. Helligkeitsstufen erscheinen direkt auf den Farbfeldern und auf den Tonwertbändern bei Posterize. Eine 12-stufige Referenzskala steht daneben. Beide Mischungslisten und der PNG-Export zeigen die Werte für Zielton und Ergebnis separat. Die Tonwertanzahl des Bildes bleibt unabhängig; es wird nicht in 12 Farben umgewandelt.
+
 Version 8.12 – Untermalung: Acryl und Öl frei wählen
 Unter Großformen → Untermalung → Malmaterial für die Untermalung: Acryl (System3), Öl (Artisan) oder beide Materialien. Bei der Doppelauswahl werden für dieselben Tonwerte zwei eigenständige Mischungslisten erstellt (nicht Acryl und Öl zusammenmischen). Beide können gemeinsam als PNG gespeichert werden; die Hauptmalfarbenpalette bleibt unverändert. Die persönliche Malfarbenauswahl je Hersteller und die Speicherung der Materialwahl bleiben berücksichtigt.
 
