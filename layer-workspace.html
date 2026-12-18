@@ -12,14 +12,14 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.14"></script>
+  <script src="./atelier-art-effects.js?v=8.15"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.14"></script>
-  <script src="./atelier-geometry.js?v=8.14"></script>
-  <script src="./atelier-projection.js?v=8.14"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.14">
-  <script src="./atelier-underpaint-recipes.js?v=8.14"></script>
-  <title>AtelierAI iPad 8.14</title>
+  <script src="./atelier-color-eraser.js?v=8.15"></script>
+  <script src="./atelier-geometry.js?v=8.15"></script>
+  <script src="./atelier-projection.js?v=8.15"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.15">
+  <script src="./atelier-underpaint-recipes.js?v=8.15"></script>
+  <title>AtelierAI iPad 8.15</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -485,8 +485,8 @@
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
   #formsRecipeTableWrap button[aria-pressed="true"]{outline:3px solid #ff1594;outline-offset:1px;}
 </style>
-<script defer src="./atelier-dice.js?v=8.14"></script>
-<script src="./atelier-paper-paint.js?v=8.14" defer></script>
+<script defer src="./atelier-dice.js?v=8.15"></script>
+<script src="./atelier-paper-paint.js?v=8.15" defer></script>
 </head>
 <body>
 <script>
@@ -1542,6 +1542,13 @@
                 <option value="horadam">Schmincke Horadam</option>
                 <option value="akademie">Schmincke Akademie</option>
               </select>
+              <label for="formsRecipeSource" style="display:block;margin-top:8px">Welche Farben verwenden?</label>
+              <select id="formsRecipeSource" style="width:100%;min-height:44px">
+                <option value="owned" selected>Meine Farben · nur vorhandene Tuben</option>
+                <option value="all">Gesamte Herstellerpalette</option>
+              </select>
+              <button id="formsManageColors" type="button" class="secondary" style="width:100%;margin-top:6px">Meine Farben auswählen / ändern</button>
+              <div id="formsRecipeOwnedInfo" class="tiny" style="margin-top:6px" role="status"></div>
               <div class="tiny" style="margin-top:5px">Diese Auswahl gilt nur für die Untermalung. Bei Acryl und Öl werden zwei getrennte Rezepte je Tonwert berechnet, nicht miteinander vermischt.</div>
               <div id="formsRecipeStatus" class="tiny" role="status" aria-live="polite" style="margin:6px 0">Öffne ein Bild, um die Mischungen zu berechnen.</div>
               <div id="formsRecipeTableWrap" hidden style="overflow-x:auto">
@@ -3482,7 +3489,8 @@
     try{return JSON.parse(localStorage.getItem(CUSTOM_KEY)||'[]')}catch(e){return []}
   }
   function saveCustom(c){localStorage.setItem(CUSTOM_KEY,JSON.stringify(c))}
-  function currentCatalogueKey(){return paintPalette.value}
+  let paletteManagerLocalKey=null;
+  function currentCatalogueKey(){return paletteManagerLocalKey||paintPalette.value}
   function paletteId(key,name){return key+'::'+name}
   function selectedPaletteColorsSingle(key){
     const owned=loadOwned();
@@ -3513,7 +3521,7 @@
 
   function updateOwnedSummary(){
     formsRecipeSchedule();
-    const key=currentCatalogueKey(), owned=loadOwned();
+    const key=paintPalette.value, owned=loadOwned();
     const n=(PALETTES[key]||[]).filter(x=>owned[paletteId(key,x[0])]===true).length;
     const custom=loadCustom().filter(x=>x.enabled!==false).length;
     if(!selectedPaletteColors(key).length){
@@ -10630,18 +10638,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   function formsRecipeToneName(i,n){
     return i===0?'Tiefste Schatten':i===n-1?'Licht':i===Math.floor(n/2)&&n%2?'Mittelton':i<n/2?'Schatten':'Hell';
   }
+  function formsRecipeMaterialKeys(){
+    const selected=formsRecipeEl('formsRecipePalette').value;
+    return selected==='both'?['system3','artisan']:[selected==='current'?paintPalette.value:selected];
+  }
+  function formsRecipePaletteGroups(){
+    const personal=formsRecipeEl('formsRecipeSource').value!=='all';
+    return formsRecipeMaterialKeys().map((key,index)=>({
+      key,palette:personal?selectedPaletteColors(key):(PALETTES[key]||[]).map(([name,rgb])=>[name,rgb]),
+      personal,paletteLabel:formsRecipeLabels[key]||key,
+      bodyId:index===0?'formsRecipeRows':'formsRecipeSecondRows',
+      captionId:index===0?'formsRecipeCaption':'formsRecipeSecondCaption'
+    }));
+  }
   function formsRecipeSchedule(){
     const mode=formsRecipeEl('formsPosterizePalette').value;
     const poster=formsRecipeEl('formsPosterize').checked;
     const n=+formsRecipeEl('formsPosterizeSteps').value;
-    const selected=formsRecipeEl('formsRecipePalette').value;
-    const keys=selected==='both'?['system3','artisan']:[selected==='current'?paintPalette.value:selected];
-    const groups=keys.map((key,index)=>({
-      key,palette:effectivePaletteColors(key),personal:selectedPaletteColors(key).length>0,
-      paletteLabel:formsRecipeLabels[key]||key,
-      bodyId:index===0?'formsRecipeRows':'formsRecipeSecondRows',
-      captionId:index===0?'formsRecipeCaption':'formsRecipeSecondCaption'
-    }));
+    const groups=formsRecipePaletteGroups();
+    formsRecipeEl('formsRecipeOwnedInfo').textContent=groups.map(g=>g.paletteLabel+': '+g.palette.length+' '+(g.personal?'ausgewählte Farben':'Herstellerfarben')).join(' · ');
+    const missing=groups.filter(g=>g.personal&&!g.palette.length);
     const map=underpaintToneMapper(mode);
     const colors=Array.from({length:n},(_,i)=>map((i+.5)*100/n,poster?i/(n-1):(i+.5)/n));
     const status=formsRecipeEl('formsRecipeStatus');
@@ -10653,9 +10669,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     formsRecipeEl('formsRecipeRows').replaceChildren();
     formsRecipeEl('formsRecipeSecondRows').replaceChildren();
     formsRecipeEl('formsRecipeSecondTable').hidden=true;
-    for(const group of groups)formsRecipeEl(group.captionId).textContent=group.paletteLabel+' · '+(group.personal?'Meine Farben':'Standardpalette (keine persönliche Auswahl)');
+    for(const group of groups)formsRecipeEl(group.captionId).textContent=group.paletteLabel+' · '+(group.personal?'Meine Farben':'Gesamte Herstellerpalette');
     formsRecipeEl('formsRecipeExport').textContent=groups.length===2?'Beide Mischungslisten als PNG speichern':'Mischungstabelle als PNG speichern';
     formsRecipeEl('formsRecipeTableWrap').hidden=true;
+    if(missing.length){status.textContent='Noch keine eigenen Farben für '+missing.map(g=>g.paletteLabel).join(' und ')+'. Tippe auf „Meine Farben auswählen / ändern“ oder lade dort deinen persönlichen Standard. Es wird nicht automatisch auf die Herstellerpalette gewechselt.';return;}
     if(!loaded||mode==='original'){status.textContent='Öffne ein Bild und wähle eine Untermalungsfarbe.';return;}
     status.textContent='Mischungen werden vorbereitet …';
     formsRecipeTimer=setTimeout(async()=>{
@@ -10665,7 +10682,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         formsRecipeEl('formsRecipeTableWrap').hidden=false;
         for(let g=0;g<groups.length;g++){
           const {key,palette,personal,paletteLabel,bodyId,captionId}=groups[g];
-          const source=personal?'Meine Farben':'Standardpalette (keine persönliche Auswahl)';
+          const source=personal?'Meine Farben':'Gesamte Herstellerpalette';
           formsRecipeEl(captionId).textContent=paletteLabel+' · '+source;
           if(g===1)formsRecipeEl('formsRecipeSecondTable').hidden=false;
           for(let i=0;i<n;i++){
@@ -11548,6 +11565,18 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     try{localStorage.setItem('atelierai-underpaint-material',formsRecipeEl('formsRecipePalette').value);}catch(e){}
     formsRecipeSchedule();
   });
+  try{
+    if(localStorage.getItem('atelierai-underpaint-source')==='all')formsRecipeEl('formsRecipeSource').value='all';
+  }catch(e){}
+  formsRecipeEl('formsRecipeSource').addEventListener('change',()=>{
+    try{localStorage.setItem('atelierai-underpaint-source',formsRecipeEl('formsRecipeSource').value);}catch(e){}
+    formsRecipeSchedule();
+  });
+  formsRecipeEl('formsManageColors').addEventListener('click',()=>{
+    formsRecipeEl('formsRecipeSource').value='owned';
+    formsRecipeEl('formsRecipeSource').dispatchEvent(new Event('change'));
+    openPaletteManager(formsRecipeMaterialKeys()[0]);
+  });
   formsRecipeEl('formsRecipeClear').addEventListener('click',()=>formsRecipeClear());
   formsRecipeEl('formsRecipeExport').addEventListener('click',formsRecipeExport);
   syncUnderpaintControls();
@@ -11568,9 +11597,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   const paletteManagerBrand=document.getElementById('paletteManagerBrand');
   let paletteBeforeOpen='';
   function paletteSelectionSignature(){return JSON.stringify([paintPalette.value,loadOwned(),loadCustom()]);}
-  function openPaletteManager(){
+  function openPaletteManager(localKey=null){
     paletteBeforeOpen=paletteSelectionSignature();
-    paletteManagerBrand.value=paintPalette.value;
+    paletteManagerLocalKey=typeof localKey==='string'?localKey:null;
+    paletteManagerBrand.value=currentCatalogueKey();
     paletteSearch.value='';
     renderPaletteChecklist();
     updateStandardPaletteInfo();
@@ -11582,7 +11612,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   document.getElementById('advisorManagePaletteBtn').addEventListener('click',openPaletteManager);
   paletteManagerBrand.addEventListener('change',()=>{
     const key=paletteManagerBrand.value;
-    if(key!==paintPalette.value){
+    if(paletteManagerLocalKey){
+      paletteManagerLocalKey=key;
+    }else if(key!==paintPalette.value){
       const main=document.getElementById('mainPaletteSelect');
       if(main){main.value=key;main.dispatchEvent(new Event('change',{bubbles:true}));}
       else {setMedium(key==='artisan'?'oil':key==='system3'?'acrylic':'water');paintPalette.value=key;paintPalette.dispatchEvent(new Event('change',{bubbles:true}));}
@@ -11592,7 +11624,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     updateStandardPaletteInfo();
   });
   document.addEventListener('keydown',e=>{if(e.key==='Escape'&&paletteManager.style.display!=='none'){e.preventDefault();closePaletteBtn.click();}});
-  closePaletteBtn.addEventListener('click',()=>{paletteManager.style.display='none';if(paletteBeforeOpen!==paletteSelectionSignature()){advReset();}updateOwnedSummary();clearStudioWheelRecipe();mixResults.innerHTML='';refreshGlazePaletteStatus();if(build32IsPure()&&loaded)document.getElementById('build32Analyze').click();});
+  closePaletteBtn.addEventListener('click',()=>{paletteManager.style.display='none';paletteManagerLocalKey=null;if(paletteBeforeOpen!==paletteSelectionSignature()){advReset();}updateOwnedSummary();clearStudioWheelRecipe();mixResults.innerHTML='';refreshGlazePaletteStatus();if(build32IsPure()&&loaded)document.getElementById('build32Analyze').click();});
   paletteSearch.addEventListener('input',renderPaletteChecklist);
   selectAllColors.addEventListener('click',()=>{
     const key=currentCatalogueKey(),o=loadOwned();
@@ -24394,6 +24426,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.14"></script>
+<script src="./atelier-adjust.js?v=8.15"></script>
 </body>
 </html>

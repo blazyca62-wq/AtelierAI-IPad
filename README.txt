@@ -1849,3 +1849,6 @@ Die Flächenbearbeitung zeigt bei fehlender Kontur den nächsten Schritt an. Kle
 
 
 8.14 – Meine Farben: Farbauswahl unabhängig vom Werkzeugfenster öffnen, Farbserie direkt wechseln; vorhandene persönliche Auswahl und Standardpaletten bleiben unverändert gespeichert. Farbmischpult aktualisiert Tubenfarben nach Änderung.
+
+
+8.15 – Untermalung: Meine Farben (voreingestellt) oder gesamte Herstellerpalette explizit wählen. Gemeinsame persönliche Auswahl direkt aus Untermalung öffnen. Leere persönliche Auswahl löst keine automatische Standardpalette mehr aus.
