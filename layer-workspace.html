@@ -12,14 +12,14 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.13"></script>
+  <script src="./atelier-art-effects.js?v=8.14"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.13"></script>
-  <script src="./atelier-geometry.js?v=8.13"></script>
-  <script src="./atelier-projection.js?v=8.13"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.13">
-  <script src="./atelier-underpaint-recipes.js?v=8.13"></script>
-  <title>AtelierAI iPad 8.13</title>
+  <script src="./atelier-color-eraser.js?v=8.14"></script>
+  <script src="./atelier-geometry.js?v=8.14"></script>
+  <script src="./atelier-projection.js?v=8.14"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.14">
+  <script src="./atelier-underpaint-recipes.js?v=8.14"></script>
+  <title>AtelierAI iPad 8.14</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -359,8 +359,9 @@
     .tiny{font-size:11px;opacity:.75}
 
 
-    .palette-manager{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:50;padding:18px;overflow:auto}
-    .palette-manager-card{max-width:620px;margin:20px auto;background:#fff;border-radius:14px;padding:14px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+    .palette-manager{position:fixed;inset:0;background:rgba(0,0,0,.38);z-index:2147483640;padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(8px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain;touch-action:pan-y;box-sizing:border-box}
+    .palette-manager-card{max-width:620px;margin:8px auto;background:#fff;color:#222;border-radius:14px;padding:14px;box-sizing:border-box;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+    #paletteManager .palette-item{min-height:44px;box-sizing:border-box;cursor:pointer} #paletteManager .palette-item input{width:22px;height:22px} #paletteManager select{width:100%;padding:10px;margin:5px 0;border:1px solid #aaa;border-radius:8px;background:#fff;color:#222} #paletteManager .palette-checklist{touch-action:pan-y;-webkit-overflow-scrolling:touch}
     .palette-checklist{max-height:55vh;overflow:auto;border:1px solid #ddd;border-radius:9px;margin-top:8px}
     .palette-item{display:grid;grid-template-columns:28px 34px 1fr;gap:8px;align-items:center;padding:7px 8px;border-bottom:1px solid #eee}
     .palette-dot{width:28px;height:28px;border:1px solid #888;border-radius:50%}
@@ -484,8 +485,8 @@
     @media(max-width:1100px){.topbar>button,.topbar>.filelabel{font-size:13px;padding:8px 10px;}}
   #formsRecipeTableWrap button[aria-pressed="true"]{outline:3px solid #ff1594;outline-offset:1px;}
 </style>
-<script defer src="./atelier-dice.js?v=8.13"></script>
-<script src="./atelier-paper-paint.js?v=8.13" defer></script>
+<script defer src="./atelier-dice.js?v=8.14"></script>
+<script src="./atelier-paper-paint.js?v=8.14" defer></script>
 </head>
 <body>
 <script>
@@ -1727,9 +1728,11 @@
         </div>
         <div id="ownedSummary" class="tiny" style="margin-top:6px;">Noch keine persönliche Auswahl gespeichert.</div>
 
-        <div id="paletteManager" class="palette-manager" style="display:none;">
+        <div id="paletteManager" class="palette-manager" role="dialog" aria-modal="true" aria-label="Meine Malfarben" style="display:none;">
           <div class="palette-manager-card">
             <div class="mix-head"><b>Meine Malfarben</b><button id="closePaletteBtn" class="secondary">Menü schließen</button></div>
+            <label for="paletteManagerBrand">Farbserie</label>
+            <select id="paletteManagerBrand"><option value="artisan">Winsor &amp; Newton Artisan – Öl</option><option value="system3">Daler-Rowney System3 Original – Acryl</option><option value="horadam">Schmincke Horadam – Aquarell</option><option value="akademie">Schmincke Akademie – Aquarell</option></select>
             <input id="paletteSearch" type="search" placeholder="Farbe suchen…" style="width:100%;padding:9px;border:1px solid #aaa;border-radius:8px;margin:6px 0;">
             <div class="mode">
               <button id="selectAllColors" class="secondary">Alle</button>
@@ -1835,13 +1838,13 @@
 
           <label style="display:block;margin-top:10px;">Farbfamilie</label>
           <div class="row" style="margin:8px 0 10px">
-<label for="advisorOwnPalette"><b>Ganze Farbpalette fürs Farbmischpult</b></label>
+<label for="advisorOwnPalette"><b>Farbserie fürs Farbmischpult</b></label>
 <select id="advisorOwnPalette" style="width:100%;margin-top:5px">
 <option value="artisan">Winsor &amp; Newton Artisan – Öl</option>
 <option value="system3">Daler-Rowney System3 Original – Acryl</option>
 <option value="horadam">Schmincke Horadam – Aquarell</option>
 <option value="akademie">Schmincke Akademie – Aquarell</option>
-</select></div>
+</select><button id="advisorManagePaletteBtn" class="secondary" type="button" style="width:100%;margin-top:7px">Meine Farben auswählen</button></div>
 <select id="advisorFamily" style="width:100%;padding:9px;border-radius:8px;border:1px solid #aaa;">
         <option value="basic_red">Rot</option>
         <option value="basic_yellow">Gelb</option>
@@ -3575,7 +3578,7 @@
       const row=document.createElement('label'); row.className='palette-item';
       const cb=document.createElement('input'); cb.type='checkbox'; cb.checked=owned[paletteId(key,name)]===true;
       const dot=document.createElement('span'); dot.className='palette-dot'; dot.style.background=rgbHex(paletteMixRgb(name,rgb,key));
-      const txt=document.createElement('span'); txt.textContent=key==='system3' ? name+' · Nr. '+SYSTEM3_INFO[name].code+' · '+SYSTEM3_INFO[name].pigments : name;
+      const txt=document.createElement('span'); txt.textContent=key==='system3' ? name+(SYSTEM3_INFO[name]?' · Nr. '+SYSTEM3_INFO[name].code+' · '+SYSTEM3_INFO[name].pigments:'') : name;
       cb.addEventListener('change',()=>{const o=loadOwned();o[paletteId(key,name)]=cb.checked;saveOwned(o);updateOwnedSummary();});
       row.append(cb,dot,txt);paletteChecklist.appendChild(row);
     });
@@ -11560,8 +11563,36 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   deleteStandardPalette.addEventListener('click',deleteStandardArtisanPalette);
   updateStandardPaletteInfo();
 
-  managePaletteBtn.addEventListener('click',()=>{paletteManager.style.display='block';paletteSearch.value='';renderPaletteChecklist();});
-  closePaletteBtn.addEventListener('click',()=>{paletteManager.style.display='none';updateOwnedSummary();clearStudioWheelRecipe();mixResults.innerHTML='';refreshGlazePaletteStatus();if(build32IsPure()&&loaded)document.getElementById('build32Analyze').click();});
+  // The selector must not inherit the inspector's hidden page or stacking context.
+  document.body.appendChild(paletteManager);
+  const paletteManagerBrand=document.getElementById('paletteManagerBrand');
+  let paletteBeforeOpen='';
+  function paletteSelectionSignature(){return JSON.stringify([paintPalette.value,loadOwned(),loadCustom()]);}
+  function openPaletteManager(){
+    paletteBeforeOpen=paletteSelectionSignature();
+    paletteManagerBrand.value=paintPalette.value;
+    paletteSearch.value='';
+    renderPaletteChecklist();
+    updateStandardPaletteInfo();
+    paletteManager.style.display='block';
+    paletteManager.scrollTop=0;
+    paletteChecklist.scrollTop=0;
+  }
+  managePaletteBtn.addEventListener('click',openPaletteManager);
+  document.getElementById('advisorManagePaletteBtn').addEventListener('click',openPaletteManager);
+  paletteManagerBrand.addEventListener('change',()=>{
+    const key=paletteManagerBrand.value;
+    if(key!==paintPalette.value){
+      const main=document.getElementById('mainPaletteSelect');
+      if(main){main.value=key;main.dispatchEvent(new Event('change',{bubbles:true}));}
+      else {setMedium(key==='artisan'?'oil':key==='system3'?'acrylic':'water');paintPalette.value=key;paintPalette.dispatchEvent(new Event('change',{bubbles:true}));}
+    }
+    paletteSearch.value='';
+    renderPaletteChecklist();
+    updateStandardPaletteInfo();
+  });
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'&&paletteManager.style.display!=='none'){e.preventDefault();closePaletteBtn.click();}});
+  closePaletteBtn.addEventListener('click',()=>{paletteManager.style.display='none';if(paletteBeforeOpen!==paletteSelectionSignature()){advReset();}updateOwnedSummary();clearStudioWheelRecipe();mixResults.innerHTML='';refreshGlazePaletteStatus();if(build32IsPure()&&loaded)document.getElementById('build32Analyze').click();});
   paletteSearch.addEventListener('input',renderPaletteChecklist);
   selectAllColors.addEventListener('click',()=>{
     const key=currentCatalogueKey(),o=loadOwned();
@@ -14456,23 +14487,26 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   const advisorPaletteSelect=document.getElementById('advisorOwnPalette');
   const advisorMainPaletteSelect=document.getElementById('paintPalette');
-  if(advisorPaletteSelect){
-    if(advisorMainPaletteSelect && ['artisan','system3','horadam','akademie'].includes(advisorMainPaletteSelect.value)){
+  if(advisorPaletteSelect && advisorMainPaletteSelect){
     advisorPaletteSelect.value=advisorMainPaletteSelect.value;
-  }
-  advisorPaletteSelect?.addEventListener('change',()=>{
-    if(advisorMainPaletteSelect && advisorMainPaletteSelect.value!==advisorPaletteSelect.value){
-      setMedium(advisorPaletteSelect.value==='artisan'?'oil':advisorPaletteSelect.value==='system3'?'acrylic':'water');
-      advisorMainPaletteSelect.value=advisorPaletteSelect.value;
-    }
-  });
-  advisorMainPaletteSelect?.addEventListener('change',()=>{
-    if(['artisan','system3','horadam','akademie'].includes(advisorMainPaletteSelect.value) && advisorPaletteSelect.value!==advisorMainPaletteSelect.value){
+    advisorPaletteSelect.addEventListener('change',()=>{
+      const key=advisorPaletteSelect.value;
+      if(advisorMainPaletteSelect.value!==key){
+        setMedium(key==='artisan'?'oil':key==='system3'?'acrylic':'water');
+        advisorMainPaletteSelect.value=key;
+        advisorMainPaletteSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      }else advReset();
+    });
+    advisorMainPaletteSelect.addEventListener('change',()=>{
       advisorPaletteSelect.value=advisorMainPaletteSelect.value;
-      advisorPaletteSelect.dispatchEvent(new Event('change',{bubbles:true}));
+      advReset();
+    });
+    for(const id of ['mediumOilBtn','mediumWaterBtn','mediumAcrylicBtn']){
+      document.getElementById(id)?.addEventListener('click',()=>{
+        advisorPaletteSelect.value=advisorMainPaletteSelect.value;
+        advReset();
+      });
     }
-  });
-  advisorPaletteSelect.addEventListener('change',advReset);
   }
 
   if(advisorBrightnessVal) advisorBrightnessVal.textContent='0';
@@ -24360,6 +24394,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.13"></script>
+<script src="./atelier-adjust.js?v=8.14"></script>
 </body>
 </html>

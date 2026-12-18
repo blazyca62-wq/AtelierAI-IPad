@@ -1846,3 +1846,6 @@ AtelierAI 3.46 – Werkzeugmenü öffnet sich jetzt über der linken Bildspalte 
 5.93: KI-Studio – aktive Ebene bearbeiten (img2img). Neues Scriptable-Script erforderlich. Aktive Ebene wird im Projektkoordinatensystem gerendert, proportional skaliert und gepolstert. Rückgabe muss dieselben KI-Bildmaße haben; optional wird die originale Alpha-Maske wieder angewendet. Übernahme als zusätzliche Ebene direkt über der Quelle. Original bleibt erhalten (optional ausgeblendet). Projektweite Licht-/Mischeffekte werden nicht in die Eingabe eingebrannt. Kein automatischer Übersetzer; englische Zusatzvorlagen. Kein iPad-Laufzeittest.
 
 Die Flächenbearbeitung zeigt bei fehlender Kontur den nächsten Schritt an. Kleine Überlappungen am Start und Ende eines gezeichneten Umrisses werden beim Schließen entfernt.
+
+
+8.14 – Meine Farben: Farbauswahl unabhängig vom Werkzeugfenster öffnen, Farbserie direkt wechseln; vorhandene persönliche Auswahl und Standardpaletten bleiben unverändert gespeichert. Farbmischpult aktualisiert Tubenfarben nach Änderung.
