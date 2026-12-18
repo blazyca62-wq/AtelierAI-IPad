@@ -1,3 +1,6 @@
+Version 8.12 – Untermalung: Acryl und Öl frei wählen
+Unter Großformen → Untermalung → Malmaterial für die Untermalung: Acryl (System3), Öl (Artisan) oder beide Materialien. Bei der Doppelauswahl werden für dieselben Tonwerte zwei eigenständige Mischungslisten erstellt (nicht Acryl und Öl zusammenmischen). Beide können gemeinsam als PNG gespeichert werden; die Hauptmalfarbenpalette bleibt unverändert. Die persönliche Malfarbenauswahl je Hersteller und die Speicherung der Materialwahl bleiben berücksichtigt.
+
 Version 8.11 – Untermalung: automatische Mischrezepte
 Form & Licht → Großformen → Farbmodus. Unter der Tonwertpalette erscheint die Mischungstabelle für 2–12 Tonwertstufen (mit Posterize) bzw. Mischstützpunkte (ohne Posterize). Die persönliche Malfarbenpalette wird berücksichtigt; ohne persönliche Auswahl wird die Standardpalette verwendet. Rezeptanteile summieren sich auf 100 %. Zielton und simulierte Mischprobe stehen nebeneinander; bei Aquarell zusätzlich angenäherte Lasurstärke. Tippe auf einen Zielton für eine pinke Bildmarkierung. Diese Markierung ist nur eine Vorschau und wird nicht in die Malvorlage eingebrannt. Export als separate PNG-Mischungstabelle. Ergebnisse sind digitale Näherungen.
 
