@@ -1,3 +1,6 @@
+Version 8.11 – Untermalung: automatische Mischrezepte
+Form & Licht → Großformen → Farbmodus. Unter der Tonwertpalette erscheint die Mischungstabelle für 2–12 Tonwertstufen (mit Posterize) bzw. Mischstützpunkte (ohne Posterize). Die persönliche Malfarbenpalette wird berücksichtigt; ohne persönliche Auswahl wird die Standardpalette verwendet. Rezeptanteile summieren sich auf 100 %. Zielton und simulierte Mischprobe stehen nebeneinander; bei Aquarell zusätzlich angenäherte Lasurstärke. Tippe auf einen Zielton für eine pinke Bildmarkierung. Diese Markierung ist nur eine Vorschau und wird nicht in die Malvorlage eingebrannt. Export als separate PNG-Mischungstabelle. Ergebnisse sind digitale Näherungen.
+
 Version 8.10 – Farbübertragung: Lichtstimmung stufenlos 0–100 %, Standard 35 %. Farbzuordnung bleibt beim Verstellen stabil. Vorschau und Export verwenden dieselbe Einstellung. Manuelle Farbersetzungen bleiben erhalten.
 
 AtelierAI iPad 8.09 – Untermalung mit Farbempfehlungen

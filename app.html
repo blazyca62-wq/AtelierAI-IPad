@@ -12,13 +12,14 @@
   <meta http-equiv="Expires" content="0" />
   <script src="./atelier-paint.js"></script>
   <script src="./atelier-weather.js"></script>
-  <script src="./atelier-art-effects.js?v=8.10"></script>
+  <script src="./atelier-art-effects.js?v=8.11"></script>
   <script src="./atelier-photo-effects.js"></script>
-  <script src="./atelier-color-eraser.js?v=8.10"></script>
-  <script src="./atelier-geometry.js?v=8.10"></script>
-  <script src="./atelier-projection.js?v=8.10"></script>
-  <link rel="stylesheet" href="./atelier-geometry.css?v=8.10">
-  <title>AtelierAI iPad 8.10</title>
+  <script src="./atelier-color-eraser.js?v=8.11"></script>
+  <script src="./atelier-geometry.js?v=8.11"></script>
+  <script src="./atelier-projection.js?v=8.11"></script>
+  <link rel="stylesheet" href="./atelier-geometry.css?v=8.11">
+  <script src="./atelier-underpaint-recipes.js?v=8.11"></script>
+  <title>AtelierAI iPad 8.11</title>
   <script>
 /* Shared recipe links. Transfer actual ingredients, never a fresh colour search. */
 (() => {
@@ -490,9 +491,10 @@
   .tube-recipe-swatch[aria-pressed="true"]{outline:3px solid #ffb000;outline-offset:1px;}
   .tube-recipe-parts{margin-top:10px;font-size:14px;line-height:1.6;overflow-wrap:anywhere;}
   #build32TubesList button[aria-pressed="true"]{outline:3px solid #ffb000;}
+  #formsRecipeRows button[aria-pressed="true"]{outline:3px solid #ff1594;outline-offset:1px;}
 </style>
-<script defer src="./atelier-dice.js?v=8.10"></script>
-<script src="./atelier-paper-paint.js?v=8.10" defer></script>
+<script defer src="./atelier-dice.js?v=8.11"></script>
+<script src="./atelier-paper-paint.js?v=8.11" defer></script>
 </head>
 <body>
 <script>
@@ -1320,7 +1322,7 @@
 </script>
 <div class="app">
   <div class="topbar">
-    <div class="title">AtelierAI 8.10</div>
+    <div class="title">AtelierAI 8.11</div>
     <button id="offlineInfo" class="secondary" type="button" style="font-size:13px;padding:8px" aria-live="polite">Offline: wird geprüft …</button>
     <button id="offlineUpdate" class="secondary" type="button" hidden>Update bereit</button>
     <label class="filelabel">Foto öffnen<input id="fileInput" type="file" accept="image/*"></label>
@@ -1552,6 +1554,29 @@
             <div style="display:flex;justify-content:space-between;font-size:12px"><span>Alle Details</span><span>Nur große Formen</span></div>
             <div class="tiny" style="margin-top:10px">Tonwertpalette</div>
             <div id="formsUnderpaintRamp" style="display:flex;height:25px;border:1px solid #888;border-radius:4px;overflow:hidden" aria-label="Tonwertpalette"></div>
+            <div id="formsRecipePanel" style="border-top:1px solid #aaa;margin-top:12px;padding-top:12px">
+              <strong>Farbmischungen für die Untermalung</strong>
+              <label for="formsRecipePalette" style="display:block;margin-top:7px">Malfarbenpalette</label>
+              <select id="formsRecipePalette" style="width:100%;min-height:44px">
+                <option value="current">Aktuell ausgewählte Malfarbenpalette</option>
+                <option value="artisan">Winsor &amp; Newton Artisan</option>
+                <option value="system3">Daler-Rowney System3 · Acryl</option>
+                <option value="horadam">Schmincke Horadam</option>
+                <option value="akademie">Schmincke Akademie</option>
+              </select>
+              <div id="formsRecipeStatus" class="tiny" role="status" aria-live="polite" style="margin:6px 0">Öffne ein Bild, um die Mischungen zu berechnen.</div>
+              <div id="formsRecipeTableWrap" hidden style="overflow-x:auto">
+                <table id="formsRecipeTable" style="width:100%;table-layout:fixed;border-collapse:collapse;font-size:13px;text-align:left;overflow-wrap:anywhere">
+                  <thead><tr style="border-bottom:1px solid #888"><th scope="col" style="width:29%;padding:5px 3px">Zielton</th><th scope="col" style="padding:5px 4px">Mischung · Anteile</th><th scope="col" style="width:21%;padding:5px 2px">Probe</th></tr></thead>
+                  <tbody id="formsRecipeRows"></tbody>
+                </table>
+              </div>
+              <div class="tiny" id="formsRecipeHint" style="margin:6px 0">Tippe einen Zielton an, um ihn im Bild pink zu markieren. Die Markierung verändert die Vorlage nicht.</div>
+              <button id="formsRecipeClear" type="button" class="secondary" style="width:100%;margin-bottom:6px" disabled>Markierung aus</button>
+              <button id="formsRecipeExport" type="button" class="secondary" style="width:100%" disabled>Mischungstabelle als PNG speichern</button>
+              <p class="tiny">Die Proben sind berechnete Näherungen. Prozentwerte sind Farbanteile, keine exakt gemessenen Pigmentmengen. Mische zur Kontrolle eine kleine Probe.</p>
+            </div>
+
           </div>
           <p class="tiny">Tonwertstufen bestimmen die Anzahl der Helligkeiten. Detailreduzierung fasst kleine Strukturen zu größeren Flächen zusammen. Ohne Posterize bleibt jede gewählte Untermalungsfarbe mit weichen Übergängen erhalten. Bei Originalfarben ohne Posterize gelten wieder die normalen Großformen. Die Vorschau lässt sich als Malvorlage übernehmen.</p>
         </div>
@@ -3512,6 +3537,7 @@
   }
 
   function updateOwnedSummary(){
+    formsRecipeSchedule();
     const key=currentCatalogueKey(), owned=loadOwned();
     const n=(PALETTES[key]||[]).filter(x=>owned[paletteId(key,x[0])]===true).length;
     const custom=loadCustom().filter(x=>x.enabled!==false).length;
@@ -4663,6 +4689,7 @@
     originalGridGeometry=null;originalGridEnabled=false;syncOriginalGridButtons();
     lastSmartColor=null;lastAverageColor=null;correctionRecipeHint=null;mixResultCache.clear();clearStudioWheelRecipe();mixResults.replaceChildren();surfaceResults.replaceChildren();surfaceBaseResults.replaceChildren();surfaceBaseRevision++;surfaceBaseIndex=0;surfaceBaseRecipes=[];surfaceBaseSuggestionCache.clear();
     sourceCanvas.width=sourceCanvas.height=1;placeholder.style.display='';fileInput.value='';
+    formsRecipeClear(false);
     underpaintAdvice=null;document.getElementById('formsUnderpaintPickArea').hidden=true;syncUnderpaintControls();
     document.dispatchEvent(new Event('atelier-reset-photo'));renderPicturePalettePanels();renderPalettePlan();studioRender();syncVisibleCrop();draw();
   }
@@ -10564,10 +10591,12 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 
   function toggleFormsOriginal(){
     if(!loaded||!formLevel)return;
+    formsRecipeClear(false);
     clearTimeout(formsSquintTimer);formsOriginalPreview=!formsOriginalPreview;
     syncFormsOriginal();rebuildForms();rebuildToneImage();
   }
   function setFormLevel(level){
+    formsRecipeClear(false);
     formsOriginalPreview=false;
     formLevel = +level;
     syncFormsOriginal();
@@ -10995,6 +11024,150 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     }
     return a;
   }
+  // Underpainting recipes share the exact tone map and existing paint palette.
+  let formsRecipeTimer=0,formsRecipeJob=0,formsRecipeKey='',formsRecipeRows=[],formsRecipeColors=[],formsRecipeMark=null,formsRecipeIndex=-1;
+  const formsRecipeEl=id=>document.getElementById(id);
+  const formsRecipeLabels={artisan:'Winsor & Newton Artisan',system3:'Daler-Rowney System3 · Acryl',horadam:'Schmincke Horadam',akademie:'Schmincke Akademie',watercolor:'Schmincke Aquarell'};
+  const formsRecipeAPI={mix:pigmentMix,lab:rgbToLabFast,wash:washRgb,penalty:makePalePigmentPenalty};
+  function formsRecipeClear(redraw=true){
+    formsRecipeMark=null;formsRecipeIndex=-1;
+    formsRecipeEl('formsRecipeClear').disabled=true;
+    formsRecipeEl('formsRecipeHint').textContent='Tippe einen Zielton an, um ihn im Bild pink zu markieren. Die Markierung verändert die Vorlage nicht.';
+    formsRecipeEl('formsRecipeRows').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed','false'));
+    if(redraw&&loaded)draw();
+  }
+  function formsRecipePaintName(c,key){
+    const code=key==='artisan'?ARTISAN_PIGMENTS[c.name]?.[0]:key==='system3'?SYSTEM3_INFO[c.name]?.pigments:null;
+    return c.name+(c.series?' ('+c.series+')':'')+(code?' · '+code:'');
+  }
+  function formsRecipeToneName(i,n){
+    return i===0?'Tiefste Schatten':i===n-1?'Licht':i===Math.floor(n/2)&&n%2?'Mittelton':i<n/2?'Schatten':'Hell';
+  }
+  function formsRecipeSchedule(){
+    const mode=formsRecipeEl('formsPosterizePalette').value;
+    const poster=formsRecipeEl('formsPosterize').checked;
+    const n=+formsRecipeEl('formsPosterizeSteps').value;
+    const selected=formsRecipeEl('formsRecipePalette').value;
+    const key=selected==='current'?paintPalette.value:selected;
+    const palette=effectivePaletteColors(key),personal=selectedPaletteColors(key).length>0;
+    const map=underpaintToneMapper(mode);
+    const colors=Array.from({length:n},(_,i)=>map((i+.5)*100/n,poster?i/(n-1):(i+.5)/n));
+    const status=formsRecipeEl('formsRecipeStatus');
+    const signature=JSON.stringify([loaded,mode,poster,colors,key,palette,personal]);
+    if(signature===formsRecipeKey)return;
+    formsRecipeKey=signature;formsRecipeColors=colors;formsRecipeRows=[];formsRecipeClear();
+    clearTimeout(formsRecipeTimer);const job=++formsRecipeJob;
+    formsRecipeEl('formsRecipeExport').disabled=true;
+    formsRecipeEl('formsRecipeRows').replaceChildren();
+    formsRecipeEl('formsRecipeTableWrap').hidden=true;
+    if(!loaded||mode==='original'){status.textContent='Öffne ein Bild und wähle eine Untermalungsfarbe.';return;}
+    status.textContent='Mischungen werden vorbereitet …';
+    const paletteLabel=formsRecipeLabels[key]||key;
+    const source=personal?'Meine Farben':'Standardpalette (keine persönliche Auswahl)';
+    formsRecipeTimer=setTimeout(async()=>{
+      try{
+        if(!window.AtelierUnderpaintRecipes)throw Error('Mischmodul nicht geladen.');
+        if(job!==formsRecipeJob)return;
+        formsRecipeEl('formsRecipeTableWrap').hidden=false;
+        for(let i=0;i<n;i++){
+          if(job!==formsRecipeJob)return;
+          status.textContent=paletteLabel+' · '+source+' · berechne '+(i+1)+'/'+n;
+          await new Promise(resolve=>setTimeout(resolve,16));
+          if(job!==formsRecipeJob)return;
+          const recipe=window.AtelierUnderpaintRecipes.search(colors[i],palette,key,formsRecipeAPI,mode);
+          if(!recipe)throw Error('Keine verfügbaren Pigmente.');
+          const row={target:colors[i],recipe,label:formsRecipeToneName(i,n),index:i,key,paletteLabel,source,mode:formsRecipeEl('formsPosterizePalette').selectedOptions[0].textContent,poster};
+          formsRecipeRows.push(row);formsRecipeAddRow(row,n);
+        }
+        if(job!==formsRecipeJob)return;
+        status.textContent=paletteLabel+' · '+source+' · '+n+(poster?' Tonwertstufen':' Mischstützpunkte für weiche Verläufe');
+        formsRecipeEl('formsRecipeExport').disabled=false;
+      }catch(error){if(job===formsRecipeJob){status.textContent='Mischungen nicht verfügbar: '+error.message;}}
+    },180);
+  }
+  function formsRecipeAddRow(row,n){
+    const {target,recipe,index,label,key}=row, tr=document.createElement('tr');
+    tr.style.borderBottom='1px solid #9995';
+    const targetCell=document.createElement('td'),mixCell=document.createElement('td'),probeCell=document.createElement('td');
+    for(const cell of [targetCell,mixCell,probeCell]){cell.style.padding='7px 3px';cell.style.verticalAlign='top';}
+    const button=document.createElement('button');button.type='button';button.className='secondary';
+    button.setAttribute('aria-pressed','false');button.setAttribute('aria-label','Ton '+(index+1)+' · '+label+' markieren');
+    button.style.cssText='display:block;width:100%;min-height:44px;padding:4px;line-height:1.15;white-space:normal;font-size:12px';
+    const sw=document.createElement('span');sw.style.cssText='display:block;height:26px;border:1px solid #888;border-radius:4px;margin-bottom:4px;background:'+underpaintHex(target);
+    button.append(sw,document.createTextNode((index+1)+' · '+label));
+    button.onclick=()=>formsRecipeShowMark(index);
+    targetCell.append(button);
+    for(let j=0;j<recipe.items.length;j++){
+      const line=document.createElement('div');line.style.marginBottom='4px';
+      const amount=document.createElement('strong');amount.textContent=recipe.parts[j]+' % ';
+      line.append(amount,document.createTextNode(formsRecipePaintName(recipe.items[j],key)));mixCell.append(line);
+    }
+    if(['horadam','akademie','watercolor'].includes(key)){
+      const line=document.createElement('div');line.className='tiny';line.textContent='Lasurstärke ca. '+Math.round(recipe.coverage*100)+' % · mit Wasser verdünnen';mixCell.append(line);
+    }
+    const preview=document.createElement('div');preview.style.cssText='height:28px;border:1px solid #888;border-radius:4px;background:'+underpaintHex(recipe.rgb);
+    const error=document.createElement('div');error.className='tiny';error.style.marginTop='4px';
+    error.textContent=recipe.error<4?'sehr nah':recipe.error<10?'nah':'abweichend';error.title='Simulierter Farbunterschied ΔE: '+recipe.error.toFixed(1);
+    probeCell.append(preview,error);
+    tr.append(targetCell,mixCell,probeCell);formsRecipeEl('formsRecipeRows').append(tr);
+  }
+  function formsRecipeShowMark(index){
+    if(formsRecipeIndex===index){formsRecipeClear();return;}
+    if(!loaded||formsRecipeEl('formsPosterizePalette').value==='original')return;
+    if(!formLevel||formsOriginalPreview)setFormLevel(formLevel||3);
+    const factor=Math.min(1,1200/Math.max(formCanvas.width,formCanvas.height));
+    const c=document.createElement('canvas');c.width=Math.max(1,Math.round(formCanvas.width*factor));c.height=Math.max(1,Math.round(formCanvas.height*factor));
+    const ctx=c.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=false;ctx.drawImage(formCanvas,0,0,c.width,c.height);
+    const im=ctx.getImageData(0,0,c.width,c.height),d=im.data,colors=formsRecipeColors;
+    let count=0;
+    for(let i=0;i<d.length;i+=4){
+      if(!d[i+3])continue;
+      let nearest=0,best=Infinity;
+      for(let j=0;j<colors.length;j++){
+        const rgb=colors[j],delta=(rgb[0]-d[i])**2+(rgb[1]-d[i+1])**2+(rgb[2]-d[i+2])**2;
+        if(delta<best){nearest=j;best=delta;}
+      }
+      if(nearest===index){d[i]=255;d[i+1]=15;d[i+2]=148;d[i+3]=Math.round(d[i+3]*.78);count++;}
+      else {d[i]=0;d[i+1]=0;d[i+2]=0;d[i+3]=Math.round(d[i+3]*.16);}
+    }
+    if(!count){formsRecipeClear();formsRecipeEl('formsRecipeHint').textContent='Ton '+(index+1)+' kommt in dieser Vorlage nicht vor.';return;}
+    ctx.putImageData(im,0,0);formsRecipeMark=c;formsRecipeIndex=index;
+    formsRecipeEl('formsRecipeHint').textContent='Ton '+(index+1)+' · '+formsRecipeToneName(index,colors.length)+' ist pink markiert. Erneut tippen zum Ausblenden.';
+    formsRecipeEl('formsRecipeClear').disabled=false;
+    formsRecipeEl('formsRecipeRows').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===index)));
+    draw();
+  }
+  function formsRecipeDrawMark(){
+    if(!formsRecipeMark||formsOriginalPreview||!formLevel||!formsRecipeEl('formsPanel').classList.contains('tool-page-active'))return;
+    ctx.save();ctx.translate(offsetX,offsetY);ctx.scale(scale,scale);ctx.imageSmoothingEnabled=false;
+    ctx.drawImage(formsRecipeMark,0,0,sourceCanvas.width,sourceCanvas.height);ctx.restore();
+  }
+  function formsRecipeExport(){
+    const rows=formsRecipeRows;if(rows.length!==formsRecipeColors.length||!rows.length)return;
+    const c=document.createElement('canvas'),w=1450;c.width=w;c.height=200+rows.length*150+80;
+    const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,w,c.height);x.fillStyle='#242424';x.font='bold 44px sans-serif';x.fillText('Untermalung – Mischrezepte',42,60);
+    x.font='27px sans-serif';x.fillText(rows[0].mode+' · '+(rows[0].poster?'Tonwertstufen':'Mischstützpunkte'),42,104);
+    x.fillText(rows[0].paletteLabel+' · '+rows[0].source,42,140);
+    x.font='bold 27px sans-serif';x.fillText('Zielton',42,185);x.fillText('Mischung · Farbanteile',340,185);x.fillText('Mischprobe',1180,185);
+    for(const row of rows){
+      const y=200+row.index*150,r=row.recipe;
+      x.fillStyle=row.index%2?'#f4f4f4':'#fff';x.fillRect(25,y,w-50,150);
+      x.fillStyle=underpaintHex(row.target);x.fillRect(42,y+13,245,80);
+      x.strokeStyle='#888';x.strokeRect(42,y+13,245,80);
+      x.fillStyle='#222';x.font='25px sans-serif';x.fillText((row.index+1)+' · '+row.label,42,y+125);
+      x.font='27px sans-serif';
+      r.items.forEach((item,i)=>x.fillText(r.parts[i]+' %  '+formsRecipePaintName(item,row.key),340,y+35+i*31,810));
+      if(['horadam','akademie','watercolor'].includes(row.key)){x.font='23px sans-serif';x.fillText('Lasurstärke ca. '+Math.round(r.coverage*100)+' % · mit Wasser verdünnen',340,y+132,810);}
+      x.fillStyle=underpaintHex(r.rgb);x.fillRect(1180,y+13,190,80);x.strokeRect(1180,y+13,190,80);
+      x.fillStyle='#222';x.font='24px sans-serif';x.fillText(r.error<4?'sehr nah':r.error<10?'nah':'abweichend',1180,y+125);
+    }
+    x.fillStyle='#444';x.font='22px sans-serif';x.fillText('Digitale Näherungen · Farbanteile = 100 % · tatsächliche Mischung mit einer Farbprobe prüfen.',42,c.height-30);
+    c.toBlob(blob=>{
+      if(!blob){formsRecipeEl('formsRecipeStatus').textContent='PNG konnte nicht erstellt werden.';return;}
+      const a=document.createElement('a'),url=URL.createObjectURL(blob);a.href=url;a.download='AtelierAI_Untermalung_Mischrezepte.png';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),20000);
+    },'image/png');
+  }
+
   let underpaintAdvice=null;
   const underpaintPresets={bluegray:'#536b88',olivegray:'#737b58',violetgray:'#74627c',umber:'#655344'};
   const underpaintSiena=[[43,24,16],[91,52,33],[157,95,60],[210,154,112],[249,222,188]];
@@ -11065,7 +11238,10 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     paletteControl.dataset.previousPalette=paletteControl.value;
     const poster=document.getElementById('formsPosterize').checked;
     document.getElementById('formsUnderpaintControls').hidden=!mono;
-    document.getElementById('formsPosterizeSteps').disabled=!poster;
+    document.getElementById('formsPosterizeSteps').disabled=!poster&&!mono;
+    const stepLabel=document.querySelector('label[for="formsPosterizeSteps"]');
+    stepLabel.firstChild.textContent=mono&&!poster?'Mischstützpunkte: ':'Tonwertstufen: ';
+    formsRecipeSchedule();
     document.getElementById('formsUnderpaintDetailVal').textContent=document.getElementById('formsUnderpaintDetail').value+' %';
     document.getElementById('formsUnderpaintCustomRow').hidden=paletteControl.value!=='custom';
     if(paletteControl.value!=='custom')document.getElementById('formsUnderpaintPickArea').hidden=true;
@@ -11566,6 +11742,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     ctx.clearRect(0,0,r.width,r.height);
     if(!loaded) return;
     paintArtworkAtView(ctx,true);
+    formsRecipeDrawMark();
     drawBuild32LassoOutline();
     drawGridCropSelection();
     drawPlanMarkers();
@@ -11730,6 +11907,9 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     document.getElementById('formsUnderpaintCustom').value=underpaintHex([d[0],d[1],d[2]]);
     document.getElementById('formsUnderpaintPickArea').hidden=true;syncUnderpaintControls();setFormLevel(formLevel||3);
   });
+  formsRecipeEl('formsRecipePalette').addEventListener('change',formsRecipeSchedule);
+  formsRecipeEl('formsRecipeClear').addEventListener('click',()=>formsRecipeClear());
+  formsRecipeEl('formsRecipeExport').addEventListener('click',formsRecipeExport);
   syncUnderpaintControls();
   formsOriginal.addEventListener('click',toggleFormsOriginal);
   syncFormsOriginal();
@@ -12352,6 +12532,8 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
         draw();
       }
       active=sec;
+      if(sec.id!=='formsPanel')formsRecipeClear();
+      else formsRecipeSchedule();
       if(sec.id==='mixWheelPanel')window.AtelierMixWheel?.open();
       if(sec.id!=='surfaceAdvisorPanel'){surfaceMode=null;surfacePreview=null;setSurfaceNuancePick(false);}
       else if(loaded){surfaceCircleBtn.click();}
@@ -12687,6 +12869,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
   }));
   function installPhoto(photo){
     gridCellCropArmed=false;gridCropSelection.clear();
+    formsRecipeClear(false);
     clearTimeout(formsSquintTimer);formsOriginalPreview=false;
     setMixSurround('#808080');
     img=studioWorkingImage(photo);loaded=true;syncApplyAllModules();syncVisibleCrop();placeholder.style.display='none';syncFormsOriginal();
@@ -16350,7 +16533,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
 </style>
 <div id="bgEditorOverlay" hidden role="dialog" aria-modal="true" aria-labelledby="bgEditorHeading">
   <div id="bgEditorBox">
-    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.10</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
+    <div id="bgEditorHead"><strong id="bgEditorHeading">Hintergrund ersetzen · AtelierAI 8.11</strong><div class="bg-head-actions"><button id="bgControlsToggle" type="button" class="secondary" aria-controls="bgSide" aria-expanded="true">Werkzeuge einklappen</button><button id="bgClose" class="secondary" type="button">Abbrechen</button><button id="bgApply" type="button" disabled>Übernehmen &amp; zum Projekt</button></div></div>
     <div id="bgEditorWork">
       <div id="bgStage" aria-label="Bildvorschau"><canvas id="bgPreview"></canvas><div id="bgLassoActions" hidden><button id="bgLassoFinish" type="button">Auswahl schließen</button><button id="bgLassoUndo" class="secondary" type="button">Letzten Abschnitt zurück</button><button id="bgLassoCorrect" class="secondary" type="button">Linienstück korrigieren</button><button id="bgLassoRestart" class="secondary" type="button">Neu beginnen</button></div><p id="bgLayerEmpty" hidden>Wähle zuerst ein Hintergrundbild.</p></div>
       <div id="bgSide">
@@ -21297,7 +21480,7 @@ const mixes=correctionRecipeHint?correctionMixes(target,correctionRecipeHint,pal
     $('bgLassoAdd').disabled=busy||pngMode||selection!=='lasso'||!points?.length||!!draft?.length||lassoAdding||!!brushStroke;
     $('bgMotifToLayers').textContent=$('bgInvertSelection').checked?'Hintergrund ohne Motiv als Ebene übernehmen':'Motiv direkt als Ebene übernehmen';
     $('bgLayerControls').hidden=!pngMode;
-    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.10':'Hintergrund ersetzen · AtelierAI 8.10');
+    $('bgEditorHeading').textContent=(pngMode?'Ebenen · AtelierAI 8.11':'Hintergrund ersetzen · AtelierAI 8.11');
     $('bgLayerEmpty').hidden=!pngMode||!!pngBase;
     $('bgIntegrateMotif').hidden=!pngMode||studyIndex<0||!selectedStudyLayer()?.visible||!flowTargets().length;
     for(const id of ['bgLayerStudy','bgPaintSequenceRow','bgSoloLayerRow','bgLayerBaseRow','bgLayerFileName','bgHiddenBaseFillRow'])$(id).hidden=!pngBase;
@@ -25180,7 +25363,7 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
       ["Englischsprachige Bild-Prompts bauen", "Malvorlage → Prompt-Generator", "KI Text Negativprompt kopieren", ["Wähle Motiv, Pose, Malweise, Farbe und Licht. Atelier baut einen englischen Prompt und einen Negativ-Prompt. „Groß öffnen“ bietet mehr Platz, „Zum Prompt“ zeigt die Ausgabe. Kopiere den fertigen Text oder ergänze ihn direkt. Eine neue Auswahl erzeugt den Text aus den Auswahlfeldern erneut."]]
     ]],
     ["Form, Licht & Raster", [
-      ["Untermalung mit Farbempfehlungen", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle Sepia, Schwarz-Weiß, eine andere Pigmentfarbe, den harmonischen oder komplementären Vorschlag. Bei „Eigene Farbe“ nutze den Farbwähler oder die Pipette aus dem Originalbild. Posterize lässt sich für weiche Übergänge ausschalten.", "3. Wähle 2–12 Tonwertstufen bei aktivem Posterize. Mit Detailreduzierung (0–100 %) bestimmst du unabhängig, wie viele kleine Formen sichtbar bleiben. 0 % erhält Details, 100 % konzentriert sich auf große Flächen.", "4. Übernimm die Vorschau mit „Als Malvorlage übernehmen“. Für eine separate Vorlage nutze den Bildexport."]],
+      ["Untermalung mit Farbempfehlungen", "Form & Licht → Großformen → Farbmodus", "tontrennung posterize unter malen warm grau Sepia Grisaille s/w schwarzweiß schwarzweiss fünfstufig 5 stufen", ["1. Öffne dein Foto und gehe zu „Großformen“.", "2. Wähle Sepia, Schwarz-Weiß, eine andere Pigmentfarbe, den harmonischen oder komplementären Vorschlag. Bei „Eigene Farbe“ nutze den Farbwähler oder die Pipette aus dem Originalbild. Posterize lässt sich für weiche Übergänge ausschalten.", "3. Wähle 2–12 Tonwertstufen bei aktivem Posterize. Mit Detailreduzierung (0–100 %) bestimmst du unabhängig, wie viele kleine Formen sichtbar bleiben. 0 % erhält Details, 100 % konzentriert sich auf große Flächen.", "4. Die Mischungstabelle zeigt für jeden Tonwert Zielton, Pigmente, prozentuale Farbanteile und eine simulierte Mischprobe aus deiner Malfarbenpalette. Ohne Posterize kannst du 2–12 Mischstützpunkte für weiche Verläufe festlegen. Tippe auf einen Zielton, um seine Bildflächen zu markieren. Die Markierung ist nur eine Vorschau.", "5. Speichere die Mischungstabelle separat als PNG. Übernimm die Untermalung mit „Als Malvorlage übernehmen“ oder verwende den Bildexport."]],
       ["Großformen und ruhige Farbflächen", "Form & Licht → Großformen", "Augen zusammenkneifen Flecken Komposition Flächen", ["Wähle eine Großformenstufe und vergleiche mit dem Original. Große zusammenhängende Flächen helfen dir, das Motiv beim Malen zu gliedern. „Augen zusammenkneifen“ und „Ruhige Großflächen“ lassen kleine Farbinseln zurücktreten. Schalte Posterize aus, um wieder die klassische Großformenansicht zu sehen."]],
       ["Hell, Mittel und Dunkel einzeln untersuchen", "Form & Licht → Tonwerte", "Licht Schatten Schwarzweiß transparente Tonwertebene Original einblenden", ["Die drei Regler blenden unterschiedliche Helligkeitsgruppen ein. Bei 0 ist die Gruppe verborgen, bei 100 vollständig sichtbar. Die Richtung legt fest, welche Stellen der Gruppe beim Aufziehen zuerst erscheinen. Nutze „Nur Tonwert“, um die ausgewählten Stellen isoliert zu prüfen, oder „Original einblenden“ als Orientierung.", "„Sichtbare Tonwerte als eine Ebene übernehmen“ erzeugt eine Ebene mit transparenten Stellen außerhalb der sichtbaren Tonwerte. Für eine flächige Vorlage mit genau fünf Helligkeiten nutze die Tontrennung unter Großformen."]],
       ["Vorzeichnung für Öl oder Aquarell", "Form & Licht → Vorzeichnung", "Linien Konturen drucken Zeichenvorlage Formverlauf", ["Starte mit „Aquarell · ruhig“ für wenige Linien oder „Öl · ausführlich“ für mehr Formverläufe. Regle Formverlauf, Linienkraft und Linienbreite und prüfe die Vorlage gegen das Original. „Vorzeichnung als PNG speichern“ erstellt eine Druckvorlage auf weißem Grund."]],
@@ -25496,6 +25679,6 @@ window.AtelierArtisanSwatches={"source_page":"https://eu.winsornewton.com/pages/
     <span role="status"></span>
   </div>
 </dialog>
-<script src="./atelier-adjust.js?v=8.10"></script>
+<script src="./atelier-adjust.js?v=8.11"></script>
 </body>
 </html>
